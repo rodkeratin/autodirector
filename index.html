@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AutoDirector — Turn any idea into a cinematic trailer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">🎬</span>
+    <span class="brand-name">AutoDirector</span>
+  </div>
+  <div class="lang-switcher" role="group" aria-label="Language">
+    <button data-lang="en" class="lang-btn active">EN</button>
+    <button data-lang="es" class="lang-btn">ES</button>
+    <button data-lang="pt" class="lang-btn">PT</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============ SCREEN: HOME ============ -->
+  <section class="screen active" id="screen-home">
+    <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
+    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. AutoDirector builds the full movie package.</p>
+
+    <label class="field-label" for="idea-input" data-i18n="idea_label">Your idea</label>
+    <textarea id="idea-input" rows="4" data-i18n-ph="idea_placeholder"
+      placeholder="Example: a rose that blooms in reverse while a city falls asleep…"></textarea>
+
+    <div class="row gap">
+      <!-- Pass 2: wire real SpeechRecognition dictation with the red-word review gate. -->
+      <button id="mic-btn" class="btn btn-ghost" type="button">🎙️ <span data-i18n="dictate">Dictate</span></button>
+      <span class="hint" id="mic-hint" data-i18n="mic_soon">Voice dictation arrives in the next pass.</span>
+    </div>
+
+    <div class="row gap">
+      <label class="field-label small" for="fmt-select" data-i18n="format">Format</label>
+      <select id="fmt-select">
+        <option value="trailer">Trailer</option>
+        <option value="short">Short film</option>
+        <option value="ad">Ad / Commercial</option>
+      </select>
+      <label class="field-label small" for="dur-select" data-i18n="duration">Duration</label>
+      <select id="dur-select">
+        <option value="30">30s</option>
+        <option value="60">60s</option>
+        <option value="90">90s</option>
+      </select>
+    </div>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="captions-toggle" checked>
+      <span data-i18n="captions_on">Captions ON (recommended)</span>
+    </label>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="free-toggle">
+      <span data-i18n="free_mode">FREE MODE — $0 route</span>
+    </label>
+    <p class="hint" data-i18n="free_mode_d">On: every job runs on the free stack — subscriptions you already pay, local tools, daily free credits. $0 extra. Off: job cards show both prices.</p>
+
+    <h2 class="section-title" data-i18n="simple_steps">Simple Mode — 5 steps</h2>
+    <ol class="steps">
+      <li><strong data-i18n="step1_t">Write your idea</strong><span data-i18n="step1_d">One or two sentences is enough.</span></li>
+      <li><strong data-i18n="step2_t">AI Smart</strong><span data-i18n="step2_d">The brains research, draft and judge — one tap.</span></li>
+      <li><strong data-i18n="step3_t">Watch the FREE preview</strong><span data-i18n="step3_d">See the movie as a photo-motion preview before spending anything.</span></li>
+      <li><strong data-i18n="step4_t">Listen &amp; pick voices</strong><span data-i18n="step4_d">Hear every voice first. Your pick locks.</span></li>
+      <li><strong data-i18n="step5_t">Copy-paste build + PDF</strong><span data-i18n="step5_d">Prompts ready for your video tools, plus the script PDF.</span></li>
+    </ol>
+
+    <button id="generate-btn" class="btn btn-gold big" type="button">🧠 <span data-i18n="generate">AI Smart — build my package</span></button>
+    <p class="hint center" id="generate-status"></p>
+    <div id="jobcard-aismart"></div>
+    <div id="bridge-aismart" class="hidden"></div>
+
+    <div class="row gap center">
+      <button class="btn btn-ghost" data-nav="prompt-editor" type="button">✍️ <span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button">🗂️ <span data-i18n="nav_projects">My Projects</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: PROMPT EDITOR ============ -->
+  <section class="screen" id="screen-prompt-editor">
+    <h1 class="screen-title">✍️ <span data-i18n="nav_prompt_editor">Prompt Editor</span></h1>
+    <p class="hero-sub" data-i18n="pe_sub">Put your idea in. Get the best prompt out — drafted by DeepSeek, angled by Grok, judged by Claude.</p>
+
+    <label class="field-label" for="pe-input" data-i18n="idea_label">Your idea</label>
+    <textarea id="pe-input" rows="4"></textarea>
+    <div class="row gap">
+      <button id="pe-pull" class="btn btn-ghost" type="button" data-i18n="pe_pull">Use my idea from above</button>
+      <button id="pe-create" class="btn btn-gold" type="button">🧠 <span data-i18n="pe_create">Create my best prompt</span></button>
+    </div>
+    <p class="hint" id="pe-status"></p>
+    <div id="jobcard-pe"></div>
+    <div id="bridge-pe" class="hidden"></div>
+
+    <div id="pe-drafts" class="cards"></div>
+
+    <label class="field-label" for="pe-winner" data-i18n="pe_winner">Winning prompt (you can edit it)</label>
+    <textarea id="pe-winner" rows="6"></textarea>
+    <div class="row gap wrap">
+      <button id="pe-copy" class="btn btn-ghost" type="button">📋 <span data-i18n="copy">Copy</span></button>
+      <button id="pe-paste-idea" class="btn btn-ghost" type="button">➡️ <span data-i18n="pe_paste">Paste into idea box</span></button>
+      <button id="pe-enhance" class="btn btn-ghost" type="button">✨ <span data-i18n="pe_enhance">Enhance it</span></button>
+      <button id="pe-build-script" class="btn btn-gold" type="button">🎬 <span data-i18n="pe_build">Create the script from this prompt</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: RESULT PACKAGE ============ -->
+  <section class="screen" id="screen-result">
+    <h1 class="screen-title">🎞️ <span data-i18n="result_title">Your movie package</span></h1>
+    <div id="result-banner" class="banner hidden"></div>
+    <div id="result-body">
+      <p class="hint" data-i18n="result_empty">No package yet. Write an idea on Home and tap AI Smart.</p>
+    </div>
+    <div id="eat-line"></div>
+    <div id="jobcard-render"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" data-nav="console" type="button">🎛️ <span data-i18n="nav_console">Production Console</span></button>
+      <button class="btn btn-ghost" data-nav="home" type="button">← <span data-i18n="back_home">Back to Home</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: PRODUCTION CONSOLE ============ -->
+  <section class="screen" id="screen-console">
+    <h1 class="screen-title">🎛️ <span data-i18n="nav_console">Production Console</span></h1>
+    <p class="hero-sub" data-i18n="console_sub">Watch every job, what it costs, and talk to the crew while it works. Any change that costs money asks you first.</p>
+    <div class="console-box">
+      <div class="console-head">
+        <span data-i18n="console_spent">Spent so far</span>: <strong id="console-spent">$0.00</strong>
+        <span class="dot-sep">·</span>
+        <span data-i18n="console_status">Status</span>: <strong id="console-state" data-i18n="console_idle">Idle</strong>
+      </div>
+      <div id="console-feed" class="console-feed">
+        <p class="hint" data-i18n="console_empty">No jobs yet. Jobs appear here when a production runs.</p>
+      </div>
+      <div class="row gap">
+        <input id="console-input" type="text" data-i18n-ph="console_ph" placeholder="Tell the crew a change…">
+        <button id="console-send" class="btn btn-gold" type="button" data-i18n="send">Send</button>
+      </div>
+      <p class="hint" data-i18n="console_note">Pass 1: the console shows the layout. Live job feed arrives with the render wiring in Pass 2.</p>
+    </div>
+
+    <h2 class="section-title">💰 <span data-i18n="money_guard">Money Guard</span></h2>
+    <p class="hero-sub" data-i18n="fuel_d">One row per provider: the pot you have, what one typical movie eats, and how many movies are left. Edit a balance when you top up — it saves on this phone.</p>
+    <div id="gauge-console"></div>
+  </section>
+
+  <!-- ============ SCREEN: MY PROJECTS ============ -->
+  <section class="screen" id="screen-projects">
+    <h1 class="screen-title">🗂️ <span data-i18n="nav_projects">My Projects</span></h1>
+    <div id="projects-list" class="cards">
+      <p class="hint" data-i18n="projects_empty">No saved projects yet. Projects you build are saved here once the backend is connected.</p>
+    </div>
+    <button class="btn btn-ghost" data-nav="home" type="button">← <span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: SETTINGS ============ -->
+  <section class="screen" id="screen-settings">
+    <h1 class="screen-title">⚙️ <span data-i18n="nav_settings">Settings</span></h1>
+
+    <div id="backend-banner" class="banner warn hidden"></div>
+
+    <h2 class="section-title" data-i18n="free_mode">FREE MODE — $0 route</h2>
+    <label class="toggle-row" style="margin-top:0">
+      <input type="checkbox" id="free-toggle-settings">
+      <span data-i18n="free_mode">FREE MODE — $0 route</span>
+    </label>
+    <p class="hint" data-i18n="free_mode_d">On: every job runs on the free stack — subscriptions you already pay, local tools, daily free credits. $0 extra. Off: job cards show both prices.</p>
+
+    <h2 class="section-title">⛽ <span data-i18n="fuel_title">Credit Fuel Gauge</span></h2>
+    <p class="hero-sub" data-i18n="fuel_d">One row per provider: the pot you have, what one typical movie eats, and how many movies are left. Edit a balance when you top up — it saves on this phone.</p>
+    <div id="gauge-settings"></div>
+
+    <h2 class="section-title" data-i18n="keys_title">Connect your keys</h2>
+    <p class="hero-sub" data-i18n="keys_sub">Your keys are sent once to your private vault and never stored in this browser. Only the last 4 characters are ever shown.</p>
+
+    <div id="keys-list" class="cards"><!-- built by app.js from PROVIDERS --></div>
+
+    <h2 class="section-title" data-i18n="master_title">Master Lock Prompt — the law every brain obeys</h2>
+    <div class="card master-card">
+      <p class="master-text" id="master-text"></p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button data-nav="home" class="tab active" type="button">🏠<span data-i18n="nav_home">Home</span></button>
+  <button data-nav="prompt-editor" class="tab" type="button">✍️<span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
+  <button data-nav="result" class="tab" type="button">🎞️<span data-i18n="nav_result">Package</span></button>
+  <button data-nav="console" class="tab" type="button">🎛️<span data-i18n="nav_console_short">Console</span></button>
+  <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
