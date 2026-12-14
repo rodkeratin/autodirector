@@ -167,6 +167,58 @@ en: {
   eat_title:"This movie will eat", of_pot:"of pot",
   eat_none:"No package generated yet — after AI Smart runs, the real logged spend lands here, per provider.",
   eat_free:"FREE MODE: $0.00 — the subscription bridge did the work.",
+  nav_prep:"Prep Room", nav_cut:"Cut Room", back_package:"Back to Package",
+  prep_title:"Prep Room",
+  prep_sub:"AutoDirector reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
+  prep_card_t:"Prep Room — photos for this movie",
+  prep_card_d:"Slots from the script: faces, places, props. Upload once — every movie reuses them.",
+  prep_open:"Open Prep Room",
+  prep_empty:"No package yet. Build a package first — the Prep Room reads its script and lists the photos it needs.",
+  kind_character:"Character", kind_place:"Place", kind_prop:"Prop",
+  why_char:"Face reference", why_place:"Scenario", why_prop:"Named in the script", why_shots:"appears in {n} shots",
+  slot_upload:"Upload photo", slot_saved_pick:"Use a saved photo…", slot_replace:"Replace photo",
+  slot_use_anyway:"Use anyway — my risk", slot_not_needed:"Not needed", slot_undo:"Undo",
+  slot_skip_confirm:"Skip this photo? The movie will invent this instead.",
+  slot_skipped:"Skipped — the movie will invent this",
+  verdict_ready:"Ready ✓", verdict_weak:"Weak ⚠️", verdict_missing:"Missing ✗",
+  slot_accepted:"Accepted — your call",
+  warn_small:"Photo is small — faces may come out soft",
+  warn_dark:"Too dark", warn_bright:"Too bright / washed out",
+  warn_blurry:"Looks blurry — give me another image",
+  warn_noface:"No face found", warn_multiface:"More than one person — I need only this character",
+  warn_facesmall:"Face too small", warn_invalid:"That file is not a working image",
+  gate_summary:"Prep Room: {x} of {y} required photos ready",
+  gate_locked:"Locked — missing: {names}",
+  gate_ready:"All required photos ready ✓ — creation is unlocked",
+  vault_title:"Asset Vault",
+  vault_d:"Upload once — every movie reuses it.",
+  vault_empty:"No saved photos yet. Photos you upload into slots land here.",
+  vault_delete:"Delete", vault_full:"The vault is full on this phone — delete a photo and try again.",
+  chain_title:"Chain Mode — for tools that only make short clips",
+  chain_tool_lbl:"Clip tool",
+  chain_voice:"Voice first: one voice track for the whole movie is made FIRST — clips are cut to the voice, so the talking never changes.",
+  chain_clip:"Clip {n}", chain_first_char:"First frame: {name}'s locked photo",
+  chain_first_prev:"First frame: last frame of Clip {n}",
+  chain_first_shot:"First frame: this clip's opening image prompt",
+  chain_link:"⬇ last frame becomes first frame of ⬇",
+  chain_seam:"Seam check: after this clip, compare the seam — if a face drifted, stop and fix that clip only.",
+  chain_orders:"Standing orders: same face reference · same style · same negative prompt",
+  chain_copy:"Copy clip prompts", chain_shots_lbl:"Shots",
+  chain_empty:"Build a package to see the chain map.",
+  cut_title:"Cut Room",
+  cut_sub:"Trim the shots, set the captions, choose the layouts. Captions are always ON — there is no off switch.",
+  cut_card_t:"Cut Room — timeline, captions, overlays",
+  cut_card_d:"Per-shot durations, captions and picture layouts (split screen, picture-in-picture, shrink-and-share).",
+  cut_open:"Open Cut Room",
+  cut_empty:"No package yet. Build a package first — the Cut Room edits its shots.",
+  cut_shot:"Shot {n}", cut_duration:"Seconds", cut_caption:"Caption",
+  cut_overlay:"Overlay", cut_overlay_photo:"Overlay photo",
+  ov_none:"None", ov_split_tb:"Split — top + bottom", ov_split_ss:"Split — side by side",
+  ov_pip:"Picture-in-picture", ov_shrink:"Shrink-and-share (main shrinks, photo big)",
+  cut_preview_lbl:"Preview", cut_main_lbl:"Main scene", cut_photo_lbl:"Photo",
+  cut_save:"Save edit plan", cut_saved:"Edit plan saved ✓",
+  cut_note:"Layouts and captions are saved into the plan and shown in the FREE preview. The final export that burns them into the video arrives with the render pass.",
+  cut_pick_photo:"Pick a photo…",
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
@@ -237,6 +289,58 @@ es: {
   eat_title:"Esta película comerá", of_pot:"del saldo",
   eat_none:"Aún no se genera un paquete — cuando AI Smart corra, aquí cae el gasto real registrado, por proveedor.",
   eat_free:"MODO GRATIS: $0.00 — el puente de suscripción hizo el trabajo.",
+  nav_prep:"Preparación", nav_cut:"Sala de Corte", back_package:"Volver al Paquete",
+  prep_title:"Preparación",
+  prep_sub:"AutoDirector lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
+  prep_card_t:"Preparación — fotos para esta película",
+  prep_card_d:"Espacios del guion: rostros, lugares, objetos. Sube una vez — cada película los reusa.",
+  prep_open:"Abrir Preparación",
+  prep_empty:"Aún no hay paquete. Crea un paquete primero — Preparación lee su guion y lista las fotos que necesita.",
+  kind_character:"Personaje", kind_place:"Lugar", kind_prop:"Objeto",
+  why_char:"Referencia de rostro", why_place:"Escenario", why_prop:"Nombrado en el guion", why_shots:"aparece en {n} tomas",
+  slot_upload:"Subir foto", slot_saved_pick:"Usar una foto guardada…", slot_replace:"Reemplazar foto",
+  slot_use_anyway:"Usar igual — mi riesgo", slot_not_needed:"No hace falta", slot_undo:"Deshacer",
+  slot_skip_confirm:"¿Saltar esta foto? La película la inventará en su lugar.",
+  slot_skipped:"Saltada — la película la inventará",
+  verdict_ready:"Lista ✓", verdict_weak:"Débil ⚠️", verdict_missing:"Falta ✗",
+  slot_accepted:"Aceptada — tu decisión",
+  warn_small:"La foto es pequeña — los rostros pueden salir suaves",
+  warn_dark:"Muy oscura", warn_bright:"Muy clara / quemada",
+  warn_blurry:"Se ve borrosa — dame otra imagen",
+  warn_noface:"No se encontró rostro", warn_multiface:"Más de una persona — necesito solo a este personaje",
+  warn_facesmall:"Rostro muy pequeño", warn_invalid:"Ese archivo no es una imagen válida",
+  gate_summary:"Preparación: {x} de {y} fotos requeridas listas",
+  gate_locked:"Bloqueado — falta: {names}",
+  gate_ready:"Todas las fotos requeridas están listas ✓ — la creación está desbloqueada",
+  vault_title:"Bóveda de Fotos",
+  vault_d:"Sube una vez — cada película la reusa.",
+  vault_empty:"Aún no hay fotos guardadas. Las fotos que subas a los espacios caen aquí.",
+  vault_delete:"Borrar", vault_full:"La bóveda está llena en este teléfono — borra una foto e inténtalo de nuevo.",
+  chain_title:"Modo Cadena — para herramientas que solo hacen clips cortos",
+  chain_tool_lbl:"Herramienta de clips",
+  chain_voice:"Voz primero: una sola pista de voz para toda la película se hace PRIMERO — los clips se cortan según la voz, así la voz nunca cambia.",
+  chain_clip:"Clip {n}", chain_first_char:"Primer fotograma: la foto bloqueada de {name}",
+  chain_first_prev:"Primer fotograma: último fotograma del Clip {n}",
+  chain_first_shot:"Primer fotograma: el prompt de imagen inicial de este clip",
+  chain_link:"⬇ el último fotograma se convierte en el primero de ⬇",
+  chain_seam:"Revisión de unión: después de este clip, compara la unión — si un rostro cambió, detente y arregla solo ese clip.",
+  chain_orders:"Órdenes fijas: misma referencia de rostro · mismo estilo · mismo prompt negativo",
+  chain_copy:"Copiar prompts del clip", chain_shots_lbl:"Tomas",
+  chain_empty:"Crea un paquete para ver el mapa de la cadena.",
+  cut_title:"Sala de Corte",
+  cut_sub:"Recorta las tomas, ajusta los subtítulos y elige los diseños. Los subtítulos siempre están ACTIVADOS — no hay interruptor de apagado.",
+  cut_card_t:"Sala de Corte — línea de tiempo, subtítulos, overlays",
+  cut_card_d:"Duración por toma, subtítulos y diseños de imagen (pantalla dividida, imagen en imagen, encoger y compartir).",
+  cut_open:"Abrir Sala de Corte",
+  cut_empty:"Aún no hay paquete. Crea un paquete primero — la Sala de Corte edita sus tomas.",
+  cut_shot:"Toma {n}", cut_duration:"Segundos", cut_caption:"Subtítulo",
+  cut_overlay:"Overlay", cut_overlay_photo:"Foto del overlay",
+  ov_none:"Ninguno", ov_split_tb:"Dividida — arriba + abajo", ov_split_ss:"Dividida — lado a lado",
+  ov_pip:"Imagen en imagen", ov_shrink:"Encoger y compartir (la principal se encoge, la foto grande)",
+  cut_preview_lbl:"Vista previa", cut_main_lbl:"Escena principal", cut_photo_lbl:"Foto",
+  cut_save:"Guardar plan de edición", cut_saved:"Plan de edición guardado ✓",
+  cut_note:"Los diseños y subtítulos se guardan en el plan y se muestran en la vista previa GRATIS. La exportación final que los graba en el video llega con la fase de render.",
+  cut_pick_photo:"Elige una foto…",
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
@@ -307,6 +411,58 @@ pt: {
   eat_title:"Este filme vai comer", of_pot:"do saldo",
   eat_none:"Nenhum pacote gerado ainda — quando o AI Smart rodar, o gasto real registrado cai aqui, por provedor.",
   eat_free:"MODO GRÁTIS: $0.00 — a ponte de assinatura fez o trabalho.",
+  nav_prep:"Preparação", nav_cut:"Sala de Corte", back_package:"Voltar ao Pacote",
+  prep_title:"Preparação",
+  prep_sub:"O AutoDirector lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
+  prep_card_t:"Preparação — fotos para este filme",
+  prep_card_d:"Espaços do roteiro: rostos, lugares, objetos. Envie uma vez — cada filme reutiliza.",
+  prep_open:"Abrir Preparação",
+  prep_empty:"Ainda não há pacote. Crie um pacote primeiro — a Preparação lê o roteiro e lista as fotos necessárias.",
+  kind_character:"Personagem", kind_place:"Lugar", kind_prop:"Objeto",
+  why_char:"Referência de rosto", why_place:"Cenário", why_prop:"Citado no roteiro", why_shots:"aparece em {n} cenas",
+  slot_upload:"Enviar foto", slot_saved_pick:"Usar uma foto salva…", slot_replace:"Trocar foto",
+  slot_use_anyway:"Usar mesmo assim — meu risco", slot_not_needed:"Não precisa", slot_undo:"Desfazer",
+  slot_skip_confirm:"Pular esta foto? O filme vai inventá-la no lugar.",
+  slot_skipped:"Pulada — o filme vai inventá-la",
+  verdict_ready:"Pronta ✓", verdict_weak:"Fraca ⚠️", verdict_missing:"Faltando ✗",
+  slot_accepted:"Aceita — sua decisão",
+  warn_small:"A foto é pequena — os rostos podem sair suaves",
+  warn_dark:"Muito escura", warn_bright:"Muito clara / estourada",
+  warn_blurry:"Parece borrada — me dê outra imagem",
+  warn_noface:"Nenhum rosto encontrado", warn_multiface:"Mais de uma pessoa — preciso só deste personagem",
+  warn_facesmall:"Rosto muito pequeno", warn_invalid:"Esse arquivo não é uma imagem válida",
+  gate_summary:"Preparação: {x} de {y} fotos obrigatórias prontas",
+  gate_locked:"Bloqueado — faltando: {names}",
+  gate_ready:"Todas as fotos obrigatórias estão prontas ✓ — a criação está desbloqueada",
+  vault_title:"Cofre de Fotos",
+  vault_d:"Envie uma vez — cada filme reutiliza.",
+  vault_empty:"Nenhuma foto salva ainda. As fotos que você envia aos espaços caem aqui.",
+  vault_delete:"Apagar", vault_full:"O cofre está cheio neste telefone — apague uma foto e tente de novo.",
+  chain_title:"Modo Corrente — para ferramentas que só fazem clipes curtos",
+  chain_tool_lbl:"Ferramenta de clipes",
+  chain_voice:"Voz primeiro: uma única faixa de voz para o filme inteiro é feita PRIMEIRO — os clipes são cortados pela voz, assim a fala nunca muda.",
+  chain_clip:"Clipe {n}", chain_first_char:"Primeiro quadro: a foto travada de {name}",
+  chain_first_prev:"Primeiro quadro: último quadro do Clipe {n}",
+  chain_first_shot:"Primeiro quadro: o prompt de imagem inicial deste clipe",
+  chain_link:"⬇ o último quadro vira o primeiro de ⬇",
+  chain_seam:"Checagem da emenda: depois deste clipe, compare a emenda — se um rosto mudou, pare e conserte só esse clipe.",
+  chain_orders:"Ordens fixas: mesma referência de rosto · mesmo estilo · mesmo prompt negativo",
+  chain_copy:"Copiar prompts do clipe", chain_shots_lbl:"Cenas",
+  chain_empty:"Crie um pacote para ver o mapa da corrente.",
+  cut_title:"Sala de Corte",
+  cut_sub:"Corte as cenas, ajuste as legendas e escolha os layouts. As legendas estão sempre LIGADAS — não há botão de desligar.",
+  cut_card_t:"Sala de Corte — linha do tempo, legendas, overlays",
+  cut_card_d:"Duração por cena, legendas e layouts de imagem (tela dividida, picture-in-picture, encolher e compartilhar).",
+  cut_open:"Abrir Sala de Corte",
+  cut_empty:"Ainda não há pacote. Crie um pacote primeiro — a Sala de Corte edita suas cenas.",
+  cut_shot:"Cena {n}", cut_duration:"Segundos", cut_caption:"Legenda",
+  cut_overlay:"Overlay", cut_overlay_photo:"Foto do overlay",
+  ov_none:"Nenhum", ov_split_tb:"Dividida — cima + baixo", ov_split_ss:"Dividida — lado a lado",
+  ov_pip:"Picture-in-picture", ov_shrink:"Encolher e compartilhar (a principal encolhe, a foto fica grande)",
+  cut_preview_lbl:"Prévia", cut_main_lbl:"Cena principal", cut_photo_lbl:"Foto",
+  cut_save:"Salvar plano de edição", cut_saved:"Plano de edição salvo ✓",
+  cut_note:"Os layouts e as legendas ficam salvos no plano e aparecem na prévia GRÁTIS. A exportação final que grava tudo no vídeo chega com a fase de renderização.",
+  cut_pick_photo:"Escolha uma foto…",
 }};
 
 let LANG = localStorage.getItem("ad_lang") || "en";
@@ -319,12 +475,14 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); }));
 
 /* ============================ NAV ============================ */
 function go(screen) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + screen));
-  document.querySelectorAll(".tab").forEach(tb => tb.classList.toggle("active", tb.dataset.nav === screen));
+  /* Prep Room and Cut Room belong to the Package flow — keep its tab lit. */
+  const tabFor = (screen === "prep" || screen === "cutroom") ? "result" : screen;
+  document.querySelectorAll(".tab").forEach(tb => tb.classList.toggle("active", tb.dataset.nav === tabFor));
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll("[data-nav]").forEach(el => el.addEventListener("click", () => go(el.dataset.nav)));
@@ -470,6 +628,13 @@ function renderPackage(pkg) {
         <p><span class="lbl">Video</span> ${sh.video_prompt || ""}</p>
         <p><span class="lbl">Negative</span> ${sh.negative_prompt || ""}</p>
       </div>`).join("")}`;
+  /* A new package re-opens the whole downstream flow: Prep Room slots,
+     the Zero-Risk Gate on the Render button, the Chain map, the Cut Room. */
+  cutState = null; cutSelectedPos = 0;
+  renderPrep();
+  renderChain();
+  renderCutRoom();
+  renderJobCards();
   go("result");
 }
 
@@ -583,7 +748,17 @@ function renderJobCards() {
       <p class="hint" id="render-status"></p>
     </div>`;
   const rb = document.getElementById("render-btn");
-  if (rb) rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
+  if (rb) {
+    /* ZERO-RISK GATE: creation stays locked until every required Prep
+       Room photo is Ready or owner-accepted. The reason names them. */
+    const gate = computeGate();
+    if (currentPackage && !gate.pass) {
+      rb.disabled = true;
+      const rs = document.getElementById("render-status");
+      if (rs) rs.textContent = "🔒 " + t("gate_locked").replace("{names}", gate.blocking.join(", "));
+    }
+    rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
+  }
   renderEatLine();
 }
 
@@ -772,6 +947,599 @@ async function loadProjects() {
   } catch { /* keep the empty state */ }
 }
 
+/* ==================== PREP ROOM + ASSET VAULT + ZERO-RISK GATE ====================
+   The Prep Room reads the current package and turns the script into
+   photo SLOTS: one per character (face reference), one per scene
+   location, one per concrete prop the script names. Photos live in the
+   Asset Vault (localStorage, ad_vault_assets) so one upload serves
+   every movie. Every upload is graded on-device; the Zero-Risk Gate
+   locks creation until each required slot holds a Ready photo or one
+   the owner explicitly accepted. */
+
+const PROP_KEYWORDS = ["phone","computer","laptop","desk","car","product","bottle","brush","chair","mirror",
+  "teléfono","telefone","computadora","computador","espejo","espelho","silla","cadeira","carro","botella","garrafa","cepillo","escova"];
+
+function projectKey() {
+  if (!currentPackage) return "none";
+  return ((currentPackage.title || "movie") + "|" + (currentPackage.logline || "")).slice(0, 120);
+}
+function flatShots(pkg) {
+  return (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name || "", ...sh })));
+}
+function shotText(sh) {
+  return [sh.action, sh.dialogue, sh.image_prompt, sh.video_prompt].filter(Boolean).join(" ").toLowerCase();
+}
+
+/* Analyze a package into photo slots. Character slots are always
+   required; place/prop slots are required until the owner skips them. */
+function analyzePackage(pkg) {
+  const slots = [];
+  const shots = flatShots(pkg);
+  const total = shots.length;
+  for (const c of (pkg.characters || [])) {
+    if (!c || !c.name) continue;
+    const n = shots.filter(sh => shotText(sh).includes(String(c.name).toLowerCase())).length;
+    slots.push({ id: "char:" + c.name, kind: "character", name: c.name, required: true, shots: n || total });
+  }
+  for (const sc of (pkg.scenes || [])) {
+    const name = (sc && sc.name) || "Scene";
+    slots.push({ id: "place:" + name, kind: "place", name, required: true, shots: (sc.shots || []).length });
+  }
+  const found = new Map();
+  for (const sh of shots) {
+    const txt = shotText(sh);
+    for (const kw of PROP_KEYWORDS) {
+      if (txt.includes(kw)) found.set(kw, (found.get(kw) || 0) + 1);
+    }
+  }
+  for (const [kw, n] of found) {
+    slots.push({ id: "prop:" + kw, kind: "prop", name: kw.charAt(0).toUpperCase() + kw.slice(1), required: true, shots: n });
+  }
+  return slots;
+}
+
+/* ---------- Asset Vault (localStorage) ---------- */
+function vaultAssets() { try { return JSON.parse(localStorage.getItem("ad_vault_assets") || "[]"); } catch { return []; } }
+function saveVaultAssets(list) {
+  try { localStorage.setItem("ad_vault_assets", JSON.stringify(list)); return true; }
+  catch { return false; } /* quota — caller shows vault_full */
+}
+function vaultAsset(id) { return vaultAssets().find(a => a.id === id) || null; }
+
+/* ---------- Per-project slot links (slotId -> {assetId, accepted, skipped}) ---------- */
+function prepState() { try { return JSON.parse(localStorage.getItem("ad_prep_" + projectKey()) || "{}"); } catch { return {}; } }
+function setPrepState(st) { try { localStorage.setItem("ad_prep_" + projectKey(), JSON.stringify(st)); } catch { /* quota */ } }
+function slotLink(slotId) { return prepState()[slotId] || {}; }
+
+function slotStatus(slot) {
+  const link = slotLink(slot.id);
+  if (link.skipped) return "skipped";
+  const asset = link.assetId ? vaultAsset(link.assetId) : null;
+  if (!asset) return "missing";
+  if (asset.quality && asset.quality.verdict === "weak") return link.accepted ? "accepted" : "weak";
+  return "ready";
+}
+
+/* The gate: every required slot must be ready / accepted / skipped. */
+function computeGate() {
+  if (!currentPackage) return { pass: true, ready: 0, total: 0, blocking: [] };
+  let ready = 0, total = 0; const blocking = [];
+  for (const s of analyzePackage(currentPackage)) {
+    if (!s.required) continue;
+    total++;
+    const st = slotStatus(s);
+    if (st === "ready" || st === "accepted" || st === "skipped") ready++;
+    else blocking.push(s.name);
+  }
+  return { pass: blocking.length === 0, ready, total, blocking };
+}
+
+/* ---------- Photo grading (all on-device, canvas) ----------
+   Checks: valid image · resolution (short side < 400px) · brightness
+   (mean luminance < 40 too dark, > 225 washed out) · sharpness
+   (Laplacian variance on a 160px analysis canvas, < 20 = blurry) ·
+   faces via window.FaceDetector when the browser offers it (character
+   slots only; skipped silently where unsupported). Warnings are i18n
+   keys so they render in the current language. */
+function gradeImage(img, kind) {
+  const warnings = [];
+  const w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+  if (!w || !h) return { verdict: "weak", warnings: ["warn_invalid"] };
+  if (Math.min(w, h) < 400) warnings.push("warn_small");
+  try {
+    const scale = Math.min(1, 160 / w);
+    const cw = Math.max(8, Math.round(w * scale)), ch = Math.max(8, Math.round(h * scale));
+    const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+    const cx = cv.getContext && cv.getContext("2d", { willReadFrequently: true });
+    if (cx) {
+      cx.drawImage(img, 0, 0, cw, ch);
+      const data = cx.getImageData(0, 0, cw, ch).data;
+      const gray = new Float32Array(cw * ch);
+      let sum = 0;
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        gray[p] = lum; sum += lum;
+      }
+      const mean = sum / (cw * ch);
+      if (mean < 40) warnings.push("warn_dark"); else if (mean > 225) warnings.push("warn_bright");
+      let lsum = 0, lsq = 0, cnt = 0;
+      for (let y = 1; y < ch - 1; y++) for (let x = 1; x < cw - 1; x++) {
+        const idx = y * cw + x;
+        const lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - cw] - gray[idx + cw];
+        lsum += lap; lsq += lap * lap; cnt++;
+      }
+      if (cnt > 0) {
+        const lmean = lsum / cnt, variance = lsq / cnt - lmean * lmean;
+        if (variance < 20) warnings.push("warn_blurry");
+      }
+    }
+  } catch { /* analysis is best-effort — never block an upload over it */ }
+  return { verdict: warnings.length ? "weak" : "ready", warnings };
+}
+
+async function faceWarnings(img, kind) {
+  if (kind !== "character" || typeof window === "undefined" || !("FaceDetector" in window)) return [];
+  try {
+    const det = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 5 });
+    const faces = await det.detect(img);
+    if (!faces || !faces.length) return ["warn_noface"];
+    if (faces.length > 1) return ["warn_multiface"];
+    const bb = faces[0].boundingBox;
+    const iw = img.naturalWidth || img.width || 0;
+    if (bb && iw && bb.width / iw < 0.12) return ["warn_facesmall"];
+  } catch { /* unsupported / failed — skip silently, never fake a result */ }
+  return [];
+}
+
+function downscale(img, maxDim) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const s = Math.min(1, (maxDim || 1024) / Math.max(w, h));
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.85);
+}
+
+let prepFlash = "";
+async function handleSlotFile(slot, file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = async () => {
+    const graded = gradeImage(img, slot.kind);
+    const warnings = graded.warnings.concat(await faceWarnings(img, slot.kind));
+    const dataUrl = downscale(img, 1024);
+    URL.revokeObjectURL(url);
+    const asset = {
+      id: "a" + Date.now().toString(36) + Math.floor(Math.random() * 9999),
+      name: slot.name, kind: slot.kind, dataUrl,
+      quality: { verdict: warnings.length ? "weak" : "ready", warnings },
+    };
+    const list = vaultAssets(); list.push(asset);
+    if (!saveVaultAssets(list)) { prepFlash = t("vault_full"); renderPrep(); return; }
+    const st = prepState(); st[slot.id] = { assetId: asset.id };
+    setPrepState(st);
+    prepFlash = "";
+    refreshPrepUI();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); prepFlash = t("warn_invalid"); renderPrep(); };
+  img.src = url;
+}
+
+/* ---------- Prep Room rendering ---------- */
+function slotWhy(slot) {
+  const base = slot.kind === "character" ? t("why_char") : slot.kind === "place" ? t("why_place") : t("why_prop");
+  return base + " · " + t("why_shots").replace("{n}", slot.shots);
+}
+function verdictBadge(st) {
+  if (st === "ready") return `<span class="badge ok">${t("verdict_ready")}</span>`;
+  if (st === "weak") return `<span class="badge warn">${t("verdict_weak")}</span>`;
+  if (st === "accepted") return `<span class="badge gold">${t("slot_accepted")}</span>`;
+  if (st === "skipped") return `<span class="badge">${t("slot_skipped")}</span>`;
+  return `<span class="badge bad">${t("verdict_missing")}</span>`;
+}
+
+function renderPrep() {
+  renderPrepEntry();
+  renderVaultAll();
+  const wrap = document.getElementById("prep-slots");
+  const summary = document.getElementById("prep-summary");
+  const flash = document.getElementById("prep-flash");
+  if (flash) flash.innerHTML = prepFlash ? `<div class="banner warn">${esc(prepFlash)}</div>` : "";
+  if (!wrap || !summary) return;
+  if (!currentPackage) {
+    summary.innerHTML = "";
+    wrap.innerHTML = `<p class="hint">${t("prep_empty")}</p>`;
+    return;
+  }
+  const gate = computeGate();
+  summary.innerHTML = `<div class="gatebar ${gate.pass ? "ok" : ""}">
+      <strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong><br>
+      ${gate.pass ? t("gate_ready") : "🔒 " + t("gate_locked").replace("{names}", gate.blocking.join(", "))}
+    </div>`;
+  const st = prepState();
+  wrap.innerHTML = "";
+  for (const slot of analyzePackage(currentPackage)) {
+    const status = slotStatus(slot);
+    const link = st[slot.id] || {};
+    const asset = link.assetId ? vaultAsset(link.assetId) : null;
+    const savedOptions = vaultAssets().filter(a => a.kind === slot.kind && a.id !== (link.assetId || ""))
+      .map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("");
+    const card = document.createElement("div");
+    card.className = "card slot";
+    card.innerHTML = `
+      <div class="slot-head">
+        <h3>${esc(slot.name)}</h3>
+        <div class="badges"><span class="badge gold">${t("kind_" + slot.kind)}</span>${verdictBadge(status)}</div>
+      </div>
+      <p class="why">${esc(slotWhy(slot))}</p>
+      ${asset ? `<img class="thumb" src="${asset.dataUrl}" alt="${esc(slot.name)}">` : ""}
+      ${status === "weak" && asset ? `<ul class="warn-list">${(asset.quality.warnings || []).map(wk => `<li>${t(wk)}</li>`).join("")}</ul>` : ""}
+      <div class="row gap wrap">
+        <button class="btn ${asset ? "btn-ghost" : "btn-gold"} small" type="button" data-slot-upload="${esc(slot.id)}">${asset ? t("slot_replace") : t("slot_upload")}</button>
+        <input type="file" accept="image/*" class="hidden" data-slot-file="${esc(slot.id)}">
+        ${savedOptions ? `<select data-slot-pick="${esc(slot.id)}" style="flex:1;min-width:150px"><option value="">${t("slot_saved_pick")}</option>${savedOptions}</select>` : ""}
+        ${status === "weak" ? `<button class="btn btn-ghost small" type="button" data-slot-accept="${esc(slot.id)}">${t("slot_use_anyway")}</button>` : ""}
+        ${slot.kind !== "character" && status !== "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-skip="${esc(slot.id)}">${t("slot_not_needed")}</button>` : ""}
+        ${status === "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-unskip="${esc(slot.id)}">${t("slot_undo")}</button>` : ""}
+      </div>`;
+    wrap.appendChild(card);
+  }
+  wrap.querySelectorAll("[data-slot-upload]").forEach(b => b.addEventListener("click", () => {
+    const inp = wrap.querySelector(`[data-slot-file="${CSS.escape(b.dataset.slotUpload)}"]`);
+    if (inp) inp.click();
+  }));
+  wrap.querySelectorAll("[data-slot-file]").forEach(inp => inp.addEventListener("change", () => {
+    const slot = analyzePackage(currentPackage).find(s => s.id === inp.dataset.slotFile);
+    if (slot) handleSlotFile(slot, inp.files && inp.files[0]);
+  }));
+  wrap.querySelectorAll("[data-slot-pick]").forEach(sel => sel.addEventListener("change", () => {
+    if (!sel.value) return;
+    const s2 = prepState(); s2[sel.dataset.slotPick] = { assetId: sel.value };
+    setPrepState(s2); refreshPrepUI();
+  }));
+  wrap.querySelectorAll("[data-slot-accept]").forEach(b => b.addEventListener("click", () => {
+    const s2 = prepState(); const cur = s2[b.dataset.slotAccept] || {};
+    cur.accepted = true; s2[b.dataset.slotAccept] = cur; setPrepState(s2); refreshPrepUI();
+  }));
+  wrap.querySelectorAll("[data-slot-skip]").forEach(b => b.addEventListener("click", () => {
+    if (!window.confirm(t("slot_skip_confirm"))) return;
+    const s2 = prepState(); s2[b.dataset.slotSkip] = { skipped: true };
+    setPrepState(s2); refreshPrepUI();
+  }));
+  wrap.querySelectorAll("[data-slot-unskip]").forEach(b => b.addEventListener("click", () => {
+    const s2 = prepState(); delete s2[b.dataset.slotUnskip];
+    setPrepState(s2); refreshPrepUI();
+  }));
+}
+
+/* Package-screen entry card for the Prep Room, with the live gate count. */
+function renderPrepEntry() {
+  const el = document.getElementById("prep-entry");
+  if (!el) return;
+  if (!currentPackage) { el.innerHTML = ""; return; }
+  const gate = computeGate();
+  el.innerHTML = `<div class="card prep-entry-card">
+      <h3>🧳 ${t("prep_card_t")}</h3>
+      <p class="meta">${t("prep_card_d")}</p>
+      <p class="meta"><strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong>${gate.pass ? " · " + t("gate_ready") : ""}</p>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="prep-open-btn">🧳 ${t("prep_open")}</button></div>
+    </div>`;
+  const btn = document.getElementById("prep-open-btn");
+  if (btn) btn.addEventListener("click", () => go("prep"));
+}
+
+/* ---------- Asset Vault rendering (Prep Room + Settings mirror) ---------- */
+function renderVaultAll() {
+  const list = vaultAssets();
+  const html = !list.length
+    ? `<p class="hint">${t("vault_empty")}</p>`
+    : list.map(a => `<div class="card vault-item">
+        <img class="thumb sm" src="${a.dataUrl}" alt="${esc(a.name)}">
+        <div class="vmeta">
+          <strong>${esc(a.name)}</strong> <span class="badge gold">${t("kind_" + a.kind)}</span>
+          ${a.quality ? (a.quality.verdict === "weak"
+            ? `<span class="badge warn">${t("verdict_weak")}</span>`
+            : `<span class="badge ok">${t("verdict_ready")}</span>`) : ""}
+          ${a.quality && a.quality.warnings && a.quality.warnings.length ? `<p class="meta">${a.quality.warnings.map(wk => t(wk)).join(" · ")}</p>` : ""}
+        </div>
+        <button class="btn btn-ghost small" type="button" data-vault-del="${a.id}">${t("vault_delete")}</button>
+      </div>`).join("");
+  for (const id of ["prep-vault", "settings-vault"]) {
+    const wrap = document.getElementById(id);
+    if (!wrap) continue;
+    wrap.innerHTML = html;
+    wrap.querySelectorAll("[data-vault-del]").forEach(b => b.addEventListener("click", () => {
+      saveVaultAssets(vaultAssets().filter(a => a.id !== b.dataset.vaultDel));
+      refreshPrepUI();
+    }));
+  }
+}
+
+/* One refresh for everything the gate touches. */
+function refreshPrepUI() {
+  renderPrep();
+  renderJobCards();
+  renderCutRoom();
+}
+
+/* ==================== CHAIN MODE ====================
+   For tools that only render short clips: split the movie into
+   segments no longer than the tool's clip length. The LAST frame of
+   each clip becomes the FIRST frame of the next, the locked character
+   photo seeds Clip 1, and one voice track is made FIRST for the whole
+   movie so the talking never changes across the seams. */
+const CHAIN_TOOLS = [
+  { id: "flow",   name: "Google Flow", secs: 10 },
+  { id: "hailuo", name: "Hailuo",      secs: 6 },
+  { id: "zzai",   name: "ZZAI",        secs: 10 },
+  { id: "kling",  name: "Kling",       secs: 10 },
+];
+
+function chainClips(toolSecs) {
+  const shots = flatShots(currentPackage);
+  const clips = [];
+  let cur = null, clock = 0;
+  shots.forEach((sh, i) => {
+    const d = Number(sh.duration) || 5;
+    if (!cur || (cur.shots.length && cur.dur + d > toolSecs)) {
+      cur = { shots: [], dur: 0, start: clock };
+      clips.push(cur);
+    }
+    cur.shots.push({ idx: i, dur: d, sh });
+    cur.dur += d; clock += d;
+    cur.end = clock;
+  });
+  return clips;
+}
+
+function clipFirstFrameText(clipIdx) {
+  if (clipIdx > 0) return t("chain_first_prev").replace("{n}", clipIdx);
+  const chars = (currentPackage.characters || []).filter(c => c && c.name);
+  if (chars.length) return t("chain_first_char").replace("{name}", chars[0].name);
+  return t("chain_first_shot");
+}
+
+function clipPromptsText(clip, clipIdx) {
+  const lines = [
+    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — AutoDirector`,
+    t("chain_orders"),
+    clipFirstFrameText(clipIdx) + ".",
+    "",
+  ];
+  for (const s of clip.shots) {
+    lines.push(`Shot ${s.idx + 1} · ${s.sh.scene || ""} · ${s.dur}s`);
+    if (s.sh.action) lines.push(s.sh.action);
+    if (s.sh.dialogue) lines.push("💬 " + s.sh.dialogue);
+    lines.push("Image: " + (s.sh.image_prompt || ""));
+    lines.push("Video: " + (s.sh.video_prompt || ""));
+    lines.push("Negative: " + (s.sh.negative_prompt || ""));
+    lines.push("");
+  }
+  lines.push("LAST FRAME: finish on a clean, stable final frame — it becomes the first frame of the next clip.");
+  return lines.join("\n");
+}
+
+function renderChain() {
+  const panel = document.getElementById("chain-panel");
+  if (!panel) return;
+  if (!currentPackage) { panel.innerHTML = ""; return; }
+  const toolId = localStorage.getItem("ad_chain_tool") || "flow";
+  const tool = CHAIN_TOOLS.find(x => x.id === toolId) || CHAIN_TOOLS[0];
+  const clips = chainClips(tool.secs);
+  panel.innerHTML = `<div class="card">
+      <h3>🔗 ${t("chain_title")}</h3>
+      <div class="row gap">
+        <label class="field-label small" for="chain-tool">${t("chain_tool_lbl")}</label>
+        <select id="chain-tool">${CHAIN_TOOLS.map(x => `<option value="${x.id}" ${x.id === tool.id ? "selected" : ""}>${x.name} · ~${x.secs}s</option>`).join("")}</select>
+      </div>
+      <p class="meta" style="margin-top:8px">🎙️ ${t("chain_voice")}</p>
+      <div id="chain-clips"></div>
+    </div>`;
+  const wrap = document.getElementById("chain-clips");
+  wrap.innerHTML = "";
+  clips.forEach((clip, ci) => {
+    if (ci > 0) {
+      const link = document.createElement("p");
+      link.className = "chain-link";
+      link.textContent = t("chain_link");
+      wrap.appendChild(link);
+    }
+    const div = document.createElement("div");
+    div.className = "chain-clip";
+    div.innerHTML = `
+      <h3>${t("chain_clip").replace("{n}", ci + 1)} · ${clip.start}–${clip.end}s</h3>
+      <p class="meta">${t("chain_shots_lbl")}: ${clip.shots.map(s => s.idx + 1).join(", ")}</p>
+      <p class="meta">🖼️ ${esc(clipFirstFrameText(ci))}</p>
+      <p class="meta">🔒 ${t("chain_orders")}</p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" data-chain-copy="${ci}">📋 ${t("chain_copy")}</button>
+      <span class="hint" data-chain-status="${ci}"></span></div>
+      ${ci < clips.length - 1 ? `<p class="seam-line">🧵 ${t("chain_seam")}</p>` : ""}`;
+    wrap.appendChild(div);
+  });
+  const sel = document.getElementById("chain-tool");
+  if (sel) sel.addEventListener("change", () => { localStorage.setItem("ad_chain_tool", sel.value); renderChain(); });
+  wrap.querySelectorAll("[data-chain-copy]").forEach(b => b.addEventListener("click", async () => {
+    const ci = Number(b.dataset.chainCopy);
+    await navigator.clipboard.writeText(clipPromptsText(clips[ci], ci)).catch(() => {});
+    const st = wrap.querySelector(`[data-chain-status="${ci}"]`);
+    if (st) st.textContent = t("copied");
+  }));
+}
+
+/* ==================== CUT ROOM ====================
+   Per-shot edit plan: duration, caption (always ON — no off switch)
+   and an overlay layout (split / picture-in-picture / shrink-and-share)
+   with an optional overlay photo from the Asset Vault. The plan is
+   kept in memory while editing and written to localStorage
+   (ad_cutroom_<projectKey>) by "Save edit plan"; it is what the FREE
+   preview shows. Burning layouts into a rendered video is render-pass
+   work — the note on the screen says so in plain words. */
+const OVERLAYS = ["none", "split_tb", "split_ss", "pip", "shrink"];
+let cutState = null;      /* { order:[shotIdx...], edits:{ [shotIdx]: {duration, caption, overlay, overlayAssetId} } } */
+let cutSelectedPos = 0;
+
+function cutStorageKey() { return "ad_cutroom_" + projectKey(); }
+function loadCutState() {
+  const shots = flatShots(currentPackage);
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(cutStorageKey()) || "null"); } catch { saved = null; }
+  if (saved && Array.isArray(saved.order) && saved.order.length === shots.length && saved.edits) {
+    cutState = saved;
+  } else {
+    cutState = { order: shots.map((_, i) => i), edits: {} };
+  }
+  if (cutSelectedPos >= cutState.order.length) cutSelectedPos = 0;
+}
+function cutEdit(idx) {
+  const shots = flatShots(currentPackage);
+  const sh = shots[idx] || {};
+  if (!cutState.edits[idx]) {
+    cutState.edits[idx] = {
+      duration: Number(sh.duration) || 5,
+      caption: sh.dialogue || "",
+      overlay: "none",
+      overlayAssetId: "",
+    };
+  }
+  return cutState.edits[idx];
+}
+
+function renderCutEntry() {
+  const el = document.getElementById("cut-entry");
+  if (!el) return;
+  if (!currentPackage) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="card">
+      <h3>✂️ ${t("cut_card_t")}</h3>
+      <p class="meta">${t("cut_card_d")}</p>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="cut-open-btn">✂️ ${t("cut_open")}</button></div>
+    </div>`;
+  const btn = document.getElementById("cut-open-btn");
+  if (btn) btn.addEventListener("click", () => go("cutroom"));
+}
+
+function cutMainImageFor(sh) {
+  /* The shot's own visual if one exists: the filled character slot of a
+     character the shot names. Otherwise a labeled placeholder. */
+  const txt = shotText(sh);
+  for (const slot of analyzePackage(currentPackage)) {
+    if (slot.kind !== "character") continue;
+    if (!txt.includes(slot.name.toLowerCase())) continue;
+    const link = slotLink(slot.id);
+    const asset = link.assetId ? vaultAsset(link.assetId) : null;
+    if (asset) return asset.dataUrl;
+  }
+  return "";
+}
+
+function renderCutPreview() {
+  const stage = document.getElementById("cut-stage");
+  if (!stage || !cutState) return;
+  const shots = flatShots(currentPackage);
+  const idx = cutState.order[cutSelectedPos];
+  const sh = shots[idx];
+  const ed = cutEdit(idx);
+  const mainImg = cutMainImageFor(sh);
+  const ovAsset = ed.overlayAssetId ? vaultAsset(ed.overlayAssetId) : null;
+  const layout = ed.overlay === "none" ? "none" : ed.overlay;
+  stage.className = "stage " + layout;
+  stage.innerHTML = `
+    <div class="box stage-main">${mainImg ? `<img src="${mainImg}" alt="">` : `<span>${t("cut_main_lbl")} — ${t("cut_shot").replace("{n}", idx + 1)}</span>`}</div>
+    ${ed.overlay !== "none" ? `<div class="box stage-photo">${ovAsset ? `<img src="${ovAsset.dataUrl}" alt="">` : `<span>${t("cut_photo_lbl")}</span>`}</div>` : ""}
+    ${ed.caption ? `<div class="stage-caption">${esc(ed.caption)}</div>` : ""}`;
+}
+
+function renderCutRoom() {
+  renderCutEntry();
+  const body = document.getElementById("cut-body");
+  if (!body) return;
+  if (!currentPackage) { body.innerHTML = `<p class="hint">${t("cut_empty")}</p>`; cutState = null; return; }
+  if (!cutState) loadCutState();
+  const shots = flatShots(currentPackage);
+  const vault = vaultAssets();
+  body.innerHTML = `
+    <h2 class="section-title" style="margin-top:6px">${t("cut_preview_lbl")}</h2>
+    <div id="cut-stage" class="stage none"></div>
+    <div id="cut-shots" class="cards"></div>
+    <div class="row gap wrap" style="margin-top:14px">
+      <button class="btn btn-gold" type="button" id="cut-save">${t("cut_save")}</button>
+      <span class="hint" id="cut-status"></span>
+    </div>
+    <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`;
+  const wrap = document.getElementById("cut-shots");
+  cutState.order.forEach((idx, pos) => {
+    const sh = shots[idx];
+    const ed = cutEdit(idx);
+    const card = document.createElement("div");
+    card.className = "card cut-shot";
+    card.innerHTML = `
+      <div class="cut-head">
+        <h3>${t("cut_shot").replace("{n}", idx + 1)}${sh.scene ? " · " + esc(sh.scene) : ""}</h3>
+        <div class="row gap" style="margin-top:0">
+          <button class="btn btn-ghost small" type="button" data-cut-up="${pos}" ${pos === 0 ? "disabled" : ""}>↑</button>
+          <button class="btn btn-ghost small" type="button" data-cut-down="${pos}" ${pos === cutState.order.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="btn ${pos === cutSelectedPos ? "btn-gold" : "btn-ghost"} small" type="button" data-cut-preview="${pos}">${t("cut_preview_lbl")}</button>
+        </div>
+      </div>
+      ${sh.action ? `<p class="meta">${esc(sh.action)}</p>` : ""}
+      <div class="row gap wrap">
+        <label class="field-label small">${t("cut_duration")}</label>
+        <input type="number" min="1" max="120" step="1" value="${ed.duration}" data-cut-dur="${idx}">
+        <label class="field-label small">${t("cut_overlay")}</label>
+        <select data-cut-overlay="${idx}" style="flex:1;min-width:170px">
+          ${OVERLAYS.map(o => `<option value="${o}" ${ed.overlay === o ? "selected" : ""}>${t("ov_" + o)}</option>`).join("")}
+        </select>
+      </div>
+      <label class="field-label">${t("cut_caption")}</label>
+      <input type="text" value="${esc(ed.caption)}" data-cut-caption="${idx}">
+      ${ed.overlay !== "none" ? `
+      <label class="field-label">${t("cut_overlay_photo")}</label>
+      <select data-cut-ovasset="${idx}" style="width:100%">
+        <option value="">${t("cut_pick_photo")}</option>
+        ${vault.map(a => `<option value="${a.id}" ${ed.overlayAssetId === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
+      </select>` : ""}`;
+    wrap.appendChild(card);
+  });
+  renderCutPreview();
+  wrap.querySelectorAll("[data-cut-up]").forEach(b => b.addEventListener("click", () => {
+    const pos = Number(b.dataset.cutUp);
+    [cutState.order[pos - 1], cutState.order[pos]] = [cutState.order[pos], cutState.order[pos - 1]];
+    if (cutSelectedPos === pos) cutSelectedPos = pos - 1; else if (cutSelectedPos === pos - 1) cutSelectedPos = pos;
+    renderCutRoom();
+  }));
+  wrap.querySelectorAll("[data-cut-down]").forEach(b => b.addEventListener("click", () => {
+    const pos = Number(b.dataset.cutDown);
+    [cutState.order[pos + 1], cutState.order[pos]] = [cutState.order[pos], cutState.order[pos + 1]];
+    if (cutSelectedPos === pos) cutSelectedPos = pos + 1; else if (cutSelectedPos === pos + 1) cutSelectedPos = pos;
+    renderCutRoom();
+  }));
+  wrap.querySelectorAll("[data-cut-preview]").forEach(b => b.addEventListener("click", () => {
+    cutSelectedPos = Number(b.dataset.cutPreview);
+    renderCutRoom();
+  }));
+  wrap.querySelectorAll("[data-cut-dur]").forEach(inp => inp.addEventListener("change", () => {
+    cutEdit(Number(inp.dataset.cutDur)).duration = Math.max(1, Number(inp.value) || 1);
+  }));
+  wrap.querySelectorAll("[data-cut-caption]").forEach(inp => inp.addEventListener("input", () => {
+    cutEdit(Number(inp.dataset.cutCaption)).caption = inp.value;
+    renderCutPreview();
+  }));
+  wrap.querySelectorAll("[data-cut-overlay]").forEach(sel => sel.addEventListener("change", () => {
+    cutEdit(Number(sel.dataset.cutOverlay)).overlay = sel.value;
+    renderCutRoom();
+  }));
+  wrap.querySelectorAll("[data-cut-ovasset]").forEach(sel => sel.addEventListener("change", () => {
+    cutEdit(Number(sel.dataset.cutOvasset)).overlayAssetId = sel.value;
+    renderCutPreview();
+  }));
+  const save = document.getElementById("cut-save");
+  if (save) save.addEventListener("click", () => {
+    try { localStorage.setItem(cutStorageKey(), JSON.stringify(cutState)); } catch { /* quota */ }
+    const st = document.getElementById("cut-status");
+    if (st) st.textContent = t("cut_saved");
+  });
+}
+
 /* ==================== INIT ==================== */
 document.getElementById("master-text").textContent = MASTER_PROMPT;
 applyLang();
@@ -780,4 +1548,7 @@ buildSignIn();
 renderBridges();
 applyFreeMode();
 renderGauges();
+renderPrep();
+renderChain();
+renderCutRoom();
 loadProjects();

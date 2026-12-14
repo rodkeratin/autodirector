@@ -156,3 +156,46 @@ textarea{resize:vertical; line-height:1.5}
 }
 .tab span{font-size:11px}
 .tab.active{color:var(--gold)}
+
+/* ---------- prep room / asset vault / zero-risk gate ---------- */
+.badge.warn{color:var(--gold); border-color:var(--gold)}
+.badge.bad{color:var(--danger); border-color:var(--danger)}
+.gatebar{border:1px solid #5c4d16; border-radius:12px; padding:12px 14px; margin:12px 0; font-size:14px; line-height:1.5; background:#2a2410; color:#f3dfae}
+.gatebar.ok{background:#1d2a1a; border-color:#33512c; color:#cdeac4}
+.slot .slot-head{display:flex; justify-content:space-between; align-items:flex-start; gap:8px}
+.slot .slot-head h3{flex:1; min-width:0}
+.slot .badges{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.slot .why{color:var(--muted); font-size:13px; margin:2px 0 0}
+.warn-list{color:var(--gold); font-size:13px; margin:6px 0 0; padding-left:18px; line-height:1.5}
+.thumb{width:100%; max-height:220px; object-fit:cover; border-radius:10px; border:1px solid var(--border); margin-top:8px; display:block}
+.thumb.sm{width:64px; height:64px; max-height:64px; margin-top:0; flex:none}
+.vault-item{display:flex; gap:10px; align-items:center}
+.vault-item .vmeta{flex:1; min-width:0}
+.vault-item .vmeta .meta{margin:2px 0 0}
+.lock-line{color:var(--gold); font-size:13px; margin:8px 0 0; line-height:1.5}
+.prep-entry-card{border-color:var(--gold)}
+
+/* ---------- chain mode ---------- */
+.chain-clip{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:10px}
+.chain-clip h3{margin:0 0 4px; font-size:15px}
+.chain-clip .meta{color:var(--muted); font-size:13px; margin:3px 0 0; line-height:1.5}
+.chain-link{text-align:center; color:var(--gold); font-size:13px; font-weight:600; margin-top:10px}
+.seam-line{color:var(--muted); font-size:13px; border-top:1px dashed var(--border); margin-top:10px; padding-top:8px; line-height:1.5}
+
+/* ---------- cut room ---------- */
+.cut-shot .cut-head{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.cut-shot .cut-head h3{flex:1; min-width:0}
+.cut-shot input[type=number]{width:96px}
+.stage{position:relative; background:#05070c; border:1px solid var(--border); border-radius:12px; overflow:hidden; aspect-ratio:16/9; margin-top:10px; display:flex}
+.stage .box{display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; text-align:center; overflow:hidden; min-width:0; min-height:0; padding:6px}
+.stage img{width:100%; height:100%; object-fit:cover; display:block}
+.stage-main{flex:1}
+.stage.split_tb{flex-direction:column}
+.stage.split_tb .stage-main{flex:1.15}
+.stage.split_tb .stage-photo{flex:1}
+.stage.split_ss .stage-main{flex:1}
+.stage.split_ss .stage-photo{flex:1}
+.stage.shrink .stage-photo{flex:1}
+.stage.shrink .stage-main{flex:.45}
+.stage.pip .stage-photo{position:absolute; right:8px; bottom:32px; width:34%; aspect-ratio:16/9; border:1px solid var(--gold); border-radius:8px; background:#05070c; padding:0}
+.stage-caption{position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.72); color:#fff; font-size:13px; text-align:center; padding:5px 8px; line-height:1.4}

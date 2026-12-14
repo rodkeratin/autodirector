@@ -121,9 +121,41 @@
     </div>
     <div id="eat-line"></div>
     <div id="jobcard-render"></div>
+    <div id="prep-entry"></div>
+    <div id="chain-panel"></div>
+    <div id="cut-entry"></div>
     <div class="row gap wrap">
       <button class="btn btn-ghost" data-nav="console" type="button">🎛️ <span data-i18n="nav_console">Production Console</span></button>
       <button class="btn btn-ghost" data-nav="home" type="button">← <span data-i18n="back_home">Back to Home</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: PREP ROOM ============ -->
+  <section class="screen" id="screen-prep">
+    <h1 class="screen-title">🧳 <span data-i18n="prep_title">Prep Room</span></h1>
+    <p class="hero-sub" data-i18n="prep_sub">AutoDirector reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <div id="prep-flash"></div>
+    <div id="prep-summary"></div>
+    <div id="prep-slots" class="cards"></div>
+
+    <h2 class="section-title">🗄️ <span data-i18n="vault_title">Asset Vault</span></h2>
+    <p class="hero-sub" data-i18n="vault_d">Upload once — every movie reuses it.</p>
+    <div id="prep-vault" class="cards"></div>
+
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" data-nav="result" type="button">← <span data-i18n="back_package">Back to Package</span></button>
+      <button class="btn btn-ghost" data-nav="cutroom" type="button">✂️ <span data-i18n="nav_cut">Cut Room</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: CUT ROOM ============ -->
+  <section class="screen" id="screen-cutroom">
+    <h1 class="screen-title">✂️ <span data-i18n="cut_title">Cut Room</span></h1>
+    <p class="hero-sub" data-i18n="cut_sub">Trim the shots, set the captions, choose the layouts. Captions are always ON — there is no off switch.</p>
+    <div id="cut-body"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" data-nav="result" type="button">← <span data-i18n="back_package">Back to Package</span></button>
+      <button class="btn btn-ghost" data-nav="prep" type="button">🧳 <span data-i18n="nav_prep">Prep Room</span></button>
     </div>
   </section>
 
@@ -177,6 +209,10 @@
     <h2 class="section-title">⛽ <span data-i18n="fuel_title">Credit Fuel Gauge</span></h2>
     <p class="hero-sub" data-i18n="fuel_d">One row per provider: the pot you have, what one typical movie eats, and how many movies are left. Edit a balance when you top up — it saves on this phone.</p>
     <div id="gauge-settings"></div>
+
+    <h2 class="section-title">🗄️ <span data-i18n="vault_title">Asset Vault</span></h2>
+    <p class="hero-sub" data-i18n="vault_d">Upload once — every movie reuses it.</p>
+    <div id="settings-vault" class="cards"></div>
 
     <h2 class="section-title" data-i18n="keys_title">Connect your keys</h2>
     <p class="hero-sub" data-i18n="keys_sub">Your keys are sent once to your private vault and never stored in this browser. Only the last 4 characters are ever shown.</p>
