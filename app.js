@@ -6,6 +6,75 @@
    only ever displays the last 4 characters.
    ===================================================================== */
 
+/* ---------- PASSWORD RECOVERY LANDING (additive, self-contained) ----------
+   When a Supabase password-recovery email link lands here, the URL hash
+   carries #access_token=...&type=recovery. Show a full-screen card to set
+   the new password BEFORE anything else; on success clean the hash and
+   leave the normal app visible so the owner can sign in with it. ------ */
+(function recoveryLanding() {
+  try {
+    if (!location.hash || location.hash.indexOf("type=recovery") === -1) return;
+    var params = new URLSearchParams(location.hash.slice(1));
+    var accessToken = params.get("access_token");
+    if (!accessToken) return;
+    var lang = "en";
+    try { lang = localStorage.getItem("ad_lang") || "en"; } catch (e) {}
+    var T = {
+      en: { title: "Create your new password", sub: "Type your new Easy Prompt password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: open Settings and sign in with your new password.", fail: "It didn't work: " },
+      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de Easy Prompt dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: abre Ajustes e inicia sesión con tu contraseña nueva.", fail: "No funcionó: " },
+      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do Easy Prompt duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: abre Configurações e entra com sua senha nova.", fail: "Não funcionou: " }
+    };
+    var s = T[lang] || T.en;
+    var build = function () {
+      var wrap = document.createElement("div");
+      wrap.id = "recovery-landing";
+      wrap.setAttribute("style", "position:fixed;inset:0;z-index:9999;background:#0b0e13;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:inherit;");
+      wrap.innerHTML =
+        '<div style="width:100%;max-width:420px;background:#141a22;border:1px solid #35c4ff55;border-radius:18px;padding:26px 22px;box-shadow:0 0 34px #35c4ff33;color:#eef3f8;">' +
+        '<h2 style="margin:0 0 8px;font-size:22px;line-height:1.25;">' + s.title + "</h2>" +
+        '<p style="margin:0 0 18px;opacity:.8;font-size:15px;line-height:1.45;">' + s.sub + "</p>" +
+        '<input id="rec-pw1" type="password" autocomplete="new-password" placeholder="' + s.ph1 + '" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #35c4ff66;background:#0b0e13;color:#eef3f8;font-size:16px;margin-bottom:10px;">' +
+        '<input id="rec-pw2" type="password" autocomplete="new-password" placeholder="' + s.ph2 + '" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #35c4ff66;background:#0b0e13;color:#eef3f8;font-size:16px;margin-bottom:14px;">' +
+        '<div id="rec-msg" style="min-height:20px;font-size:14px;line-height:1.4;margin-bottom:12px;"></div>' +
+        '<button id="rec-save" type="button" style="width:100%;padding:15px;border:0;border-radius:12px;background:#35c4ff;color:#04121c;font-size:16px;font-weight:700;cursor:pointer;">' + s.save + "</button>" +
+        "</div>";
+      document.body.appendChild(wrap);
+      var msg = wrap.querySelector("#rec-msg");
+      wrap.querySelector("#rec-save").addEventListener("click", function () {
+        var pw1 = wrap.querySelector("#rec-pw1").value;
+        var pw2 = wrap.querySelector("#rec-pw2").value;
+        if (pw1 !== pw2) { msg.style.color = "#ff8080"; msg.textContent = s.mismatch; return; }
+        if (pw1.length < 6) { msg.style.color = "#ff8080"; msg.textContent = s.short; return; }
+        msg.style.color = "#eef3f8"; msg.textContent = s.saving;
+        fetch("https://ordijvueaamwzzipdicv.supabase.co/auth/v1/user", {
+          method: "PUT",
+          headers: {
+            "apikey": "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe",
+            "Authorization": "Bearer " + accessToken,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ password: pw1 })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (r.ok) {
+              try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+              msg.style.color = "#7be495"; msg.textContent = s.ok;
+              setTimeout(function () { wrap.remove(); }, 6000);
+            } else {
+              msg.style.color = "#ff8080";
+              msg.textContent = s.fail + ((data && (data.msg || data.message || data.error_description || data.error)) || ("HTTP " + r.status));
+            }
+          });
+        }).catch(function (err) {
+          msg.style.color = "#ff8080"; msg.textContent = s.fail + err.message;
+        });
+      });
+    };
+    if (document.body) build();
+    else document.addEventListener("DOMContentLoaded", build);
+  } catch (e) { /* never break the app over a recovery link */ }
+})();
+
 /* ---------- CONFIG — filled in at deploy time (see README.md) ----------
    Leave both values empty until the Supabase project exists. The app
    still opens; Settings then shows a friendly "backend not connected
