@@ -3,56 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AutoDirector — Turn any idea into a cinematic trailer</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Easy Prompt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Easy Prompt — Turn any idea into a cinematic trailer</title>
+<script>/* Chrome Orb theme: restore the saved choice before first paint. Dark (the logo's home — black chrome, cyan glow) is the default. */
+try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<style>
+/* Critical theater skeleton — inline on purpose. The theater's inner
+   layers (.pf-art / .th-poster) are absolutely positioned to fill their
+   frame (inset:0); they stay put ONLY because .th-frame is a positioned,
+   fixed-height, overflow-hidden box. If a stale cached styles.css is
+   ever served with this HTML (a mixed deploy), that one rule can go
+   missing and the layers escape over the whole viewport, painting the
+   dark poster gradient across the screen and swallowing every click.
+   These inline rules travel with the HTML, so the frame holds no
+   matter which stylesheet arrives. styles.css refines the look.
+   theater5 adds clip-path to the skeleton: a compositor-level hard
+   clip, so the art cannot paint outside the bar even mid-scroll in
+   GPU browsers (where overflow:hidden alone let a promoted layer
+   escape the sticky stack). No transforms inside the bar, either.
+   theater6: app.js-only fix — players rewind to frame 1 at natural
+   end so Play / Listen replay instead of freezing on the last frame.
+   theater7: the app is renamed Easy Prompt — header brand is the
+   Chrome Orb logo (logo.webp) in a black rounded tile.
+   theater8: the ENTIRE app takes the logo's look — black chrome and
+   brushed-metal surfaces, silver-white type, one cyan-glow accent
+   (#35c4ff) for play/listen, active tab, key numbers and focus;
+   dark is now the default theme, day is the same world in light
+   brushed silver. CSS-variables only; no layout or copy changes.
+   theater9: every emoji icon is gone — one inline SVG icon family
+   in the Chrome Orb style (thin chrome strokes, cyan accent) drawn
+   by the ic() helper in app.js and inline SVGs in this file.
+   theater10: installable Home Screen app — manifest.json plus
+   apple-touch-icon / icon-192 / icon-512 PNGs cropped from the
+   Chrome Orb in logo.webp; apple-mobile-web-app meta tags added.
+   theater11: THE JOURNEY — one connected road (Prompt → Script →
+   Free/Paid → Cast → Produce → Watch) with a step-path bar under
+   the theater, a readable/editable Script screen, a Free-vs-Paid
+   route screen (FREE first, pre-selected), AI Pick auto-cast with
+   free AI photos (Dreamina first), a working Produce button that
+   runs the Studio engine, a saved Library (prompts + scripts,
+   PDF + Share), and a Continue-your-movie card. Every button in
+   the journey works in the preview (simulated results).
+   theater12: THE FREE SHELF — a Free Team of $0 bridge tools in
+   Settings (Pollinations first: no account, no API key, plugs
+   straight in; then Dreamina, Pexels, Pixabay, PixVerse, Suno,
+   CapCut, Canva, SkyReels), a free-stock picker in Prep Room and
+   the Cut Room, one-tap sizes on the finished movie, a Hook Tester
+   on the Script screen, and My Style — the app learns his picks.
+   theater15: THE FREE FUEL GAUGE — every free engine gets a
+   thermometer: "Today's free fuel" board in Settings, a mini
+   thermometer on each Free Team card, and compact gauges on the
+   FREE route card and the engine-choice lists. The app counts its
+   own preview uses per day (America/New_York) in localStorage
+   ad_freeuse_<engine> and says so — bridge tools carry "their app
+   shows the live number", plug-in engines "live balance arrives
+   with wiring". The Free Team grows to grouped shelves: Voice
+   Room (Murf, Qwen, Edge TTS), Face Lab (Azure, Kairos, Baidu),
+   Gestures & Motion (Kling Motion Control), Music & SFX (Ace
+   Music, MiniMax Music, SFXMint, TuneTank, Free SFX API), Video
+   (Magic Hour, Agnes, Baidu Miaoda) and the Machine Room
+   (MediaPipe first, then MusicGen, Free.ai, CrewAI, WavHost,
+   Fishr, Open-Generative-AI, LTXV). */
+.theater{position:relative;height:100px;overflow:hidden;contain:layout paint}
+.th-frame{position:relative;height:88px;overflow:hidden;clip-path:inset(0 round 16px)}
+.player-frame{position:relative;overflow:hidden;clip-path:inset(0 round 19px)}
+#theater-full.hidden,#ad-sheet.hidden{display:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=theater36">
 </head>
 <body>
 
+<div class="top-stack">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">🎬</span>
-    <span class="brand-name">AutoDirector</span>
+    <span class="brand-logo" role="img" aria-label="Easy Prompt logo"></span>
+    <span class="brand-name">EASY<em>PROMPT</em></span>
   </div>
-  <div class="lang-switcher" role="group" aria-label="Language">
-    <button data-lang="en" class="lang-btn active">EN</button>
-    <button data-lang="es" class="lang-btn">ES</button>
-    <button data-lang="pt" class="lang-btn">PT</button>
+  <div class="top-right">
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle day / night mode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button data-lang="en" class="lang-btn active">EN</button>
+      <button data-lang="es" class="lang-btn">ES</button>
+      <button data-lang="pt" class="lang-btn">PT</button>
+    </div>
   </div>
 </header>
+
+  <!-- ============ THEATER TOP ============
+       The preview lives at the TOP of the app, on every screen: what
+       you created, playable on the spot. It mirrors the Studio Window
+       player frame for frame (same studio state). Tap the frame to
+       open the full-screen theater; tap ▶ to play right here. -->
+  <div class="theater" id="theater">
+    <div class="th-frame" id="th-frame">
+      <div class="pf-art poster-art" id="th-art"></div>
+      <div class="th-poster" id="th-poster">
+        <div class="th-k">FEATURE PRESENTATION</div>
+        <div class="th-v" id="th-title">THE LAST ROSE</div>
+        <span id="th-sample" class="badge gold" data-i18n="sample_tag">SAMPLE</span>
+      </div>
+      <div class="th-num hidden" id="th-num"></div>
+      <div class="th-meta" id="th-built"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> THE LAST ROSE · 0:00 built</div>
+      <div class="th-cap" id="th-cap"></div>
+      <button class="th-play" id="th-play" type="button" aria-label="Play preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg></button>
+      <button class="th-listen" id="th-listen" type="button" aria-label="Listen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/></svg></button>
+      <div class="th-bar"><i id="th-bar-fill"></i></div>
+    </div>
+  </div>
+
+  <!-- ============ THE ROAD (theater11) ============
+       One road through the whole journey: Prompt → Script →
+       Free/Paid → Cast → Produce → Watch. Pinned under the Theater
+       on every journey screen; the current step glows cyan, finished
+       steps carry a check and can be tapped to jump back with all
+       data intact. Built by renderRoad() in app.js. -->
+  <div class="roadbar hidden" id="roadbar" role="navigation" aria-label="Journey steps"></div>
+</div>
 
 <main id="app">
 
   <!-- ============ SCREEN: HOME ============ -->
   <section class="screen active" id="screen-home">
+    <!-- theater15: SOCIAL TOP BAR — the army's companies on
+         Instagram + TikTok, one tap away, plus the RADAR door.
+         Built by renderSocialBar(). -->
+    <div id="social-bar"></div>
+
+    <!-- Continue your movie (theater11): shown whenever a journey is
+         in progress — title, the step he stopped at, one Continue
+         button that resumes exactly there. Built by renderContinue(). -->
+    <div id="continue-card"></div>
+    <div id="studio-board"></div>
+
+    <!-- Home hero = the Studio Window preview player: the current
+         project's latest preview state, chrome-framed, one tap to play. -->
+    <div class="player" id="home-player">
+      <div class="player-frame">
+        <div class="pf-art poster-art"></div>
+        <div class="pf-poster">
+          <div class="pf-k">FEATURE PRESENTATION</div>
+          <div class="pf-v">THE LAST ROSE</div>
+          <div class="pf-s">30s · 8 shots · Elena Voss + Houston V.O.</div>
+        </div>
+        <button class="player-play" id="home-play" type="button" aria-label="Play preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg></button>
+        <div class="player-bar"><i id="home-bar-fill"></i></div>
+      </div>
+    </div>
+    <div class="player-tag"><span data-i18n="home_preview">Latest preview</span> · Studio Window</div>
     <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
-    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. AutoDirector builds the full movie package.</p>
+    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. Easy Prompt builds the full movie package.</p>
+    <p class="ez-greet"><img class="ez-face sm" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true"> <span data-i18n="ez_greet">EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.</span></p>
+
+    <!-- DEEP RESEARCH (owner order 2026-12-15): one universal bar on
+         Home — type or paste a question/link, paste or attach a photo,
+         paste a video link or attach a video (with a where-did-it-come-
+         from origin check). Two routes, DeepSeek locked as THE brain:
+         FREE bridge (default, $0 — copy the prompt into DeepSeek's own
+         free chat, paste the answer back) and the API route (uses his
+         DeepSeek balance when there is one). Wired at the end of
+         app.js (theater "rs"). -->
+    <section class="rs-wrap" id="research-wrap">
+      <h2 class="section-title" data-i18n="rs_title" style="margin-top:22px">Deep Research</h2>
+      <p class="hero-sub rs-sub" data-i18n="rs_sub">Ask anything, paste a link, a photo or a video — the brain digs deep and answers with a full report.</p>
+      <div class="rs-bar" id="rs-bar">
+        <div class="rs-modes" role="group" aria-label="Route">
+          <button type="button" class="btn btn-gold small" id="rs-mode-bridge"></button>
+          <button type="button" class="btn btn-ghost small" id="rs-mode-api"></button>
+        </div>
+        <textarea id="rs-input" rows="3" data-i18n-ph="rs_placeholder"
+          placeholder="Ask anything or paste a link — e.g. analyze the Instagram @…: why doesn't it monetize?"></textarea>
+        <div class="rs-chips" id="rs-chips"></div>
+        <div class="row gap wrap" style="margin-top:10px">
+          <button id="rs-photo-btn" class="btn btn-ghost small" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/></svg> <span data-i18n="rs_photo">Photo</span></button>
+          <button id="rs-video-btn" class="btn btn-ghost small" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-2.8v8.6l-5-2.8"/></svg> <span data-i18n="rs_video">Video</span></button>
+          <button id="rs-mic-btn" class="btn btn-ghost small" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/></svg> <span data-i18n="rs_dictate">Dictate</span></button>
+          <label class="field-label small" for="rs-depth" data-i18n="rs_depth">Depth</label>
+          <select id="rs-depth">
+            <option value="quick" data-i18n="rs_quick">Quick</option>
+            <option value="deep" selected data-i18n="rs_deep">Deep</option>
+          </select>
+          <button id="rs-go" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.8 4.8"/></svg> <span data-i18n="rs_go">Research</span></button>
+        </div>
+        <input type="file" id="rs-photo-file" accept="image/*" hidden>
+        <input type="file" id="rs-video-file" accept="video/*" hidden>
+        <p class="hint" id="rs-status"></p>
+        <p class="hint" data-i18n="rs_honest">Origin checks use the link, the file data and video frames — the best identification possible, never a guess presented as fact.</p>
+        <div id="rs-bridge"></div>
+      </div>
+      <div id="rs-result"></div>
+      <div id="rs-saved"></div>
+    </section>
+
+    <!-- Step 0 — CREATE PICKER (theater11): one tap picks what this
+         journey makes; the pick shapes the package (shot lengths,
+         aspect) and is saved with the project. "Image / Photo Only"
+         switches to the short image road. Built by
+         renderCategoryPicker() in app.js. -->
+    <h2 class="section-title" data-i18n="create_title" style="margin-top:20px">What are you creating?</h2>
+    <div id="create-picker"></div>
+
+    <!-- theater29: VIDEO FROM A PHOTO — a distinct front-menu door.
+         One photo he already has becomes the seed of a whole video:
+         EZ reads it, he approves the enhance, picks one of two
+         stories, and lands on the same 5-step road. Static card —
+         the click is wired in the theater29 block of app.js. -->
+    <button type="button" class="pv-door" id="photovid-door">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/></svg>
+      <span class="pv-door-txt"><strong data-i18n="t29_door_t">VIDEO FROM A PHOTO</strong><span data-i18n="t29_door_d">Start from one photo you already have</span></span>
+      <svg class="ic pv-door-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg>
+    </button>
+
+    <!-- theater15: TEMPLATES SHELF — one tap prefills the door, the
+         type and the starter idea. Built by renderTemplates(). -->
+    <h3 class="tpl-title" data-i18n="tpl_title">Start from a template</h3>
+    <div id="templates-row" class="tpl-row"></div>
+
+    <!-- theater15: THE DIRECTOR'S BRIEF — the 6 perfect-command
+         ingredients as a guided form. Built by renderBrief(). -->
+    <div id="brief-box"></div>
+
+    <!-- theater15: UPLOAD-AND-FIX (Video door) — real footage in,
+         a fix checklist, a "Fixed" Library item out. -->
+    <div id="fix-mount"></div>
 
     <label class="field-label" for="idea-input" data-i18n="idea_label">Your idea</label>
     <textarea id="idea-input" rows="4" data-i18n-ph="idea_placeholder"
       placeholder="Example: a rose that blooms in reverse while a city falls asleep…"></textarea>
 
+    <div class="row gap wrap">
+      <button id="home-enhance" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/></svg> <span data-i18n="enhance_btn">Enhance my prompt</span></button>
+      <button id="home-save" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="save_prompt">Save prompt</span></button>
+      <button id="home-copy" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/></svg> <span data-i18n="copy">Copy</span></button>
+      <span class="hint" id="home-save-status"></span>
+    </div>
+    <div id="enhance-card"></div>
+
+    <!-- theater25 STEP 1: MAKE IDEAS — EZ offers exactly TWO angles
+         on his prompt plus the standing "Use my own" door. One tap on
+         Vai, EZ takes the recommended idea straight to the script. -->
+    <div class="row gap wrap" style="margin-top:12px">
+      <button id="make-ideas" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="t25_make_ideas">Make ideas</span></button>
+      <span class="hint" id="vars-status"></span>
+    </div>
+    <div id="idea-variants"></div>
+
     <div class="row gap">
       <!-- Pass 2: wire real SpeechRecognition dictation with the red-word review gate. -->
-      <button id="mic-btn" class="btn btn-ghost" type="button">🎙️ <span data-i18n="dictate">Dictate</span></button>
+      <button id="mic-btn" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/></svg> <span data-i18n="dictate">Dictate</span></button>
       <span class="hint" id="mic-hint" data-i18n="mic_soon">Voice dictation arrives in the next pass.</span>
     </div>
 
-    <div class="row gap">
+    <div class="row gap" id="fmt-row">
       <label class="field-label small" for="fmt-select" data-i18n="format">Format</label>
       <select id="fmt-select">
-        <option value="trailer">Trailer</option>
-        <option value="short">Short film</option>
-        <option value="ad">Ad / Commercial</option>
+        <option value="trailer" data-i18n="cat_trailer">Movie Trailer</option>
+        <option value="short" data-i18n="cat_short">Short Film</option>
+        <option value="scene" data-i18n="cat_scene">Full Movie Scene</option>
+        <option value="animation" data-i18n="cat_animation">Animation / Cartoon</option>
+        <option value="social" data-i18n="cat_social">Social Media Video</option>
+        <option value="ad" data-i18n="cat_ad">Marketing / Ad</option>
+        <option value="music" data-i18n="cat_music">Music Video</option>
+        <option value="explainer" data-i18n="cat_explainer">Explainer / Tutorial</option>
       </select>
       <label class="field-label small" for="dur-select" data-i18n="duration">Duration</label>
       <select id="dur-select">
-        <option value="30">30s</option>
+        <option value="15">15s</option>
+        <option value="30" selected>30s</option>
         <option value="60">60s</option>
-        <option value="90">90s</option>
+        <option value="120">2 min</option>
+        <option value="300">5 min</option>
       </select>
     </div>
+    <p class="hint" id="dur-insight" style="margin:2px 0 0"></p>
 
     <label class="toggle-row">
       <input type="checkbox" id="captions-toggle" checked>
@@ -74,27 +304,43 @@
       <li><strong data-i18n="step5_t">Copy-paste build + PDF</strong><span data-i18n="step5_d">Prompts ready for your video tools, plus the script PDF.</span></li>
     </ol>
 
-    <button id="generate-btn" class="btn btn-gold big" type="button">🧠 <span data-i18n="generate">AI Smart — build my package</span></button>
+    <button id="generate-btn" class="btn btn-gold big" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="generate">AI Smart — build my package</span></button>
     <p class="hint center" id="generate-status"></p>
     <div id="jobcard-aismart"></div>
     <div id="bridge-aismart" class="hidden"></div>
 
     <div class="row gap center">
-      <button class="btn btn-ghost" data-nav="prompt-editor" type="button">✍️ <span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
-      <button class="btn btn-ghost" data-nav="projects" type="button">🗂️ <span data-i18n="nav_projects">My Projects</span></button>
+      <button class="btn btn-ghost" data-nav="prompt-editor" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: VIDEO FROM A PHOTO (theater29) ============
+       The photo-seeded road: pick a photo (example / upload /
+       Library) → EZ's scenario card → Enhance Before/After with the
+       Approve gate → two story ideas (+ his own) → the package is
+       seeded with the photo as Shot 1 and he lands on the normal
+       5-step road. The Express Lane jumps straight to Preview.
+       Everything is built by renderPhotoVid() in app.js. -->
+  <section class="screen" id="screen-photovid">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/></svg> <span data-i18n="t29_title">Video from a photo</span></h1>
+    <p class="hero-sub" data-i18n="t29_sub">One photo becomes a movie. EZ reads it, writes the story, and walks the same 5 steps — FREE first.</p>
+    <div id="photovid-body"></div>
+    <div class="row gap wrap" style="margin-top:14px">
+      <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
     </div>
   </section>
 
   <!-- ============ SCREEN: PROMPT EDITOR ============ -->
   <section class="screen" id="screen-prompt-editor">
-    <h1 class="screen-title">✍️ <span data-i18n="nav_prompt_editor">Prompt Editor</span></h1>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="nav_prompt_editor">Prompt Editor</span></h1>
     <p class="hero-sub" data-i18n="pe_sub">Put your idea in. Get the best prompt out — drafted by DeepSeek, angled by Grok, judged by Claude.</p>
 
     <label class="field-label" for="pe-input" data-i18n="idea_label">Your idea</label>
     <textarea id="pe-input" rows="4"></textarea>
     <div class="row gap">
       <button id="pe-pull" class="btn btn-ghost" type="button" data-i18n="pe_pull">Use my idea from above</button>
-      <button id="pe-create" class="btn btn-gold" type="button">🧠 <span data-i18n="pe_create">Create my best prompt</span></button>
+      <button id="pe-create" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="pe_create">Create my best prompt</span></button>
     </div>
     <p class="hint" id="pe-status"></p>
     <div id="jobcard-pe"></div>
@@ -105,97 +351,349 @@
     <label class="field-label" for="pe-winner" data-i18n="pe_winner">Winning prompt (you can edit it)</label>
     <textarea id="pe-winner" rows="6"></textarea>
     <div class="row gap wrap">
-      <button id="pe-copy" class="btn btn-ghost" type="button">📋 <span data-i18n="copy">Copy</span></button>
-      <button id="pe-paste-idea" class="btn btn-ghost" type="button">➡️ <span data-i18n="pe_paste">Paste into idea box</span></button>
-      <button id="pe-enhance" class="btn btn-ghost" type="button">✨ <span data-i18n="pe_enhance">Enhance it</span></button>
-      <button id="pe-build-script" class="btn btn-gold" type="button">🎬 <span data-i18n="pe_build">Create the script from this prompt</span></button>
+      <button id="pe-copy" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/></svg> <span data-i18n="copy">Copy</span></button>
+      <button id="pe-paste-idea" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg> <span data-i18n="pe_paste">Paste into idea box</span></button>
+      <button id="pe-enhance" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/></svg> <span data-i18n="pe_enhance">Enhance it</span></button>
+      <button id="pe-build-script" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> <span data-i18n="pe_build">Create the script from this prompt</span></button>
+      <button id="pe-save" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="save_prompt">Save prompt</span></button>
+      <span class="hint" id="pe-save-status"></span>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: SCRIPT (theater11) ============
+       The full script, readable scene by scene — dialogue visible,
+       every line editable, Save persists. Reached from Generate;
+       Continue walks the road to the Free/Paid choice. -->
+  <section class="screen" id="screen-script">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="script_title">Your script</span></h1>
+    <p class="hero-sub" data-i18n="script_sub">Read every line. Tap any line to fix it — your edits are what gets produced.</p>
+    <div id="script-body"></div>
+    <div id="hook-panel"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="script-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="script_save">Save script</span></button>
+      <button class="btn btn-ghost" id="script-copy" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/></svg> <span data-i18n="t25_copy_script">Copy full script</span></button>
+      <button class="btn btn-ghost" id="script-listen" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/></svg> <span data-i18n="t25_listen">Listen — table read</span></button>
+      <span class="hint" id="script-status"></span>
+    </div>
+    <button class="btn btn-gold big" id="script-continue" type="button"><span data-i18n="script_continue">Continue — Free or Paid</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg></button>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="script-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
+      <button class="btn btn-ghost" id="script-package" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="nav_result">Package</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: FREE OR PAID (theater11) ============
+       Two clearly different displays, FREE first and pre-selected
+       (Rodrigo's free-first rule). The pick rides along as a badge
+       on every later screen and sets the Produce price. -->
+  <section class="screen" id="screen-route">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M15.3 9.1c-.6-1-1.8-1.5-3.2-1.5-1.9 0-3.3 1-3.3 2.5 0 3.3 6.6 1.7 6.6 4.5 0 1.5-1.5 2.5-3.4 2.5-1.5 0-2.8-.6-3.5-1.7"/><path d="M12 5.2v13.6"/></svg> <span data-i18n="route_title">Free or Paid?</span></h1>
+    <p class="hero-sub" data-i18n="route_sub">Same script, two roads. Free is ready to go — tap Paid only if you want the best-looking version.</p>
+    <div id="route-body"></div>
+    <button class="btn btn-gold big" id="route-continue" type="button"><span id="route-continue-label">Continue</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/></svg></button>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="route-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: IMAGE RESULT (theater11) ============
+       The short image road ends here: the picture made from the
+       approved prompt, already saved to the Library, with real
+       Download + Share. -->
+  <section class="screen" id="screen-image">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/></svg> <span data-i18n="img_title">Your image</span></h1>
+    <p class="hero-sub" data-i18n="img_sub">Made from your approved prompt — and already saved to your Library.</p>
+    <div id="image-body"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold" id="img-download" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="img_download">Download image</span></button>
+      <button class="btn btn-ghost" id="img-share" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.8V4.2"/><path d="m7 7.8 5-4.4 5 4.4"/><path d="M5 13.2V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-5.8"/></svg> <span data-i18n="img_share">Share</span></button>
+      <span class="hint" id="img-status"></span>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="img-again" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/><path d="M19.9 3.6v4.2h-4.2"/></svg> <span data-i18n="img_again">Make another</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: DECK OPTIONS (theater11) ============
+       Presentation road, step 3: Theme / Layout / Colors / Heading
+       style / Slide art as tappable cards. AI Pick has already
+       chosen the recommended default in every group — one tap
+       changes any of them. FREE-first: the deck itself is brain
+       work ($0 bridge); only paid slide art costs, price first. -->
+  <section class="screen" id="screen-deck-options">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="deck_options_t">Design your deck</span></h1>
+    <p class="hero-sub" data-i18n="deck_options_sub">AI Pick already chose for you — change anything with one tap.</p>
+    <div id="deck-options-body"></div>
+    <button class="btn btn-gold big" id="deck-build-btn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="deck_build">Build my deck</span></button>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="deck-options-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_step">Back</span></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: DECK (theater11) ============
+       The built deck: numbered slides with heading + content,
+       styled by the chosen theme, reorderable, editable, saved to
+       the Library, with a real PDF export. -->
+  <section class="screen" id="screen-deck">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="deck_title_screen">Your deck</span></h1>
+    <div id="deck-body"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold" id="deck-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="deck_save">Save deck</span></button>
+      <button class="btn btn-ghost" id="deck-pdf" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10A1.5 1.5 0 0 0 18.5 19V8L14 3.5Z"/><path d="M14 3.5V8h4.5"/></svg> <span data-i18n="deck_pdf">Make PDF</span></button>
+      <button class="btn btn-ghost" id="deck-share" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.8V4.2"/><path d="m7 7.8 5-4.4 5 4.4"/><path d="M5 13.2V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-5.8"/></svg> <span data-i18n="deck_share">Share</span></button>
+      <span class="hint" id="deck-status"></span>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" id="deck-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_options">Back to Options</span></button>
+      <button class="btn btn-ghost" data-nav="projects" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></button>
     </div>
   </section>
 
   <!-- ============ SCREEN: RESULT PACKAGE ============ -->
   <section class="screen" id="screen-result">
-    <h1 class="screen-title">🎞️ <span data-i18n="result_title">Your movie package</span></h1>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg> <span data-i18n="result_title">Your movie package</span></h1>
     <div id="result-banner" class="banner hidden"></div>
+    <!-- theater25 STEP 5: the Saved receipt + SEND hand-offs. -->
+    <div id="saved-panel"></div>
     <div id="result-body">
       <p class="hint" data-i18n="result_empty">No package yet. Write an idea on Home and tap AI Smart.</p>
     </div>
     <div id="eat-line"></div>
+    <div id="budget-calc"></div>
     <div id="jobcard-render"></div>
     <div id="prep-entry"></div>
     <div id="chain-panel"></div>
     <div id="cut-entry"></div>
     <div class="row gap wrap">
-      <button class="btn btn-ghost" data-nav="console" type="button">🎛️ <span data-i18n="nav_console">Production Console</span></button>
-      <button class="btn btn-ghost" data-nav="home" type="button">← <span data-i18n="back_home">Back to Home</span></button>
+      <button class="btn btn-ghost" data-nav="console" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/></svg> <span data-i18n="nav_console">Production Console</span></button>
+      <button class="btn btn-ghost" id="result-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_script">Back to Script</span></button>
     </div>
   </section>
 
   <!-- ============ SCREEN: PREP ROOM ============ -->
   <section class="screen" id="screen-prep">
-    <h1 class="screen-title">🧳 <span data-i18n="prep_title">Prep Room</span></h1>
-    <p class="hero-sub" data-i18n="prep_sub">AutoDirector reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/></svg> <span data-i18n="prep_title">Prep Room</span></h1>
+    <p class="hero-sub" data-i18n="prep_sub">Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <!-- theater25 refinements 3+4: THE DRAFT BOARD — Step 3's default
+         face. One sheet: characters, environment, floor plan,
+         storyboard cuts, palette, continuity, and Talk-to-EZ. -->
+    <div id="board-body"></div>
+    <div id="prep-top"></div>
     <div id="prep-flash"></div>
     <div id="prep-summary"></div>
+    <!-- theater25 STEP 3: one photo card per script shot, pre-approved
+         by AI Pick + Auto-QC; CHANGE re-opens the 3-source fill. -->
+    <div id="scenes-body"></div>
     <div id="prep-slots" class="cards"></div>
 
-    <h2 class="section-title">🗄️ <span data-i18n="vault_title">Asset Vault</span></h2>
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="vault_title">Asset Vault</span></h2>
     <p class="hero-sub" data-i18n="vault_d">Upload once — every movie reuses it.</p>
     <div id="prep-vault" class="cards"></div>
 
+    <div id="prep-produce"></div>
+
     <div class="row gap wrap">
-      <button class="btn btn-ghost" data-nav="result" type="button">← <span data-i18n="back_package">Back to Package</span></button>
-      <button class="btn btn-ghost" data-nav="cutroom" type="button">✂️ <span data-i18n="nav_cut">Cut Room</span></button>
+      <button class="btn btn-ghost" id="prep-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_route">Back to Free / Paid</span></button>
+      <button class="btn btn-ghost" data-nav="cutroom" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/></svg> <span data-i18n="nav_cut">Cut Room</span></button>
     </div>
   </section>
 
   <!-- ============ SCREEN: CUT ROOM ============ -->
   <section class="screen" id="screen-cutroom">
-    <h1 class="screen-title">✂️ <span data-i18n="cut_title">Cut Room</span></h1>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/></svg> <span data-i18n="cut_title">Cut Room</span></h1>
     <p class="hero-sub" data-i18n="cut_sub">Trim the shots, set the captions, choose the layouts. Captions are always ON — there is no off switch.</p>
     <div id="cut-body"></div>
     <div class="row gap wrap">
-      <button class="btn btn-ghost" data-nav="result" type="button">← <span data-i18n="back_package">Back to Package</span></button>
-      <button class="btn btn-ghost" data-nav="prep" type="button">🧳 <span data-i18n="nav_prep">Prep Room</span></button>
+      <button class="btn btn-ghost" id="cut-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_watch">Back to Watch</span></button>
+      <button class="btn btn-ghost" data-nav="prep" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/></svg> <span data-i18n="nav_prep">Prep Room</span></button>
     </div>
   </section>
 
   <!-- ============ SCREEN: PRODUCTION CONSOLE ============ -->
   <section class="screen" id="screen-console">
-    <h1 class="screen-title">🎛️ <span data-i18n="nav_console">Production Console</span></h1>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/></svg> <span data-i18n="nav_console">Production Console</span></h1>
     <p class="hero-sub" data-i18n="console_sub">Watch every job, what it costs, and talk to the crew while it works. Any change that costs money asks you first.</p>
-    <div class="console-box">
-      <div class="console-head">
-        <span data-i18n="console_spent">Spent so far</span>: <strong id="console-spent">$0.00</strong>
-        <span class="dot-sep">·</span>
-        <span data-i18n="console_status">Status</span>: <strong id="console-state" data-i18n="console_idle">Idle</strong>
+    <div class="row gap wrap" style="margin-top:0">
+      <button class="btn btn-ghost small" id="console-back" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_cast">Back to Cast</span></button>
+      <span id="console-route-badge"></span>
+      <span class="rules-chip-mount"></span>
+    </div>
+
+    <!-- ============ STUDIO WINDOW ============ -->
+    <div class="studio-box">
+      <div class="studio-head">
+        <span class="studio-live"><i id="studio-dot" class="idle"></i><span data-i18n="studio_title">Studio Window</span></span>
+        <span class="studio-state" id="studio-state" data-i18n="console_idle">Idle</span>
       </div>
+
+      <div class="player" id="studio-player">
+        <div class="player-frame" id="studio-frame">
+          <div class="pf-art poster-art" id="pf-art"></div>
+          <div class="pf-poster" id="pf-poster">
+            <div class="pf-k">FEATURE PRESENTATION</div>
+            <div class="pf-v">THE LAST ROSE</div>
+            <div class="pf-s" data-i18n="studio_poster_s">Press Run demo job — watch it build here</div>
+          </div>
+          <div class="pf-num hidden" id="pf-num"></div>
+          <div class="pf-meta hidden" id="pf-meta"></div>
+          <div class="pf-action hidden" id="pf-action"></div>
+          <button class="player-play" id="studio-play" type="button" aria-label="Play preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg></button>
+          <button class="player-listen" id="studio-listen" type="button" aria-label="Listen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/></svg></button>
+          <div class="player-cap" id="pf-cap"></div>
+          <div class="player-bar"><i id="pf-bar-fill"></i></div>
+        </div>
+      </div>
+      <div class="filmstrip" id="studio-strip"></div>
+
+      <div class="studio-money">
+        <span data-i18n="console_spent">Spent so far</span>: <strong id="studio-spent">$0.00</strong>
+        <span class="dot-sep">·</span>
+        <span data-i18n="studio_planned">Planned total</span>: <strong id="studio-planned">$0.00</strong>
+      </div>
+      <!-- theater17: the at-use free-fuel gauge — on the FREE route
+           the engines this production drinks from, re-rendered the
+           moment a step consumes one. -->
+      <div id="console-ff"></div>
+
+      <div class="studio-controls">
+        <button id="studio-run" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg> <span data-i18n="studio_run">Run demo job</span></button>
+        <button id="studio-pause" class="btn" type="button" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z" fill="currentColor" stroke="none"/></svg> <span data-i18n="studio_pause">Pause</span></button>
+        <button id="studio-stop" class="btn" type="button" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="1.8" fill="currentColor" stroke="none"/></svg> <span data-i18n="studio_stop">Stop</span></button>
+      </div>
+      <!-- theater15: CHAIN FRAMES — each clip starts from the
+           previous clip's last frame (consistency + smoother joins). -->
+      <label class="toggle-row" style="margin-top:10px">
+        <input type="checkbox" id="chain-toggle">
+        <span data-i18n="chain_t">Chain frames — each clip starts from the last frame of the clip before it</span>
+      </label>
+
+      <div id="studio-change-card" class="hidden"></div>
+
+      <div id="console-done-actions" class="hidden">
+        <p class="save-done" style="margin-top:12px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.8 12.6 4.6 4.6L19.2 7.4"/></svg> <span data-i18n="prod_done">Your movie is ready</span></p>
+        <div class="row gap wrap">
+          <button class="btn btn-gold" id="done-watch" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg> <span data-i18n="watch_btn">Watch</span></button>
+          <button class="btn btn-ghost" id="done-adjust" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/></svg> <span data-i18n="adjust_btn">Adjust in the Cut Room</span></button>
+        </div>
+        <div id="done-extras"></div>
+      </div>
+
+      <!-- theater25 STEP 4: the Preview panel — free draft first,
+           change panel (free first), versions strip, per-shot
+           SUPERPOWER upgrades and the big Approve. -->
+      <div id="preview-panel"></div>
+
       <div id="console-feed" class="console-feed">
         <p class="hint" data-i18n="console_empty">No jobs yet. Jobs appear here when a production runs.</p>
       </div>
       <div class="row gap">
         <input id="console-input" type="text" data-i18n-ph="console_ph" placeholder="Tell the crew a change…">
-        <button id="console-send" class="btn btn-gold" type="button" data-i18n="send">Send</button>
+        <button id="console-send" class="btn btn-gold" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> <span data-i18n="send">Send</span></button>
       </div>
-      <p class="hint" data-i18n="console_note">Pass 1: the console shows the layout. Live job feed arrives with the render wiring in Pass 2.</p>
+      <p class="hint" data-i18n="studio_demo_note">Demo run — real jobs arrive with the render wiring.</p>
+      <p class="hint" data-i18n="listen_note">Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.</p>
     </div>
 
-    <h2 class="section-title">💰 <span data-i18n="money_guard">Money Guard</span></h2>
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M15.3 9.1c-.6-1-1.8-1.5-3.2-1.5-1.9 0-3.3 1-3.3 2.5 0 3.3 6.6 1.7 6.6 4.5 0 1.5-1.5 2.5-3.4 2.5-1.5 0-2.8-.6-3.5-1.7"/><path d="M12 5.2v13.6"/></svg> <span data-i18n="money_guard">Money Guard</span></h2>
     <p class="hero-sub" data-i18n="fuel_d">One row per provider: the pot you have, what one typical movie eats, and how many movies are left. Edit a balance when you top up — it saves on this phone.</p>
     <div id="gauge-console"></div>
   </section>
 
-  <!-- ============ SCREEN: MY PROJECTS ============ -->
+  <!-- ============ SCREEN: LIBRARY (theater11) ============
+       ONE place for everything the owner creates: saved scripts &
+       projects, and My Saved Prompts. Nothing created in the app
+       lives anywhere else. Lists are built by renderLibrary(). -->
   <section class="screen" id="screen-projects">
-    <h1 class="screen-title">🗂️ <span data-i18n="nav_projects">My Projects</span></h1>
-    <div id="projects-list" class="cards">
-      <p class="hint" data-i18n="projects_empty">No saved projects yet. Projects you build are saved here once the backend is connected.</p>
+    <div id="studio-board-lib"></div>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="nav_library">Library</span></h1>
+    <p class="hero-sub" data-i18n="lib_sub">Everything you create, saved in one place — prompts and scripts never vanish.</p>
+    <!-- theater15: EIGHT SHELVES — tabs filter the one library. -->
+    <div id="library-shelves" class="shelf-tabs"></div>
+    <div class="acc open" data-accwrap="libscripts" data-accdefault="open">
+      <button class="acc-head" type="button" data-acc="libscripts"><span class="acc-hd"><span class="acc-t" data-i18n="lib_scripts">Saved Scripts &amp; Projects</span><span class="acc-d" data-i18n="acc_scripts_d">Scripts and projects you saved.</span></span><span class="acc-chev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15"/><path d="m6.2 13.8L12 19.6l5.8-5.8"/></svg></span></button>
+      <div class="acc-body">
+        <div id="library-scripts" class="cards"></div>
+        <div id="projects-list" class="cards"></div>
+      </div>
     </div>
-    <button class="btn btn-ghost" data-nav="home" type="button">← <span data-i18n="back_home">Back to Home</span></button>
+    <div class="acc" data-accwrap="libprompts" data-accdefault="closed">
+      <button class="acc-head" type="button" data-acc="libprompts"><span class="acc-hd"><span class="acc-t" data-i18n="lib_prompts">My Saved Prompts</span><span class="acc-d" data-i18n="acc_prompts_d">Prompts and briefs you saved.</span></span><span class="acc-chev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15"/><path d="m6.2 13.8L12 19.6l5.8-5.8"/></svg></span></button>
+      <div class="acc-body" hidden>
+        <div id="library-prompts" class="cards"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: +18 PRIVATE (theater26) ============
+       Rodrigo's locked room. A 4-digit PIN he creates himself in
+       the app (only a SHA-256 hash is stored on this device, never
+       the PIN) gates a SEPARATE library (localStorage key
+       ad18_library) that never mixes with the normal Library,
+       never shows on Home / the Studio Board, and is never named
+       by EZ outside this screen. Body built by renderAdult(). -->
+  <section class="screen" id="screen-adult">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><path d="M12 14.6v1.9"/></svg> <span>+18</span> · <span data-i18n="t26_title">Private +18</span></h1>
+    <div id="adult-root"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg> <span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: VOICE CLONE (theater15) ============
+       Record in the app (or upload), name the voice, consent when
+       it is someone else's, clone, and it lands on the Voices shelf.
+       Body built by renderVoiceRoad(). -->
+  <section class="screen" id="screen-voice">
+    <h1 class="screen-title"><span data-i18n="vc_title">Clone a voice</span></h1>
+    <div id="voice-road"></div>
+    <!-- theater31: the Voice Picker (his clone first, stars, default,
+         test box) renders here and atop the Library's Voices shelf. -->
+    <div id="voice-picker-mount"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: FACE AVATAR (theater15) ============
+       Camera-open viewfinder, talk-and-move guidance, upload
+       option, name + consent, saved to the Faces shelf with the
+       captured frame as its face. Built by renderAvatarRoad(). -->
+  <section class="screen" id="screen-avatar">
+    <h1 class="screen-title"><span data-i18n="av_title">Make a face avatar</span></h1>
+    <div id="avatar-road"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: PDF DOOR (theater15) ============
+       Text or a saved Library item becomes a styled PDF through
+       the real exporter, saved to the PDFs shelf. -->
+  <section class="screen" id="screen-pdf">
+    <h1 class="screen-title"><span data-i18n="pdf_title">Make a PDF</span></h1>
+    <div id="pdf-road"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: MUSIC & SFX (theater15) ============
+       Generate a song (ACE / Suno / MiniMax Music) or pull effects
+       from the SFX shelf — everything saves to the Music & SFX
+       library shelf and can be picked as a video's music. -->
+  <section class="screen" id="screen-music">
+    <h1 class="screen-title"><span data-i18n="mu_title">Music &amp; SFX</span></h1>
+    <div id="music-road"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ============ SCREEN: RADAR (theater15) ============
+       "What's new in AI" — dated feed cards with priorities, the
+       news-source pickers, topic toggles and the free web-push
+       alerts block. Built by renderRadar(). -->
+  <section class="screen" id="screen-radar">
+    <h1 class="screen-title radar-title"><img class="ez-face sm" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true"> <span data-i18n="radar_title">Radar — what's new in AI</span></h1>
+    <div id="radar-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
   <!-- ============ SCREEN: SETTINGS ============ -->
   <section class="screen" id="screen-settings">
-    <h1 class="screen-title">⚙️ <span data-i18n="nav_settings">Settings</span></h1>
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg> <span data-i18n="nav_settings">Settings</span></h1>
 
     <div id="backend-banner" class="banner warn hidden"></div>
 
@@ -206,11 +704,38 @@
     </label>
     <p class="hint" data-i18n="free_mode_d">On: every job runs on the free stack — subscriptions you already pay, local tools, daily free credits. $0 extra. Off: job cards show both prices.</p>
 
-    <h2 class="section-title">⛽ <span data-i18n="fuel_title">Credit Fuel Gauge</span></h2>
+    <!-- ============ FREE TEAM (theater12) ============
+         The $0 shelf: bridge tools that open in the browser.
+         Pollinations first — no account, no API key. Cards are
+         built by renderFreeTeam() in app.js. -->
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 18.6h18.4"/><path d="M6.6 18.6V9.8M17.4 18.6V9.8"/><path d="M6.6 9.8c2.8 3.4 8 3.4 10.8 0"/><path d="M2.8 12.4c1.3.7 2.6 1.1 3.8 1.2M17.4 13.6c1.2-.1 2.5-.5 3.8-1.2"/></svg> <span data-i18n="ft_title">Free Team — $0 tools</span></h2>
+    <p class="hero-sub" data-i18n="ft_sub">Free tools that work with Easy Prompt. They open in the browser — nothing here costs money.</p>
+    <!-- theater15: TODAY'S FREE FUEL — the thermometer board for
+         every free engine, built by renderFreeGaugeBoard(). -->
+    <!-- theater15: DIRECTOR'S RULES — his standing orders, as toggles. -->
+    <div id="rules-mount"></div>
+    <div class="card" id="ez-card">
+      <h3>EZ</h3>
+      <p class="hint" data-i18n="ez_wake_note">On some browsers EZ wakes by tap, not by voice — yet.</p>
+      <p class="hint" id="ez-voice-line"></p>
+    </div>
+    <!-- Round B: EZ's full brain (Supabase sign-in + ez-chat). Rendered by renderBrainCard() in app.js. -->
+    <div class="card" id="ez-brain-card"></div>
+    <div id="free-gauge-board"></div>
+    <div id="free-team" class="cards"></div>
+
+    <!-- ============ MY STYLE (theater12) ============
+         The app learns his actual picks (routes, deck looks, hooks,
+         sizes) on this phone and AI Pick reads them. Seeded empty —
+         no fake data. Built by renderStyle() in app.js. -->
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/></svg> <span data-i18n="style_title">My Style</span></h2>
+    <div id="style-card"></div>
+
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.2a9 9 0 1 1 14.8 0"/><path d="m12 15.2 4.2-5.4"/><circle cx="12" cy="15.2" r="1.3"/><path d="M5.8 15.4h1.8M16.4 15.4h1.8M12 7.2v1.8"/></svg> <span data-i18n="fuel_title">Credit Fuel Gauge</span></h2>
     <p class="hero-sub" data-i18n="fuel_d">One row per provider: the pot you have, what one typical movie eats, and how many movies are left. Edit a balance when you top up — it saves on this phone.</p>
     <div id="gauge-settings"></div>
 
-    <h2 class="section-title">🗄️ <span data-i18n="vault_title">Asset Vault</span></h2>
+    <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg> <span data-i18n="vault_title">Asset Vault</span></h2>
     <p class="hero-sub" data-i18n="vault_d">Upload once — every movie reuses it.</p>
     <div id="settings-vault" class="cards"></div>
 
@@ -227,14 +752,83 @@
 
 </main>
 
+<!-- ============ THEATER — FULL SCREEN ============ -->
+<div id="theater-full" class="tf-overlay hidden">
+  <div class="tf-inner">
+    <div class="tf-head">
+      <span class="tf-brand"><span class="brand-logo mini" role="img" aria-label="Easy Prompt logo"></span><span class="tf-title" id="tf-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> THE LAST ROSE</span></span>
+      <button id="tf-close" class="tf-close" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="player">
+      <div class="player-frame">
+        <div class="pf-art poster-art" id="tf-art"></div>
+        <div class="pf-poster" id="tf-poster">
+          <div class="pf-k">FEATURE PRESENTATION</div>
+          <div class="pf-v" id="tf-poster-v">THE LAST ROSE</div>
+          <div class="pf-s" id="tf-poster-s"></div>
+        </div>
+        <div class="pf-num hidden" id="tf-num"></div>
+        <div class="pf-meta hidden" id="tf-meta"></div>
+        <div class="pf-action hidden" id="tf-action"></div>
+        <button class="player-play" id="tf-play" type="button" aria-label="Play preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/></svg></button>
+        <button class="player-listen" id="tf-listen" type="button" aria-label="Listen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/></svg></button>
+        <div class="player-cap" id="tf-cap"></div>
+        <div class="player-bar"><i id="tf-bar-fill"></i></div>
+      </div>
+    </div>
+    <div class="filmstrip" id="tf-strip"></div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold" id="tf-save" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg> <span data-i18n="save_movie">Save movie</span></button>
+    </div>
+    <p class="hint" data-i18n="listen_note">Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.</p>
+  </div>
+</div>
+
+<!-- ============ SHEET — Save menu / Upgrade panel ============ -->
+<div id="ad-sheet" class="sheet-overlay hidden">
+  <div class="sheet" id="sheet-body"></div>
+</div>
+
+<!-- theater15: EZ — the chrome-orb host. Floats over Home and the
+     Create flow; tap opens his voice sheet. theater16: his real
+     portrait (ez-*.webp) replaces the CSS orb — ezOrb() in app.js
+     swaps the face per state (sleepy/hero/thinking/happy/celebrating).
+     theater17: the floating EZ is FULL BODY and movable — drag him
+     anywhere, he snaps to an edge, and parks mostly off-screen
+     when pushed fully to a side (ezFabInit in app.js).
+     theater24: parked, he stays findable — a 38px head-and-
+     shoulder peek with a breathing cyan glow sits at the edge
+     (styles.css, #ez-fab.parked-l/.parked-r). -->
+<button id="ez-fab" type="button" aria-label="EZ">
+  <img class="ez-face ez-body" id="ez-orb-fab" src="ez-sleepy-clear.png?v=ezfix1" alt="" aria-hidden="true" draggable="false">
+    <span class="ez-ring" aria-hidden="true"></span>
+    <span class="ez-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+</button>
+<!-- theater31: THE BIG DOCK — taller, bigger icons + labels, fixed
+     at the bottom with safe-area padding. Tabs with more than one
+     screen (Create / Library / Settings) carry data-t31mod and open
+     the MODULE SHEET (EasyBeautyAI-style); single-screen tabs keep
+     data-nav and go straight there. The first slot is the standing
+     BACK button (screen-history stack, theater31). -->
 <nav class="tabbar">
-  <button data-nav="home" class="tab active" type="button">🏠<span data-i18n="nav_home">Home</span></button>
-  <button data-nav="prompt-editor" class="tab" type="button">✍️<span data-i18n="nav_prompt_editor">Prompt Editor</span></button>
-  <button data-nav="result" class="tab" type="button">🎞️<span data-i18n="nav_result">Package</span></button>
-  <button data-nav="console" class="tab" type="button">🎛️<span data-i18n="nav_console_short">Console</span></button>
-  <button data-nav="settings" class="tab" type="button">⚙️<span data-i18n="nav_settings">Settings</span></button>
+  <button id="t31-back" class="tab tab-back" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg><span data-i18n="t31_back">Back</span></button>
+  <button data-nav="home" class="tab active" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.3V20h11.6V9.3"/><path d="M10 20v-4.8h4V20"/></svg><span data-i18n="nav_home">Home</span></button>
+  <button data-t31mod="create" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="t31_create">Create</span></button>
+  <button data-t31mod="library" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg><span data-i18n="nav_library">Library</span></button>
+  <button data-nav="console" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/></svg><span data-i18n="nav_console_short">Console</span></button>
+  <button data-nav="radar" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.2a9 9 0 1 1 14.8 0"/><path d="m12 15.2 4.2-5.4"/><circle cx="12" cy="15.2" r="1.3"/><path d="M5.8 15.4h1.8M16.4 15.4h1.8M12 7.2v1.8"/></svg><span data-i18n="social_radar">Radar</span></button>
+  <button data-nav="adult" class="tab tab-adult" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><path d="M12 14.6v1.9"/></svg><span>+18</span></button>
+  <button data-t31mod="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js"></script>
+<script src="app.js?v=theater36"></script>
+<div id="ez-menu" class="hidden" role="menu">
+  <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
+  <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
+</div>
+<div id="ez-typebar" class="hidden">
+  <input type="text" id="ez-type-input" autocomplete="off">
+  <button type="button" class="btn btn-gold small" id="ez-type-send" data-i18n="ez_send">Send</button>
+</div>
 </body>
 </html>

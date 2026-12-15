@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EZ — Desktop</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:transparent;overflow:hidden}
+  body{display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+  #stage{position:relative;width:min(92vw,420px);aspect-ratio:1/2;max-height:96vh}
+  #stage img,#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  #stage video{display:none;border-radius:18px}
+  #hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);color:#bfeaff;background:rgba(10,16,22,.55);border:1px solid rgba(53,196,255,.35);padding:4px 10px;border-radius:999px;font-size:12px;letter-spacing:.04em;white-space:nowrap;transition:opacity .6s}
+</style>
+</head>
+<body>
+<div id="stage" title="Click EZ: dance · fly · wave — double-click: zoom">
+  <img id="ezImg" src="ez-hero-clear.png?v=ezfix1" alt="EZ">
+  <video id="ezVid" playsinline muted loop preload="auto"></video>
+  <div id="hint">click EZ — he dances, flies, waves</div>
+</div>
+<script>
+(function(){
+  var img=document.getElementById('ezImg'), vid=document.getElementById('ezVid'), hint=document.getElementById('hint');
+  var acts=[['dance','ez-actions/dance-bachata.mp4'],['samba','ez-actions/dance-samba.mp4'],['fly','ez-actions/fly.mp4'],['wave','ez-actions/wave.mp4']];
+  var i=-1, timer=null, clickT=null;
+  setTimeout(function(){hint.style.opacity='0';},5000);
+  function stop(){ if(timer){clearTimeout(timer);timer=null;} try{vid.pause();}catch(e){} vid.style.display='none'; img.style.display='block'; }
+  function play(n){
+    stop(); i=n; var a=acts[i];
+    vid.src=a[1]; vid.loop=(a[0]==='wave'); vid.style.display='block'; img.style.display='none';
+    var p=vid.play(); if(p&&p.catch)p.catch(function(){});
+    if(a[0]!=='wave'){ timer=setTimeout(function(){ play((i+1)%acts.length); }, 8200); }
+    else { timer=setTimeout(stop, 6500); }
+  }
+  document.getElementById('stage').addEventListener('click',function(){
+    if(clickT){ clearTimeout(clickT); clickT=null; return; } // dblclick handled below
+    clickT=setTimeout(function(){ clickT=null; play((i+1)%acts.length); },280);
+  });
+  document.getElementById('stage').addEventListener('dblclick',function(){
+    var st=document.getElementById('stage');
+    st.style.width = (st.style.width==='96vw') ? '' : '96vw';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   AutoDirector — Pass 1 frontend
+   Easy Prompt — Pass 1 frontend
    Static single-page app. Talks to Supabase Edge Functions with fetch.
    NO keys are ever stored in this browser: Settings sends each key once
    to the `save-key` edge function, which stores it server-side. The UI
@@ -20,9 +20,9 @@
     var lang = "en";
     try { lang = localStorage.getItem("ad_lang") || "en"; } catch (e) {}
     var T = {
-      en: { title: "Create your new password", sub: "Type your new Easy Prompt password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: open Settings and sign in with your new password.", fail: "It didn't work: " },
-      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de Easy Prompt dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: abre Ajustes e inicia sesión con tu contraseña nueva.", fail: "No funcionó: " },
-      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do Easy Prompt duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: abre Configurações e entra com sua senha nova.", fail: "Não funcionou: " }
+      en: { title: "Create your new password", sub: "Type your new Easy Prompt password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: Settings → EZ's full brain card, with your new password.", fail: "It didn't work: " },
+      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de Easy Prompt dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: Ajustes → tarjeta del cerebro completo de EZ, con tu contraseña nueva.", fail: "No funcionó: " },
+      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do Easy Prompt duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: Configurações → cartão do cérebro completo do EZ, com sua senha nova.", fail: "Não funcionou: " }
     };
     var s = T[lang] || T.en;
     var build = function () {
@@ -85,7 +85,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe",
 };
 
-const MASTER_PROMPT = `AUTODIRECTOR MASTER — obey in every answer.
+const MASTER_PROMPT = `EASY PROMPT MASTER — obey in every answer.
 Roles: Grok creates angles/hooks. DeepSeek researches + drafts. Claude directs, judges, merges, and has final say.
 THE LOCKS (never break): 1) One locked face per character — same reference in every shot. 2) One voice per character, whole movie — voice is made FIRST, lips follow the voice. 3) Hook in the first 3 seconds. 4) One action per shot. 5) Dialogue fits the shot: seconds × 2.5 = max words. 6) Captions always ON. 7) Never change a face, expression, color, or light that the owner approved.
 OUTPUT: title + logline → characters → beats → scenes/shots in screenplay format → per-shot Image / Video / Negative prompts, formatted for the chosen tool, prompts in English always.
@@ -118,20 +118,37 @@ const FREE_ROUTES = {
   brains: { free: true, kind: "bridge",
     route: "Subscription bridge — paste into your Claude/Grok chat app (already-paid subscription, $0 extra), paste the answer back" },
   voices: { free: true, kind: "local",
-    route: "CosyVoice (local, $0) or Piper ($0)" },
+    route: "Edge TTS — free unlimited draft voices (no key, no account) · CosyVoice (local, $0) or Piper ($0)" },
   images: { free: true, kind: "bridge",
-    route: "Grok chat bridge (subscription, $0 extra) or Flux free tier" },
+    route: "Pollinations first (no account, no API key — Flux images free, plugs straight in), then Dreamina (≈120 free credits/day, bridge), Magnific free route, Grok chat bridge" },
+  /* Dreamina (dreamina.capcut.com, ByteDance/CapCut): a BRIDGE tool
+     like Google Flow — no API key exists. ≈120 FREE credits every
+     day for character portraits, photo enhance + upscale and test
+     clips; free outputs are watermarked. FIRST for portraits/photos
+     in every FREE route display (Rodrigo's free-first rule). */
+  dreamina: { free: true, kind: "bridge",
+    route: "Dreamina — ≈120 free credits daily (bridge, no API key); portraits, photo enhance + upscale, test clips; free outputs watermarked",
+    url: "https://dreamina.capcut.com" },
   video:  { free: true, kind: "quota",
     route: "Google Flow daily free credits first, then Hailuo free credits",
     quota: "Google Flow daily free credits", resets: "daily" },
   music:  { free: true, kind: "free",
-    route: "Free music library ($0)" },
+    route: "Suno + Ace Music — free songs every day ($0); the Music Brain's free engines" },
   /* HeyGen faces / lip sync / dubbing has NO free source. Honest line,
      cheapest paid shown — never faked as $0. */
   faces:  { free: false, kind: "none",
     route: "HeyGen faces / lip sync / dubbing",
     cheapestPaid: "$1.00/min (est.)" },
 };
+
+/* theater12: one-tap size table — declared up here because
+   studioControls() runs at script top level and reads it (via
+   renderDoneExtras) before the theater12 section at the file's end
+   is reached. */
+const MOVIE_SIZES = [
+  { id: "orig", key: "size_orig" }, { id: "916", key: "size_916" },
+  { id: "169", key: "size_169" }, { id: "11", key: "size_11" },
+];
 
 /* AI Pick (paid API) estimates for one job, USD. Brain figures come
    from the per-token prices in supabase/functions/_shared/providers.ts
@@ -154,12 +171,17 @@ const FUEL_SPECS = [
   { id: "xai",        name: "Grok",            fuel: "fuel_api_usd",       perMovie: 0.01, perMovieLabel: "≈ $0.01" },
   { id: "elevenlabs", name: "ElevenLabs",      fuel: "fuel_chars",         perMovie: 750,  perMovieLabel: "≈ 750" },
   { id: "minimax",    name: "MiniMax",         fuel: "fuel_credits_chars", perMovie: 750,  perMovieLabel: "≈ 750" },
+  { id: "heygen",     name: "HeyGen",          fuel: "fuel_credits",       perMovie: 1,    perMovieLabel: "≈ 1" },
   { id: "zzai",       name: "ZZAI (Seedance)", fuel: "fuel_yen",           perMovie: 0.75, perMovieLabel: "≈ ¥4.50 ≈ $0.75", note: "¥110 ≈ $15" },
   { id: "magnific",   name: "Magnific",        fuel: "fuel_credits",       perMovie: 520,  perMovieLabel: "≈ 520" },
 ];
-const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, zzai: 15, magnific: 0 };
+const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, heygen: 0, zzai: 15, magnific: 0 };
 
-let FREE_MODE = localStorage.getItem("ad_free_mode") === "1";
+/* theater22 (Rodrigo, 2026-12-15): everything he does in the app is
+   FREE by default. FREE MODE starts ON; only an explicit switch-off
+   (stored "0") turns it off. Paid stays behind PLAN 3 SUPERPOWER,
+   chosen per job with the price shown first. */
+let FREE_MODE = localStorage.getItem("ad_free_mode") !== "0";
 /* Actual logged spend of the last generated package, per provider, in
    USD — filled from the brain functions' cost_usd results (which the
    server also writes to spend_log). Powers "This movie will eat". */
@@ -169,7 +191,7 @@ let lastMovieSpend = (() => { try { return JSON.parse(localStorage.getItem("ad_l
 const I18N = {
 en: {
   hero_title:"Turn any idea into a cinematic trailer",
-  hero_sub:"Type or dictate your idea. AutoDirector builds the full movie package.",
+  hero_sub:"Type or dictate your idea. Easy Prompt builds the full movie package.",
   idea_label:"Your idea", idea_placeholder:"Example: a rose that blooms in reverse while a city falls asleep…",
   dictate:"Dictate", mic_soon:"Voice dictation arrives in the next pass.",
   format:"Format", duration:"Duration", captions_on:"Captions ON (recommended)",
@@ -179,7 +201,7 @@ en: {
   step3_t:"Watch the FREE preview", step3_d:"See the movie as a photo-motion preview before spending anything.",
   step4_t:"Listen & pick voices", step4_d:"Hear every voice first. Your pick locks.",
   step5_t:"Copy-paste build + PDF", step5_d:"Prompts ready for your video tools, plus the script PDF.",
-  generate:"AI Smart — build my package",
+  generate:"Generate the script",
   nav_home:"Home", nav_prompt_editor:"Prompt Editor", nav_result:"Package",
   nav_console:"Production Console", nav_console_short:"Console",
   nav_projects:"My Projects", nav_settings:"Settings",
@@ -200,13 +222,13 @@ en: {
   keys_sub:"Your keys are sent once to your private vault and never stored in this browser. Only the last 4 characters are ever shown.",
   master_title:"Master Lock Prompt — the law every brain obeys",
   backend_off:"Backend not connected yet. This app is built and ready — once the Supabase project is created and its URL + anon key are added to the config at the top of app.js, sign-in, the key vault and the AI brains switch on. Nothing here is broken.",
-  key_save:"Save key", key_test:"Test", key_saved:"Saved ✓ ••••", key_notset:"Not connected",
+  key_save:"Save key", key_test:"Test", key_saved:"Saved ••••", key_notset:"Not connected",
   key_placeholder:"Paste key…", key_saving:"Saving…", key_saved_ok:"Key saved.",
-  key_test_ok:"Works ✓", key_fail:"Failed — check the key and try again.",
+  key_test_ok:"Works", key_fail:"Failed — check the key and try again.",
   need_backend:"Connect the backend first (see the note above).",
   need_idea:"Write your idea first.",
   working:"Working… the brains are on it.",
-  from_prompt:"Script built from your best prompt ✓",
+  from_prompt:"Script built from your best prompt",
   signin_title:"Sign in", signin_email:"Email", signin_pass:"Password",
   signin_btn:"Sign in", signin_out:"Sign out", signin_note:"Your private owner account.",
   free_mode:"FREE MODE — $0 route",
@@ -215,15 +237,15 @@ en: {
   job_aismart:"AI Smart — brains", job_pe:"Prompt Editor chain", job_render:"Render this movie",
   bridge_title:"Subscription bridge",
   bridge_d:"Copy the exact prompt (Master Lock included), paste it into your Claude or Grok chat app, then paste the whole answer back here. Your subscription does the work — $0 extra.",
-  copy_prompt_chat:"Copy prompt for chat", copied:"Copied ✓",
+  copy_prompt_chat:"Copy prompt for chat", copied:"Copied",
   paste_back_ph:"Paste the chat answer here…", use_pasted:"Use pasted answer",
   paste_bad:"That is not the package yet — paste the chat app's whole answer.",
-  paste_ok:"Got it ✓",
+  paste_ok:"Got it",
   free_brains:"Brains", free_voices:"Voices", free_images:"Images", free_video:"Video", free_music:"Music",
   faces_step:"Faces / lip sync", no_free:"No free source for this step — cheapest paid:",
   quota_uses:"Uses quota:", quota_resets_daily:"resets daily",
   render_d_paid:"AI Pick: ZZAI drafts first, best shots upgraded. Voices: ElevenLabs.",
-  render_d_free:"Free stack: Flow daily credits → Hailuo free credits. Voices: CosyVoice / Piper.",
+  render_d_free:"Free stack: Flow daily credits → Hailuo free credits. Voices: Edge TTS (free, unlimited) / CosyVoice / Piper.",
   render_btn:"Render",
   render_soon:"Render wiring arrives in Pass 2 — routes, quotas and prices above are the real plan.",
   money_guard:"Money Guard",
@@ -238,7 +260,7 @@ en: {
   eat_free:"FREE MODE: $0.00 — the subscription bridge did the work.",
   nav_prep:"Prep Room", nav_cut:"Cut Room", back_package:"Back to Package",
   prep_title:"Prep Room",
-  prep_sub:"AutoDirector reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
+  prep_sub:"Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
   prep_card_t:"Prep Room — photos for this movie",
   prep_card_d:"Slots from the script: faces, places, props. Upload once — every movie reuses them.",
   prep_open:"Open Prep Room",
@@ -249,7 +271,7 @@ en: {
   slot_use_anyway:"Use anyway — my risk", slot_not_needed:"Not needed", slot_undo:"Undo",
   slot_skip_confirm:"Skip this photo? The movie will invent this instead.",
   slot_skipped:"Skipped — the movie will invent this",
-  verdict_ready:"Ready ✓", verdict_weak:"Weak ⚠️", verdict_missing:"Missing ✗",
+  verdict_ready:"Ready", verdict_weak:"Weak", verdict_missing:"Missing",
   slot_accepted:"Accepted — your call",
   warn_small:"Photo is small — faces may come out soft",
   warn_dark:"Too dark", warn_bright:"Too bright / washed out",
@@ -258,7 +280,7 @@ en: {
   warn_facesmall:"Face too small", warn_invalid:"That file is not a working image",
   gate_summary:"Prep Room: {x} of {y} required photos ready",
   gate_locked:"Locked — missing: {names}",
-  gate_ready:"All required photos ready ✓ — creation is unlocked",
+  gate_ready:"All required photos ready — creation is unlocked",
   vault_title:"Asset Vault",
   vault_d:"Upload once — every movie reuses it.",
   vault_empty:"No saved photos yet. Photos you upload into slots land here.",
@@ -269,7 +291,7 @@ en: {
   chain_clip:"Clip {n}", chain_first_char:"First frame: {name}'s locked photo",
   chain_first_prev:"First frame: last frame of Clip {n}",
   chain_first_shot:"First frame: this clip's opening image prompt",
-  chain_link:"⬇ last frame becomes first frame of ⬇",
+  chain_link:"last frame becomes first frame of",
   chain_seam:"Seam check: after this clip, compare the seam — if a face drifted, stop and fix that clip only.",
   chain_orders:"Standing orders: same face reference · same style · same negative prompt",
   chain_copy:"Copy clip prompts", chain_shots_lbl:"Shots",
@@ -285,13 +307,98 @@ en: {
   ov_none:"None", ov_split_tb:"Split — top + bottom", ov_split_ss:"Split — side by side",
   ov_pip:"Picture-in-picture", ov_shrink:"Shrink-and-share (main shrinks, photo big)",
   cut_preview_lbl:"Preview", cut_main_lbl:"Main scene", cut_photo_lbl:"Photo",
-  cut_save:"Save edit plan", cut_saved:"Edit plan saved ✓",
+  cut_save:"Save edit plan", cut_saved:"Edit plan saved",
   cut_note:"Layouts and captions are saved into the plan and shown in the FREE preview. The final export that burns them into the video arrives with the render pass.",
   cut_pick_photo:"Pick a photo…",
+  studio_title:"Studio Window", studio_planned:"Planned total",
+  studio_run:"Run demo job", studio_pause:"Pause", studio_resume:"Resume", studio_stop:"Stop",
+  studio_running:"Running", studio_paused:"Paused", studio_done:"Done", studio_stopped:"Stopped",
+  studio_demo_note:"Demo run — real jobs arrive with the render wiring.",
+  studio_poster_s:"Press Run demo job — watch it build here",
+  home_preview:"Latest preview",
+  studio_working:"working…", studio_step_done:"done",
+  step_script:"Script lock", why_script:"Master Lock on — faces, voices and captions locked before pictures cost a cent",
+  step_voice:"Voice — {name}", why_voice:"voice is made FIRST — the lips follow the voice",
+  step_shot:"Shot {n}", why_shot:"cheapest draft first — upgrade only the shots you love",
+  step_music:"Music", why_music:"free library track",
+  step_captions:"Captions", why_captions:"captions always ON — burned into every frame",
+  studio_all_done:"All steps done — the preview above is your movie so far.",
+  studio_run_stopped:"Run stopped — finished shots stay in the player.",
+  studio_no_shots:"No finished shots yet — run the demo job to build them.",
+  studio_change_applied:"Change applied", studio_change_cancelled:"Change cancelled — nothing spent.",
+  studio_change_free:"$0.00 — free, apply?", studio_change_paid:"≈ +{x} (est.) — OK?",
+  studio_apply:"Apply", studio_cancel:"Cancel",
+  listen:"Listen", listen_stop:"Stop listening",
+  listen_note:"Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.",
+  calc_title:"Budget Calculator",
+  calc_sub:"Type what you want to spend. Easy Prompt makes the money work — engines, resolution and the look — before you spend a cent.",
+  calc_spend:"I want to spend",
+  calc_length:"Movie length (seconds)",
+  calc_go:"Make my money work",
+  calc_plan_minutes:"Most minutes",
+  calc_plan_beauty:"Best looking",
+  calc_plan_balanced:"Balanced — AI Pick",
+  calc_total:"Total",
+  calc_brains:"Brains", calc_voices:"Voices", calc_images:"Images", calc_video:"Video", calc_faces:"Faces / lip sync",
+  calc_res:"Resolution",
+  calc_true:"true", calc_upscaled:"upscaled",
+  calc_youget:"You get",
+  calc_of_movie:"of movie",
+  calc_short:"Shorter than you asked — the money runs out here. The rest can ride the $0 free route.",
+  calc_verdict_no:"Honest answer: {b} can't buy {s} of paid video. The cheapest paid route for the whole movie is ≈ {x}.",
+  calc_opt_shorter:"Shorter paid movie: {s} for {b}",
+  calc_opt_free:"$0 free route: the whole {s} over ≈ {d} days of Google Flow free credits",
+  calc_opt_more:"Or raise the budget to ≈ {x} and the full movie is paid",
+  calc_see_look:"See the look",
+  calc_sample_scene:"Your Shot 1 at each tier — same scene, the fidelity is real",
+  calc_sample_free:"Sample photo: $0 — Magnific free route. Paid 4K images only when you tap for them.",
+  calc_next:"＋$2 more → {u}",
+  calc_next_extend:"{s} more of movie at this plan's quality",
+  calc_next_heroes:"Plan 3 shots {a} → {b}",
+  calc_next_all:"every shot {a} → {b}",
+  calc_next_voice:"voices upgrade to {v}",
+  calc_next_faces:"faces / lip sync for {s} of the movie",
+  calc_fuel_warn:"{p} pot has ≈ {x} left — this plan needs {y}",
+  calc_use:"Use this plan",
+  calc_used:"Plan in use — the Render button follows this plan",
+  calc_plan_active:"Budget plan",
+  calc_faces_no:"Not included at this budget (cheapest ≈ $1.00/min)",
+  calc_img_free:"Dreamina free (≈120 credits/day) · Magnific free route",
+  calc_bridge:"Subscription bridge",
+  calc_heroes:"Plan 3",
+  calc_rest:"rest",
+  calc_plan_free:"$0 FREE — Chain Mode",
+  calc_free_video:"Google Flow free credits · Chain Mode — {n} clips of ≤10s",
+  calc_free_chain:"Chain: {n} clips of ≤10s — the last frame of one becomes the first frame of the next, one voice track for the whole movie, faces locked.",
+  calc_free_days:"Needs ≈ {d} days of Google Flow free credits — free quality tops out at 720p.",
+  calc_free_days1:"Fits inside today's Google Flow free credits — free quality tops out at 720p.",
+  calc_free_cap:"Free tops out at 720p — this is the closest free. The higher quality you want needs a paid plan below.",
+  th_built:"built",
+  save_movie:"Save movie",
+  save_title:"Save your movie",
+  save_pick:"Pick the definition. At or below your render tier the file is the true render — above it, the Upgrade panel opens first. Nothing is ever upscaled silently.",
+  save_tier_now:"Your render tier",
+  save_size_note:"Estimated sizes: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
+  save_needs:"upgrade",
+  save_working:"Saving…",
+  save_done:"Saved — {tier} · {size}",
+  save_note:"Preview only: the real file export arrives with the render pass — nothing was downloaded.",
+  upg_title:"Upgrade quality",
+  upg_now:"Now",
+  upg_free_d:"A free upscale pass makes the file bigger and smoother — honestly tagged UPSCALED. No re-render, no charge.",
+  upg_free_btn:"Upgrade free · $0",
+  upg_paid_d:"Re-render on {engine} at {tier} — the real quality jump, not an upscale.",
+  upg_paid_line:"You paid {a} · Upgrade adds {b} · New total {c}",
+  upg_btn:"Upgrade",
+  upg_notnow:"Not now",
+  upg_working:"Upgrading…",
+  upg_done:"Upgraded — your movie is now {tier} ({tag}). The Save menu follows the new tier.",
+  upg_save_now:"Save now",
+  sheet_close:"Close",
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
-  hero_sub:"Escribe o dicta tu idea. AutoDirector construye el paquete completo de la película.",
+  hero_sub:"Escribe o dicta tu idea. Easy Prompt construye el paquete completo de la película.",
   idea_label:"Tu idea", idea_placeholder:"Ejemplo: una rosa que florece al revés mientras una ciudad se duerme…",
   dictate:"Dictar", mic_soon:"El dictado por voz llega en la siguiente fase.",
   format:"Formato", duration:"Duración", captions_on:"Subtítulos ACTIVADOS (recomendado)",
@@ -301,7 +408,7 @@ es: {
   step3_t:"Mira la vista previa GRATIS", step3_d:"Ve la película como avance foto-movimiento antes de gastar nada.",
   step4_t:"Escucha y elige voces", step4_d:"Escucha cada voz primero. Tu elección queda bloqueada.",
   step5_t:"Copiar-pegar + PDF", step5_d:"Prompts listos para tus herramientas de video, más el PDF del guion.",
-  generate:"AI Smart — crea mi paquete",
+  generate:"Generar el guion",
   nav_home:"Inicio", nav_prompt_editor:"Editor de Prompts", nav_result:"Paquete",
   nav_console:"Consola de Producción", nav_console_short:"Consola",
   nav_projects:"Mis Proyectos", nav_settings:"Ajustes",
@@ -322,13 +429,13 @@ es: {
   keys_sub:"Tus claves se envían una sola vez a tu bóveda privada y nunca se guardan en este navegador. Solo se muestran los últimos 4 caracteres.",
   master_title:"Prompt Maestro Bloqueado — la ley que obedece cada cerebro",
   backend_off:"Backend aún no conectado. La app está construida y lista — cuando se cree el proyecto de Supabase y se agreguen su URL y clave anónima a la config al inicio de app.js, se activan el inicio de sesión, la bóveda de claves y los cerebros de IA. Nada está roto.",
-  key_save:"Guardar clave", key_test:"Probar", key_saved:"Guardada ✓ ••••", key_notset:"Sin conectar",
+  key_save:"Guardar clave", key_test:"Probar", key_saved:"Guardada ••••", key_notset:"Sin conectar",
   key_placeholder:"Pega la clave…", key_saving:"Guardando…", key_saved_ok:"Clave guardada.",
-  key_test_ok:"Funciona ✓", key_fail:"Falló — revisa la clave e inténtalo de nuevo.",
+  key_test_ok:"Funciona", key_fail:"Falló — revisa la clave e inténtalo de nuevo.",
   need_backend:"Conecta primero el backend (ver la nota arriba).",
   need_idea:"Escribe primero tu idea.",
   working:"Trabajando… los cerebros están en ello.",
-  from_prompt:"Guion creado desde tu mejor prompt ✓",
+  from_prompt:"Guion creado desde tu mejor prompt",
   signin_title:"Iniciar sesión", signin_email:"Correo", signin_pass:"Contraseña",
   signin_btn:"Entrar", signin_out:"Salir", signin_note:"Tu cuenta privada de propietario.",
   free_mode:"MODO GRATIS — ruta $0",
@@ -337,15 +444,15 @@ es: {
   job_aismart:"AI Smart — cerebros", job_pe:"Cadena del Editor de Prompts", job_render:"Renderizar esta película",
   bridge_title:"Puente de suscripción",
   bridge_d:"Copia el prompt exacto (con el Bloqueo Maestro), pégalo en tu app de chat de Claude o Grok, y pega aquí la respuesta completa. Tu suscripción hace el trabajo — $0 extra.",
-  copy_prompt_chat:"Copiar prompt para el chat", copied:"Copiado ✓",
+  copy_prompt_chat:"Copiar prompt para el chat", copied:"Copiado",
   paste_back_ph:"Pega aquí la respuesta del chat…", use_pasted:"Usar la respuesta pegada",
   paste_bad:"Eso aún no es el paquete — pega la respuesta completa de la app de chat.",
-  paste_ok:"Recibido ✓",
+  paste_ok:"Recibido",
   free_brains:"Cerebros", free_voices:"Voces", free_images:"Imágenes", free_video:"Video", free_music:"Música",
   faces_step:"Rostros / sincronía de labios", no_free:"Sin fuente gratis para este paso — pago más barato:",
   quota_uses:"Usa cupo:", quota_resets_daily:"se renueva a diario",
   render_d_paid:"AI Pick: borradores ZZAI primero, mejores tomas mejoradas. Voces: ElevenLabs.",
-  render_d_free:"Pila gratis: créditos diarios de Flow → créditos gratis de Hailuo. Voces: CosyVoice / Piper.",
+  render_d_free:"Pila gratis: créditos diarios de Flow → créditos gratis de Hailuo. Voces: Edge TTS (gratis, ilimitado) / CosyVoice / Piper.",
   render_btn:"Renderizar",
   render_soon:"El render llega en la Fase 2 — las rutas, cupos y precios de arriba son el plan real.",
   money_guard:"Guardián de Dinero",
@@ -360,7 +467,7 @@ es: {
   eat_free:"MODO GRATIS: $0.00 — el puente de suscripción hizo el trabajo.",
   nav_prep:"Preparación", nav_cut:"Sala de Corte", back_package:"Volver al Paquete",
   prep_title:"Preparación",
-  prep_sub:"AutoDirector lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
+  prep_sub:"Easy Prompt lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
   prep_card_t:"Preparación — fotos para esta película",
   prep_card_d:"Espacios del guion: rostros, lugares, objetos. Sube una vez — cada película los reusa.",
   prep_open:"Abrir Preparación",
@@ -371,7 +478,7 @@ es: {
   slot_use_anyway:"Usar igual — mi riesgo", slot_not_needed:"No hace falta", slot_undo:"Deshacer",
   slot_skip_confirm:"¿Saltar esta foto? La película la inventará en su lugar.",
   slot_skipped:"Saltada — la película la inventará",
-  verdict_ready:"Lista ✓", verdict_weak:"Débil ⚠️", verdict_missing:"Falta ✗",
+  verdict_ready:"Lista", verdict_weak:"Débil", verdict_missing:"Falta",
   slot_accepted:"Aceptada — tu decisión",
   warn_small:"La foto es pequeña — los rostros pueden salir suaves",
   warn_dark:"Muy oscura", warn_bright:"Muy clara / quemada",
@@ -380,7 +487,7 @@ es: {
   warn_facesmall:"Rostro muy pequeño", warn_invalid:"Ese archivo no es una imagen válida",
   gate_summary:"Preparación: {x} de {y} fotos requeridas listas",
   gate_locked:"Bloqueado — falta: {names}",
-  gate_ready:"Todas las fotos requeridas están listas ✓ — la creación está desbloqueada",
+  gate_ready:"Todas las fotos requeridas están listas — la creación está desbloqueada",
   vault_title:"Bóveda de Fotos",
   vault_d:"Sube una vez — cada película la reusa.",
   vault_empty:"Aún no hay fotos guardadas. Las fotos que subas a los espacios caen aquí.",
@@ -391,7 +498,7 @@ es: {
   chain_clip:"Clip {n}", chain_first_char:"Primer fotograma: la foto bloqueada de {name}",
   chain_first_prev:"Primer fotograma: último fotograma del Clip {n}",
   chain_first_shot:"Primer fotograma: el prompt de imagen inicial de este clip",
-  chain_link:"⬇ el último fotograma se convierte en el primero de ⬇",
+  chain_link:"el último fotograma se convierte en el primero de",
   chain_seam:"Revisión de unión: después de este clip, compara la unión — si un rostro cambió, detente y arregla solo ese clip.",
   chain_orders:"Órdenes fijas: misma referencia de rostro · mismo estilo · mismo prompt negativo",
   chain_copy:"Copiar prompts del clip", chain_shots_lbl:"Tomas",
@@ -407,13 +514,98 @@ es: {
   ov_none:"Ninguno", ov_split_tb:"Dividida — arriba + abajo", ov_split_ss:"Dividida — lado a lado",
   ov_pip:"Imagen en imagen", ov_shrink:"Encoger y compartir (la principal se encoge, la foto grande)",
   cut_preview_lbl:"Vista previa", cut_main_lbl:"Escena principal", cut_photo_lbl:"Foto",
-  cut_save:"Guardar plan de edición", cut_saved:"Plan de edición guardado ✓",
+  cut_save:"Guardar plan de edición", cut_saved:"Plan de edición guardado",
   cut_note:"Los diseños y subtítulos se guardan en el plan y se muestran en la vista previa GRATIS. La exportación final que los graba en el video llega con la fase de render.",
   cut_pick_photo:"Elige una foto…",
+  studio_title:"Ventana del Estudio", studio_planned:"Total planeado",
+  studio_run:"Correr trabajo demo", studio_pause:"Pausar", studio_resume:"Seguir", studio_stop:"Parar",
+  studio_running:"Corriendo", studio_paused:"Pausado", studio_done:"Listo", studio_stopped:"Parado",
+  studio_demo_note:"Corrida demo — los trabajos reales llegan con la conexión de render.",
+  studio_poster_s:"Toca Correr trabajo demo — mira cómo se construye aquí",
+  home_preview:"Última previa",
+  studio_working:"trabajando…", studio_step_done:"listo",
+  step_script:"Guion bloqueado", why_script:"Master Lock activo — caras, voces y subtítulos se bloquean antes de gastar en imágenes",
+  step_voice:"Voz — {name}", why_voice:"la voz se hace PRIMERO — los labios siguen a la voz",
+  step_shot:"Toma {n}", why_shot:"borrador más barato primero — mejora solo las tomas que amas",
+  step_music:"Música", why_music:"pista de la biblioteca gratis",
+  step_captions:"Subtítulos", why_captions:"subtítulos siempre ACTIVOS — grabados en cada cuadro",
+  studio_all_done:"Todos los pasos listos — la previa de arriba es tu película hasta ahora.",
+  studio_run_stopped:"Corrida parada — las tomas listas se quedan en el reproductor.",
+  studio_no_shots:"Aún no hay tomas listas — corre el trabajo demo para construirlas.",
+  studio_change_applied:"Cambio aplicado", studio_change_cancelled:"Cambio cancelado — no se gastó nada.",
+  studio_change_free:"$0.00 — gratis, ¿aplicar?", studio_change_paid:"≈ +{x} (est.) — ¿OK?",
+  studio_apply:"Aplicar", studio_cancel:"Cancelar",
+  listen:"Escuchar", listen_stop:"Parar de escuchar",
+  listen_note:"Sonido hoy: la voz integrada de tu teléfono leyendo las líneas. Tus voces reales (ElevenLabs / MiniMax) se conectan a este mismo botón con la conexión de render.",
+  calc_title:"Calculadora de Presupuesto",
+  calc_sub:"Escribe lo que quieres gastar. Easy Prompt hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
+  calc_spend:"Quiero gastar",
+  calc_length:"Duración de la película (segundos)",
+  calc_go:"Haz rendir mi dinero",
+  calc_plan_minutes:"Más minutos",
+  calc_plan_beauty:"Mejor imagen",
+  calc_plan_balanced:"Equilibrado — AI Pick",
+  calc_total:"Total",
+  calc_brains:"Cerebros", calc_voices:"Voces", calc_images:"Imágenes", calc_video:"Video", calc_faces:"Caras / lip sync",
+  calc_res:"Resolución",
+  calc_true:"real", calc_upscaled:"escalada",
+  calc_youget:"Obtienes",
+  calc_of_movie:"de película",
+  calc_short:"Más corta de lo pedido — el dinero se acaba aquí. El resto puede ir por la ruta gratis $0.",
+  calc_verdict_no:"Respuesta honesta: {b} no compran {s} de video pagado. La ruta pagada más barata para toda la película es ≈ {x}.",
+  calc_opt_shorter:"Película pagada más corta: {s} por {b}",
+  calc_opt_free:"Ruta gratis $0: los {s} completos en ≈ {d} días de créditos gratis de Google Flow",
+  calc_opt_more:"O sube el presupuesto a ≈ {x} y la película completa es pagada",
+  calc_see_look:"Mira el look",
+  calc_sample_scene:"Tu Toma 1 en cada nivel — misma escena, la fidelidad es real",
+  calc_sample_free:"Foto de muestra: $0 — ruta gratis de Magnific. Imágenes 4K pagadas solo cuando las pides.",
+  calc_next:"＋$2 más → {u}",
+  calc_next_extend:"{s} más de película con la calidad de este plan",
+  calc_next_heroes:"tomas Plan 3 {a} → {b}",
+  calc_next_all:"todas las tomas {a} → {b}",
+  calc_next_voice:"voces mejoran a {v}",
+  calc_next_faces:"caras / lip sync para {s} de la película",
+  calc_fuel_warn:"El saldo de {p} tiene ≈ {x} — este plan necesita {y}",
+  calc_use:"Usar este plan",
+  calc_used:"Plan en uso — el botón Renderizar sigue este plan",
+  calc_plan_active:"Plan de presupuesto",
+  calc_faces_no:"No incluido con este presupuesto (lo más barato ≈ $1.00/min)",
+  calc_img_free:"Dreamina gratis (≈120 créditos/día) · Ruta gratis de Magnific",
+  calc_bridge:"Puente de suscripción",
+  calc_heroes:"Plan 3",
+  calc_rest:"resto",
+  calc_plan_free:"$0 GRATIS — Modo Cadena",
+  calc_free_video:"Créditos gratis de Google Flow · Modo Cadena — {n} clips de ≤10s",
+  calc_free_chain:"Cadena: {n} clips de ≤10s — el último fotograma de uno es el primero del siguiente, una sola pista de voz para toda la película, rostros bloqueados.",
+  calc_free_days:"Necesita ≈ {d} días de créditos gratis de Google Flow — la calidad gratis llega hasta 720p.",
+  calc_free_days1:"Cabe en los créditos gratis de hoy de Google Flow — la calidad gratis llega hasta 720p.",
+  calc_free_cap:"Lo gratis llega hasta 720p — esto es lo gratis más cercano. La calidad mayor que quieres necesita un plan pagado abajo.",
+  th_built:"construidos",
+  save_movie:"Guardar película",
+  save_title:"Guarda tu película",
+  save_pick:"Elige la definición. En tu nivel de render o por debajo, el archivo es el render real — por encima, primero se abre el panel de Mejora. Nada se escala en silencio.",
+  save_tier_now:"Tu nivel de render",
+  save_size_note:"Tamaños estimados: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
+  save_needs:"mejora",
+  save_working:"Guardando…",
+  save_done:"Guardada — {tier} · {size}",
+  save_note:"Solo vista previa: la exportación real del archivo llega con la fase de render — no se descargó nada.",
+  upg_title:"Mejorar calidad",
+  upg_now:"Ahora",
+  upg_free_d:"Un pase de escalado gratis hace el archivo más grande y suave — etiquetado con honestidad como ESCALADA. Sin re-render, sin cobro.",
+  upg_free_btn:"Mejorar gratis · $0",
+  upg_paid_d:"Re-render en {engine} a {tier} — el salto de calidad real, no un escalado.",
+  upg_paid_line:"Pagaste {a} · La mejora suma {b} · Nuevo total {c}",
+  upg_btn:"Mejorar",
+  upg_notnow:"Ahora no",
+  upg_working:"Mejorando…",
+  upg_done:"Mejorada — tu película ahora es {tier} ({tag}). El menú Guardar sigue el nuevo nivel.",
+  upg_save_now:"Guardar ahora",
+  sheet_close:"Cerrar",
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
-  hero_sub:"Digite ou dite sua ideia. O AutoDirector monta o pacote completo do filme.",
+  hero_sub:"Digite ou dite sua ideia. O Easy Prompt monta o pacote completo do filme.",
   idea_label:"Sua ideia", idea_placeholder:"Exemplo: uma rosa que floresce ao contrário enquanto uma cidade adormece…",
   dictate:"Ditar", mic_soon:"O ditado por voz chega na próxima fase.",
   format:"Formato", duration:"Duração", captions_on:"Legendas LIGADAS (recomendado)",
@@ -423,7 +615,7 @@ pt: {
   step3_t:"Assista à prévia GRÁTIS", step3_d:"Veja o filme como prévia foto-movimento antes de gastar qualquer coisa.",
   step4_t:"Ouça e escolha as vozes", step4_d:"Ouça cada voz primeiro. Sua escolha fica travada.",
   step5_t:"Copiar-colar + PDF", step5_d:"Prompts prontos para suas ferramentas de vídeo, mais o PDF do roteiro.",
-  generate:"AI Smart — montar meu pacote",
+  generate:"Gerar o roteiro",
   nav_home:"Início", nav_prompt_editor:"Editor de Prompts", nav_result:"Pacote",
   nav_console:"Console de Produção", nav_console_short:"Console",
   nav_projects:"Meus Projetos", nav_settings:"Ajustes",
@@ -444,13 +636,13 @@ pt: {
   keys_sub:"Suas chaves são enviadas uma única vez ao seu cofre privado e nunca ficam neste navegador. Só os últimos 4 caracteres são mostrados.",
   master_title:"Prompt Mestre Travado — a lei que cada cérebro obedece",
   backend_off:"Backend ainda não conectado. O app está construído e pronto — quando o projeto Supabase for criado e sua URL e chave anônima forem adicionadas à config no topo do app.js, entram o login, o cofre de chaves e os cérebros de IA. Nada está quebrado.",
-  key_save:"Salvar chave", key_test:"Testar", key_saved:"Salva ✓ ••••", key_notset:"Não conectada",
+  key_save:"Salvar chave", key_test:"Testar", key_saved:"Salva ••••", key_notset:"Não conectada",
   key_placeholder:"Cole a chave…", key_saving:"Salvando…", key_saved_ok:"Chave salva.",
-  key_test_ok:"Funciona ✓", key_fail:"Falhou — confira a chave e tente de novo.",
+  key_test_ok:"Funciona", key_fail:"Falhou — confira a chave e tente de novo.",
   need_backend:"Conecte o backend primeiro (veja a nota acima).",
   need_idea:"Escreva sua ideia primeiro.",
   working:"Trabalhando… os cérebros estão nisso.",
-  from_prompt:"Roteiro criado a partir do seu melhor prompt ✓",
+  from_prompt:"Roteiro criado a partir do seu melhor prompt",
   signin_title:"Entrar", signin_email:"E-mail", signin_pass:"Senha",
   signin_btn:"Entrar", signin_out:"Sair", signin_note:"Sua conta privada de proprietário.",
   free_mode:"MODO GRÁTIS — rota $0",
@@ -459,15 +651,15 @@ pt: {
   job_aismart:"AI Smart — cérebros", job_pe:"Cadeia do Editor de Prompts", job_render:"Renderizar este filme",
   bridge_title:"Ponte de assinatura",
   bridge_d:"Copie o prompt exato (com o Trava Mestra), cole no seu app de chat do Claude ou Grok, e cole a resposta inteira de volta aqui. Sua assinatura faz o trabalho — $0 extra.",
-  copy_prompt_chat:"Copiar prompt para o chat", copied:"Copiado ✓",
+  copy_prompt_chat:"Copiar prompt para o chat", copied:"Copiado",
   paste_back_ph:"Cole aqui a resposta do chat…", use_pasted:"Usar a resposta colada",
   paste_bad:"Isso ainda não é o pacote — cole a resposta inteira do app de chat.",
-  paste_ok:"Recebido ✓",
+  paste_ok:"Recebido",
   free_brains:"Cérebros", free_voices:"Vozes", free_images:"Imagens", free_video:"Vídeo", free_music:"Música",
   faces_step:"Rostos / sincronia labial", no_free:"Sem fonte grátis para este passo — pago mais barato:",
   quota_uses:"Usa cota:", quota_resets_daily:"renova todo dia",
   render_d_paid:"AI Pick: rascunhos ZZAI primeiro, melhores cenas melhoradas. Vozes: ElevenLabs.",
-  render_d_free:"Pilha grátis: créditos diários do Flow → créditos grátis do Hailuo. Vozes: CosyVoice / Piper.",
+  render_d_free:"Pilha grátis: créditos diários do Flow → créditos grátis do Hailuo. Vozes: Edge TTS (grátis, ilimitado) / CosyVoice / Piper.",
   render_btn:"Renderizar",
   render_soon:"A renderização chega na Fase 2 — as rotas, cotas e preços acima são o plano real.",
   money_guard:"Guardião de Dinheiro",
@@ -482,7 +674,7 @@ pt: {
   eat_free:"MODO GRÁTIS: $0.00 — a ponte de assinatura fez o trabalho.",
   nav_prep:"Preparação", nav_cut:"Sala de Corte", back_package:"Voltar ao Pacote",
   prep_title:"Preparação",
-  prep_sub:"O AutoDirector lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
+  prep_sub:"O Easy Prompt lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
   prep_card_t:"Preparação — fotos para este filme",
   prep_card_d:"Espaços do roteiro: rostos, lugares, objetos. Envie uma vez — cada filme reutiliza.",
   prep_open:"Abrir Preparação",
@@ -493,7 +685,7 @@ pt: {
   slot_use_anyway:"Usar mesmo assim — meu risco", slot_not_needed:"Não precisa", slot_undo:"Desfazer",
   slot_skip_confirm:"Pular esta foto? O filme vai inventá-la no lugar.",
   slot_skipped:"Pulada — o filme vai inventá-la",
-  verdict_ready:"Pronta ✓", verdict_weak:"Fraca ⚠️", verdict_missing:"Faltando ✗",
+  verdict_ready:"Pronta", verdict_weak:"Fraca", verdict_missing:"Faltando",
   slot_accepted:"Aceita — sua decisão",
   warn_small:"A foto é pequena — os rostos podem sair suaves",
   warn_dark:"Muito escura", warn_bright:"Muito clara / estourada",
@@ -502,7 +694,7 @@ pt: {
   warn_facesmall:"Rosto muito pequeno", warn_invalid:"Esse arquivo não é uma imagem válida",
   gate_summary:"Preparação: {x} de {y} fotos obrigatórias prontas",
   gate_locked:"Bloqueado — faltando: {names}",
-  gate_ready:"Todas as fotos obrigatórias estão prontas ✓ — a criação está desbloqueada",
+  gate_ready:"Todas as fotos obrigatórias estão prontas — a criação está desbloqueada",
   vault_title:"Cofre de Fotos",
   vault_d:"Envie uma vez — cada filme reutiliza.",
   vault_empty:"Nenhuma foto salva ainda. As fotos que você envia aos espaços caem aqui.",
@@ -513,7 +705,7 @@ pt: {
   chain_clip:"Clipe {n}", chain_first_char:"Primeiro quadro: a foto travada de {name}",
   chain_first_prev:"Primeiro quadro: último quadro do Clipe {n}",
   chain_first_shot:"Primeiro quadro: o prompt de imagem inicial deste clipe",
-  chain_link:"⬇ o último quadro vira o primeiro de ⬇",
+  chain_link:"o último quadro vira o primeiro de",
   chain_seam:"Checagem da emenda: depois deste clipe, compare a emenda — se um rosto mudou, pare e conserte só esse clipe.",
   chain_orders:"Ordens fixas: mesma referência de rosto · mesmo estilo · mesmo prompt negativo",
   chain_copy:"Copiar prompts do clipe", chain_shots_lbl:"Cenas",
@@ -529,10 +721,907 @@ pt: {
   ov_none:"Nenhum", ov_split_tb:"Dividida — cima + baixo", ov_split_ss:"Dividida — lado a lado",
   ov_pip:"Picture-in-picture", ov_shrink:"Encolher e compartilhar (a principal encolhe, a foto fica grande)",
   cut_preview_lbl:"Prévia", cut_main_lbl:"Cena principal", cut_photo_lbl:"Foto",
-  cut_save:"Salvar plano de edição", cut_saved:"Plano de edição salvo ✓",
+  cut_save:"Salvar plano de edição", cut_saved:"Plano de edição salvo",
   cut_note:"Os layouts e as legendas ficam salvos no plano e aparecem na prévia GRÁTIS. A exportação final que grava tudo no vídeo chega com a fase de renderização.",
   cut_pick_photo:"Escolha uma foto…",
+  studio_title:"Janela do Estúdio", studio_planned:"Total planejado",
+  studio_run:"Rodar trabalho demo", studio_pause:"Pausar", studio_resume:"Continuar", studio_stop:"Parar",
+  studio_running:"Rodando", studio_paused:"Pausado", studio_done:"Pronto", studio_stopped:"Parado",
+  studio_demo_note:"Rodada demo — os trabalhos reais chegam com a conexão de renderização.",
+  studio_poster_s:"Toque Rodar trabalho demo — veja construir aqui",
+  home_preview:"Última prévia",
+  studio_working:"trabalhando…", studio_step_done:"pronto",
+  step_script:"Roteiro travado", why_script:"Master Lock ativo — rostos, vozes e legendas travados antes de gastar com imagens",
+  step_voice:"Voz — {name}", why_voice:"a voz é feita PRIMEIRO — os lábios seguem a voz",
+  step_shot:"Cena {n}", why_shot:"rascunho mais barato primeiro — melhore só as cenas que você amar",
+  step_music:"Música", why_music:"faixa da biblioteca grátis",
+  step_captions:"Legendas", why_captions:"legendas sempre ATIVAS — gravadas em cada quadro",
+  studio_all_done:"Todos os passos prontos — a prévia acima é o seu filme até agora.",
+  studio_run_stopped:"Rodada parada — as cenas prontas ficam no player.",
+  studio_no_shots:"Ainda não há cenas prontas — rode o trabalho demo para construí-las.",
+  studio_change_applied:"Mudança aplicada", studio_change_cancelled:"Mudança cancelada — nada foi gasto.",
+  studio_change_free:"$0.00 — grátis, aplicar?", studio_change_paid:"≈ +{x} (est.) — OK?",
+  studio_apply:"Aplicar", studio_cancel:"Cancelar",
+  listen:"Ouvir", listen_stop:"Parar de ouvir",
+  listen_note:"Som hoje: a voz integrada do seu telefone lendo as falas. Suas vozes reais (ElevenLabs / MiniMax) se conectam a este mesmo botão com a conexão de renderização.",
+  calc_title:"Calculadora de Orçamento",
+  calc_sub:"Digite quanto quer gastar. O Easy Prompt faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
+  calc_spend:"Quero gastar",
+  calc_length:"Duração do filme (segundos)",
+  calc_go:"Faça meu dinheiro render",
+  calc_plan_minutes:"Mais minutos",
+  calc_plan_beauty:"Melhor imagem",
+  calc_plan_balanced:"Equilibrado — AI Pick",
+  calc_total:"Total",
+  calc_brains:"Cérebros", calc_voices:"Vozes", calc_images:"Imagens", calc_video:"Vídeo", calc_faces:"Rostos / lip sync",
+  calc_res:"Resolução",
+  calc_true:"real", calc_upscaled:"ampliada",
+  calc_youget:"Você recebe",
+  calc_of_movie:"de filme",
+  calc_short:"Mais curto do que pediu — o dinheiro acaba aqui. O resto pode ir pela rota grátis $0.",
+  calc_verdict_no:"Resposta honesta: {b} não compram {s} de vídeo pago. A rota paga mais barata para o filme inteiro é ≈ {x}.",
+  calc_opt_shorter:"Filme pago mais curto: {s} por {b}",
+  calc_opt_free:"Rota grátis $0: os {s} completos em ≈ {d} dias de créditos grátis do Google Flow",
+  calc_opt_more:"Ou aumente o orçamento para ≈ {x} e o filme inteiro é pago",
+  calc_see_look:"Veja o visual",
+  calc_sample_scene:"Sua Cena 1 em cada nível — mesma cena, a fidelidade é real",
+  calc_sample_free:"Foto de amostra: $0 — rota grátis da Magnific. Imagens 4K pagas só quando você pede.",
+  calc_next:"＋$2 a mais → {u}",
+  calc_next_extend:"mais {s} de filme na qualidade deste plano",
+  calc_next_heroes:"cenas Plano 3 {a} → {b}",
+  calc_next_all:"todas as cenas {a} → {b}",
+  calc_next_voice:"vozes sobem para {v}",
+  calc_next_faces:"rostos / lip sync para {s} do filme",
+  calc_fuel_warn:"O saldo de {p} tem ≈ {x} — este plano precisa de {y}",
+  calc_use:"Usar este plano",
+  calc_used:"Plano em uso — o botão Renderizar segue este plano",
+  calc_plan_active:"Plano de orçamento",
+  calc_faces_no:"Não incluído neste orçamento (o mais barato ≈ $1.00/min)",
+  calc_img_free:"Dreamina grátis (≈120 créditos/dia) · Rota grátis da Magnific",
+  calc_bridge:"Ponte de assinatura",
+  calc_heroes:"Plano 3",
+  calc_rest:"resto",
+  calc_plan_free:"$0 GRÁTIS — Modo Corrente",
+  calc_free_video:"Créditos grátis do Google Flow · Modo Corrente — {n} clipes de ≤10s",
+  calc_free_chain:"Corrente: {n} clipes de ≤10s — o último quadro de um vira o primeiro do próximo, uma só faixa de voz para o filme inteiro, rostos travados.",
+  calc_free_days:"Precisa de ≈ {d} dias de créditos grátis do Google Flow — a qualidade grátis vai até 720p.",
+  calc_free_days1:"Cabe nos créditos grátis de hoje do Google Flow — a qualidade grátis vai até 720p.",
+  calc_free_cap:"O grátis vai até 720p — este é o grátis mais próximo. A qualidade maior que você quer precisa de um plano pago abaixo.",
+  th_built:"construídos",
+  save_movie:"Salvar filme",
+  save_title:"Salve seu filme",
+  save_pick:"Escolha a definição. No seu nível de renderização ou abaixo, o arquivo é o render real — acima, o painel de Melhoria abre primeiro. Nada é ampliado em silêncio.",
+  save_tier_now:"Seu nível de renderização",
+  save_size_note:"Tamanhos estimados: 480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min · 2K ≈ 85 MB/min · 4K ≈ 160 MB/min.",
+  save_needs:"melhoria",
+  save_working:"Salvando…",
+  save_done:"Salvo — {tier} · {size}",
+  save_note:"Apenas prévia: a exportação real do arquivo chega com a fase de renderização — nada foi baixado.",
+  upg_title:"Melhorar qualidade",
+  upg_now:"Agora",
+  upg_free_d:"Um passe de ampliação grátis deixa o arquivo maior e mais suave — etiquetado com honestidade como AMPLIADA. Sem re-render, sem cobrança.",
+  upg_free_btn:"Melhorar grátis · $0",
+  upg_paid_d:"Re-render no {engine} em {tier} — o salto de qualidade real, não uma ampliação.",
+  upg_paid_line:"Você pagou {a} · A melhoria soma {b} · Novo total {c}",
+  upg_btn:"Melhorar",
+  upg_notnow:"Agora não",
+  upg_working:"Melhorando…",
+  upg_done:"Melhorado — seu filme agora é {tier} ({tag}). O menu Salvar segue o novo nível.",
+  upg_save_now:"Salvar agora",
+  sheet_close:"Fechar",
 }};
+
+/* ==================== theater11 JOURNEY STRINGS ====================
+   Merged into the three dictionaries so every journey string exists
+   in EN/ES/PT like the rest of the app. */
+const I18N_JOURNEY = {
+en: {
+  create_title:"What are you creating?",
+  cat_trailer:"Movie Trailer", cat_short:"Short Film", cat_scene:"Full Movie Scene",
+  cat_animation:"Animation / Cartoon", cat_social:"Social Media Video", cat_ad:"Marketing / Ad",
+  cat_music:"Music Video", cat_explainer:"Explainer / Tutorial", cat_image:"Image / Photo Only",
+  enhance_btn:"Enhance my prompt", save_prompt:"Save prompt", saved_ok:"Saved",
+  enhance_before:"Before — your words", enhance_after:"After — enhanced (you can edit it)",
+  enhance_approve:"Approve — use this", enhance_keep:"Keep mine",
+  enhance_pending_hint:"Approve the enhanced prompt — or keep yours — before anything is generated.",
+  enhanced_ok:"Enhanced prompt approved", sim_note:"Preview build: results are simulated on this phone until you sign in — the live brains plug into these same buttons.",
+  script_title:"Your script", script_sub:"Read every line. Tap any line to fix it — your edits are what gets produced.",
+  script_save:"Save script", script_saved:"Script saved — it lives in the Library",
+  script_continue:"Continue — Free or Paid", script_empty:"No script yet — write an idea on Home and tap Generate the script.",
+  script_dialogue_ph:"Dialogue line…", script_prompts:"Prompts for this shot",
+  back_step:"Back", back_script:"Back to Script", back_route:"Back to Free / Paid", back_cast:"Back to Cast", back_watch:"Back to Watch",
+  route_title:"Free or Paid?", route_sub:"Same script, two roads. Free is ready to go — tap Paid only if you want the best-looking version.",
+  route_free_name:"FREE", route_paid_name:"PAID — Best quality",
+  route_free_look:"Clean draft look, up to 720p, built from short chained clips. Slower (daily free credits), costs nothing.",
+  route_paid_look:"The best-looking version: true 1080p Plan 3 shots, premium voices, fastest render.",
+  route_pick_sel:"Selected", route_pick_tap:"Tap to choose",
+  route_cont_free:"Continue — FREE $0", route_cont_paid:"Continue — PAID ≈ {x}",
+  route_badge_free:"FREE $0", route_badge_paid:"PAID ≈ {x}", route_bridge_short:"Subscription bridge",
+  route_days:"about {d} day(s) of free credits", route_watermark:"Free Dreamina pictures carry a small watermark.",
+  route_open_dreamina:"Open Dreamina", route_tools_h:"The tools on this road",
+  cast_ai_pick:"EZ Pick — EZ casts for you", cast_ai_on:"AI Pick is ON: any photo you skip, the AI creates for you — free. Your own photos always win.",
+  cast_ai_off:"AI Pick is OFF: production waits for your real photos.",
+  ai_badge:"AI · FREE", ai_by:"Created by AI Pick — free", ai_hd:"HD",
+  upgrade_hd:"Upgrade to high resolution", upgrade_go:"Upgrade — {x}", upgrade_notnow:"Not now", upgraded_ok:"Upgraded to HD",
+  dreamina_t:"Dreamina — free photos first", dreamina_d:"≈120 free credits every day. Character portraits, photo enhance + upscale, test clips. No API key — it opens in the browser.",
+  produce_free:"Produce — FREE $0", produce_paid:"Produce — ≈ {x}",
+  prod_done:"Your movie is ready", watch_btn:"Watch", adjust_btn:"Adjust in the Cut Room",
+  road_prompt:"Prompt", road_script:"Script", road_route:"Free/Paid", road_cast:"Cast", road_produce:"Produce", road_watch:"Watch",
+  road_enhance:"Enhance", road_result:"Result",
+  continue_t:"Continue your movie", continue_step:"You stopped at: {step}", continue_btn:"Continue", continue_ready:"Your movie is ready — watch it",
+  nav_library:"Library", lib_sub:"Everything you create, saved in one place — prompts and scripts never vanish.",
+  lib_scripts:"Saved Scripts & Projects", lib_prompts:"My Saved Prompts",
+  lib_read:"Read", lib_pdf:"Make PDF", lib_share:"Share", lib_use:"Use this prompt", lib_copy:"Copy", lib_view:"View",
+  lib_empty_s:"No scripts yet — generate your first one from Home. EZ tip: start with the Director's Brief; it asks the 6 right questions.", lib_empty_p:"No saved prompts yet — every prompt you create is saved here automatically. EZ tip: Briefs you submit land here too, ready to REDO.",
+  lib_copied:"Copied — paste it anywhere to send it", lib_from:"From", lib_image_badge:"IMAGE",
+  img_title:"Your image", img_sub:"Made from your approved prompt — and already saved to your Library.",
+  img_download:"Download image", img_share:"Share", img_again:"Make another", img_saved:"Saved to your Library",
+  img_create:"Create my image", img_prompt_used:"The prompt that made it",
+  img_free_d:"Dreamina first (≈120 free credits/day), then Flow free credits. $0.00.",
+  img_paid_d:"Your image credits (Magnific) — the sharpest version. The price is shown before anything is spent.",
+  img_price_line:"1 photo ≈ {x} in image credits",
+  step_script_j:"Lock the script", why_script_j:"the words every later step obeys",
+},
+es: {
+  create_title:"¿Qué vas a crear?",
+  cat_trailer:"Tráiler de película", cat_short:"Cortometraje", cat_scene:"Escena de película completa",
+  cat_animation:"Animación / Dibujos", cat_social:"Video para redes sociales", cat_ad:"Marketing / Anuncio",
+  cat_music:"Video musical", cat_explainer:"Explicativo / Tutorial", cat_image:"Solo imagen / foto",
+  enhance_btn:"Mejorar mi prompt", save_prompt:"Guardar prompt", saved_ok:"Guardado",
+  enhance_before:"Antes — tus palabras", enhance_after:"Después — mejorado (puedes editarlo)",
+  enhance_approve:"Aprobar — usar este", enhance_keep:"Quedarme con el mío",
+  enhance_pending_hint:"Aprueba el prompt mejorado — o quédate con el tuyo — antes de generar nada.",
+  enhanced_ok:"Prompt mejorado aprobado", sim_note:"Vista previa: los resultados se simulan en este teléfono hasta que inicies sesión — los cerebros reales se conectan a estos mismos botones.",
+  script_title:"Tu guion", script_sub:"Lee cada línea. Toca cualquier línea para corregirla — tus ediciones son lo que se produce.",
+  script_save:"Guardar guion", script_saved:"Guion guardado — vive en la Biblioteca",
+  script_continue:"Continuar — Gratis o Pagado", script_empty:"Aún no hay guion — escribe una idea en Inicio y toca Generar el guion.",
+  script_dialogue_ph:"Línea de diálogo…", script_prompts:"Prompts de esta toma",
+  back_step:"Atrás", back_script:"Volver al guion", back_route:"Volver a Gratis / Pagado", back_cast:"Volver al reparto", back_watch:"Volver a Ver",
+  route_title:"¿Gratis o Pagado?", route_sub:"El mismo guion, dos caminos. Gratis ya está listo — toca Pagado solo si quieres la versión más bonita.",
+  route_free_name:"GRATIS", route_paid_name:"PAGADO — Mejor calidad",
+  route_free_look:"Aspecto de borrador limpio, hasta 720p, hecho con clips cortos encadenados. Más lento (créditos gratis diarios), cuesta cero.",
+  route_paid_look:"La versión más bonita: tomas Plan 3 en 1080p real, voces premium, render más rápido.",
+  route_pick_sel:"Seleccionado", route_pick_tap:"Toca para elegir",
+  route_cont_free:"Continuar — GRATIS $0", route_cont_paid:"Continuar — PAGADO ≈ {x}",
+  route_badge_free:"GRATIS $0", route_badge_paid:"PAGADO ≈ {x}", route_bridge_short:"Puente de suscripción",
+  route_days:"unos {d} día(s) de créditos gratis", route_watermark:"Las fotos gratis de Dreamina llevan una pequeña marca de agua.",
+  route_open_dreamina:"Abrir Dreamina", route_tools_h:"Las herramientas de este camino",
+  cast_ai_pick:"EZ Pick — EZ elige el reparto", cast_ai_on:"AI Pick está ON: la foto que saltes, la IA la crea por ti — gratis. Tus fotos siempre ganan.",
+  cast_ai_off:"AI Pick está OFF: la producción espera tus fotos reales.",
+  ai_badge:"IA · GRATIS", ai_by:"Creado por AI Pick — gratis", ai_hd:"HD",
+  upgrade_hd:"Subir a alta resolución", upgrade_go:"Mejorar — {x}", upgrade_notnow:"Ahora no", upgraded_ok:"Mejorado a HD",
+  dreamina_t:"Dreamina — fotos gratis primero", dreamina_d:"≈120 créditos gratis cada día. Retratos de personajes, mejora de fotos + upscale, clips de prueba. Sin clave API — se abre en el navegador.",
+  produce_free:"Producir — GRATIS $0", produce_paid:"Producir — ≈ {x}",
+  prod_done:"Tu película está lista", watch_btn:"Ver", adjust_btn:"Ajustar en la Sala de Corte",
+  road_prompt:"Prompt", road_script:"Guion", road_route:"Gratis/Pagado", road_cast:"Reparto", road_produce:"Producir", road_watch:"Ver",
+  road_enhance:"Mejorar", road_result:"Resultado",
+  continue_t:"Continúa tu película", continue_step:"Te quedaste en: {step}", continue_btn:"Continuar", continue_ready:"Tu película está lista — mírala",
+  nav_library:"Biblioteca", lib_sub:"Todo lo que creas, guardado en un solo lugar — prompts y guiones nunca se pierden.",
+  lib_scripts:"Guiones y proyectos guardados", lib_prompts:"Mis prompts guardados",
+  lib_read:"Leer", lib_pdf:"Crear PDF", lib_share:"Compartir", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
+  lib_empty_s:"Aún no hay guiones — genera el primero desde Inicio. Tip de EZ: empieza con el Brief del Director; hace las 6 preguntas correctas.", lib_empty_p:"Aún no hay prompts guardados — cada prompt que creas se guarda aquí automáticamente. Tip de EZ: los Briefs que envías también llegan aquí, listos para REHACER.",
+  lib_copied:"Copiado — pégalo donde quieras para enviarlo", lib_from:"De", lib_image_badge:"IMAGEN",
+  img_title:"Tu imagen", img_sub:"Hecha desde tu prompt aprobado — y ya guardada en tu Biblioteca.",
+  img_download:"Descargar imagen", img_share:"Compartir", img_again:"Hacer otra", img_saved:"Guardada en tu Biblioteca",
+  img_create:"Crear mi imagen", img_prompt_used:"El prompt que la creó",
+  img_free_d:"Dreamina primero (≈120 créditos gratis/día), luego créditos gratis de Flow. $0.00.",
+  img_paid_d:"Tus créditos de imagen (Magnific) — la versión más nítida. El precio se muestra antes de gastar nada.",
+  img_price_line:"1 foto ≈ {x} en créditos de imagen",
+  step_script_j:"Cerrar el guion", why_script_j:"las palabras que cada paso siguiente obedece",
+},
+pt: {
+  create_title:"O que você vai criar?",
+  cat_trailer:"Trailer de filme", cat_short:"Curta-metragem", cat_scene:"Cena completa de filme",
+  cat_animation:"Animação / Desenho", cat_social:"Vídeo para redes sociais", cat_ad:"Marketing / Anúncio",
+  cat_music:"Clipe musical", cat_explainer:"Explicativo / Tutorial", cat_image:"Somente imagem / foto",
+  enhance_btn:"Melhorar meu prompt", save_prompt:"Salvar prompt", saved_ok:"Salvo",
+  enhance_before:"Antes — suas palavras", enhance_after:"Depois — melhorado (você pode editar)",
+  enhance_approve:"Aprovar — usar este", enhance_keep:"Ficar com o meu",
+  enhance_pending_hint:"Aprove o prompt melhorado — ou fique com o seu — antes de gerar qualquer coisa.",
+  enhanced_ok:"Prompt melhorado aprovado", sim_note:"Prévia: os resultados são simulados neste telefone até você entrar — os cérebros reais se conectam a estes mesmos botões.",
+  script_title:"Seu roteiro", script_sub:"Leia cada linha. Toque em qualquer linha para corrigir — suas edições são o que será produzido.",
+  script_save:"Salvar roteiro", script_saved:"Roteiro salvo — ele fica na Biblioteca",
+  script_continue:"Continuar — Grátis ou Pago", script_empty:"Ainda não há roteiro — escreva uma ideia no Início e toque em Gerar o roteiro.",
+  script_dialogue_ph:"Fala do diálogo…", script_prompts:"Prompts desta cena",
+  back_step:"Voltar", back_script:"Voltar ao roteiro", back_route:"Voltar a Grátis / Pago", back_cast:"Voltar ao elenco", back_watch:"Voltar a Assistir",
+  route_title:"Grátis ou Pago?", route_sub:"O mesmo roteiro, dois caminhos. O grátis já está pronto — toque em Pago só se quiser a versão mais bonita.",
+  route_free_name:"GRÁTIS", route_paid_name:"PAGO — Melhor qualidade",
+  route_free_look:"Visual de rascunho limpo, até 720p, feito de clipes curtos encadeados. Mais lento (créditos grátis diários), custa zero.",
+  route_paid_look:"A versão mais bonita: cenas Plano 3 em 1080p real, vozes premium, render mais rápido.",
+  route_pick_sel:"Selecionado", route_pick_tap:"Toque para escolher",
+  route_cont_free:"Continuar — GRÁTIS $0", route_cont_paid:"Continuar — PAGO ≈ {x}",
+  route_badge_free:"GRÁTIS $0", route_badge_paid:"PAGO ≈ {x}", route_bridge_short:"Ponte de assinatura",
+  route_days:"cerca de {d} dia(s) de créditos grátis", route_watermark:"As fotos grátis da Dreamina têm uma pequena marca d'água.",
+  route_open_dreamina:"Abrir Dreamina", route_tools_h:"As ferramentas deste caminho",
+  cast_ai_pick:"EZ Pick — EZ monta o elenco", cast_ai_on:"AI Pick está ON: a foto que você pular, a IA cria para você — grátis. Suas fotos sempre vencem.",
+  cast_ai_off:"AI Pick está OFF: a produção espera suas fotos reais.",
+  ai_badge:"IA · GRÁTIS", ai_by:"Criado pelo AI Pick — grátis", ai_hd:"HD",
+  upgrade_hd:"Subir para alta resolução", upgrade_go:"Melhorar — {x}", upgrade_notnow:"Agora não", upgraded_ok:"Melhorado para HD",
+  dreamina_t:"Dreamina — fotos grátis primeiro", dreamina_d:"≈120 créditos grátis todo dia. Retratos de personagens, melhoria de foto + upscale, clipes de teste. Sem chave de API — abre no navegador.",
+  produce_free:"Produzir — GRÁTIS $0", produce_paid:"Produzir — ≈ {x}",
+  prod_done:"Seu filme está pronto", watch_btn:"Assistir", adjust_btn:"Ajustar na Sala de Corte",
+  road_prompt:"Prompt", road_script:"Roteiro", road_route:"Grátis/Pago", road_cast:"Elenco", road_produce:"Produzir", road_watch:"Assistir",
+  road_enhance:"Melhorar", road_result:"Resultado",
+  continue_t:"Continue seu filme", continue_step:"Você parou em: {step}", continue_btn:"Continuar", continue_ready:"Seu filme está pronto — assista",
+  nav_library:"Biblioteca", lib_sub:"Tudo o que você cria, salvo em um só lugar — prompts e roteiros nunca somem.",
+  lib_scripts:"Roteiros e projetos salvos", lib_prompts:"Meus prompts salvos",
+  lib_read:"Ler", lib_pdf:"Criar PDF", lib_share:"Compartilhar", lib_use:"Usar este prompt", lib_copy:"Copiar", lib_view:"Ver",
+  lib_empty_s:"Ainda não há roteiros — gere o primeiro no Início. Dica do EZ: comece pelo Brief do Diretor; ele faz as 6 perguntas certas.", lib_empty_p:"Ainda não há prompts salvos — cada prompt que você cria é salvo aqui automaticamente. Dica do EZ: os Briefs que você envia também caem aqui, prontos para REFAZER.",
+  lib_copied:"Copiado — cole onde quiser para enviar", lib_from:"De", lib_image_badge:"IMAGEM",
+  img_title:"Sua imagem", img_sub:"Feita a partir do seu prompt aprovado — e já salva na sua Biblioteca.",
+  img_download:"Baixar imagem", img_share:"Compartilhar", img_again:"Fazer outra", img_saved:"Salva na sua Biblioteca",
+  img_create:"Criar minha imagem", img_prompt_used:"O prompt que a criou",
+  img_free_d:"Dreamina primeiro (≈120 créditos grátis/dia), depois créditos grátis do Flow. $0.00.",
+  img_paid_d:"Seus créditos de imagem (Magnific) — a versão mais nítida. O preço aparece antes de gastar qualquer coisa.",
+  img_price_line:"1 foto ≈ {x} em créditos de imagem",
+  step_script_j:"Fechar o roteiro", why_script_j:"as palavras que cada passo seguinte obedece",
+}};
+for (const L of Object.keys(I18N_JOURNEY)) { if (I18N[L]) Object.assign(I18N[L], I18N_JOURNEY[L]); }
+
+/* ==================== theater12 FREE SHELF STRINGS ====================
+   The Free Team cards, the stock picker, one-tap sizes, the Hook
+   Tester and My Style — EN/ES/PT like everything else. Also carries
+   the Pollinations-first override of calc_img_free: when the real
+   wiring lands, Pollinations (no account, no API key, direct API,
+   $0) is the engine that generates AI Pick photos. */
+const I18N_FREE = {
+en: {
+  calc_img_free:"Pollinations (no key, $0) · Dreamina free (≈120 credits/day)",
+  ft_title:"Free Team — $0 tools", ft_sub:"Free tools that work with Easy Prompt. They open in the browser — nothing here costs money.",
+  ft_open:"Open", ft_free:"$0 FREE",
+  pol_t:"Pollinations — AI photos, no key", pol_badge:"NO KEY NEEDED — PLUGS STRAIGHT IN",
+  pol_d:"Open-source AI for images, text, audio and video. The free tier needs NO account and NO API key — Flux images are free.",
+  pol_use:"When the real wiring lands, Pollinations is the engine that generates AI Pick photos — direct API, $0.",
+  dreamina_use:"First in line for portraits and photo enhancement on the FREE road.",
+  pexels_t:"Pexels — free real photos + video", pexels_d:"Real photos and video clips — free, no watermark, legal for business use.",
+  pexels_use:"Real footage and real photos inside your movies.",
+  pixabay_t:"Pixabay — free real photos + video", pixabay_d:"Real photos and video clips — free, no watermark, legal for business use.",
+  pixabay_use:"A second shelf of real footage and photos for your movies.",
+  pixverse_t:"PixVerse — free video effects", pixverse_d:"≈30 free video credits every day.",
+  pixverse_use:"Effects and transformations for social videos.",
+  suno_t:"Suno — free music", suno_d:"Free songs every day — the Music Brain's free engine.",
+  suno_use:"Soundtracks and songs for your movies.",
+  capcut_t:"CapCut — free finishing editor", capcut_d:"The free editor from the Dreamina family.",
+  capcut_use:"Finish and polish the final cut.", capcut_finish:"Finish in CapCut",
+  canva_t:"Canva — free deck design", canva_d:"Free presentation themes and layouts.",
+  canva_use:"A design hand-off for your decks.", canva_open:"Open in Canva",
+  skyreels_t:"SkyReels — free AI video", skyreels_d:"Free plan for text-to-video and image-to-video.",
+  skyreels_use:"Has an API — can plug in with a key later.", skyreels_badge:"API — PLUGS IN LATER",
+  leonardo_t:"Leonardo AI — free images daily", leonardo_d:"150 free tokens every day (≈75 images a day), no credit card.",
+  leonardo_use:"Images and portraits. API exists — free-plan API access not confirmed; bridge first.",
+  deckrun_t:"Deckrun — free presentation PDFs", deckrun_d:"The free plan generates presentation PDFs instantly — NO API key needed. Paid unlocks narrated video and audio.",
+  deckrun_use:"The free PDF engine option on the Presentation road.",
+  cf_t:"Cloudflare Workers AI — images by API", cf_d:"Free tier: 10,000 neurons a day ≈ ~50 images a day (Flux Schnell). A real API — free account + token.",
+  cf_use:"Images at developer scale.", cf_badge:"API — PLUGS IN LATER",
+  mr_title:"MACHINE ROOM — runs on your own computer",
+  oga_t:"Open-Generative-AI — 600+ models, self-hosted", oga_d:"Open-source aggregator — MIT license, $0 license. You provide the GPU.",
+  oga_use:"Every model family in one local machine room.",
+  ltxv_t:"LTXV — local video in ComfyUI", ltxv_d:"Lightricks' open-source video model for ComfyUI — fast local drafts, $0.",
+  ltxv_use:"Draft clips on your own GPU — no credits at all.",
+  a2e_t:"A2E AI — many video models, one account", a2e_d:"Daily free credits, no credit card. A REST API that aggregates 20+ video models (Kling, Veo, Seedance…) in one account.",
+  a2e_use:"Trying many video models from one account.", a2e_badge:"API — PLUGS IN LATER",
+  ai_engine_note:"When the real wiring lands, Pollinations generates the AI Pick photos — direct API, $0, no key.",
+  stock_t:"Free stock", stock_d:"Opens the site with your search ready — download there, then upload it back into this slot. $0.",
+  size_t:"Size", size_orig:"Original", size_916:"Reel / TikTok 9:16", size_169:"YouTube 16:9", size_11:"Square 1:1",
+  size_note:"Preview only — the export crop arrives with the render wiring.",
+  hook_t:"Test the hook", hook_d:"The first 3 seconds decide if anyone watches. Pick the opener for Shot 1.",
+  hook_use:"Use this hook", hook_score:"Hook", hook_set:"Hook set — it is now Shot 1's opening line.",
+  hook_k_line:"Straight from the script", hook_k_question:"The question", hook_k_promise:"The promise",
+  hook_q:"What if {x}?", hook_p:"Watch what happens when {x}.",
+  style_title:"My Style", style_empty:"My Style is learning — as you use the app, your real picks show up here. No fake data.",
+  style_clear:"Clear My Style", style_cleared:"My Style cleared — it starts learning again.",
+  style_learn_note:"AI Pick reads your style when it chooses for you.",
+  style_pick_line:"You pick {what} {p}% of the time", style_free:"FREE", style_paid:"PAID",
+  style_theme:"Favorite deck look", style_colors:"Favorite deck colors", style_layout:"Favorite deck layout",
+  style_hook:"Favorite hook style", style_size:"Favorite size", style_from:"picked from your style",
+},
+es: {
+  calc_img_free:"Pollinations (sin clave, $0) · Dreamina gratis (≈120 créditos/día)",
+  ft_title:"Equipo Gratis — herramientas $0", ft_sub:"Herramientas gratis que funcionan con Easy Prompt. Se abren en el navegador — nada aquí cuesta dinero.",
+  ft_open:"Abrir", ft_free:"$0 GRATIS",
+  pol_t:"Pollinations — fotos IA, sin clave", pol_badge:"SIN CLAVE — SE CONECTA DIRECTO",
+  pol_d:"IA de código abierto para imágenes, texto, audio y video. El nivel gratis NO necesita cuenta NI clave API — las imágenes Flux son gratis.",
+  pol_use:"Cuando llegue el cableado real, Pollinations será el motor que genera las fotos de AI Pick — API directa, $0.",
+  dreamina_use:"Primero en la fila para retratos y mejora de fotos en el camino GRATIS.",
+  pexels_t:"Pexels — fotos + video reales gratis", pexels_d:"Fotos y clips de video reales — gratis, sin marca de agua, legales para uso comercial.",
+  pexels_use:"Material real y fotos reales dentro de tus películas.",
+  pixabay_t:"Pixabay — fotos + video reales gratis", pixabay_d:"Fotos y clips de video reales — gratis, sin marca de agua, legales para uso comercial.",
+  pixabay_use:"Un segundo estante de material real y fotos para tus películas.",
+  pixverse_t:"PixVerse — efectos de video gratis", pixverse_d:"≈30 créditos de video gratis cada día.",
+  pixverse_use:"Efectos y transformaciones para videos sociales.",
+  suno_t:"Suno — música gratis", suno_d:"Canciones gratis cada día — el motor gratis del Music Brain.",
+  suno_use:"Bandas sonoras y canciones para tus películas.",
+  capcut_t:"CapCut — editor de acabado gratis", capcut_d:"El editor gratis de la familia Dreamina.",
+  capcut_use:"Termina y pule el corte final.", capcut_finish:"Terminar en CapCut",
+  canva_t:"Canva — diseño de presentaciones gratis", canva_d:"Temas y diseños de presentación gratis.",
+  canva_use:"Un relevo de diseño para tus presentaciones.", canva_open:"Abrir en Canva",
+  skyreels_t:"SkyReels — video IA gratis", skyreels_d:"Plan gratis para texto-a-video e imagen-a-video.",
+  skyreels_use:"Tiene API — se puede conectar con una clave después.", skyreels_badge:"API — SE CONECTA DESPUÉS",
+  leonardo_t:"Leonardo AI — imágenes gratis cada día", leonardo_d:"150 tokens gratis cada día (≈75 imágenes al día), sin tarjeta.",
+  leonardo_use:"Imágenes y retratos. La API existe — el acceso API del plan gratis no está confirmado; primero el puente.",
+  deckrun_t:"Deckrun — PDFs de presentación gratis", deckrun_d:"El plan gratis genera PDFs de presentación al instante — NO necesita clave API. El pagado desbloquea video narrado y audio.",
+  deckrun_use:"La opción de motor PDF gratis en el camino de Presentación.",
+  cf_t:"Cloudflare Workers AI — imágenes por API", cf_d:"Nivel gratis: 10.000 neuronas al día ≈ ~50 imágenes al día (Flux Schnell). Una API real — cuenta gratis + token.",
+  cf_use:"Imágenes a escala de desarrollador.", cf_badge:"API — SE CONECTA DESPUÉS",
+  mr_title:"SALA DE MÁQUINAS — corre en tu propia computadora",
+  oga_t:"Open-Generative-AI — 600+ modelos, autoalojado", oga_d:"Agregador de código abierto — licencia MIT, licencia $0. Tú pones la GPU.",
+  oga_use:"Todas las familias de modelos en una sala de máquinas local.",
+  ltxv_t:"LTXV — video local en ComfyUI", ltxv_d:"El modelo de video de código abierto de Lightricks para ComfyUI — borradores locales rápidos, $0.",
+  ltxv_use:"Clips de borrador en tu propia GPU — sin créditos.",
+  a2e_t:"A2E AI — muchos modelos de video, una cuenta", a2e_d:"Créditos gratis diarios, sin tarjeta. Una API REST que reúne 20+ modelos de video (Kling, Veo, Seedance…) en una cuenta.",
+  a2e_use:"Probar muchos modelos de video desde una sola cuenta.", a2e_badge:"API — SE CONECTA DESPUÉS",
+  ai_engine_note:"Cuando llegue el cableado real, Pollinations genera las fotos de AI Pick — API directa, $0, sin clave.",
+  stock_t:"Stock gratis", stock_d:"Abre el sitio con tu búsqueda lista — descarga ahí y luego súbelo de vuelta a este espacio. $0.",
+  size_t:"Tamaño", size_orig:"Original", size_916:"Reel / TikTok 9:16", size_169:"YouTube 16:9", size_11:"Cuadrado 1:1",
+  size_note:"Solo vista previa — el recorte de exportación llega con el cableado de render.",
+  hook_t:"Prueba el gancho", hook_d:"Los primeros 3 segundos deciden si alguien mira. Elige la apertura de la Toma 1.",
+  hook_use:"Usar este gancho", hook_score:"Gancho", hook_set:"Gancho fijado — ahora es la línea de apertura de la Toma 1.",
+  hook_k_line:"Directo del guion", hook_k_question:"La pregunta", hook_k_promise:"La promesa",
+  hook_q:"¿Y si {x}?", hook_p:"Mira lo que pasa cuando {x}.",
+  style_title:"Mi Estilo", style_empty:"Mi Estilo está aprendiendo — a medida que uses la app, tus elecciones reales aparecerán aquí. Sin datos falsos.",
+  style_clear:"Borrar Mi Estilo", style_cleared:"Mi Estilo borrado — empieza a aprender de nuevo.",
+  style_learn_note:"AI Pick lee tu estilo cuando elige por ti.",
+  style_pick_line:"Eliges {what} el {p}% de las veces", style_free:"GRATIS", style_paid:"PAGADO",
+  style_theme:"Aspecto de presentación favorito", style_colors:"Colores de presentación favoritos", style_layout:"Diseño de presentación favorito",
+  style_hook:"Estilo de gancho favorito", style_size:"Tamaño favorito", style_from:"elegido de tu estilo",
+},
+pt: {
+  calc_img_free:"Pollinations (sem chave, $0) · Dreamina grátis (≈120 créditos/dia)",
+  ft_title:"Time Grátis — ferramentas $0", ft_sub:"Ferramentas grátis que funcionam com o Easy Prompt. Abrem no navegador — nada aqui custa dinheiro.",
+  ft_open:"Abrir", ft_free:"$0 GRÁTIS",
+  pol_t:"Pollinations — fotos IA, sem chave", pol_badge:"SEM CHAVE — CONECTA DIRETO",
+  pol_d:"IA de código aberto para imagens, texto, áudio e vídeo. O nível grátis NÃO precisa de conta NEM de chave API — as imagens Flux são grátis.",
+  pol_use:"Quando a ligação real chegar, o Pollinations será o motor que gera as fotos do AI Pick — API direta, $0.",
+  dreamina_use:"Primeiro da fila para retratos e melhoria de fotos no caminho GRÁTIS.",
+  pexels_t:"Pexels — fotos + vídeo reais grátis", pexels_d:"Fotos e clipes de vídeo reais — grátis, sem marca d'água, legais para uso comercial.",
+  pexels_use:"Filmagens reais e fotos reais dentro dos seus filmes.",
+  pixabay_t:"Pixabay — fotos + vídeo reais grátis", pixabay_d:"Fotos e clipes de vídeo reais — grátis, sem marca d'água, legais para uso comercial.",
+  pixabay_use:"Uma segunda prateleira de filmagens reais e fotos para os seus filmes.",
+  pixverse_t:"PixVerse — efeitos de vídeo grátis", pixverse_d:"≈30 créditos de vídeo grátis todo dia.",
+  pixverse_use:"Efeitos e transformações para vídeos sociais.",
+  suno_t:"Suno — música grátis", suno_d:"Músicas grátis todo dia — o motor grátis do Music Brain.",
+  suno_use:"Trilhas sonoras e músicas para os seus filmes.",
+  capcut_t:"CapCut — editor de acabamento grátis", capcut_d:"O editor grátis da família Dreamina.",
+  capcut_use:"Finalize e dê polimento no corte final.", capcut_finish:"Finalizar no CapCut",
+  canva_t:"Canva — design de apresentações grátis", canva_d:"Temas e layouts de apresentação grátis.",
+  canva_use:"Uma passagem de design para os seus decks.", canva_open:"Abrir no Canva",
+  skyreels_t:"SkyReels — vídeo IA grátis", skyreels_d:"Plano grátis para texto-para-vídeo e imagem-para-vídeo.",
+  skyreels_use:"Tem API — pode conectar com uma chave depois.", skyreels_badge:"API — CONECTA DEPOIS",
+  leonardo_t:"Leonardo AI — imagens grátis todo dia", leonardo_d:"150 tokens grátis todo dia (≈75 imagens por dia), sem cartão.",
+  leonardo_use:"Imagens e retratos. A API existe — o acesso API do plano grátis não foi confirmado; ponte primeiro.",
+  deckrun_t:"Deckrun — PDFs de apresentação grátis", deckrun_d:"O plano grátis gera PDFs de apresentação na hora — NÃO precisa de chave API. O pago libera vídeo narrado e áudio.",
+  deckrun_use:"A opção de motor PDF grátis no caminho de Apresentação.",
+  cf_t:"Cloudflare Workers AI — imagens por API", cf_d:"Nível grátis: 10.000 neurônios por dia ≈ ~50 imagens por dia (Flux Schnell). Uma API real — conta grátis + token.",
+  cf_use:"Imagens em escala de desenvolvedor.", cf_badge:"API — CONECTA DEPOIS",
+  mr_title:"SALA DE MÁQUINAS — roda no seu próprio computador",
+  oga_t:"Open-Generative-AI — 600+ modelos, auto-hospedado", oga_d:"Agregador de código aberto — licença MIT, licença $0. Você fornece a GPU.",
+  oga_use:"Todas as famílias de modelos em uma sala de máquinas local.",
+  ltxv_t:"LTXV — vídeo local no ComfyUI", ltxv_d:"O modelo de vídeo de código aberto da Lightricks para ComfyUI — rascunhos locais rápidos, $0.",
+  ltxv_use:"Clipes de rascunho na sua própria GPU — sem créditos.",
+  a2e_t:"A2E AI — muitos modelos de vídeo, uma conta", a2e_d:"Créditos grátis diários, sem cartão. Uma API REST que reúne 20+ modelos de vídeo (Kling, Veo, Seedance…) em uma conta.",
+  a2e_use:"Testar muitos modelos de vídeo de uma conta só.", a2e_badge:"API — CONECTA DEPOIS",
+  ai_engine_note:"Quando a ligação real chegar, o Pollinations gera as fotos do AI Pick — API direta, $0, sem chave.",
+  stock_t:"Stock grátis", stock_d:"Abre o site com a sua busca pronta — baixe lá e depois envie de volta para este espaço. $0.",
+  size_t:"Tamanho", size_orig:"Original", size_916:"Reel / TikTok 9:16", size_169:"YouTube 16:9", size_11:"Quadrado 1:1",
+  size_note:"Somente prévia — o corte de exportação chega com a ligação do render.",
+  hook_t:"Teste o gancho", hook_d:"Os primeiros 3 segundos decidem se alguém assiste. Escolha a abertura da Cena 1.",
+  hook_use:"Usar este gancho", hook_score:"Gancho", hook_set:"Gancho definido — agora é a fala de abertura da Cena 1.",
+  hook_k_line:"Direto do roteiro", hook_k_question:"A pergunta", hook_k_promise:"A promessa",
+  hook_q:"E se {x}?", hook_p:"Veja o que acontece quando {x}.",
+  style_title:"Meu Estilo", style_empty:"Meu Estilo está aprendendo — conforme você usa o app, suas escolhas reais aparecem aqui. Sem dados falsos.",
+  style_clear:"Limpar Meu Estilo", style_cleared:"Meu Estilo limpo — ele começa a aprender de novo.",
+  style_learn_note:"O AI Pick lê o seu estilo quando escolhe por você.",
+  style_pick_line:"Você escolhe {what} {p}% das vezes", style_free:"GRÁTIS", style_paid:"PAGO",
+  style_theme:"Visual de deck favorito", style_colors:"Cores de deck favoritas", style_layout:"Layout de deck favorito",
+  style_hook:"Estilo de gancho favorito", style_size:"Tamanho favorito", style_from:"escolhido do seu estilo",
+},
+};
+for (const L of Object.keys(I18N_FREE)) { if (I18N[L]) Object.assign(I18N[L], I18N_FREE[L]); }
+
+/* ==================== theater13 FREE FUEL STRINGS ====================
+   The thermometer board, the honesty microcopy, the grouped shelves
+   (Voice Room, Face Lab, Gestures & Motion, Music & SFX, Video) and
+   the 21 new Free Team cards. Every number on a gauge is a published
+   free allowance; every count is this app's own count and says so. */
+const I18N_GAUGE = {
+en: {
+  ff_board_title:"Today's free fuel", ff_board_sub:"Every free engine with a daily allowance, counted by this app. Daily gauges refill at midnight, New York time.",
+  ff_left_day:"{n} of {cap} {unit} left today", ff_left_month:"{n} of {cap} {unit} left this month",
+  ff_left_pool:"{n} of {cap} {unit} left in the pool", ff_left_30d:"{n} of {cap} {unit} left in this 30-day window",
+  ff_nocap:"No daily cap", ff_refills:"Refills daily — no published number", ff_free_tier:"Free tier",
+  ff_used_today:"{n} used today", ff_counted:"Counted by this app today",
+  ff_bridge_note:"App-counted — their app shows the live number.", ff_plugin_note:"App-counted — live balance arrives with wiring.",
+  ff_machine_note:"No cap — runs on your machine.", ff_uses_today:"{n} today",
+  ff_u_credits:"credits", ff_u_tokens:"tokens", ff_u_images:"images", ff_u_clones:"cloning attempts", ff_u_chars:"characters",
+  ff_u_calls:"calls", ff_u_downloads:"downloads", ff_u_creations:"creations", ff_u_videocalls:"video calls", ff_u_usd:"credit ($)",
+  ff_qwen_pool:"110,000 chars · 90-day pool · 1,000 cloned voices", ff_kling_note:"$5 free · every 30 days",
+  ff_magichour_note:"+400 credits at signup", ff_sfxmint_note:"100 search calls/day too",
+  ff_agnes_micro:"Claims unlimited — verified at wiring.", ff_edgetts_micro:"Stock voices, no cloning — drafts and narration.",
+  grp_voice:"VOICE ROOM", grp_face:"FACE LAB", grp_gesture:"GESTURES & MOTION", grp_music:"MUSIC & SFX", grp_video:"VIDEO",
+  murf_t:"Murf AI — voice cloning + TTS", murf_d:"Studio text-to-speech and voice cloning with a well-documented API. Free allowance: 25 voice-cloning attempts a day per workspace.",
+  murf_use:"Voice room — cloning tests before a voice ever locks.",
+  qwen_t:"Qwen Voice Cloning — Alibaba Cloud", qwen_d:"Free quota (international / Singapore): 1,000 cloned voices per account + up to 110,000 characters of cloned-voice TTS, valid 90 days.",
+  qwen_use:"Voice room — a big free cloning pool for tests.",
+  edgetts_t:"Edge TTS — Microsoft voices, $0 forever", edgetts_d:"Microsoft's neural voices through the open-source edge-tts library. Free, unlimited — NO key, NO account.",
+  edgetts_use:"Voice room — the zero-setup draft voice on the FREE road: drafts and narration.",
+  wavhost_t:"WavHost — local TTS runtime", wavhost_d:"Open-source text-to-speech that runs on your own computer — OpenAI-compatible API, no keys, zero cloud.",
+  wavhost_use:"Machine room — the Voice room's local engine.",
+  fishr_t:"Fishr — free TTS models", fishr_d:"Free access to TTS models — no authentication, nothing to sign up for.",
+  fishr_use:"Machine room — quick voice tests on your own machine.",
+  azureface_t:"Azure Face API — face testing (F0 free)", azureface_d:"Microsoft's face detection and identification on the free F0 tier — documented, test-grade.",
+  azureface_use:"Face Lab — face-consistency QC: 'same face in every shot' checks.",
+  kairos_t:"Kairos — face recognition API", kairos_d:"Face recognition API with a free plan after signup.",
+  kairos_use:"Face Lab — a second opinion on face matching.",
+  baiduface_t:"Baidu Face API — compare + search", baiduface_d:"≈1,000 free calls a month (face compare / search) after identity verification.",
+  baiduface_use:"Face Lab — bulk face checks on a monthly pool.",
+  mediapipe_t:"MediaPipe — gestures + pose, on-device", mediapipe_d:"Google's open-source perception kit: hand landmarks, gestures, pose and face mesh — runs on-device, no key, no limits.",
+  mediapipe_use:"Machine room — motion and gesture reading for your own clips.",
+  klingmc_t:"Kling Motion Control — via Vercel AI Gateway", klingmc_d:"Motion transfer (gestures + expressions) through the Vercel AI Gateway — $5 free credits every 30 days.",
+  klingmc_use:"Gestures & Motion — move a character with a reference performance.",
+  acemusic_t:"Ace Music — full songs, free forever", acemusic_d:"Open-source music generation: full songs with vocals and lyrics, any genre — free unlimited, with an API.",
+  acemusic_use:"Music & SFX — Music Brain co-engine, next to Suno.",
+  musicgen_t:"MusicGen — Meta text-to-music", musicgen_d:"Meta's open-source text-to-music model — free through Hugging Face (token), best for low-volume tests.",
+  musicgen_use:"Machine room — short music sketches and tests.",
+  minimaxmusic_t:"MiniMax Music 2.6 — 500 songs a day", minimaxmusic_d:"500 creations a day in public beta. Note: your MiniMax key may already cover this.",
+  minimaxmusic_use:"Music & SFX — high-volume song drafts.",
+  sfxmint_t:"SFXMint — CC0 sound effects", sfxmint_d:"CC0 sound effects — free for commercial use. Free account: 100 search calls + 3 downloads a day.",
+  sfxmint_use:"Music & SFX — the scarce download is what the gauge watches.",
+  tunetank_t:"TuneTank MCP — SFX search API", tunetank_d:"Sound-effects search API — fully free, no key, no auth, no rate limit.",
+  tunetank_use:"Music & SFX — plugs straight in when SFX wiring lands.",
+  freesfx_t:"Free Sound Effects API — Lots of Sounds", freesfx_d:"A public, no-key sound-effects search with previews.",
+  freesfx_use:"Music & SFX — hear it before you take it.",
+  magichour_t:"Magic Hour — many video models, one API", magichour_d:"400 credits at signup + 100 credits a day, no credit card. One unified API (Wan, LTX and more).",
+  magichour_use:"Video — a daily drip of real video generations.",
+  agnes_t:"Agnes AI — claims free video", agnes_d:"Claims fully free video generation with a free API key and no token limits.",
+  agnes_use:"Video — claims unlimited — verified at wiring.",
+  miaoda_t:"Baidu Miaoda — 1 free video call a day", miaoda_d:"One free video generation call every day.",
+  miaoda_use:"Video — the daily backup shot.",
+  freeai_t:"Free.ai (freeai-scene) — tokens to film", freeai_d:"30,000 tokens a day for registered accounts (≈ a 3-scene film a day). A Python CLI renders the MP4.",
+  freeai_use:"Machine room — script-to-film on your own computer.",
+  crewai_t:"CrewAI FreeImageToVideo — image to video", crewai_d:"Open-source image-to-video: free tier with NO daily limit — shared queue, 480p, native sound, no watermark.",
+  crewai_use:"Machine room — turn stills into moving shots locally.",
+},
+es: {
+  ff_board_title:"Combustible gratis de hoy", ff_board_sub:"Cada motor gratis con asignación diaria, contado por esta app. Los medidores diarios se rellenan a medianoche, hora de Nueva York.",
+  ff_left_day:"Quedan {n} de {cap} {unit} hoy", ff_left_month:"Quedan {n} de {cap} {unit} este mes",
+  ff_left_pool:"Quedan {n} de {cap} {unit} en el fondo", ff_left_30d:"Quedan {n} de {cap} {unit} en esta ventana de 30 días",
+  ff_nocap:"Sin límite diario", ff_refills:"Se rellena a diario — sin número publicado", ff_free_tier:"Nivel gratis",
+  ff_used_today:"{n} usados hoy", ff_counted:"Contado por esta app hoy",
+  ff_bridge_note:"Contado por la app — su app muestra el número en vivo.", ff_plugin_note:"Contado por la app — el saldo en vivo llega con el cableado.",
+  ff_machine_note:"Sin límite — corre en tu máquina.", ff_uses_today:"{n} hoy",
+  ff_u_credits:"créditos", ff_u_tokens:"tokens", ff_u_images:"imágenes", ff_u_clones:"intentos de clonación", ff_u_chars:"caracteres",
+  ff_u_calls:"llamadas", ff_u_downloads:"descargas", ff_u_creations:"creaciones", ff_u_videocalls:"videollamadas", ff_u_usd:"de crédito ($)",
+  ff_qwen_pool:"110.000 caracteres · fondo de 90 días · 1.000 voces clonadas", ff_kling_note:"$5 gratis · cada 30 días",
+  ff_magichour_note:"+400 créditos al registrarte", ff_sfxmint_note:"100 llamadas de búsqueda/día también",
+  ff_agnes_micro:"Dice ser ilimitado — se verifica con el cableado.", ff_edgetts_micro:"Voces de stock, sin clonación — borradores y narración.",
+  grp_voice:"SALA DE VOZ", grp_face:"LABORATORIO DE ROSTROS", grp_gesture:"GESTOS Y MOVIMIENTO", grp_music:"MÚSICA Y SFX", grp_video:"VIDEO",
+  murf_t:"Murf AI — clonación de voz + TTS", murf_d:"Texto a voz de estudio y clonación de voz con una API bien documentada. Asignación gratis: 25 intentos de clonación de voz al día por espacio de trabajo.",
+  murf_use:"Sala de voz — pruebas de clonación antes de fijar una voz.",
+  qwen_t:"Qwen Voice Cloning — Alibaba Cloud", qwen_d:"Cuota gratis (internacional / Singapur): 1.000 voces clonadas por cuenta + hasta 110.000 caracteres de TTS con voz clonada, válido 90 días.",
+  qwen_use:"Sala de voz — un gran fondo gratis de clonación para pruebas.",
+  edgetts_t:"Edge TTS — voces de Microsoft, $0 siempre", edgetts_d:"Las voces neuronales de Microsoft mediante la librería open-source edge-tts. Gratis, ilimitado — SIN clave, SIN cuenta.",
+  edgetts_use:"Sala de voz — la voz de borrador sin configuración del camino GRATIS: borradores y narración.",
+  wavhost_t:"WavHost — TTS local", wavhost_d:"Texto a voz open-source que corre en tu propia computadora — API compatible con OpenAI, sin claves, cero nube.",
+  wavhost_use:"Sala de máquinas — el motor local de la Sala de voz.",
+  fishr_t:"Fishr — modelos TTS gratis", fishr_d:"Acceso gratis a modelos TTS — sin autenticación, sin registro.",
+  fishr_use:"Sala de máquinas — pruebas rápidas de voz en tu propia máquina.",
+  azureface_t:"Azure Face API — pruebas de rostros (F0 gratis)", azureface_d:"Detección e identificación de rostros de Microsoft en el nivel gratis F0 — documentado, nivel de prueba.",
+  azureface_use:"Laboratorio de Rostros — control de consistencia: 'la misma cara en cada toma'.",
+  kairos_t:"Kairos — API de reconocimiento facial", kairos_d:"API de reconocimiento facial con plan gratis tras el registro.",
+  kairos_use:"Laboratorio de Rostros — una segunda opinión en coincidencia de caras.",
+  baiduface_t:"Baidu Face API — comparar + buscar", baiduface_d:"≈1.000 llamadas gratis al mes (comparación / búsqueda de rostros) tras verificar la identidad.",
+  baiduface_use:"Laboratorio de Rostros — revisiones de caras en volumen con un fondo mensual.",
+  mediapipe_t:"MediaPipe — gestos + pose, en el dispositivo", mediapipe_d:"El kit de percepción open-source de Google: puntos de manos, gestos, pose y malla facial — corre en el dispositivo, sin clave, sin límites.",
+  mediapipe_use:"Sala de máquinas — lectura de movimiento y gestos de tus propios clips.",
+  klingmc_t:"Kling Motion Control — vía Vercel AI Gateway", klingmc_d:"Transferencia de movimiento (gestos + expresiones) mediante Vercel AI Gateway — $5 de créditos gratis cada 30 días.",
+  klingmc_use:"Gestos y Movimiento — mueve un personaje con una actuación de referencia.",
+  acemusic_t:"Ace Music — canciones completas, gratis siempre", acemusic_d:"Generación musical open-source: canciones completas con voces y letras, cualquier género — gratis ilimitado, con API.",
+  acemusic_use:"Música y SFX — co-motor del Music Brain, junto a Suno.",
+  musicgen_t:"MusicGen — texto a música de Meta", musicgen_d:"El modelo open-source de texto a música de Meta — gratis vía Hugging Face (token), mejor para pruebas de bajo volumen.",
+  musicgen_use:"Sala de máquinas — bocetos musicales cortos y pruebas.",
+  minimaxmusic_t:"MiniMax Music 2.6 — 500 canciones al día", minimaxmusic_d:"500 creaciones al día en beta pública. Nota: tu clave de MiniMax quizá ya lo cubre.",
+  minimaxmusic_use:"Música y SFX — borradores de canciones en volumen.",
+  sfxmint_t:"SFXMint — efectos de sonido CC0", sfxmint_d:"Efectos de sonido CC0 — gratis para uso comercial. Cuenta gratis: 100 llamadas de búsqueda + 3 descargas al día.",
+  sfxmint_use:"Música y SFX — la descarga escasa es lo que vigila el medidor.",
+  tunetank_t:"TuneTank MCP — API de búsqueda SFX", tunetank_d:"API de búsqueda de efectos de sonido — totalmente gratis, sin clave, sin auth, sin límite.",
+  tunetank_use:"Música y SFX — se conecta directo cuando llegue el cableado SFX.",
+  freesfx_t:"Free Sound Effects API — Lots of Sounds", freesfx_d:"Una búsqueda pública de efectos de sonido, sin clave, con vistas previas.",
+  freesfx_use:"Música y SFX — escúchalo antes de tomarlo.",
+  magichour_t:"Magic Hour — muchos modelos de video, una API", magichour_d:"400 créditos al registrarte + 100 créditos al día, sin tarjeta. Una API unificada (Wan, LTX y más).",
+  magichour_use:"Video — un goteo diario de generaciones de video reales.",
+  agnes_t:"Agnes AI — dice video gratis", agnes_d:"Dice generación de video totalmente gratis con clave API gratis y sin límites de tokens.",
+  agnes_use:"Video — dice ser ilimitado — se verifica con el cableado.",
+  miaoda_t:"Baidu Miaoda — 1 videollamada gratis al día", miaoda_d:"Una llamada gratis de generación de video cada día.",
+  miaoda_use:"Video — la toma de respaldo diaria.",
+  freeai_t:"Free.ai (freeai-scene) — tokens a película", freeai_d:"30.000 tokens al día para cuentas registradas (≈ una película de 3 escenas al día). Un CLI de Python renderiza el MP4.",
+  freeai_use:"Sala de máquinas — del guion a la película en tu propia computadora.",
+  crewai_t:"CrewAI FreeImageToVideo — imagen a video", crewai_d:"Imagen a video open-source: nivel gratis SIN límite diario — cola compartida, 480p, sonido nativo, sin marca de agua.",
+  crewai_use:"Sala de máquinas — convierte fotos en tomas con movimiento, localmente.",
+},
+pt: {
+  ff_board_title:"Combustível grátis de hoje", ff_board_sub:"Cada motor grátis com cota diária, contado por este app. Os medidores diários enchem à meia-noite, horário de Nova York.",
+  ff_left_day:"Restam {n} de {cap} {unit} hoje", ff_left_month:"Restam {n} de {cap} {unit} este mês",
+  ff_left_pool:"Restam {n} de {cap} {unit} no fundo", ff_left_30d:"Restam {n} de {cap} {unit} nesta janela de 30 dias",
+  ff_nocap:"Sem limite diário", ff_refills:"Recarrega todo dia — sem número publicado", ff_free_tier:"Nível grátis",
+  ff_used_today:"{n} usados hoje", ff_counted:"Contado por este app hoje",
+  ff_bridge_note:"Contado pelo app — o app deles mostra o número ao vivo.", ff_plugin_note:"Contado pelo app — o saldo ao vivo chega com a ligação.",
+  ff_machine_note:"Sem limite — roda na sua máquina.", ff_uses_today:"{n} hoje",
+  ff_u_credits:"créditos", ff_u_tokens:"tokens", ff_u_images:"imagens", ff_u_clones:"tentativas de clonagem", ff_u_chars:"caracteres",
+  ff_u_calls:"chamadas", ff_u_downloads:"downloads", ff_u_creations:"criações", ff_u_videocalls:"chamadas de vídeo", ff_u_usd:"de crédito ($)",
+  ff_qwen_pool:"110.000 caracteres · fundo de 90 dias · 1.000 vozes clonadas", ff_kling_note:"$5 grátis · a cada 30 dias",
+  ff_magichour_note:"+400 créditos no cadastro", ff_sfxmint_note:"100 chamadas de busca/dia também",
+  ff_agnes_micro:"Diz ser ilimitado — verificado na ligação.", ff_edgetts_micro:"Vozes de estoque, sem clonagem — rascunhos e narração.",
+  grp_voice:"SALA DE VOZ", grp_face:"LABORATÓRIO DE ROSTOS", grp_gesture:"GESTOS E MOVIMENTO", grp_music:"MÚSICA E SFX", grp_video:"VÍDEO",
+  murf_t:"Murf AI — clonagem de voz + TTS", murf_d:"Texto-para-fala de estúdio e clonagem de voz com API bem documentada. Cota grátis: 25 tentativas de clonagem de voz por dia por workspace.",
+  murf_use:"Sala de voz — testes de clonagem antes de travar uma voz.",
+  qwen_t:"Qwen Voice Cloning — Alibaba Cloud", qwen_d:"Cota grátis (internacional / Singapura): 1.000 vozes clonadas por conta + até 110.000 caracteres de TTS com voz clonada, válido por 90 dias.",
+  qwen_use:"Sala de voz — um grande fundo grátis de clonagem para testes.",
+  edgetts_t:"Edge TTS — vozes da Microsoft, $0 para sempre", edgetts_d:"As vozes neurais da Microsoft pela biblioteca open-source edge-tts. Grátis, ilimitado — SEM chave, SEM conta.",
+  edgetts_use:"Sala de voz — a voz de rascunho sem configuração do caminho GRÁTIS: rascunhos e narração.",
+  wavhost_t:"WavHost — TTS local", wavhost_d:"Texto-para-fala open-source que roda no seu próprio computador — API compatível com OpenAI, sem chaves, zero nuvem.",
+  wavhost_use:"Sala de máquinas — o motor local da Sala de voz.",
+  fishr_t:"Fishr — modelos TTS grátis", fishr_d:"Acesso grátis a modelos TTS — sem autenticação, sem cadastro.",
+  fishr_use:"Sala de máquinas — testes rápidos de voz na sua própria máquina.",
+  azureface_t:"Azure Face API — testes de rosto (F0 grátis)", azureface_d:"Detecção e identificação de rostos da Microsoft no nível grátis F0 — documentado, nível de teste.",
+  azureface_use:"Laboratório de Rostos — QC de consistência: 'o mesmo rosto em cada cena'.",
+  kairos_t:"Kairos — API de reconhecimento facial", kairos_d:"API de reconhecimento facial com plano grátis após o cadastro.",
+  kairos_use:"Laboratório de Rostos — uma segunda opinião em correspondência de rostos.",
+  baiduface_t:"Baidu Face API — comparar + buscar", baiduface_d:"≈1.000 chamadas grátis por mês (comparação / busca de rostos) após verificação de identidade.",
+  baiduface_use:"Laboratório de Rostos — checagens de rostos em volume num fundo mensal.",
+  mediapipe_t:"MediaPipe — gestos + pose, no dispositivo", mediapipe_d:"O kit de percepção open-source do Google: marcos de mãos, gestos, pose e malha facial — roda no dispositivo, sem chave, sem limites.",
+  mediapipe_use:"Sala de máquinas — leitura de movimento e gestos dos seus próprios clipes.",
+  klingmc_t:"Kling Motion Control — via Vercel AI Gateway", klingmc_d:"Transferência de movimento (gestos + expressões) pelo Vercel AI Gateway — $5 de créditos grátis a cada 30 dias.",
+  klingmc_use:"Gestos e Movimento — mova um personagem com uma atuação de referência.",
+  acemusic_t:"Ace Music — músicas completas, grátis para sempre", acemusic_d:"Geração musical open-source: músicas completas com vocais e letras, qualquer gênero — grátis ilimitado, com API.",
+  acemusic_use:"Música e SFX — co-motor do Music Brain, ao lado do Suno.",
+  musicgen_t:"MusicGen — texto-para-música da Meta", musicgen_d:"O modelo open-source de texto-para-música da Meta — grátis pelo Hugging Face (token), melhor para testes de baixo volume.",
+  musicgen_use:"Sala de máquinas — esboços musicais curtos e testes.",
+  minimaxmusic_t:"MiniMax Music 2.6 — 500 músicas por dia", minimaxmusic_d:"500 criações por dia em beta público. Nota: sua chave MiniMax talvez já cubra isto.",
+  minimaxmusic_use:"Música e SFX — rascunhos de músicas em volume.",
+  sfxmint_t:"SFXMint — efeitos sonoros CC0", sfxmint_d:"Efeitos sonoros CC0 — grátis para uso comercial. Conta grátis: 100 chamadas de busca + 3 downloads por dia.",
+  sfxmint_use:"Música e SFX — o download escasso é o que o medidor vigia.",
+  tunetank_t:"TuneTank MCP — API de busca SFX", tunetank_d:"API de busca de efeitos sonoros — totalmente grátis, sem chave, sem auth, sem limite.",
+  tunetank_use:"Música e SFX — conecta direto quando a ligação SFX chegar.",
+  freesfx_t:"Free Sound Effects API — Lots of Sounds", freesfx_d:"Uma busca pública de efeitos sonoros, sem chave, com prévias.",
+  freesfx_use:"Música e SFX — ouça antes de pegar.",
+  magichour_t:"Magic Hour — muitos modelos de vídeo, uma API", magichour_d:"400 créditos no cadastro + 100 créditos por dia, sem cartão. Uma API unificada (Wan, LTX e mais).",
+  magichour_use:"Vídeo — um gotejo diário de gerações de vídeo reais.",
+  agnes_t:"Agnes AI — diz vídeo grátis", agnes_d:"Diz geração de vídeo totalmente grátis com chave API grátis e sem limites de tokens.",
+  agnes_use:"Vídeo — diz ser ilimitado — verificado na ligação.",
+  miaoda_t:"Baidu Miaoda — 1 chamada de vídeo grátis por dia", miaoda_d:"Uma chamada grátis de geração de vídeo todo dia.",
+  miaoda_use:"Vídeo — a cena de reserva diária.",
+  freeai_t:"Free.ai (freeai-scene) — tokens para filme", freeai_d:"30.000 tokens por dia para contas registradas (≈ um filme de 3 cenas por dia). Um CLI em Python renderiza o MP4.",
+  freeai_use:"Sala de máquinas — do roteiro ao filme no seu próprio computador.",
+  crewai_t:"CrewAI FreeImageToVideo — imagem para vídeo", crewai_d:"Imagem-para-vídeo open-source: nível grátis SEM limite diário — fila compartilhada, 480p, som nativo, sem marca d'água.",
+  crewai_use:"Sala de máquinas — transforme fotos em cenas com movimento, localmente.",
+},
+};
+for (const L of Object.keys(I18N_GAUGE)) { if (I18N[L]) Object.assign(I18N[L], I18N_GAUGE[L]); }
+
+/* theater13, second shelf: KinoCut / VoiceBox / ACE-Step 1.5 in the
+   Machine Room, Soundza on the SFX shelf, the paid-route aggregators
+   (WaveSpeedAI, fal.ai) under ONE KEY — MANY MODELS, and the
+   presentation paid route (2Slides, AlchemyLake Apex) whose starter
+   credits get pool-style thermometers. */
+const I18N_BATCH2 = {
+en: {
+  plug_badge:"PLUGS STRAIGHT IN", agg_badge:"ONE KEY — PLUGS IN PASS 2",
+  grp_paidagg:"ONE KEY — MANY MODELS", grp_deckpaid:"PRESENTATION — PAID ROUTE",
+  ff_starter_note:"Starter credits — one-time, at signup", voicebox_micro:"A free, unlimited ElevenLabs on your own machine.",
+  kinocut_t:"KinoCut — automatic editor (open-source)", kinocut_d:"Apache-2.0 automatic editor that runs locally: 196 MCP tools + 167 CLI commands — cutting, transcription, captions, resizing and a pre-publish quality gate. No key.",
+  kinocut_use:"Machine room — the Cut Room's future engine.",
+  voicebox_t:"VoiceBox — local voice cloning", voicebox_d:"Open-source, local-first voice cloning from 3 seconds of audio: 5 TTS engines, 23 languages, unlimited use.",
+  voicebox_use:"Machine room — the Voice room's local flagship.",
+  acestep15_t:"ACE-Step 1.5 — local music generation", acestep15_d:"Open-source music generation: a full song in under 2 seconds on a strong GPU, under 4GB VRAM, with LoRA style training.",
+  acestep15_use:"Machine room — the local music engine, next to Ace Music.",
+  soundza_t:"Soundza — free SFX library", soundza_d:"Free sound-effects library for commercial use, no attribution — via MCP or REST API.",
+  soundza_use:"Music & SFX — plugs straight in.",
+  wavespeed_t:"WaveSpeedAI — many models, one key", wavespeed_d:"Multi-model hub (Seedance, Kling, Veo, Wan and more): pay per generation, free starter credits, no watermark.",
+  wavespeed_use:"Paid route — one key rents many video models in Pass 2.",
+  fal_t:"fal.ai — many models, one key", fal_d:"The aggregator in the same role: many image and video models behind one key, pay per generation.",
+  fal_use:"Paid route — the second aggregator key, Pass 2.",
+  twoslides_t:"2Slides — decks by API", twoslides_d:"500 free credits at signup (≈ 50 fast presentation pages) with an API key.",
+  twoslides_use:"Presentation paid route — programmatic decks when the free road is not enough.",
+  apex_t:"AlchemyLake Apex — narrated decks", apex_d:"200 free credits for narrated decks.",
+  apex_use:"Presentation paid route — decks that talk.",
+},
+es: {
+  plug_badge:"SE CONECTA DIRECTO", agg_badge:"UNA CLAVE — SE CONECTA EN EL PASO 2",
+  grp_paidagg:"UNA CLAVE — MUCHOS MODELOS", grp_deckpaid:"PRESENTACIÓN — RUTA PAGADA",
+  ff_starter_note:"Créditos iniciales — una sola vez, al registrarte", voicebox_micro:"Un ElevenLabs gratis e ilimitado en tu propia máquina.",
+  kinocut_t:"KinoCut — editor automático (open-source)", kinocut_d:"Editor automático Apache-2.0 que corre local: 196 herramientas MCP + 167 comandos CLI — corte, transcripción, subtítulos, redimensión y control de calidad antes de publicar. Sin clave.",
+  kinocut_use:"Sala de máquinas — el futuro motor del Cuarto de Corte.",
+  voicebox_t:"VoiceBox — clonación de voz local", voicebox_d:"Clonación de voz open-source y local desde 3 segundos de audio: 5 motores TTS, 23 idiomas, uso ilimitado.",
+  voicebox_use:"Sala de máquinas — el buque insignia local de la Sala de voz.",
+  acestep15_t:"ACE-Step 1.5 — música local", acestep15_d:"Generación musical open-source: una canción completa en menos de 2 segundos en una GPU fuerte, menos de 4GB de VRAM, con entrenamiento de estilo LoRA.",
+  acestep15_use:"Sala de máquinas — el motor musical local, junto a Ace Music.",
+  soundza_t:"Soundza — librería SFX gratis", soundza_d:"Librería de efectos de sonido gratis para uso comercial, sin atribución — vía MCP o API REST.",
+  soundza_use:"Música y SFX — se conecta directo.",
+  wavespeed_t:"WaveSpeedAI — muchos modelos, una clave", wavespeed_d:"Centro multimodelo (Seedance, Kling, Veo, Wan y más): pago por generación, créditos iniciales gratis, sin marca de agua.",
+  wavespeed_use:"Ruta pagada — una clave alquila muchos modelos de video en el Paso 2.",
+  fal_t:"fal.ai — muchos modelos, una clave", fal_d:"El agregador en el mismo rol: muchos modelos de imagen y video tras una clave, pago por generación.",
+  fal_use:"Ruta pagada — la segunda clave agregadora, Paso 2.",
+  twoslides_t:"2Slides — presentaciones por API", twoslides_d:"500 créditos gratis al registrarte (≈ 50 páginas rápidas de presentación) con una clave API.",
+  twoslides_use:"Ruta pagada de presentación — presentaciones programáticas cuando el camino gratis no basta.",
+  apex_t:"AlchemyLake Apex — presentaciones narradas", apex_d:"200 créditos gratis para presentaciones narradas.",
+  apex_use:"Ruta pagada de presentación — presentaciones que hablan.",
+},
+pt: {
+  plug_badge:"CONECTA DIRETO", agg_badge:"UMA CHAVE — CONECTA NA PASSAGEM 2",
+  grp_paidagg:"UMA CHAVE — MUITOS MODELOS", grp_deckpaid:"APRESENTAÇÃO — ROTA PAGA",
+  ff_starter_note:"Créditos iniciais — uma vez só, no cadastro", voicebox_micro:"Um ElevenLabs grátis e ilimitado na sua própria máquina.",
+  kinocut_t:"KinoCut — editor automático (open-source)", kinocut_d:"Editor automático Apache-2.0 que roda local: 196 ferramentas MCP + 167 comandos CLI — corte, transcrição, legendas, redimensionamento e portão de qualidade antes de publicar. Sem chave.",
+  kinocut_use:"Sala de máquinas — o futuro motor da Sala de Corte.",
+  voicebox_t:"VoiceBox — clonagem de voz local", voicebox_d:"Clonagem de voz open-source e local a partir de 3 segundos de áudio: 5 motores TTS, 23 idiomas, uso ilimitado.",
+  voicebox_use:"Sala de máquinas — o carro-chefe local da Sala de voz.",
+  acestep15_t:"ACE-Step 1.5 — música local", acestep15_d:"Geração musical open-source: uma música completa em menos de 2 segundos numa GPU forte, menos de 4GB de VRAM, com treino de estilo LoRA.",
+  acestep15_use:"Sala de máquinas — o motor musical local, ao lado do Ace Music.",
+  soundza_t:"Soundza — biblioteca SFX grátis", soundza_d:"Biblioteca de efeitos sonoros grátis para uso comercial, sem atribuição — via MCP ou API REST.",
+  soundza_use:"Música e SFX — conecta direto.",
+  wavespeed_t:"WaveSpeedAI — muitos modelos, uma chave", wavespeed_d:"Hub multimodelo (Seedance, Kling, Veo, Wan e mais): pague por geração, créditos iniciais grátis, sem marca d'água.",
+  wavespeed_use:"Rota paga — uma chave aluga muitos modelos de vídeo na Passagem 2.",
+  fal_t:"fal.ai — muitos modelos, uma chave", fal_d:"O agregador no mesmo papel: muitos modelos de imagem e vídeo atrás de uma chave, pague por geração.",
+  fal_use:"Rota paga — a segunda chave agregadora, Passagem 2.",
+  twoslides_t:"2Slides — decks por API", twoslides_d:"500 créditos grátis no cadastro (≈ 50 páginas rápidas de apresentação) com uma chave API.",
+  twoslides_use:"Rota paga de apresentação — decks programáticos quando o caminho grátis não basta.",
+  apex_t:"AlchemyLake Apex — decks narrados", apex_d:"200 créditos grátis para decks narrados.",
+  apex_use:"Rota paga de apresentação — decks que falam.",
+},
+};
+for (const L of Object.keys(I18N_BATCH2)) { if (I18N[L]) Object.assign(I18N[L], I18N_BATCH2[L]); }
+
+/* theater13, final fixes: licence badges, My Brand, the Templates
+   shelf and per-door drafts — strings. */
+const I18N_FINAL = {
+en: {
+  lic_ok:"Commercial OK", lic_watermark:"Watermark on free", lic_public:"Public outputs on free",
+  lic_nocomm:"NO commercial use on free", lic_cc0:"CC0",
+  brand_title:"My Brand", brand_name:"Brand name", brand_c1:"Main color", brand_c2:"Accent color",
+  brand_logo_note:"Your logo rides every deck and closing card. Set your brand once — AI Pick paints decks with it.",
+  brand_from:"from your brand", brand_saved:"Brand saved", deck_pal_brand:"My Brand",
+  tpl_title:"Start from a template",
+  tpl_salonad:"Salon Ad 9:16", tpl_launch:"Product Launch", tpl_birthday:"Birthday Trailer",
+  tpl_estate:"Real Estate Tour", tpl_music:"Music Video Teaser", tpl_deck:"Salon Growth Deck",
+  tpl_idea_salonad:"A 15-second ad for my salon: the chair, the mirror moment, the smile — book your glow-up today.",
+  tpl_idea_launch:"Launch film for a new product: the problem, the reveal, the first happy customer.",
+  tpl_idea_birthday:"A birthday trailer for someone I love: old photos, one big surprise, happy tears at the end.",
+  tpl_idea_estate:"A real estate tour: front door to backyard, sunny rooms, the kitchen reveal.",
+  tpl_idea_music:"A music video teaser: the hook in 3 seconds, the chorus hit, the crowd.",
+  tpl_idea_deck:"My salon growth plan: more chairs filled, retail up, a team that sells.",
+},
+es: {
+  lic_ok:"Uso comercial OK", lic_watermark:"Marca de agua en gratis", lic_public:"Resultados públicos en gratis",
+  lic_nocomm:"SIN uso comercial en gratis", lic_cc0:"CC0",
+  brand_title:"Mi Marca", brand_name:"Nombre de la marca", brand_c1:"Color principal", brand_c2:"Color de acento",
+  brand_logo_note:"Tu logo va en cada presentación y tarjeta de cierre. Fija tu marca una vez — AI Pick pinta las presentaciones con ella.",
+  brand_from:"de tu marca", brand_saved:"Marca guardada", deck_pal_brand:"Mi Marca",
+  tpl_title:"Empieza desde una plantilla",
+  tpl_salonad:"Anuncio de Salón 9:16", tpl_launch:"Lanzamiento de Producto", tpl_birthday:"Tráiler de Cumpleaños",
+  tpl_estate:"Tour Inmobiliario", tpl_music:"Teaser de Video Musical", tpl_deck:"Presentación de Crecimiento del Salón",
+  tpl_idea_salonad:"Un anuncio de 15 segundos para mi salón: la silla, el momento en el espejo, la sonrisa — reserva tu cambio hoy.",
+  tpl_idea_launch:"Película de lanzamiento de un producto nuevo: el problema, la revelación, el primer cliente feliz.",
+  tpl_idea_birthday:"Un tráiler de cumpleaños para alguien que amo: fotos viejas, una gran sorpresa, lágrimas felices al final.",
+  tpl_idea_estate:"Un tour inmobiliario: de la puerta principal al patio, cuartos soleados, la revelación de la cocina.",
+  tpl_idea_music:"Un teaser de video musical: el gancho en 3 segundos, el golpe del coro, la multitud.",
+  tpl_idea_deck:"Mi plan de crecimiento del salón: más sillas llenas, más ventas, un equipo que vende.",
+},
+pt: {
+  lic_ok:"Uso comercial OK", lic_watermark:"Marca d'água no grátis", lic_public:"Resultados públicos no grátis",
+  lic_nocomm:"SEM uso comercial no grátis", lic_cc0:"CC0",
+  brand_title:"Minha Marca", brand_name:"Nome da marca", brand_c1:"Cor principal", brand_c2:"Cor de destaque",
+  brand_logo_note:"Seu logo vai em cada deck e cartão de encerramento. Defina sua marca uma vez — o AI Pick pinta os decks com ela.",
+  brand_from:"da sua marca", brand_saved:"Marca salva", deck_pal_brand:"Minha Marca",
+  tpl_title:"Comece de um modelo",
+  tpl_salonad:"Anúncio de Salão 9:16", tpl_launch:"Lançamento de Produto", tpl_birthday:"Trailer de Aniversário",
+  tpl_estate:"Tour Imobiliário", tpl_music:"Teaser de Videoclipe", tpl_deck:"Deck de Crescimento do Salão",
+  tpl_idea_salonad:"Um anúncio de 15 segundos para o meu salão: a cadeira, o momento no espelho, o sorriso — agende sua transformação hoje.",
+  tpl_idea_launch:"Filme de lançamento de um produto novo: o problema, a revelação, o primeiro cliente feliz.",
+  tpl_idea_birthday:"Um trailer de aniversário para alguém que amo: fotos antigas, uma grande surpresa, lágrimas felizes no fim.",
+  tpl_idea_estate:"Um tour imobiliário: da porta da frente ao quintal, quartos ensolarados, a revelação da cozinha.",
+  tpl_idea_music:"Um teaser de videoclipe: o gancho em 3 segundos, a batida do refrão, a multidão.",
+  tpl_idea_deck:"Meu plano de crescimento do salão: mais cadeiras cheias, varejo em alta, uma equipe que vende.",
+},
+};
+for (const L of Object.keys(I18N_FINAL)) { if (I18N[L]) Object.assign(I18N[L], I18N_FINAL[L]); }
+
+/* theater13, Script Room shelf + Machine Room reinforcements. */
+const I18N_BATCH3 = {
+en: {
+  mcp_badge:"MCP — PLUGS IN LATER", grp_script:"SCRIPT ROOM — write, format, break down",
+  pordl_t:"Pordl Creative Writer — narrative API", pordl_d:"A REST API (OpenAI-compatible) tuned for narrative prose: 100,000 free credits a month, no credit card.",
+  pordl_use:"Script Room — the first-draft engine for the Script screen.",
+  squibler_t:"Squibler — screenplay editor + AI scenes", squibler_d:"Screenplay editor with AI scene generation: 500 free AI credits a month, no card.",
+  squibler_use:"Script Room — scenes drafted inside a real screenplay editor.",
+  arcstudio_t:"Arc Studio — auto-formatting screenplays", arcstudio_d:"Free-forever plan: auto-formats screenplays while you write, exports FDX and Fountain.",
+  arcstudio_use:"Script Room — the formatting step.",
+  writerduet_t:"WriterDuet — co-writing in real time", writerduet_d:"Real-time co-writing for screenplays, with a free plan.",
+  writerduet_use:"Script Room — write with your team or clients.",
+  dawnwood_t:"Dawnwood — MCP story studio", dawnwood_d:"MCP story studio: series bible + episode scripts. 250 free credits for new accounts.",
+  dawnwood_use:"Script Room — series bibles that remember every episode.",
+  dramacanvas_t:"DramaCanvas — script to storyboard (MCP)", dramacanvas_d:"MCP: script → episodes, storyboards and generated video.",
+  dramacanvas_use:"Script Room — from script to storyboard in one MCP flow.",
+  comfyreel_t:"ComfyReel — infinite cinema canvas", comfyreel_d:"ComfyUI infinite cinema canvas — script, characters, storyboard, clips, music, dubbing — plus an MCP agent, local on your GPU.",
+  comfyreel_use:"Machine room — the production flagship.",
+  trelby_t:"Trelby — screenplay editor (open-source)", trelby_d:"Open-source screenplay editor: unlimited, no account, exports FDX, Fountain and PDF.",
+  trelby_use:"Machine room — the local formatting engine.",
+  writerstudio_t:"Writer Studio — self-hosted studio", writerstudio_d:"Apache-2.0 self-hosted writing and film studio, multi-provider.",
+  writerstudio_use:"Machine room — a whole studio on your own server.",
+  storyforge_t:"StoryForge — novel to screenplay", storyforge_d:"MIT, local-first: novel-to-screenplay plus storyboards.",
+  storyforge_use:"Machine room — books become scripts become boards.",
+  toonflow_t:"ToonFlow — novel to script, local", toonflow_d:"Open-source and local (Docker or installer): novel-to-script.",
+  toonflow_use:"Machine room — novels in, scripts out.",
+},
+es: {
+  mcp_badge:"MCP — SE CONECTA DESPUÉS", grp_script:"SALA DE GUIÓN — escribir, formatear, desglosar",
+  pordl_t:"Pordl Creative Writer — API narrativa", pordl_d:"Una API REST (compatible con OpenAI) afinada para prosa narrativa: 100.000 créditos gratis al mes, sin tarjeta.",
+  pordl_use:"Sala de Guión — el motor de primer borrador para la pantalla de Guión.",
+  squibler_t:"Squibler — editor de guiones + escenas IA", squibler_d:"Editor de guiones con generación de escenas por IA: 500 créditos IA gratis al mes, sin tarjeta.",
+  squibler_use:"Sala de Guión — escenas redactadas dentro de un editor de guiones real.",
+  arcstudio_t:"Arc Studio — guiones con formato automático", arcstudio_d:"Plan gratis para siempre: formatea guiones automáticamente mientras escribes, exporta FDX y Fountain.",
+  arcstudio_use:"Sala de Guión — el paso de formato.",
+  writerduet_t:"WriterDuet — coescritura en tiempo real", writerduet_d:"Coescritura en tiempo real para guiones, con plan gratis.",
+  writerduet_use:"Sala de Guión — escribe con tu equipo o clientes.",
+  dawnwood_t:"Dawnwood — estudio de historias MCP", dawnwood_d:"Estudio de historias MCP: biblia de serie + guiones de episodios. 250 créditos gratis para cuentas nuevas.",
+  dawnwood_use:"Sala de Guión — biblias de serie que recuerdan cada episodio.",
+  dramacanvas_t:"DramaCanvas — del guión al storyboard (MCP)", dramacanvas_d:"MCP: guión → episodios, storyboards y video generado.",
+  dramacanvas_use:"Sala de Guión — del guión al storyboard en un solo flujo MCP.",
+  comfyreel_t:"ComfyReel — lienzo de cine infinito", comfyreel_d:"Lienzo de cine infinito en ComfyUI — guión, personajes, storyboard, clips, música, doblaje — más un agente MCP, local en tu GPU.",
+  comfyreel_use:"Sala de máquinas — el buque insignia de producción.",
+  trelby_t:"Trelby — editor de guiones (open-source)", trelby_d:"Editor de guiones open-source: ilimitado, sin cuenta, exporta FDX, Fountain y PDF.",
+  trelby_use:"Sala de máquinas — el motor local de formato.",
+  writerstudio_t:"Writer Studio — estudio autoalojado", writerstudio_d:"Estudio de escritura y cine autoalojado Apache-2.0, multiproveedor.",
+  writerstudio_use:"Sala de máquinas — un estudio entero en tu propio servidor.",
+  storyforge_t:"StoryForge — de novela a guión", storyforge_d:"MIT, local primero: de novela a guión más storyboards.",
+  storyforge_use:"Sala de máquinas — los libros se vuelven guiones y luego boards.",
+  toonflow_t:"ToonFlow — de novela a guión, local", toonflow_d:"Open-source y local (Docker o instalador): de novela a guión.",
+  toonflow_use:"Sala de máquinas — novelas que entran, guiones que salen.",
+},
+pt: {
+  mcp_badge:"MCP — CONECTA DEPOIS", grp_script:"SALA DE ROTEIRO — escrever, formatar, decompor",
+  pordl_t:"Pordl Creative Writer — API narrativa", pordl_d:"Uma API REST (compatível com OpenAI) afinada para prosa narrativa: 100.000 créditos grátis por mês, sem cartão.",
+  pordl_use:"Sala de Roteiro — o motor de primeiro rascunho para a tela de Roteiro.",
+  squibler_t:"Squibler — editor de roteiro + cenas IA", squibler_d:"Editor de roteiro com geração de cenas por IA: 500 créditos de IA grátis por mês, sem cartão.",
+  squibler_use:"Sala de Roteiro — cenas escritas dentro de um editor de roteiro de verdade.",
+  arcstudio_t:"Arc Studio — roteiros com formatação automática", arcstudio_d:"Plano grátis para sempre: formata roteiros automaticamente enquanto você escreve, exporta FDX e Fountain.",
+  arcstudio_use:"Sala de Roteiro — a etapa de formatação.",
+  writerduet_t:"WriterDuet — coescrita em tempo real", writerduet_d:"Coescrita em tempo real para roteiros, com plano grátis.",
+  writerduet_use:"Sala de Roteiro — escreva com sua equipe ou clientes.",
+  dawnwood_t:"Dawnwood — estúdio de histórias MCP", dawnwood_d:"Estúdio de histórias MCP: bíblia da série + roteiros de episódios. 250 créditos grátis para contas novas.",
+  dawnwood_use:"Sala de Roteiro — bíblias de série que lembram cada episódio.",
+  dramacanvas_t:"DramaCanvas — do roteiro ao storyboard (MCP)", dramacanvas_d:"MCP: roteiro → episódios, storyboards e vídeo gerado.",
+  dramacanvas_use:"Sala de Roteiro — do roteiro ao storyboard num só fluxo MCP.",
+  comfyreel_t:"ComfyReel — tela de cinema infinita", comfyreel_d:"Tela de cinema infinita no ComfyUI — roteiro, personagens, storyboard, clipes, música, dublagem — mais um agente MCP, local na sua GPU.",
+  comfyreel_use:"Sala de máquinas — o carro-chefe de produção.",
+  trelby_t:"Trelby — editor de roteiro (open-source)", trelby_d:"Editor de roteiro open-source: ilimitado, sem conta, exporta FDX, Fountain e PDF.",
+  trelby_use:"Sala de máquinas — o motor local de formatação.",
+  writerstudio_t:"Writer Studio — estúdio auto-hospedado", writerstudio_d:"Estúdio de escrita e cinema auto-hospedado Apache-2.0, multiprovedor.",
+  writerstudio_use:"Sala de máquinas — um estúdio inteiro no seu próprio servidor.",
+  storyforge_t:"StoryForge — de romance a roteiro", storyforge_d:"MIT, local primeiro: de romance a roteiro mais storyboards.",
+  storyforge_use:"Sala de máquinas — livros viram roteiros e depois boards.",
+  toonflow_t:"ToonFlow — de romance a roteiro, local", toonflow_d:"Open-source e local (Docker ou instalador): de romance a roteiro.",
+  toonflow_use:"Sala de máquinas — romances entram, roteiros saem.",
+},
+};
+for (const L of Object.keys(I18N_BATCH3)) { if (I18N[L]) Object.assign(I18N[L], I18N_BATCH3[L]); }
+
+/* theater13, Prompt Lab shelf + the Script Room's MCP bench. */
+const I18N_BATCH4 = {
+en: {
+  apimcp_badge:"API + MCP — PLUGS IN LATER", grp_promptlab:"PROMPT LAB — script becomes exact prompts",
+  ff_u_prompts:"prompts", ff_u_requests:"requests",
+  takewriter_micro:"New tool — free tier verified at wiring.",
+  flowprompt_t:"Flow Prompt Studio — script to prompt packages", flowprompt_d:"Open-source (npm): parses screenplays, plans shot coverage, storyboards and prompt packages for Flow/Veo — fully offline; AI prompt generation runs on Pollinations (free).",
+  flowprompt_use:"Prompt Lab — the most complete script-to-prompt machine.",
+  penshot_t:"PenShot — multi-agent script breakdown", penshot_d:"Multi-agent breakdown (LangChain/LangGraph): script → video units, EN/CN prompts, vector-memory continuity. REST API + MCP + Python SDK; works with DeepSeek, Qwen and Ollama.",
+  penshot_use:"Prompt Lab — the backend brain.",
+  scenecraft_t:"SceneCraft — books to cinematic prompts (CLI)", scenecraft_d:"CLI: text, PDF, EPUB and images → cinematic prompts for Veo, Runway and Pika — 1–20 scenes, styles, dialogue; runs on a free Gemini key.",
+  scenecraft_use:"Prompt Lab — books and scripts become prompts from the terminal.",
+  scenedirector_t:"Scene-Director — Fountain to shot list", scenedirector_d:"Pure Python, zero dependencies: a Fountain script → a shot list with image prompts (Flux/Midjourney) and video prompts (Runway/Kling/Veo), coverage planning, timing, character consistency via cast.json.",
+  scenedirector_use:"Prompt Lab — steal its cast-file pattern.",
+  promptforge_t:"PromptForge Video — one sentence, full package", promptforge_d:"Local-first, 100% offline, no key: one sentence → a full production package (storyboard, five-stage shot prompts, audio plan, quality checklist), with an @C01 identity lock per character.",
+  promptforge_use:"Prompt Lab — a whole package from one sentence, offline.",
+  auraprompt_t:"AuraPrompt — cinematic prompt generator", auraprompt_d:"Cinematic prompt generator with angle, movement, light and grading control: 5 free prompts a day, no signup.",
+  auraprompt_use:"Prompt Lab — a daily handful of polished prompts.",
+  takewriter_t:"TakeWriter — every model's native structure", takewriter_d:"Rewrites a shot idea into each model's native structure — Seedance, Veo, Kling, Runway, Hailuo, Wan.",
+  takewriter_use:"Prompt Lab — one idea, every model's dialect.",
+  promptpilot_t:"PromptPilot — prompt rewriting in the editor", promptpilot_d:"VS Code/Cursor extension for structured prompt rewriting: the free proxy gives 30 requests a day (runs on Cloudflare Workers AI), unlimited with your own key.",
+  promptpilot_use:"Prompt Lab — prompt rewriting inside the editor.",
+  promptnatus_t:"Prompt Natus — free prompt optimizer", promptnatus_d:"100% free prompt optimizer that runs on your own free Gemini key: hundreds of optimizations a day, no account, no data collection.",
+  promptnatus_use:"Prompt Lab — volume optimizing on your own key.",
+  aivideomcp_t:"AI-Video-Preproduction-MCP", aivideomcp_d:"Open-source MCP server: treatment decks, scripts, storyboards, image prompt packages and shooting schedules — on your machine, with your own AI.",
+  aivideomcp_use:"Script Room — the MCP bench for preproduction.",
+  promptplane_t:"Prompt Control Plane — MCP prompt tools", promptplane_d:"MCP with 20 prompt tools (3 metered, the rest free) for agent orchestration.",
+  promptplane_use:"Script Room — the control plane for prompt agents.",
+},
+es: {
+  apimcp_badge:"API + MCP — SE CONECTA DESPUÉS", grp_promptlab:"LABORATORIO DE PROMPTS — el guión se vuelve prompts exactos",
+  ff_u_prompts:"prompts", ff_u_requests:"solicitudes",
+  takewriter_micro:"Herramienta nueva — el nivel gratis se verifica con el cableado.",
+  flowprompt_t:"Flow Prompt Studio — del guión a paquetes de prompts", flowprompt_d:"Open-source (npm): analiza guiones, planifica cobertura de tomas, storyboards y paquetes de prompts para Flow/Veo — totalmente offline; la generación IA corre en Pollinations (gratis).",
+  flowprompt_use:"Prompt Lab — la máquina de guión-a-prompt más completa.",
+  penshot_t:"PenShot — desglose multiagente de guiones", penshot_d:"Desglose multiagente (LangChain/LangGraph): guión → unidades de video, prompts EN/CN, continuidad con memoria vectorial. API REST + MCP + SDK de Python; funciona con DeepSeek, Qwen y Ollama.",
+  penshot_use:"Prompt Lab — el cerebro de backend.",
+  scenecraft_t:"SceneCraft — de libros a prompts de cine (CLI)", scenecraft_d:"CLI: texto, PDF, EPUB e imágenes → prompts cinematográficos para Veo, Runway y Pika — 1–20 escenas, estilos, diálogo; corre con una clave Gemini gratis.",
+  scenecraft_use:"Prompt Lab — libros y guiones se vuelven prompts desde la terminal.",
+  scenedirector_t:"Scene-Director — de Fountain a lista de tomas", scenedirector_d:"Python puro, cero dependencias: un guión Fountain → lista de tomas con prompts de imagen (Flux/Midjourney) y de video (Runway/Kling/Veo), planificación de cobertura, tiempos, consistencia de personajes vía cast.json.",
+  scenedirector_use:"Prompt Lab — roba su patrón de archivo de reparto.",
+  promptforge_t:"PromptForge Video — una frase, paquete completo", promptforge_d:"Local primero, 100% offline, sin clave: una frase → un paquete de producción completo (storyboard, prompts de toma en cinco etapas, plan de audio, lista de calidad), con bloqueo de identidad @C01 por personaje.",
+  promptforge_use:"Prompt Lab — un paquete entero desde una frase, offline.",
+  auraprompt_t:"AuraPrompt — generador de prompts de cine", auraprompt_d:"Generador de prompts cinematográficos con control de ángulo, movimiento, luz y color: 5 prompts gratis al día, sin registro.",
+  auraprompt_use:"Prompt Lab — un puñado diario de prompts pulidos.",
+  takewriter_t:"TakeWriter — la estructura nativa de cada modelo", takewriter_d:"Reescribe una idea de toma en la estructura nativa de cada modelo — Seedance, Veo, Kling, Runway, Hailuo, Wan.",
+  takewriter_use:"Prompt Lab — una idea, el dialecto de cada modelo.",
+  promptpilot_t:"PromptPilot — reescritura de prompts en el editor", promptpilot_d:"Extensión de VS Code/Cursor para reescritura estructurada de prompts: el proxy gratis da 30 solicitudes al día (corre en Cloudflare Workers AI), ilimitado con tu propia clave.",
+  promptpilot_use:"Prompt Lab — reescritura de prompts dentro del editor.",
+  promptnatus_t:"Prompt Natus — optimizador de prompts gratis", promptnatus_d:"Optimizador de prompts 100% gratis que corre con tu propia clave Gemini gratis: cientos de optimizaciones al día, sin cuenta, sin recolección de datos.",
+  promptnatus_use:"Prompt Lab — optimización en volumen con tu propia clave.",
+  aivideomcp_t:"AI-Video-Preproduction-MCP", aivideomcp_d:"Servidor MCP open-source: presentaciones de tratamiento, guiones, storyboards, paquetes de prompts de imagen y planes de rodaje — en tu máquina, con tu propia IA.",
+  aivideomcp_use:"Sala de Guión — el banco MCP de preproducción.",
+  promptplane_t:"Prompt Control Plane — herramientas MCP de prompts", promptplane_d:"MCP con 20 herramientas de prompts (3 medidas, el resto gratis) para orquestación de agentes.",
+  promptplane_use:"Sala de Guión — el plano de control para agentes de prompts.",
+},
+pt: {
+  apimcp_badge:"API + MCP — CONECTA DEPOIS", grp_promptlab:"LABORATÓRIO DE PROMPTS — o roteiro vira prompts exatos",
+  ff_u_prompts:"prompts", ff_u_requests:"requisições",
+  takewriter_micro:"Ferramenta nova — o nível grátis é verificado na ligação.",
+  flowprompt_t:"Flow Prompt Studio — do roteiro a pacotes de prompts", flowprompt_d:"Open-source (npm): analisa roteiros, planeja cobertura de cenas, storyboards e pacotes de prompts para Flow/Veo — totalmente offline; a geração IA roda no Pollinations (grátis).",
+  flowprompt_use:"Prompt Lab — a máquina roteiro-para-prompt mais completa.",
+  penshot_t:"PenShot — decomposição multiagente de roteiros", penshot_d:"Decomposição multiagente (LangChain/LangGraph): roteiro → unidades de vídeo, prompts EN/CN, continuidade com memória vetorial. API REST + MCP + SDK Python; funciona com DeepSeek, Qwen e Ollama.",
+  penshot_use:"Prompt Lab — o cérebro de backend.",
+  scenecraft_t:"SceneCraft — de livros a prompts de cinema (CLI)", scenecraft_d:"CLI: texto, PDF, EPUB e imagens → prompts cinematográficos para Veo, Runway e Pika — 1–20 cenas, estilos, diálogo; roda com uma chave Gemini grátis.",
+  scenecraft_use:"Prompt Lab — livros e roteiros viram prompts pelo terminal.",
+  scenedirector_t:"Scene-Director — de Fountain a lista de cenas", scenedirector_d:"Python puro, zero dependências: um roteiro Fountain → lista de cenas com prompts de imagem (Flux/Midjourney) e de vídeo (Runway/Kling/Veo), planejamento de cobertura, tempos, consistência de personagens via cast.json.",
+  scenedirector_use:"Prompt Lab — roube o padrão de arquivo de elenco dele.",
+  promptforge_t:"PromptForge Video — uma frase, pacote completo", promptforge_d:"Local primeiro, 100% offline, sem chave: uma frase → um pacote de produção completo (storyboard, prompts de cena em cinco estágios, plano de áudio, checklist de qualidade), com trava de identidade @C01 por personagem.",
+  promptforge_use:"Prompt Lab — um pacote inteiro de uma frase, offline.",
+  auraprompt_t:"AuraPrompt — gerador de prompts de cinema", auraprompt_d:"Gerador de prompts cinematográficos com controle de ângulo, movimento, luz e cor: 5 prompts grátis por dia, sem cadastro.",
+  auraprompt_use:"Prompt Lab — um punhado diário de prompts polidos.",
+  takewriter_t:"TakeWriter — a estrutura nativa de cada modelo", takewriter_d:"Reescreve uma ideia de cena na estrutura nativa de cada modelo — Seedance, Veo, Kling, Runway, Hailuo, Wan.",
+  takewriter_use:"Prompt Lab — uma ideia, o dialeto de cada modelo.",
+  promptpilot_t:"PromptPilot — reescrita de prompts no editor", promptpilot_d:"Extensão de VS Code/Cursor para reescrita estruturada de prompts: o proxy grátis dá 30 requisições por dia (roda no Cloudflare Workers AI), ilimitado com sua própria chave.",
+  promptpilot_use:"Prompt Lab — reescrita de prompts dentro do editor.",
+  promptnatus_t:"Prompt Natus — otimizador de prompts grátis", promptnatus_d:"Otimizador de prompts 100% grátis que roda na sua própria chave Gemini grátis: centenas de otimizações por dia, sem conta, sem coleta de dados.",
+  promptnatus_use:"Prompt Lab — otimização em volume com sua própria chave.",
+  aivideomcp_t:"AI-Video-Preproduction-MCP", aivideomcp_d:"Servidor MCP open-source: decks de tratamento, roteiros, storyboards, pacotes de prompts de imagem e cronogramas de filmagem — na sua máquina, com sua própria IA.",
+  aivideomcp_use:"Sala de Roteiro — o banco MCP de pré-produção.",
+  promptplane_t:"Prompt Control Plane — ferramentas MCP de prompts", promptplane_d:"MCP com 20 ferramentas de prompts (3 medidas, o resto grátis) para orquestração de agentes.",
+  promptplane_use:"Sala de Roteiro — o plano de controle para agentes de prompts.",
+},
+};
+for (const L of Object.keys(I18N_BATCH4)) { if (I18N[L]) Object.assign(I18N[L], I18N_BATCH4[L]); }
+const I18N_CONS = {
+en: {
+  castlock_t:"CastLock — characters stay on-model", castlock_d:"Open-source agent skill that keeps characters, objects and worlds on-model across generations — no LoRA training.", castlock_use:"Machine Room — the face-lock law as a skill.",
+  jellyfish_t:"Jellyfish — short-film factory", jellyfish_d:"Open-source short-film factory: one global seed against drift, plus two-layer reusable assets — characters, scenes and props as managed assets.", jellyfish_use:"Machine Room — anti-drift seed + asset library.",
+  seam_t:"Seam — cinematic transitions", seam_d:"CLI / agent plugin for cinematic transitions — smoke, water distortion, whip pan — from first and last frames, on LTX models, local GPU.", seam_use:"Machine Room — the Cut Room's transition engine.",
+  cutfx_t:"cut-fx — 559 transitions", cutfx_d:"Python library of 559 named transitions — morph, dissolve and more — GPU-accelerated.", cutfx_use:"Machine Room — the Cut Room's transition pack.",
+  gmic_t:"G'MIC — image framework + morphs", gmic_d:"Open-source image framework; its morph_video command streams morphing between two videos.", gmic_use:"Machine Room — morphs between clips, local.",
+  opendirector_t:"OpenDirector — local video harness", opendirector_d:"Local-first multimodal video harness: assets, versions, timeline and MP4 export.", opendirector_use:"Machine Room — reference harness, study for our Cut Room.",
+  hunyuan15_t:"HunyuanVideo 1.5 — local top model", hunyuan15_d:"Top-quality open video model for local generation, from Tencent.", hunyuan15_use:"Machine Room — local best shots on your GPU.",
+  ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Transition model for first-to-last-frame transformations — the clip ends exactly where the next begins.", ltx23_use:"Machine Room — first frame to last frame, clean joins.",
+},
+es: {
+  castlock_t:"CastLock — personajes siempre en modelo", castlock_d:"Skill open-source que mantiene personajes, objetos y mundos en modelo entre generaciones — sin entrenar LoRA.", castlock_use:"Sala de máquinas — la ley del rostro fijo como skill.",
+  jellyfish_t:"Jellyfish — fábrica de cortos", jellyfish_d:"Fábrica open-source de cortometrajes: una semilla global contra la deriva, y activos reutilizables en dos capas — personajes, escenas y props como activos gestionados.", jellyfish_use:"Sala de máquinas — semilla anti-deriva + biblioteca de activos.",
+  seam_t:"Seam — transiciones de cine", seam_d:"CLI / plugin de agente para transiciones cinematográficas — humo, distorsión de agua, whip pan — desde el primer y último frame, con modelos LTX, GPU local.", seam_use:"Sala de máquinas — el motor de transiciones del Cut Room.",
+  cutfx_t:"cut-fx — 559 transiciones", cutfx_d:"Librería Python de 559 transiciones con nombre — morph, disolvencia y más — acelerada por GPU.", cutfx_use:"Sala de máquinas — el pack de transiciones del Cut Room.",
+  gmic_t:"G'MIC — framework de imagen + morphs", gmic_d:"Framework de imagen open-source; su comando morph_video genera morphing en flujo entre dos videos.", gmic_use:"Sala de máquinas — morphs entre clips, local.",
+  opendirector_t:"OpenDirector — harness de video local", opendirector_d:"Harness de video multimodal local primero: activos, versiones, línea de tiempo y exportación MP4.", opendirector_use:"Sala de máquinas — harness de referencia, estudio para nuestro Cut Room.",
+  hunyuan15_t:"HunyuanVideo 1.5 — modelo top local", hunyuan15_d:"Modelo de video abierto de máxima calidad para generación local, de Tencent.", hunyuan15_use:"Sala de máquinas — las mejores tomas locales en tu GPU.",
+  ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Modelo de transición para transformaciones de primer a último frame — el clip termina exactamente donde empieza el siguiente.", ltx23_use:"Sala de máquinas — del primer frame al último, uniones limpias.",
+},
+pt: {
+  castlock_t:"CastLock — personagens sempre no modelo", castlock_d:"Skill open-source que mantém personagens, objetos e mundos no modelo entre gerações — sem treinar LoRA.", castlock_use:"Sala de máquinas — a lei do rosto travado como skill.",
+  jellyfish_t:"Jellyfish — fábrica de curtas", jellyfish_d:"Fábrica open-source de curtas: uma semente global contra a deriva, e ativos reutilizáveis em duas camadas — personagens, cenas e props como ativos gerenciados.", jellyfish_use:"Sala de máquinas — semente anti-deriva + biblioteca de ativos.",
+  seam_t:"Seam — transições de cinema", seam_d:"CLI / plugin de agente para transições cinematográficas — fumaça, distorção de água, whip pan — do primeiro ao último frame, com modelos LTX, GPU local.", seam_use:"Sala de máquinas — o motor de transições do Cut Room.",
+  cutfx_t:"cut-fx — 559 transições", cutfx_d:"Biblioteca Python de 559 transições nomeadas — morph, dissolve e mais — acelerada por GPU.", cutfx_use:"Sala de máquinas — o pack de transições do Cut Room.",
+  gmic_t:"G'MIC — framework de imagem + morphs", gmic_d:"Framework de imagem open-source; seu comando morph_video gera morphing em fluxo entre dois vídeos.", gmic_use:"Sala de máquinas — morphs entre clipes, local.",
+  opendirector_t:"OpenDirector — harness de vídeo local", opendirector_d:"Harness de vídeo multimodal local primeiro: ativos, versões, linha do tempo e exportação MP4.", opendirector_use:"Sala de máquinas — harness de referência, estudo para o nosso Cut Room.",
+  hunyuan15_t:"HunyuanVideo 1.5 — modelo top local", hunyuan15_d:"Modelo de vídeo aberto de máxima qualidade para geração local, da Tencent.", hunyuan15_use:"Sala de máquinas — as melhores cenas locais na sua GPU.",
+  ltx23_t:"LTX-2.3 Transition LoRA", ltx23_d:"Modelo de transição para transformações do primeiro ao último frame — o clipe termina exatamente onde o próximo começa.", ltx23_use:"Sala de máquinas — do primeiro frame ao último, junções limpas.",
+},
+};
+for (const L of Object.keys(I18N_CONS)) { if (I18N[L]) Object.assign(I18N[L], I18N_CONS[L]); }
 
 let LANG = localStorage.getItem("ad_lang") || "en";
 const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
@@ -544,21 +1633,45 @@ function applyLang() {
   document.documentElement.lang = LANG;
 }
 document.querySelectorAll(".lang-btn").forEach(b =>
-  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); }));
+  b.addEventListener("click", () => { LANG = b.dataset.lang; localStorage.setItem("ad_lang", LANG); applyLang(); buildKeysList(); renderBridges(); renderFreeTeam(); renderStyle(); applyFreeMode(); renderGauges(); renderPrep(); renderChain(); renderCutRoom(); paintTheater(); renderCategoryPicker(); renderTemplates(); renderRoad(); renderContinue(); renderScript(); renderRoute(); renderLibrary(); renderImageResult(); renderConsoleFF(); renderFreeGaugeBoard(); renderIdeaVars(); renderPreviewPanel(); renderSavedPanel(); renderPhotoVid(); }));
 
 /* ============================ NAV ============================ */
+let currentScreen = "home";
 function go(screen) {
+  currentScreen = screen;
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + screen));
-  /* Prep Room and Cut Room belong to the Package flow — keep its tab lit. */
-  const tabFor = (screen === "prep" || screen === "cutroom") ? "result" : screen;
+  /* Script, Route, Prep Room and Cut Room belong to the Package flow —
+     keep its tab lit. The Image result belongs to the Home road. */
+  const tabFor = (screen === "prep" || screen === "cutroom" || screen === "script" || screen === "route") ? "result"
+    : (screen === "image" || screen === "photovid") ? "home" : screen;
   document.querySelectorAll(".tab").forEach(tb => tb.classList.toggle("active", tb.dataset.nav === tabFor));
   window.scrollTo({ top: 0 });
+  renderRoad();
 }
 document.querySelectorAll("[data-nav]").forEach(el => el.addEventListener("click", () => go(el.dataset.nav)));
 
 /* ==================== SUPABASE PLUMBING ==================== */
 const backendReady = () => Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
-const session = () => { try { return JSON.parse(sessionStorage.getItem("ad_session") || "null"); } catch { return null; } };
+/* theater31 (Rodrigo's order): the session lives in localStorage so
+   his phone STAYS signed in across app restarts. One-time migration:
+   any sessionStorage copy is moved over, then removed. */
+function adSessionRead() {
+  try {
+    let raw = localStorage.getItem("ad_session");
+    if (!raw) {
+      raw = sessionStorage.getItem("ad_session");
+      if (raw) { localStorage.setItem("ad_session", raw); sessionStorage.removeItem("ad_session"); }
+    }
+    return JSON.parse(raw || "null");
+  } catch { return null; }
+}
+function adSessionWrite(data) {
+  try {
+    if (data) localStorage.setItem("ad_session", JSON.stringify(data));
+    else { localStorage.removeItem("ad_session"); sessionStorage.removeItem("ad_session"); }
+  } catch { /* private mode */ }
+}
+const session = () => adSessionRead();
 
 async function callFn(name, body) {
   if (!backendReady()) throw new Error("backend_off");
@@ -586,7 +1699,7 @@ async function signIn(email, password) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error_description || data.msg || "sign-in failed");
-  sessionStorage.setItem("ad_session", JSON.stringify(data));
+  adSessionWrite(data);
   return data;
 }
 
@@ -603,7 +1716,7 @@ function buildKeysList() {
     card.innerHTML = `
       <div class="row gap" style="justify-content:space-between;margin-top:0">
         <h3>${p.name}</h3>
-        <span class="badge ${last4 ? "ok" : ""}">${last4 ? t("key_saved") + last4 : t("key_notset")}</span>
+        <span class="badge ${last4 ? "ok" : ""}">${last4 ? ic("check") + " " + t("key_saved") + last4 : t("key_notset")}</span>
       </div>
       <p class="meta">${p.role}${p.wired ? "" : " · Pass 2"}</p>
       <div class="row gap">
@@ -654,14 +1767,14 @@ function buildSignIn() {
        <button class="btn btn-ghost small" id="signout-btn">${t("signin_out")}</button>`
     : `<h3>${t("signin_title")}</h3><p class="meta">${t("signin_note")}</p>
        <div class="key-row">
-         <input type="text" id="si-email" placeholder="${t("signin_email")}" autocomplete="username">
-         <input type="password" id="si-pass" placeholder="${t("signin_pass")}" autocomplete="current-password">
+         <input type="email" id="si-email" name="email" placeholder="${t("signin_email")}" autocomplete="email">
+         <input type="password" id="si-pass" name="password" placeholder="${t("signin_pass")}" autocomplete="current-password">
          <button class="btn btn-gold small" id="signin-btn">${t("signin_btn")}</button>
          <p class="hint" id="si-status"></p>
        </div>`;
   document.getElementById("keys-list").before(card);
   const out = document.getElementById("signout-btn");
-  if (out) out.addEventListener("click", () => { sessionStorage.removeItem("ad_session"); location.reload(); });
+  if (out) out.addEventListener("click", () => { adSessionWrite(null); location.reload(); });
   const btn = document.getElementById("signin-btn");
   if (btn) btn.addEventListener("click", async () => {
     const st = document.getElementById("si-status");
@@ -677,91 +1790,71 @@ async function runBrain(provider, task, input) {
   return callFn("brain", { provider, task, input });
 }
 
-function renderPackage(pkg) {
+function renderPackage(pkg, opts = {}) {
   currentPackage = pkg;
   const body = document.getElementById("result-body");
   const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
+  const isSamplePkg = !!opts.sample || pkg === SAMPLE_PACKAGE;
   body.innerHTML = `
-    <div class="card">
-      <h3 style="font-family:'Playfair Display',serif;font-size:24px">${pkg.title || ""}</h3>
-      <p class="meta">${pkg.logline || ""}</p>
-      <p class="meta">${(pkg.characters || []).map(c => `<strong>${c.name}</strong> — ${c.desc || ""}`).join("<br>")}</p>
-      <p class="meta">${(pkg.beats || []).map((b, i) => `${i + 1}. ${b}`).join("<br>")}</p>
-    </div>
-    ${shots.map((sh, i) => `
+    ${pkgControlsHTML("pkg")}
+    ${isSamplePkg ? `<p class="hint">${t("sample_note")}</p>` : ""}
+    ${accHTML("pkg-story", t("acc_story"), t("acc_story_d"), `<div class="card">
+      <h3 style="font-family:'Syne',sans-serif;font-weight:800;font-size:21px;letter-spacing:.01em">${esc(pkg.title || "")} ${isSamplePkg ? `<span class="badge gold">${t("sample_tag")}</span>` : ""}</h3>
+      <p class="meta">${esc(pkg.logline || "")}</p>
+      <p class="meta">${(pkg.beats || []).map((b, i) => `${i + 1}. ${esc(b)}`).join("<br>")}</p>
+    </div>`, true)}
+    ${accHTML("pkg-cast", t("acc_cast"), t("acc_cast_d"), `<div class="card"><p class="meta">${(pkg.characters || []).map(c => `<strong>${esc(c.name)}</strong> — ${esc(c.desc || "")}`).join("<br>")}</p></div>`, false)}
+    ${accHTML("pkg-shots", t("acc_shots"), t("acc_shots_d"), `<div class="row gap" style="margin-bottom:8px"><button class="btn btn-ghost small" type="button" data-copy-allprompts>${ic("copy")} ${t("t25_copy_all_prompts")}</button></div>` + shots.map((sh, i) => `
       <div class="shot">
         <p><span class="lbl">Shot ${i + 1} · ${sh.scene || ""} · ${sh.duration || ""}s</span></p>
         <p>${sh.action || ""}</p>
-        ${sh.dialogue ? `<p>💬 ${sh.dialogue}</p>` : ""}
+        ${sh.dialogue ? `<p>${ic("chat")} ${sh.dialogue}</p>` : ""}
         <p><span class="lbl">Image</span> ${sh.image_prompt || ""}</p>
         <p><span class="lbl">Video</span> ${sh.video_prompt || ""}</p>
         <p><span class="lbl">Negative</span> ${sh.negative_prompt || ""}</p>
-      </div>`).join("")}`;
+        <div class="row gap"><button class="btn btn-ghost small" type="button" data-copy-pkgshot="${i}">${ic("copy")} ${t("copy")}</button></div>
+      </div>`).join(""), false)}`;
+  wirePkgControls(body);
+  body.querySelectorAll("[data-copy-pkgshot]").forEach(b => b.addEventListener("click", () => {
+    const sh = shots[Number(b.dataset.copyPkgshot)];
+    if (sh) copyTextOK(shotPromptsText(sh), b);
+  }));
+  const capAll = body.querySelector("[data-copy-allprompts]");
+  if (capAll) capAll.addEventListener("click", () => copyTextOK(shots.map((sh, i) => `Shot ${i + 1} · ${sh.scene || ""}\n${shotPromptsText(sh)}`).join("\n\n"), capAll));
   /* A new package re-opens the whole downstream flow: Prep Room slots,
      the Zero-Risk Gate on the Render button, the Chain map, the Cut Room. */
   cutState = null; cutSelectedPos = 0;
+  /* A new project starts at its plan's tier — drop any old upgrade. */
+  try { localStorage.removeItem("ad_render_tier"); } catch { /* private mode */ }
   renderPrep();
   renderChain();
   renderCutRoom();
   renderJobCards();
-  go("result");
+  /* theater11 journey hooks: a generated package is persisted (it can
+     never vanish), auto-saved to the Library, cast by AI Pick, and it
+     feeds the Script + Route screens and the road. The built-in
+     sample (opts.sample) does none of this — it is a demo, not his. */
+  if (!opts.sample) {
+    persistCurrentPackage();
+    if (opts.library !== false) saveScriptRecord(pkg);
+    ensureAiCast();
+    renderScript();
+    renderRoute();
+    renderRoad();
+    renderContinue();
+    renderSavedPanel();
+    upsertProject();
+  }
+  if (opts.navigate !== false) go("result");
 }
 
-document.getElementById("generate-btn").addEventListener("click", async () => {
-  const status = document.getElementById("generate-status");
-  const idea = document.getElementById("idea-input").value.trim();
-  if (!idea) { status.textContent = t("need_idea"); return; }
-  if (!backendReady()) { status.textContent = t("need_backend"); return; }
-  status.textContent = t("working");
-  try {
-    /* AI Smart chain: DeepSeek drafts → Grok angles → Claude directs/judges.
-       Each call is server-side; the MASTER prompt is prepended there. */
-    const meta = { format: document.getElementById("fmt-select").value,
-                   duration: document.getElementById("dur-select").value,
-                   language: LANG, captions: document.getElementById("captions-toggle").checked };
-    const draft  = await runBrain("deepseek",  "draft_package",  { idea, ...meta });
-    const angles = await runBrain("xai",       "hook_angles",    { idea, draft: draft.text });
-    const final  = await runBrain("anthropic", "direct_package", { idea, draft: draft.text, angles: angles.text, ...meta });
-    /* "This movie will eat": the brain functions return the same
-       cost_usd they log to spend_log — keep it per provider. */
-    lastMovieSpend = { free: false, byProvider: {
-      deepseek: draft.cost_usd || 0, xai: angles.cost_usd || 0, anthropic: final.cost_usd || 0 } };
-    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
-    const total = Object.values(lastMovieSpend.byProvider).reduce((a, b) => a + b, 0);
-    localStorage.setItem("ad_spent_total", String(Number(localStorage.getItem("ad_spent_total") || 0) + total));
-    renderPackage(JSON.parse(final.text));
-    renderGauges();
-    status.textContent = "";
-  } catch (e) { status.textContent = t("key_fail") + " (" + e.message + ")"; }
-});
+document.getElementById("generate-btn").addEventListener("click", () => generateScript("home"));
 
 /* ==================== PROMPT EDITOR ==================== */
 document.getElementById("pe-pull").addEventListener("click", () => {
   document.getElementById("pe-input").value = document.getElementById("idea-input").value;
 });
-document.getElementById("pe-create").addEventListener("click", async () => {
-  const st = document.getElementById("pe-status");
-  const idea = document.getElementById("pe-input").value.trim();
-  if (!idea) { st.textContent = t("need_idea"); return; }
-  if (!backendReady()) { st.textContent = t("need_backend"); return; }
-  st.textContent = t("working");
-  try {
-    const d = await runBrain("deepseek", "prompt_draft", { idea });
-    const g = await runBrain("xai", "prompt_angles", { idea });
-    const w = await runBrain("anthropic", "prompt_judge", { idea, deepseek: d.text, grok: g.text });
-    document.getElementById("pe-drafts").innerHTML =
-      [["DeepSeek", d.text], ["Grok", g.text]].map(([n, x]) =>
-        `<div class="card"><h3>${n}</h3><p class="meta" style="white-space:pre-wrap">${x}</p></div>`).join("");
-    document.getElementById("pe-winner").value = w.text;
-    lastMovieSpend = { free: false, byProvider: {
-      deepseek: d.cost_usd || 0, xai: g.cost_usd || 0, anthropic: w.cost_usd || 0 } };
-    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
-    const peTotal = Object.values(lastMovieSpend.byProvider).reduce((a, b) => a + b, 0);
-    localStorage.setItem("ad_spent_total", String(Number(localStorage.getItem("ad_spent_total") || 0) + peTotal));
-    renderGauges();
-    st.textContent = "";
-  } catch (e) { st.textContent = t("key_fail") + " (" + e.message + ")"; }
-});
+document.getElementById("pe-create").addEventListener("click", () => createBestPrompt());
 document.getElementById("pe-copy").addEventListener("click", async () => {
   await navigator.clipboard.writeText(document.getElementById("pe-winner").value).catch(() => {});
 });
@@ -769,66 +1862,134 @@ document.getElementById("pe-paste-idea").addEventListener("click", () => {
   document.getElementById("idea-input").value = document.getElementById("pe-winner").value;
   go("home");
 });
-document.getElementById("pe-enhance").addEventListener("click", async () => {
-  const box = document.getElementById("pe-winner");
-  if (!backendReady() || !box.value.trim()) return;
-  try { const r = await runBrain("anthropic", "prompt_enhance", { prompt: box.value }); box.value = r.text; } catch {}
-});
+document.getElementById("pe-enhance").addEventListener("click", () => enhanceWinner());
 document.getElementById("pe-build-script").addEventListener("click", () => {
   const prompt = document.getElementById("pe-winner").value.trim();
-  if (!prompt) return;
-  document.getElementById("idea-input").value = prompt;
+  if (!prompt) { document.getElementById("pe-status").textContent = t("need_idea"); return; }
+  if (pePending) { document.getElementById("pe-status").textContent = t("enhance_pending_hint"); return; }
   const banner = document.getElementById("result-banner");
   banner.textContent = t("from_prompt"); banner.classList.remove("hidden");
-  go("home");
-  document.getElementById("generate-btn").click();
+  generateScript("editor");
 });
 
 /* ==================== FREE MODE: JOB CARDS + BRIDGES ==================== */
 const money = (n) => "$" + Number(n || 0).toFixed(2);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+/* ==================== ICON FAMILY (theater9) ====================
+   One inline SVG family in the Chrome Orb style — thin chrome strokes
+   (currentColor, so each theme tints them), 24x24 grid, round caps.
+   ic(name) returns the markup for templates; index.html carries the
+   same drawings inline for its static markup. No emoji icons anywhere. */
+const ICONS = {
+  home: '<path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.3V20h11.6V9.3"/><path d="M10 20v-4.8h4V20"/>',
+  edit: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  film: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
+  sliders: '<path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/>',
+  gear: '<path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/>',
+  mic: '<rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/>',
+  play: '<path d="M8.2 5.4v13.2c0 .8.9 1.3 1.6.9l10-6.6c.6-.4.6-1.4 0-1.8l-10-6.6c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z" fill="currentColor" stroke="none"/>',
+  stop: '<rect x="6.2" y="6.2" width="11.6" height="11.6" rx="1.8" fill="currentColor" stroke="none"/>',
+  speaker: '<path d="M4 9.3v5.4h3.4L12 18.6V5.4L7.4 9.3H4Z"/><path d="M15.3 9.8a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.3a7 7 0 0 1 0 9.4"/>',
+  save: '<path d="M12 3.8v10.4"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>',
+  calculator: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9.2 7.3h5.6"/><path d="M9.2 12h.01M12 12h.01M14.8 12h.01M9.2 15.2h.01M12 15.2h.01M14.8 15.2h.01"/>',
+  scissors: '<circle cx="6" cy="6.8" r="2.6"/><circle cx="6" cy="17.2" r="2.6"/><path d="M8.1 8.6 19.5 17"/><path d="M8.1 15.4 19.5 7"/>',
+  aperture: '<circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/>',
+  camera: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.2"/><circle cx="12" cy="13.5" r="3.3"/><path d="M9.2 7.5 10.4 5h3.2l1.2 2.5"/>',
+  chain: '<path d="M10.2 13.8a4.2 4.2 0 0 0 6 0l2.9-2.9a4.24 4.24 0 1 0-6-6L11.6 6.4"/><path d="M13.8 10.2a4.2 4.2 0 0 0-6 0l-2.9 2.9a4.24 4.24 0 1 0 6 6l1.5-1.5"/>',
+  sun: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>',
+  moon: '<path d="M20.2 14.8A8.4 8.4 0 1 1 9.2 3.8a6.8 6.8 0 0 0 11 11Z"/>',
+  back: '<path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/>',
+  arrowR: '<path d="M4.5 12h15"/><path d="m13.7 6.2 5.8 5.8-5.8 5.8"/>',
+  up: '<path d="M12 19.5v-15"/><path d="m6.2 10.2L12 4.4l5.8 5.8"/>',
+  down: '<path d="M12 4.5v15"/><path d="m6.2 13.8L12 19.6l5.8-5.8"/>',
+  check: '<path d="m4.8 12.6 4.6 4.6L19.2 7.4"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  warn: '<path d="M12 4 21.2 19.8H2.8L12 4Z"/><path d="M12 9.8v4.4"/><path d="M12 17.1h.01"/>',
+  lock: '<rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><path d="M12 14.6v1.9"/>',
+  unlock: '<rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.1-.9"/><path d="M12 14.6v1.9"/>',
+  music: '<path d="M9.6 18.3V6.2L19.4 4.2v11.9"/><circle cx="7.1" cy="18.3" r="2.5"/><circle cx="16.9" cy="16.1" r="2.5"/>',
+  share: '<path d="M12 14.8V4.2"/><path d="m7 7.8 5-4.4 5 4.4"/><path d="M5 13.2V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-5.8"/>',
+  star: '<path d="m12 3.8 2.4 5 5.5.7-4 3.8 1 5.4-4.9-2.6-4.9 2.6 1-5.4-4-3.8 5.5-.7L12 3.8Z"/>',
+  spark: '<path d="M12 3.2 13.9 9.3 20 11.2l-6.1 1.9L12 19.2l-1.9-6.1L4 11.2l6.1-1.9L12 3.2Z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z"/>',
+  money: '<circle cx="12" cy="12" r="8.6"/><path d="M15.3 9.1c-.6-1-1.8-1.5-3.2-1.5-1.9 0-3.3 1-3.3 2.5 0 3.3 6.6 1.7 6.6 4.5 0 1.5-1.5 2.5-3.4 2.5-1.5 0-2.8-.6-3.5-1.7"/><path d="M12 5.2v13.6"/>',
+  folder: '<path d="M3.5 6.8A1.8 1.8 0 0 1 5.3 5h3.9a1.8 1.8 0 0 1 1.4.7L12.4 8h6.3a1.8 1.8 0 0 1 1.8 1.8V17a1.8 1.8 0 0 1-1.8 1.8H5.3A1.8 1.8 0 0 1 3.5 17V6.8Z"/>',
+  archive: '<rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/>',
+  globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.3 2.3 3.5 5.2 3.5 8.6s-1.2 6.3-3.5 8.6c-2.3-2.3-3.5-5.2-3.5-8.6S9.7 5.7 12 3.4Z"/>',
+  key: '<circle cx="8.2" cy="14.8" r="4.6"/><path d="m11.4 11.4 8-8"/><path d="M16.2 6.6l2.6 2.6"/><path d="M13.7 9.1l2.2 2.2"/>',
+  gauge: '<path d="M4.6 19.2a9 9 0 1 1 14.8 0"/><path d="m12 15.2 4.2-5.4"/><circle cx="12" cy="15.2" r="1.3"/><path d="M5.8 15.4h1.8M16.4 15.4h1.8M12 7.2v1.8"/>',
+  upload: '<path d="M12 13.4V4"/><path d="m7.4 7.8L12 3.4l4.6 4.4"/><path d="M4.5 15.8V19A1.6 1.6 0 0 0 6.1 20.6h11.8A1.6 1.6 0 0 0 19.5 19v-3.2"/>',
+  refresh: '<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/><path d="M19.9 3.6v4.2h-4.2"/>',
+  copy: '<rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/>',
+  wand: '<path d="m5.5 18.5 8.7-8.7"/><path d="M17.2 3.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"/><path d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"/>',
+  bulb: '<path d="M12 3.4a6.1 6.1 0 0 1 3.6 10.9c-.7.5-1 1.1-1 2H9.4c0-.9-.3-1.5-1-2A6.1 6.1 0 0 1 12 3.4Z"/><path d="M9.6 19.2h4.8"/><path d="M10.4 21.4h3.2"/>',
+  render: '<circle cx="12" cy="12" r="8.6"/><path d="M10.2 8.7 15.8 12l-5.6 3.3V8.7Z" fill="currentColor" stroke="none"/>',
+  chat: '<path d="M20.5 14.6a1.9 1.9 0 0 1-1.9 1.9H13L7.6 20.6v-4.1H5.4a1.9 1.9 0 0 1-1.9-1.9V6.1A1.9 1.9 0 0 1 5.4 4.2h13.2a1.9 1.9 0 0 1 1.9 1.9v8.5Z"/>',
+  user: '<circle cx="12" cy="8" r="3.7"/><path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 4.7-3.8 3.6 3 2.9-2.4 3.8 3.2"/>',
+  calendar: '<rect x="4" y="5.8" width="16" height="14.4" rx="2"/><path d="M4 10.4h16"/><path d="M8.2 3.8v3.6M15.8 3.8v3.6"/>',
+  bridge: '<path d="M2.8 18.6h18.4"/><path d="M6.6 18.6V9.8M17.4 18.6V9.8"/><path d="M6.6 9.8c2.8 3.4 8 3.4 10.8 0"/><path d="M2.8 12.4c1.3.7 2.6 1.1 3.8 1.2M17.4 13.6c1.2-.1 2.5-.5 3.8-1.2"/>',
+  seam: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7.2 12h9.6" stroke-dasharray="2.6 2.6"/>',
+  clapper: '<path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/>',
+};
+const ic = (name, cls) => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+
 function priceLine(estUsd) {
-  /* FREE MODE OFF: both prices side by side. ON: free route only, $0.00. */
+  /* FREE-FIRST (standing rule): wherever both routes appear, the FREE
+     route is named FIRST, the paid AI Pick second. FREE MODE ON: the
+     free route only, $0.00. */
   if (FREE_MODE) return `<span class="price free">${t("route_free")} $0.00</span>`;
-  return `<span class="price">${t("route_aipick")} ≈ ${money(estUsd)}</span> · <span class="price free">${t("route_free")} $0</span>`;
+  return `<span class="price free">${t("route_free")} $0</span> · <span class="price">${t("route_aipick")} ≈ ${money(estUsd)}</span>`;
 }
 
 function renderJobCards() {
   const dur = document.getElementById("dur-select").value || "30";
   const ai = document.getElementById("jobcard-aismart");
   if (ai) ai.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>🧠 ${t("job_aismart")}</strong> · ${priceLine(JOB_ESTIMATES.ai_smart)}
+      <strong>${ic("spark")} ${t("job_aismart")}</strong> · ${priceLine(JOB_ESTIMATES.ai_smart)}
       <p class="meta">${FREE_MODE ? esc(FREE_ROUTES.brains.route) : "DeepSeek → Grok → Claude (API) · " + t("route_free") + ": " + esc(FREE_ROUTES.brains.route)}</p>
     </div>`;
   const pe = document.getElementById("jobcard-pe");
   if (pe) pe.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>✍️ ${t("job_pe")}</strong> · ${priceLine(JOB_ESTIMATES.pe_chain)}
+      <strong>${ic("edit")} ${t("job_pe")}</strong> · ${priceLine(JOB_ESTIMATES.pe_chain)}
       <p class="meta">${FREE_MODE ? esc(FREE_ROUTES.brains.route) : "DeepSeek → Grok → Claude (API) · " + t("route_free") + ": " + esc(FREE_ROUTES.brains.route)}</p>
     </div>`;
   const rc = document.getElementById("jobcard-render");
-  if (rc) rc.innerHTML = `<div class="jobcard ${FREE_MODE ? "free" : ""}">
-      <strong>🎬 ${t("job_render")}</strong> · ${priceLine(JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30])}
+  const bp = loadBudgetPlan();
+  const renderEst = bp && !FREE_MODE ? bp.total : (JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30]);
+  if (rc) rc.innerHTML = accHTML("route", t("acc_route"), t("acc_route_d"), `<div class="jobcard ${FREE_MODE ? "free" : ""}">
+      <strong>${ic("clapper")} ${t("job_render")}</strong> · ${priceLine(renderEst)}
+      ${bp ? `<p class="meta">${ic("money")} ${t("calc_plan_active")}: <strong>${esc(bp.name)}</strong> · ${esc(bp.res)} · ${money(bp.total)}</p>` : ""}
       <p class="meta">${FREE_MODE ? t("render_d_free") : t("render_d_paid")}</p>
       <p class="meta">${t("free_voices")}: ${esc(FREE_ROUTES.voices.route)} · ${t("free_images")}: ${esc(FREE_ROUTES.images.route)} · ${t("free_music")}: ${esc(FREE_ROUTES.music.route)}</p>
       <p class="meta">${t("free_video")}: ${esc(FREE_ROUTES.video.route)} — ${t("quota_uses")} ${esc(FREE_ROUTES.video.quota)}, ${t("quota_resets_daily")}</p>
+      ${ffStrip(["pollinations", "dreamina", "pixverse"])}
       <p class="nofree">${t("faces_step")} (${esc(FREE_ROUTES.faces.route)}): ${t("no_free")} ${esc(FREE_ROUTES.faces.cheapestPaid)}</p>
-      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">🎬 ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30])}</button></div>
+      <div class="row gap"><button class="btn ${FREE_MODE ? "btn-gold" : "btn-ghost"} small" id="render-btn" type="button">${ic("clapper")} ${t("render_btn")} ${FREE_MODE ? "· $0.00" : "≈ " + money(renderEst)}</button><button class="btn btn-ghost small" id="save-btn" type="button">${ic("save")} ${t("save_movie")}</button></div>
       <p class="hint" id="render-status"></p>
-    </div>`;
+    </div>`, true);
   const rb = document.getElementById("render-btn");
   if (rb) {
-    /* ZERO-RISK GATE: creation stays locked until every required Prep
-       Room photo is Ready or owner-accepted. The reason names them. */
+    /* theater11: this button IS Produce now. The Zero-Risk Gate still
+       guards it — but with AI Pick ON (the default) the AI cast fills
+       every missing photo first, so the gate passes and characters
+       never block. With AI Pick OFF and photos missing, it locks and
+       names them, as before. */
+    ensureAiCast();
     const gate = computeGate();
+    rb.innerHTML = ic("clapper") + " " + esc(produceLabel());
     if (currentPackage && !gate.pass) {
       rb.disabled = true;
       const rs = document.getElementById("render-status");
-      if (rs) rs.textContent = "🔒 " + t("gate_locked").replace("{names}", gate.blocking.join(", "));
+      if (rs) rs.innerHTML = ic("lock") + " " + esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")));
     }
-    rb.addEventListener("click", () => { document.getElementById("render-status").textContent = t("render_soon"); });
+    rb.addEventListener("click", () => startProduction());
   }
+  const sb = document.getElementById("save-btn");
+  if (sb) sb.addEventListener("click", openSaveMenu);
   renderEatLine();
+  renderCalc();
 }
 
 /* Subscription bridge cards: copy the exact prompt (MASTER included)
@@ -851,14 +2012,14 @@ function bridgePrompt(kind) {
 function renderBridges() {
   const mk = (kind) => `
     <div class="card bridge-card">
-      <h3>🌉 ${t("bridge_title")} — $0.00</h3>
+      <h3>${ic("bridge")} ${t("bridge_title")} — $0.00</h3>
       <p class="meta">${t("bridge_d")}</p>
       <div class="row gap wrap">
-        <button class="btn btn-gold small" data-bridge-copy="${kind}" type="button">📋 ${t("copy_prompt_chat")}</button>
+        <button class="btn btn-gold small" data-bridge-copy="${kind}" type="button">${ic("copy")} ${t("copy_prompt_chat")}</button>
       </div>
       <textarea rows="4" data-bridge-paste="${kind}" placeholder="${t("paste_back_ph")}"></textarea>
       <div class="row gap">
-        <button class="btn btn-gold small" data-bridge-use="${kind}" type="button">➡️ ${t("use_pasted")}</button>
+        <button class="btn btn-gold small" data-bridge-use="${kind}" type="button">${ic("arrowR")} ${t("use_pasted")}</button>
         <span class="hint" data-bridge-status="${kind}"></span>
       </div>
     </div>`;
@@ -904,11 +2065,12 @@ function applyFreeMode() {
     const el = document.getElementById(id);
     if (el) el.checked = FREE_MODE;
   }
-  /* FREE MODE replaces the paid buttons with the free path. */
-  document.getElementById("generate-btn").classList.toggle("hidden", FREE_MODE);
+  /* theater11: FREE MODE no longer HIDES the journey buttons — hiding
+     Generate / Create / Enhance is exactly what made the app feel
+     dead (Rodrigo's report). The buttons always work; FREE MODE now
+     only pre-selects the FREE route and prices job cards at $0. The
+     subscription bridges stay available as an extra path. */
   document.getElementById("bridge-aismart").classList.toggle("hidden", !FREE_MODE);
-  document.getElementById("pe-create").classList.toggle("hidden", FREE_MODE);
-  document.getElementById("pe-enhance").classList.toggle("hidden", FREE_MODE);
   document.getElementById("bridge-pe").classList.toggle("hidden", !FREE_MODE);
   renderJobCards();
 }
@@ -922,6 +2084,17 @@ for (const id of ["free-toggle", "free-toggle-settings"]) {
   if (el) el.addEventListener("change", () => setFreeMode(el.checked));
 }
 document.getElementById("dur-select").addEventListener("change", renderJobCards);
+document.getElementById("dur-select").addEventListener("change", renderDurInsight);
+/* theater17: the Format dropdown IS the type picker — all 8 types
+   live there too, and picking one drives the same category state
+   as the Create cards. */
+document.getElementById("fmt-select").addEventListener("change", (e) => {
+  const c = CATEGORIES.find(x => x.id === e.target.value);
+  if (!c) return;
+  journey.category = c.id; saveJourney();
+  const dur = document.getElementById("dur-select"); if (dur) dur.value = String(c.dur);
+  renderCategoryPicker(); renderJobCards();
+});
 
 /* ==================== CREDIT FUEL GAUGE ==================== */
 function fuelBalance(id) {
@@ -946,7 +2119,7 @@ function eatLineHTML() {
 function renderEatLine() {
   const el = document.getElementById("eat-line");
   if (el) el.innerHTML = lastMovieSpend
-    ? `<div class="card eat-card"><h3>⛽ ${t("eat_title")}</h3>${eatLineHTML()}</div>` : "";
+    ? `<div class="card eat-card"><h3>${ic("gauge")} ${t("eat_title")}</h3>${eatLineHTML()}</div>` : "";
 }
 
 function renderGauge(wrap, editable) {
@@ -957,6 +2130,7 @@ function renderGauge(wrap, editable) {
     const left = bal > 0 ? Math.floor(bal / f.perMovie) : 0;
     return `<div class="fuel-row">
       <span class="fname">${f.name}</span> <span class="badge">${t(f.fuel)}</span>${f.note ? ` <span class="badge gold">${f.note}</span>` : ""}
+      <div class="fuel-insight">${t("fueld_" + f.id)}</div>
       <div class="cols">
         <span>${t("fuel_per_movie")}: <strong>${f.perMovieLabel}</strong></span>
         <span>${t("fuel_pct")}: <strong>${pct === null ? "—" : pct.toFixed(pct < 1 ? 2 : 1) + "%"}</strong></span>
@@ -969,7 +2143,7 @@ function renderGauge(wrap, editable) {
     </div>`;
   }).join("");
   wrap.innerHTML = `<div class="fuel">${rows}</div>
-    <div class="card eat-card" style="margin-top:10px"><h3>⛽ ${t("eat_title")}</h3>${eatLineHTML()}</div>`;
+    <div class="card eat-card" style="margin-top:10px"><h3>${ic("gauge")} ${t("eat_title")}</h3>${eatLineHTML()}</div>`;
   wrap.querySelectorAll("[data-fuel-input]").forEach(inp => inp.addEventListener("change", () => {
     localStorage.setItem("ad_fuel_" + inp.dataset.fuelInput, String(Math.max(0, Number(inp.value) || 0)));
     renderGauges();
@@ -983,18 +2157,1211 @@ function renderGauges() {
   if (cs) cs.textContent = money(spent);
 }
 
-/* ==================== CONSOLE (Pass 1 shell) ==================== */
-document.getElementById("console-send").addEventListener("click", () => {
-  const input = document.getElementById("console-input");
-  const feed = document.getElementById("console-feed");
-  if (!input.value.trim()) return;
+/* ==================== BUDGET CALCULATOR ====================
+   Lives on the Package screen, above the Render card. The owner types
+   what he wants to spend; the calculator makes the money work: THREE
+   plans (Most minutes / Best looking / Balanced), each with the
+   engine per job, the honest resolution (an upscale is CALLED an
+   upscale, never sold as true), and a per-line breakdown whose total
+   never exceeds the typed budget. If the money honestly cannot buy
+   the movie, the verdict says so and shows the closest real options.
+   The sample scene is rendered on a canvas at each tier's real pixel
+   fidelity — the softness difference is real, not a filter label.
+   Photos in this feature cost $0: Magnific free route only.        */
+
+const CALC = {
+  brains: 0.20,                 // flat per movie — DeepSeek + Grok + Claude
+  zzai720: 1.50,                // ZZAI draft, $ per finished minute at 720p
+  resScale: { "480p": 0.6, "720p": 1, "1080p": 1.8, "2K": 2.6, "4K": 4 },
+  kling1080: 12,                // $/min at 1080p
+  veo1080: 35,                  // $/min at 1080p (kept for reference rates)
+  hailuo: 5,                    // $/min
+  dlgShare: 0.6,                // share of runtime that is dialogue
+  voiceRate: { eleven: 0.10, minimax: 0.03, cosy: 0 },  // $ per dialogue minute
+  heygen: 1.00,                 // faces / lip sync, $ per movie minute
+  heroShare: 0.25,              // hero shots ≈ first quarter of the runtime
+  freeSecsPerDay: 15,           // ≈50 Google Flow free credits ≈ 15s/day
+};
+const RES_TIERS = ["480p", "720p", "1080p", "2K", "4K"];
+/* Working pixel width used to render each tier's sample frame. */
+const TIER_PX = { "480p": 106, "720p": 240, "1080p": 480, "2K": 640, "4K": 960 };
+/* Tiers that are upscales for each engine — never presented as true. */
+const UPSCALED = { zzai: ["2K", "4K"], kling: ["4K"], veo: [], hailuo: ["2K", "4K"], flow: ["1080p", "2K", "4K"] };
+const VOICE_NAMES = { cosy: "CosyVoice / Piper", minimax: "MiniMax", eleven: "ElevenLabs" };
+
+const calcState = { budget: 5, seconds: 30, plans: null, verdict: null, selected: 2, tier: null, pkgKey: null, forB: 0, forS: 0 };
+const r2 = (n) => Math.round(n * 100) / 100;
+const fmtDur = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const zzaiRate = (res) => CALC.zzai720 * CALC.resScale[res];
+const secsFit = (availUsd, perMin) => Math.max(0, Math.floor(availUsd / (perMin / 60)));
+const linesTotal = (lines) => r2(lines.reduce((a, l) => a + l.cost, 0));
+
+function loadBudgetPlan() {
+  try { return JSON.parse(localStorage.getItem("ad_budget_plan") || "null"); } catch { return null; }
+}
+
+/* FREE-FIRST (Rodrigo's standing order): the $0 Chain Mode plan leads
+   EVERY calculator result. Google Flow free credits make ≤10s clips
+   at up to 720p; Chain Mode stitches them — last frame of one clip
+   becomes the first frame of the next, one voice track for the whole
+   movie — into the full requested length. The only cost is time:
+   ≈15s of finished movie per day of free credits. When a paid plan
+   in the same result beats the 720p free ceiling, the card says so
+   plainly instead of pretending free can do everything. */
+function buildFreePlan(S, paid) {
+  const clips = Math.max(1, Math.ceil(S / 10));
+  const days = Math.ceil(S / CALC.freeSecsPerDay);
+  const cap = paid.some(p => RES_TIERS.indexOf(p.res) > RES_TIERS.indexOf("720p"));
+  return {
+    id: "free", nameKey: "calc_plan_free",
+    lines: [
+      { k: "brains", detail: t("calc_bridge") + " · $0", cost: 0 },
+      { k: "voices", detail: VOICE_NAMES.cosy + " · $0", cost: 0 },
+      { k: "images", detail: t("calc_img_free"), cost: 0 },
+      { k: "video", detail: t("calc_free_video").replace("{n}", clips), cost: 0 },
+      { k: "faces", detail: t("calc_faces_no"), cost: 0 },
+    ],
+    total: 0, out: S, res: "720p", baseTier: "720p", heroTier: "720p",
+    engine: "flow", voice: "cosy", faces: false, draws: {},
+    chainNote: t("calc_free_chain").replace("{n}", clips),
+    daysNote: days <= 1 ? t("calc_free_days1") : t("calc_free_days").replace("{d}", days),
+    capNote: cap ? t("calc_free_cap") : "",
+  };
+}
+
+/* Build the three plans for budget B (USD) and requested length S (sec).
+   Every plan's total is ≤ B by construction: when the full length does
+   not fit, the plan shortens the movie instead of breaking the budget. */
+function buildPlans(B, S) {
+  const M = S / 60, dlg = M * CALC.dlgShare;
+  const heroM = M * CALC.heroShare, restM = M - heroM;
+  /* A budget under the flat brain cost runs the brains on the $0
+     subscription bridge instead of pretending the math fits. */
+  const brainsCost = B >= CALC.brains ? CALC.brains : 0;
+  const L = {
+    brains: () => ({ k: "brains", detail: brainsCost > 0 ? "DeepSeek · Grok · Claude" : t("calc_bridge") + " · $0", cost: brainsCost }),
+    images: () => ({ k: "images", detail: t("calc_img_free"), cost: 0 }),
+    facesNo: () => ({ k: "faces", detail: t("calc_faces_no"), cost: 0 }),
+    voices: (v, cost) => ({ k: "voices", detail: VOICE_NAMES[v] + (cost === 0 ? " · $0" : ""), cost: r2(cost) }),
+    video: (detail, cost) => ({ k: "video", detail, cost: r2(cost) }),
+  };
+
+  /* ---- Most minutes: draft tier, free voices, longest result ---- */
+  const mm = (() => {
+    let res = "720p", out = S, cost = zzaiRate(res) * M;
+    if (brainsCost + cost > B) {
+      res = "480p"; cost = zzaiRate(res) * M;
+      if (brainsCost + cost > B) {
+        out = secsFit(B - brainsCost, zzaiRate(res));
+        cost = out / 60 * zzaiRate(res);
+      }
+    }
+    const lines = [L.brains(), L.voices("cosy", 0), L.images(),
+      L.video("ZZAI (Seedance) · " + res, cost), L.facesNo()];
+    return { id: "minutes", nameKey: "calc_plan_minutes", lines, total: linesTotal(lines), out,
+      res, baseTier: res, heroTier: res, engine: "zzai", voice: "cosy", faces: false,
+      draws: { zzai: r2(cost), anthropic: brainsCost } };
+  })();
+
+  /* ---- Best looking: hero shots upgraded, may shorten ---- */
+  const bl = (() => {
+    const vE = CALC.voiceRate.eleven * dlg, vM = CALC.voiceRate.minimax * dlg;
+    const cfgs = [
+      { res: "1080p", heroTier: "1080p", baseTier: "1080p", voice: "eleven", voiceCost: vE,
+        video: heroM * CALC.kling1080 + restM * zzaiRate("1080p"), zzaiCost: restM * zzaiRate("1080p"),
+        detail: "Kling " + t("calc_heroes") + " 1080p · ZZAI 1080p " + t("calc_rest") },
+      { res: "1080p", heroTier: "1080p", baseTier: "720p", voice: "eleven", voiceCost: vE,
+        video: heroM * CALC.kling1080 + restM * zzaiRate("720p"), zzaiCost: restM * zzaiRate("720p"),
+        detail: "Kling " + t("calc_heroes") + " 1080p · ZZAI 720p " + t("calc_rest") },
+      { res: "1080p", heroTier: "1080p", baseTier: "720p", voice: "eleven", voiceCost: vE,
+        video: heroM * zzaiRate("1080p") + restM * zzaiRate("720p"), zzaiCost: heroM * zzaiRate("1080p") + restM * zzaiRate("720p"),
+        detail: "ZZAI 1080p " + t("calc_heroes") + " · ZZAI 720p " + t("calc_rest") },
+      { res: "1080p", heroTier: "1080p", baseTier: "1080p", voice: "eleven", voiceCost: vE,
+        video: M * zzaiRate("1080p"), zzaiCost: M * zzaiRate("1080p"),
+        detail: "ZZAI (Seedance) · 1080p" },
+      { res: "720p", heroTier: "720p", baseTier: "720p", voice: "minimax", voiceCost: vM,
+        video: M * zzaiRate("720p"), zzaiCost: M * zzaiRate("720p"),
+        detail: "ZZAI (Seedance) · 720p" },
+    ];
+    let cfg = cfgs.find(c => brainsCost + c.video + c.voiceCost <= B);
+    let out = S;
+    if (!cfg) {
+      /* Shorten at the prettiest rate: ZZAI 1080p + ElevenLabs. */
+      const perMin = zzaiRate("1080p") + CALC.dlgShare * CALC.voiceRate.eleven;
+      out = secsFit(B - brainsCost, perMin);
+      const oM = out / 60;
+      cfg = { res: "1080p", heroTier: "1080p", baseTier: "1080p", voice: "eleven",
+        voiceCost: oM * CALC.dlgShare * CALC.voiceRate.eleven,
+        video: oM * zzaiRate("1080p"), zzaiCost: oM * zzaiRate("1080p"),
+        detail: "ZZAI (Seedance) · 1080p" };
+    }
+    const lines = [L.brains(), L.voices(cfg.voice, cfg.voiceCost), L.images(),
+      L.video(cfg.detail, cfg.video)];
+    let faces = false;
+    const faceCost = r2((out / 60) * CALC.heygen);
+    if (B >= 8 && linesTotal(lines) + faceCost <= B) {
+      lines.push({ k: "faces", detail: "HeyGen", cost: faceCost });
+      faces = true;
+    } else lines.push(L.facesNo());
+    return { id: "beauty", nameKey: "calc_plan_beauty", lines, total: linesTotal(lines), out,
+      res: cfg.res, baseTier: cfg.baseTier, heroTier: cfg.heroTier, engine: "kling",
+      voice: cfg.voice, faces,
+      draws: { zzai: r2(cfg.zzaiCost), anthropic: brainsCost,
+        ...(cfg.voice === "eleven" ? { elevenlabs: r2(cfg.voiceCost) } : {}) } };
+  })();
+
+  /* ---- Balanced — AI Pick: drafts everywhere, heroes upgraded ---- */
+  const bal = (() => {
+    let video = M * zzaiRate("720p") + heroM * (zzaiRate("1080p") - zzaiRate("720p"));
+    let voice = "minimax", voiceCost = CALC.voiceRate.minimax * dlg;
+    let heroTier = "1080p", out = S, detail = "ZZAI 720p · " + t("calc_heroes") + " 1080p";
+    if (brainsCost + video + voiceCost > B) {
+      video = M * zzaiRate("720p"); heroTier = "720p"; detail = "ZZAI (Seedance) · 720p";
+    }
+    if (brainsCost + video + voiceCost > B) { voice = "cosy"; voiceCost = 0; }
+    if (brainsCost + video + voiceCost > B) {
+      const perMin = zzaiRate("720p") + CALC.dlgShare * CALC.voiceRate.minimax;
+      out = secsFit(B - brainsCost, perMin);
+      const oM = out / 60;
+      video = oM * zzaiRate("720p"); voice = "minimax";
+      voiceCost = oM * CALC.dlgShare * CALC.voiceRate.minimax;
+      heroTier = "720p"; detail = "ZZAI (Seedance) · 720p";
+    }
+    const lines = [L.brains(), L.voices(voice, voiceCost), L.images(),
+      L.video(detail, video), L.facesNo()];
+    return { id: "balanced", nameKey: "calc_plan_balanced", lines, total: linesTotal(lines), out,
+      res: "720p", baseTier: "720p", heroTier, engine: "zzai", voice, faces: false,
+      draws: { zzai: r2(video), anthropic: brainsCost,
+        ...(voice === "minimax" ? { minimax: r2(voiceCost) } : {}) } };
+  })();
+
+  const paid = [mm, bl, bal];
+  return [buildFreePlan(S, paid), ...paid];
+}
+
+/* The honest verdict: can B buy S seconds at all on the cheapest paid
+   route (ZZAI 480p drafts, free voices, free images, flat brains)? */
+function calcVerdict(B, S) {
+  const cheapest = r2(CALC.brains + (S / 60) * zzaiRate("480p"));
+  if (B >= cheapest) return null;
+  return { cheapest,
+    shorter: secsFit(B - CALC.brains, zzaiRate("480p")),
+    days: Math.ceil(S / CALC.freeSecsPerDay) };
+}
+
+/* What the NEXT $2 buys on a plan — the next rung of the ladder that
+   fits in $2, else more seconds at the plan's own rate. Resolution
+   rungs stop at 1080p: 2K/4K on these engines are upscales and are
+   never the suggested upgrade. */
+function nextUpgrade(p) {
+  const outM = p.out / 60, heroM = outM * CALC.heroShare, dlgM = outM * CALC.dlgShare;
+  const idx = RES_TIERS.indexOf(p.heroTier), cap = RES_TIERS.indexOf("1080p");
+  if (idx >= 0 && idx < cap && outM > 0) {
+    const next = RES_TIERS[idx + 1], diff = zzaiRate(next) - zzaiRate(p.heroTier);
+    if (heroM * diff <= 2) return t("calc_next_heroes").replace("{a}", p.heroTier).replace("{b}", next);
+    if (outM * diff <= 2) return t("calc_next_all").replace("{a}", p.heroTier).replace("{b}", next);
+  }
+  if (p.voice === "cosy" && dlgM > 0 && dlgM * CALC.voiceRate.minimax <= 2)
+    return t("calc_next_voice").replace("{v}", "MiniMax");
+  if (p.voice === "minimax" && dlgM > 0 && dlgM * (CALC.voiceRate.eleven - CALC.voiceRate.minimax) <= 2)
+    return t("calc_next_voice").replace("{v}", "ElevenLabs");
+  if (!p.faces) {
+    const secs = Math.min(p.out, Math.floor(2 / CALC.heygen * 60));
+    if (secs >= 10) return t("calc_next_faces").replace("{s}", fmtDur(secs));
+  }
+  const perSec = p.out > 0 && p.total > 0 ? p.total / p.out : zzaiRate("720p") / 60;
+  return t("calc_next_extend").replace("{s}", fmtDur(Math.floor(2 / perSec)));
+}
+
+/* Fuel Gauge check — USD pots only (ZZAI, Claude): if the plan draws
+   more than the pot holds, warn on the plan before anything starts. */
+function planFuelWarnings(p) {
+  const warns = [];
+  for (const id of ["zzai", "anthropic"]) {
+    const need = p.draws[id];
+    if (!need) continue;
+    const pot = fuelBalance(id);
+    if (need > pot) {
+      const spec = FUEL_SPECS.find(f => f.id === id);
+      warns.push(t("calc_fuel_warn")
+        .replace("{p}", spec ? spec.name : id)
+        .replace("{x}", money(pot)).replace("{y}", money(need)));
+    }
+  }
+  return warns;
+}
+
+/* ---------- sample scene: THE LAST ROSE, Shot 1, drawn once ---------- */
+let sceneMaster = null;
+function buildSceneMaster() {
+  if (sceneMaster) return sceneMaster;
+  const W = 960, H = 540;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  let seed = 42;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  /* dusk sky */
+  const sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#060b22"); sky.addColorStop(.38, "#1b2a52");
+  sky.addColorStop(.62, "#4a3060"); sky.addColorStop(.8, "#9a4a52"); sky.addColorStop(1, "#241019");
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  /* stars */
+  for (let i = 0; i < 90; i++) {
+    x.globalAlpha = .25 + rnd() * .6; x.fillStyle = "#fff";
+    x.beginPath(); x.arc(rnd() * W, rnd() * H * .38, .3 + rnd() * 1.3, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+  /* moon + glow */
+  const mg = x.createRadialGradient(W * .74, H * .22, 8, W * .74, H * .22, 140);
+  mg.addColorStop(0, "rgba(240,244,255,.85)"); mg.addColorStop(.25, "rgba(200,214,255,.28)"); mg.addColorStop(1, "rgba(200,214,255,0)");
+  x.fillStyle = mg; x.fillRect(W * .74 - 150, H * .22 - 150, 300, 300);
+  x.fillStyle = "#eef2ff"; x.beginPath(); x.arc(W * .74, H * .22, 30, 0, 7); x.fill();
+  x.fillStyle = "rgba(190,200,225,.5)";
+  x.beginPath(); x.arc(W * .74 - 11, H * .22 - 6, 7, 0, 7); x.arc(W * .74 + 9, H * .22 + 12, 5, 0, 7); x.fill();
+  /* skyline — back layer, then a darker front layer with lit windows */
+  const horizon = H * .68;
+  const layer = (color, base, hMax, winAlpha) => {
+    let bx = 0;
+    const tops = [];
+    while (bx < W) {
+      const bw = 34 + rnd() * 62, bh = base + rnd() * hMax;
+      x.fillStyle = color; x.fillRect(bx, horizon - bh, bw, bh + (H - horizon));
+      tops.push([bx, bw, horizon - bh]);
+      bx += bw + 4;
+    }
+    if (winAlpha) for (const [tx0, tw, ty] of tops) {
+      for (let wy = ty + 10; wy < horizon - 8; wy += 15)
+        for (let wx = tx0 + 5; wx < tx0 + tw - 6; wx += 12)
+          if (rnd() > .55) { x.fillStyle = `rgba(255,196,110,${winAlpha * (0.4 + rnd() * 0.6)})`; x.fillRect(wx, wy, 4, 6); }
+    }
+  };
+  layer("#141d3d", 60, 120, 0);
+  layer("#0a0f22", 30, 90, .9);
+  /* street */
+  const st = x.createLinearGradient(0, horizon, 0, H);
+  st.addColorStop(0, "#1a1220"); st.addColorStop(1, "#05070e");
+  x.fillStyle = st; x.fillRect(0, horizon, W, H - horizon);
+  x.fillStyle = "rgba(255,170,120,.13)";
+  x.beginPath(); x.moveTo(W * .44, horizon); x.lineTo(W * .56, horizon); x.lineTo(W * .78, H); x.lineTo(W * .22, H); x.closePath(); x.fill();
+  /* Elena — silhouette with the wrapped rose, left of center */
+  x.fillStyle = "#04060c";
+  x.beginPath(); x.arc(W * .315, H * .585, 17, 0, 7); x.fill();
+  x.beginPath();
+  x.moveTo(W * .315, H * .60); x.quadraticCurveTo(W * .275, H * .70, W * .285, H * .90);
+  x.lineTo(W * .345, H * .90); x.quadraticCurveTo(W * .355, H * .70, W * .315, H * .60); x.fill();
+  /* the rose — glow, stem, petals, foreground center */
+  const rg = x.createRadialGradient(W * .52, H * .72, 4, W * .52, H * .72, 120);
+  rg.addColorStop(0, "rgba(255,70,80,.5)"); rg.addColorStop(1, "rgba(255,70,80,0)");
+  x.fillStyle = rg; x.fillRect(W * .52 - 130, H * .72 - 130, 260, 260);
+  x.strokeStyle = "#1d3a24"; x.lineWidth = 5; x.beginPath();
+  x.moveTo(W * .52, H * .99); x.quadraticCurveTo(W * .50, H * .86, W * .52, H * .745); x.stroke();
+  const petal = (dx, dy, rx, ry, rot, fill) => {
+    x.save(); x.translate(W * .52 + dx, H * .72 + dy); x.rotate(rot);
+    x.fillStyle = fill; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill(); x.restore();
+  };
+  petal(-16, 4, 20, 13, -.5, "#a31c2c"); petal(16, 4, 20, 13, .5, "#a31c2c");
+  petal(-9, -9, 18, 12, -.25, "#d92b3a"); petal(9, -9, 18, 12, .25, "#d92b3a");
+  petal(0, -2, 14, 11, 0, "#ff5a68"); petal(0, -4, 8, 6, 0, "#7d1220");
+  /* vignette */
+  const vg = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)");
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  sceneMaster = cv;
+  return cv;
+}
+
+/* Render the sample at a tier's REAL fidelity: the master is drawn
+   into a canvas of the tier's working width and scaled back up, so a
+   480p frame is genuinely soft and a 4K frame genuinely sharp. */
+function drawTierInto(cv, tier) {
+  if (!cv) return;
+  const master = buildSceneMaster();
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const pw = TIER_PX[tier] || 480;
+  ctx.imageSmoothingEnabled = true;
+  try { ctx.imageSmoothingQuality = "high"; } catch { /* older engines */ }
+  if (pw >= W) { ctx.drawImage(master, 0, 0, W, H); return; }
+  const tmp = document.createElement("canvas");
+  tmp.width = pw; tmp.height = Math.round(pw * H / W);
+  const tx = tmp.getContext("2d");
+  tx.imageSmoothingEnabled = true;
+  try { tx.imageSmoothingQuality = "high"; } catch { /* older engines */ }
+  tx.drawImage(master, 0, 0, tmp.width, tmp.height);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(tmp, 0, 0, W, H);
+}
+function drawSampleTier(tier) { drawTierInto(document.getElementById("calc-canvas"), tier); }
+
+const tierTag = (plan, tier) =>
+  (UPSCALED[plan.engine] || []).includes(tier) ? t("calc_upscaled") : t("calc_true");
+
+function calcResultsHTML() {
+  const { plans, verdict, selected, forB: B, forS: S } = calcState;
+  const sel = plans[selected];
+  const stored = loadBudgetPlan();
+  const planCards = plans.map((p, i) => `
+    <div class="plan-card ${i === selected ? "sel" : ""}${p.id === "free" ? " free-plan" : ""}" data-plan="${i}">
+      <div class="plan-head"><strong>${p.id === "balanced" ? ic("star") + " " : ""}${t(p.nameKey)}</strong><span class="plan-total">${money(p.total)}</span></div>
+      <p class="meta">${t("calc_res")}: <strong>${esc(p.res)}</strong> <span class="badge">${tierTag(p, p.res)}</span>
+        · ${t("calc_youget")}: <strong>${fmtDur(p.out)}</strong> ${t("calc_of_movie")}</p>
+      ${p.id === "free" ? `<p class="meta">${ic("chain")} ${esc(p.chainNote)}</p><p class="meta">${ic("calendar")} ${esc(p.daysNote)}</p>${p.capNote ? `<p class="plan-short">${esc(p.capNote)}</p>` : ""}${ffStrip(["pollinations", "dreamina", "pixverse"])}` : ""}
+      ${p.out < S ? `<p class="plan-short">${t("calc_short")}</p>` : ""}
+      <div class="plan-lines">
+        ${p.lines.map(l => `<div class="plan-line"><span>${t("calc_" + l.k)} · ${esc(l.detail)}</span><strong>${money(l.cost)}</strong></div>`).join("")}
+        <div class="plan-line total"><span>${t("calc_total")}</span><strong>${money(p.total)}</strong></div>
+      </div>
+    </div>`).join("");
+  const verdictHTML = verdict ? `
+    <div class="banner warn">
+      <div>${t("calc_verdict_no").replace("{b}", money(B)).replace("{s}", fmtDur(S)).replace("{x}", money(verdict.cheapest))}</div>
+      <div>• ${t("calc_opt_shorter").replace("{s}", fmtDur(verdict.shorter)).replace("{b}", money(B))}</div>
+      <div>• ${t("calc_opt_free").replace("{s}", fmtDur(S)).replace("{d}", verdict.days)}</div>
+      <div>• ${t("calc_opt_more").replace("{x}", money(verdict.cheapest))}</div>
+    </div>` : "";
+  const warns = planFuelWarnings(sel);
+  const isUsed = stored && stored.name === t(sel.nameKey) && Math.abs(stored.total - sel.total) < 0.005;
+  return `
+    ${verdictHTML}
+    <div class="plan-cards">${planCards}</div>
+    <h3 class="calc-h">${ic("camera")} ${t("calc_see_look")}</h3>
+    <p class="meta">${t("calc_sample_scene")}</p>
+    <canvas id="calc-canvas" class="calc-canvas" width="640" height="360"></canvas>
+    <div class="tier-row">
+      ${RES_TIERS.map(tr => `<button type="button" class="tier-chip ${tr === calcState.tier ? "sel" : ""}" data-tier="${tr}">${tr} <span>${tierTag(sel, tr)}</span></button>`).join("")}
+    </div>
+    <p class="hint">${t("calc_sample_free")}</p>
+    <p class="calc-next">${t("calc_next").replace("{u}", esc(nextUpgrade(sel)))}</p>
+    ${warns.map(w => `<p class="calc-fuel">${ic("warn")} ${esc(w)}</p>`).join("")}
+    <div class="row gap"><button class="btn btn-gold" id="calc-use" type="button">${ic("money")} ${t("calc_use")} · ${t(sel.nameKey)} · ${money(sel.total)}</button></div>
+    ${isUsed ? `<p class="hint">${ic("check")} ${t("calc_used")}</p>` : ""}`;
+}
+
+function renderCalc() {
+  const wrap = document.getElementById("budget-calc");
+  if (!wrap) return;
+  /* A new package re-prefills the length — until the owner calculates. */
+  if (currentPackage && calcState.pkgKey !== projectKey()) {
+    calcState.pkgKey = projectKey();
+    if (!calcState.plans) {
+      const tot = flatShots(currentPackage).reduce((a, s) => a + (Number(s.duration) || 0), 0);
+      if (tot > 0) calcState.seconds = tot;
+    }
+  }
+  const presets = [1, 3, 5, 10].map(v =>
+    `<button type="button" class="chip ${calcState.budget === v ? "sel" : ""}" data-budget="${v}">$${v}</button>`).join("");
+  wrap.innerHTML = `
+    <div class="jobcard calc-card">
+      <strong>${ic("money")} ${t("calc_title")}</strong>
+      <p class="meta">${t("calc_sub")}</p>
+      <label class="field-label" for="calc-budget">${ic("money")} ${t("calc_spend")}</label>
+      <div class="calc-presets">${presets}</div>
+      <div class="calc-inputs">
+        <input type="number" id="calc-budget" min="0" step="any" value="${calcState.budget}">
+        <div>
+          <label class="field-label small" for="calc-seconds">${t("calc_length")}</label>
+          <input type="number" id="calc-seconds" min="5" step="5" value="${calcState.seconds}">
+        </div>
+      </div>
+      <div class="row gap"><button class="btn btn-gold" id="calc-go" type="button">${ic("calculator")} ${t("calc_go")}</button></div>
+      <div id="calc-results">${calcState.plans ? calcResultsHTML() : ""}</div>
+    </div>`;
+  wrap.querySelectorAll("[data-budget]").forEach(ch => ch.addEventListener("click", () => {
+    calcState.budget = Number(ch.dataset.budget);
+    const inp = document.getElementById("calc-budget");
+    if (inp) inp.value = calcState.budget;
+    wrap.querySelectorAll("[data-budget]").forEach(c => c.classList.toggle("sel", c === ch));
+  }));
+  document.getElementById("calc-budget").addEventListener("input", (e) => {
+    calcState.budget = Math.max(0, Number(e.target.value) || 0);
+    wrap.querySelectorAll("[data-budget]").forEach(c =>
+      c.classList.toggle("sel", Number(c.dataset.budget) === calcState.budget));
+  });
+  document.getElementById("calc-seconds").addEventListener("input", (e) => {
+    calcState.seconds = Math.max(1, Number(e.target.value) || 0);
+  });
+  document.getElementById("calc-go").addEventListener("click", () => {
+    const B = Math.max(0, Number(document.getElementById("calc-budget").value) || 0);
+    const S = Math.max(1, Number(document.getElementById("calc-seconds").value) || 30);
+    calcState.budget = B; calcState.seconds = S;
+    calcState.forB = B; calcState.forS = S;
+    calcState.plans = buildPlans(B, S);
+    calcState.verdict = calcVerdict(B, S);
+    calcState.selected = calcState.plans.findIndex(p => p.id === "balanced");
+    if (calcState.selected < 0) calcState.selected = 0;
+    calcState.tier = calcState.plans[calcState.selected].heroTier;
+    renderCalc();
+  });
+  if (calcState.plans) {
+    drawSampleTier(calcState.tier || calcState.plans[calcState.selected].heroTier);
+    wrap.querySelectorAll("[data-plan]").forEach(card => card.addEventListener("click", () => {
+      calcState.selected = Number(card.dataset.plan);
+      calcState.tier = calcState.plans[calcState.selected].heroTier;
+      renderCalc();
+    }));
+    wrap.querySelectorAll("[data-tier]").forEach(ch => ch.addEventListener("click", () => {
+      calcState.tier = ch.dataset.tier;
+      wrap.querySelectorAll("[data-tier]").forEach(c => c.classList.toggle("sel", c === ch));
+      drawSampleTier(calcState.tier);
+    }));
+    const use = document.getElementById("calc-use");
+    if (use) use.addEventListener("click", () => {
+      const p = calcState.plans[calcState.selected];
+      localStorage.setItem("ad_budget_plan", JSON.stringify({
+        name: t(p.nameKey), total: p.total, res: p.res, out: p.out,
+        budget: calcState.forB, seconds: calcState.forS, ts: Date.now(),
+      }));
+      /* A new plan redefines the render tier — drop any upgrade override. */
+      try { localStorage.removeItem("ad_render_tier"); } catch { /* private mode */ }
+      if (studio.mode === "idle") { studio.planned = p.total; studioMoney(); }
+      renderJobCards(); /* refreshes the Render card + this calculator */
+    });
+  }
+}
+
+/* ==================== STUDIO WINDOW (Console upgrade) ====================
+   The Console is now a Studio Window: a chrome-framed preview player on
+   top, a live work feed under it (WHAT + WHY + provider + cost), and
+   controls that work. The DEMO RUN simulates a job building the active
+   package (or the built-in THE LAST ROSE sample) step by step: the
+   player fills shot by shot and "Spent so far" counts up from the real
+   step costs. Pause halts the ticking, Stop ends the run and keeps the
+   finished shots. A mid-run "change something" PAUSES the run and shows
+   the cost-warning card — nothing "spends" until the owner taps OK.
+   Honest label in the UI: "Demo run — real jobs arrive with the render
+   wiring." */
+
+const SAMPLE_PACKAGE = {
+  title: "THE LAST ROSE",
+  logline: "On the last night her flower shop is open, Elena receives one final order: a single rose, delivered at dawn, to the man who broke her heart.",
+  characters: [
+    { name: "Elena Voss", desc: "Florist, 40s — quiet strength, silver-streaked hair, owns the shop" },
+    { name: "Houston", desc: "V.O. narrator — warm, low voice-over, never on screen" },
+  ],
+  beats: ["Hook: a rose blooms in reverse", "The last order arrives", "Elena decides to deliver it herself", "The city at dawn", "The door opens", "One line, one rose, lights out"],
+  scenes: [
+    { name: "The Flower Shop — Night", shots: [
+      { duration: 4, action: "A red rose blooms in reverse — petals closing — over the dark shop window.", dialogue: "Some flowers only open once.", image_prompt: "cinematic close-up, red rose time-lapse in reverse, dark florist window, night", video_prompt: "slow push-in on the rose, petals folding closed", negative_prompt: "blurry, extra hands, text" },
+      { duration: 4, action: "Elena locks the register for the last time. The bell over the door rings.", dialogue: "", image_prompt: "woman florist in a dim flower shop at night, turning the key in a register", video_prompt: "static wide shot, bell swings gently", negative_prompt: "blurry, extra people, text" },
+      { duration: 4, action: "A phone buzzes on the counter: one order. One rose. Deliver at dawn.", dialogue: "One rose. Dawn. No card.", image_prompt: "phone lighting up on a wooden counter, single order on screen, night", video_prompt: "slow dolly toward the glowing phone", negative_prompt: "readable text, extra phones" },
+    ]},
+    { name: "The City — Dawn", shots: [
+      { duration: 4, action: "Elena walks the empty avenue at dawn, the wrapped rose in her hand.", dialogue: "", image_prompt: "woman walking an empty city avenue at dawn holding a wrapped rose", video_prompt: "tracking shot beside her, city waking up", negative_prompt: "crowds, cars, text" },
+      { duration: 3, action: "Street lights flicker off one by one as the sun rises behind the towers.", dialogue: "The city held its breath all night.", image_prompt: "sunrise over city towers, street lights switching off in sequence", video_prompt: "slow aerial rise toward the sunrise", negative_prompt: "blurry, text" },
+      { duration: 4, action: "She stops at a green door. Breathes. Raises her hand to knock.", dialogue: "", image_prompt: "woman before a green door at dawn, hand raised to knock, rose in the other hand", video_prompt: "slow push-in to the door", negative_prompt: "extra hands, text" },
+    ]},
+    { name: "The Door — Morning", shots: [
+      { duration: 4, action: "The door opens. Houston stands there — older, stunned, silent.", dialogue: "You kept the shop this long?", image_prompt: "older man opening a green door at dawn, stunned expression", video_prompt: "static two-shot, door swinging open", negative_prompt: "extra people, text" },
+      { duration: 3, action: "Elena holds out the rose. Lights of the city bloom behind her. Cut to black.", dialogue: "Some flowers only open once.", image_prompt: "woman offering a single red rose, dawn light blooming behind her", video_prompt: "slow push-in on the rose, fade to black", negative_prompt: "blurry, text" },
+    ]},
+  ],
+};
+
+/* theater28fix1: the featured sample is recognized by CONTENT, not
+   only by object identity — a clone of it (a restored version, a
+   reopened project) is still the featured sample. */
+function isFeaturedSample(pkg) {
+  return !!pkg && (pkg === SAMPLE_PACKAGE ||
+    (pkg.title === SAMPLE_PACKAGE.title && pkg.logline === SAMPLE_PACKAGE.logline));
+}
+
+const studio = {
+  mode: "idle",           // idle | running | paused | done | stopped
+  steps: [], idx: 0, spent: 0, planned: 0,
+  timer: null, pending: null,   // pending = { step, line } mid-flight
+  finished: 0,                // finished shots in the player
+  viewIdx: -1,                // frame currently shown (-1 = poster)
+  playing: false, playTimer: null, playIdx: 0,
+  change: null,               // pending owner change { text, est }
+};
+const studioPkg = () => currentPackage || SAMPLE_PACKAGE;
+const studioShots = () => flatShots(studioPkg());
+const $ = (id) => document.getElementById(id);
+
+function buildSteps() {
+  const pkg = studioPkg();
+  /* theater11: the steps follow the chosen ROUTE. FREE: every line is
+     $0.00 and the providers are the free stack (bridge brains, Flow
+     free credits, CosyVoice). PAID: the AI Pick engines, real cents. */
+  const free = journeyRoute() === "free" || draftRun;
+  const steps = [{ icon: "spark", label: t("step_script"), provider: free ? t("route_bridge_short") : "Claude", why: t("why_script"), cost: free ? 0 : 0.06, shot: -1 }];
+  for (const c of (pkg.characters || [])) {
+    if (c && c.name) steps.push({ icon: "mic", label: t("step_voice").replace("{name}", c.name), provider: free ? "Edge TTS" : "MiniMax", why: t("why_voice"), cost: free ? 0 : 0.04, shot: -1 });
+  }
+  studioShots().forEach((sh, i) => {
+    steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: free ? "Google Flow" : "ZZAI", why: t("why_shot"), cost: free ? 0 : 0.09 + (i % 3) * 0.03, shot: i });
+  });
+  steps.push({ icon: "music", label: t("step_music"), provider: prepState().musicPick ? t("mu_pick_lbl") + ": " + prepState().musicPick : free ? "Suno" : "Free library", why: t("why_music"), cost: 0, shot: -1 });
+  steps.push({ icon: "chat", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
+  /* theater14: CHAIN FRAMES — with the toggle on, every clip after
+     the first starts from the previous clip's last frame. The chain
+     steps ride in the feed so he sees the law working. */
+  if (chainOn()) {
+    const chained = [];
+    let shotsSeen = 0;
+    for (const s of steps) {
+      if (s.shot > 0) chained.push({ icon: "film", label: t("chain_step"), provider: "LTX local", why: t("chain_why").replace("{n}", s.shot), cost: 0, shot: -1 });
+      if (s.shot >= 0) shotsSeen++;
+      chained.push(s);
+    }
+    return chained;
+  }
+  return steps;
+}
+
+function feedLine(html, cls) {
+  const feed = $("console-feed");
   if (feed.querySelector(".hint")) feed.innerHTML = "";
   const p = document.createElement("p");
-  p.textContent = "🧑 " + input.value;
+  if (cls) p.className = cls;
+  p.innerHTML = html;
   feed.appendChild(p);
-  input.value = "";
   feed.scrollTop = feed.scrollHeight;
+  return p;
+}
+/* theater14 Studio Law: every production line names its engine and
+   marks FREE in words — "Shot 3 — Dreamina — FREE". */
+const stepLine = (s, tail) =>
+  `${ic(s.icon)} <strong>${esc(s.label)}</strong> · ${esc(s.provider)} · ${esc(s.why)} · <strong>${s.cost === 0 ? "FREE" : money(s.cost)}</strong>${tail ? " — " + tail : ""}`;
+
+function studioMoney() {
+  $("studio-spent").textContent = money(studio.spent);
+  $("studio-planned").textContent = money(studio.planned);
+}
+function studioControls() {
+  const active = studio.mode === "running" || studio.mode === "paused";
+  $("studio-run").disabled = active;
+  $("studio-pause").disabled = !active;
+  $("studio-stop").disabled = !active;
+  $("studio-pause").querySelector("span").textContent = studio.mode === "paused" ? t("studio_resume") : t("studio_pause");
+  $("studio-dot").classList.toggle("idle", studio.mode !== "running");
+  $("studio-state").textContent =
+    studio.mode === "running" ? t("studio_running") :
+    studio.mode === "paused" ? t("studio_paused") :
+    studio.mode === "done" ? t("studio_done") :
+    studio.mode === "stopped" ? t("studio_stopped") : t("console_idle");
+  /* theater11: the finished state offers Watch + Adjust, and the
+     road's last step lights up. */
+  const da = $("console-done-actions");
+  if (da) da.classList.toggle("hidden", studio.mode !== "done");
+  renderDoneExtras();
+  renderPreviewPanel();
+  if (studio.mode === "done" && journey.step !== "preview") {
+    journey.step = "preview"; saveJourney(); renderRoad(); renderContinue();
+  }
+  renderConsoleBadge();
+}
+
+/* ----- player ----- */
+const frameHue = (i) => 210 + i * 22;
+const frameArt = (i) =>
+  `radial-gradient(70% 45% at 50% 108%, hsla(${frameHue(i)},70%,55%,.8), transparent 62%),` +
+  `linear-gradient(180deg, hsl(${frameHue(i)},48%,14%) 0%, hsl(${frameHue(i)},42%,30%) 55%, hsl(${frameHue(i) + 30},45%,20%) 100%)`;
+function showFrame(i) {
+  const shots = studioShots();
+  if (i < 0 || i >= shots.length) return;
+  const sh = shots[i];
+  studio.viewIdx = i;
+  $("pf-poster").classList.add("hidden");
+  $("pf-art").className = "pf-art";
+  $("pf-art").style.background = frameArt(i);
+  const num = $("pf-num"), meta = $("pf-meta"), act = $("pf-action");
+  num.textContent = i + 1; num.classList.remove("hidden");
+  meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
+  meta.classList.remove("hidden");
+  act.textContent = sh.action || ""; act.classList.remove("hidden");
+  $("pf-cap").innerHTML = sh.dialogue ? ic("chat") + " " + esc(sh.dialogue) : "";
+  $("pf-bar-fill").style.width = ((i + 1) / shots.length * 100) + "%";
+  document.querySelectorAll("#studio-strip .cell").forEach((c, ci) => c.classList.toggle("now", ci === i));
+  paintTheater();
+}
+function showPoster() {
+  studio.viewIdx = -1;
+  $("pf-poster").classList.remove("hidden");
+  $("pf-art").className = "pf-art poster-art";
+  $("pf-art").style.background = "";
+  for (const id of ["pf-num", "pf-meta", "pf-action"]) $(id).classList.add("hidden");
+  $("pf-cap").textContent = "";
+  $("pf-bar-fill").style.width = "0%";
+  document.querySelectorAll("#studio-strip .cell").forEach(c => c.classList.remove("now"));
+  paintTheater();
+}
+function renderStrip() {
+  const shots = studioShots();
+  $("studio-strip").innerHTML = shots.map((sh, i) =>
+    i < studio.finished
+      ? `<div class="cell done" data-frame="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
+      : `<div class="cell">${i + 1}</div>`).join("");
+  $("studio-strip").querySelectorAll("[data-frame]").forEach(c =>
+    c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.frame)); }));
+  renderStripFull();
+  paintTheater();
+}
+/* ----- listen (watch + hear) -----
+   Listen plays the same animatic WITH SOUND: frames step exactly like
+   ▶, but each shot's dialogue is spoken aloud by the device's
+   built-in speechSynthesis voice, in the app's current language.
+   Speech drives the stepping (utterance end → next shot); a shot
+   with no dialogue is held in silence for its own duration. A
+   fallback timer steps anyway if an utterance never ends. While
+   listening, every Listen button becomes Stop — tapping any of them stops the
+   stepping and the speech at once. The honest note in the UI says
+   the real ElevenLabs / MiniMax voices plug into this same button
+   with the render wiring. Voice choice: male voice for the
+   language when one exists (theater23 rule, see pickMaleVoice). */
+const listen = { active: false, timer: null, idx: 0, upto: 0 };
+const LISTEN_LANG = { en: "en-US", es: "es-US", pt: "pt-BR" };
+
+function setListenGlyphs() {
+  const on = listen.active;
+  for (const id of ["studio-listen", "th-listen", "tf-listen"]) {
+    const b = $(id);
+    if (b) {
+      b.innerHTML = on ? ic("stop") : ic("speaker");
+      b.setAttribute("aria-label", t(on ? "listen_stop" : "listen"));
+    }
+  }
+}
+function listenVoice() {
+  /* theater23: same male-voice rule as EZ's answers (pickMaleVoice,
+     defined with the EZ block below — hoisted, called at runtime). */
+  return pickMaleVoice(LISTEN_LANG[LANG] || "en-US");
+}
+function stopListen() {
+  if (!listen.active) return;
+  listen.active = false;
+  clearTimeout(listen.timer); listen.timer = null;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  setListenGlyphs();
+}
+function playListen() {
+  if (listen.active) { stopListen(); return; }
+  const total = studioShots().length;
+  const upto = studio.finished > 0 ? studio.finished : total; // nothing built yet → full sample animatic
+  if (!total) return;
+  stopPlayback();
+  listen.active = true;
+  listen.upto = upto;
+  listen.idx = studio.viewIdx >= 0 && studio.viewIdx < upto ? studio.viewIdx : 0;
+  setListenGlyphs();
+  /* theater31: the speaker button first ANNOUNCES the movie — the
+     current project's title + logline, spoken with the same male
+     voice picker — then the table-read steps the shots. */
+  const pkg = currentPackage;
+  const announce = pkg && (pkg.title || pkg.logline)
+    ? [pkg.title, pkg.logline].filter(Boolean).join(". ")
+    : (ezContinueTitle() || "");
+  if (announce && "speechSynthesis" in window) {
+    try {
+      const u = new SpeechSynthesisUtterance(announce);
+      u.lang = LISTEN_LANG[LANG] || "en-US";
+      const mv = listenVoice();
+      if (mv) u.voice = mv;
+      u.rate = lRate(); /* theater31fix3: the Listen speed pref drives the announce too */
+      let stepped = false;
+      const step = () => { if (!stepped) { stepped = true; listenStep(); } };
+      u.onend = step; u.onerror = step;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      setTimeout(step, 1200 + announce.length * 110);
+      return;
+    } catch { /* fall through to the plain table-read */ }
+  }
+  listenStep();
+}
+function listenStep() {
+  if (!listen.active) return;
+  const shots = studioShots();
+  if (listen.idx >= listen.upto || listen.idx >= shots.length) {
+    /* Natural end: rewind to the first frame. stopListen() alone left
+       viewIdx on the last frame, and playListen() seeds from viewIdx —
+       so the next Listen tap restarted at the final shot and the player
+       looked frozen until reload. */
+    stopListen();
+    listen.idx = 0;
+    if (shots.length) showFrame(0);
+    return;
+  }
+  const i = listen.idx, sh = shots[i];
+  showFrame(i);
+  let advanced = false;
+  const advance = () => {
+    if (advanced || !listen.active) return;
+    advanced = true;
+    clearTimeout(listen.timer);
+    listen.idx++;
+    listenStep();
+  };
+  const dlg = (sh.dialogue || "").trim();
+  const holdMs = Math.max((Number(sh.duration) || 3) * 1000, 1200);
+  if (dlg && "speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(dlg);
+    u.lang = LISTEN_LANG[LANG] || "en-US";
+    const v = listenVoice();
+    if (v) u.voice = v;
+    u.rate = lRate(); /* theater31fix3: Listen speed pref, re-read every step */
+    u.onend = advance;
+    u.onerror = advance;
+    speechSynthesis.speak(u);
+    listen.timer = setTimeout(advance, Math.max(holdMs, dlg.split(/\s+/).length * 450 + 1500));
+  } else {
+    listen.timer = setTimeout(advance, holdMs);
+  }
+}
+
+function stopPlayback() {
+  studio.playing = false;
+  clearInterval(studio.playTimer); studio.playTimer = null;
+  stopListen();
+  setPlayGlyphs();
+}
+function playPreview() {
+  if (listen.active) stopListen();
+  if (studio.playing) { stopPlayback(); return; }
+  const total = studioShots().length;
+  const upto = studio.finished > 0 ? studio.finished : total; // nothing built yet → full sample animatic
+  if (!total) return;
+  studio.playing = true;
+  setPlayGlyphs();
+  studio.playIdx = studio.viewIdx >= 0 && studio.viewIdx < upto ? studio.viewIdx : 0;
+  showFrame(studio.playIdx);
+  studio.playTimer = setInterval(() => {
+    studio.playIdx++;
+    if (studio.playIdx >= upto) {
+      /* Natural end: rewind to the first frame (same fix as listen).
+         playPreview() seeds from viewIdx, which stopPlayback() leaves
+         on the last frame — the next ▶ tap would show that frame and
+         stop on its first tick. */
+      stopPlayback();
+      studio.playIdx = 0;
+      showFrame(0);
+      return;
+    }
+    showFrame(studio.playIdx);
+  }, 1700);
+}
+
+/* ----- demo run engine ----- */
+function armStep() {
+  clearTimeout(studio.timer);
+  studio.timer = setTimeout(completeStep, 1200);
+}
+function tickStep() {
+  if (studio.idx >= studio.steps.length) {
+    studio.mode = "done"; studio.pending = null;
+    feedLine(ic("clapper") + " " + t("studio_all_done"), "job-done");
+    if (currentPackage) { const qs = qcSummary(currentPackage); feedLine(ic("check") + " " + t("qc_summary").replace("{a}", qs.pass).replace("{b}", qs.total), "job-done"); }
+    studioControls();
+    saveVideoItem();
+    t25OnStudioDone();
+    return;
+  }
+  const step = studio.steps[studio.idx];
+  const line = feedLine(stepLine(step, t("studio_working")));
+  studio.pending = { step, line };
+  armStep();
+}
+function completeStep() {
+  const p = studio.pending;
+  if (!p) return;
+  studio.pending = null;
+  studio.spent += p.step.cost;
+  p.line.innerHTML = stepLine(p.step, ic("check") + " " + t("studio_step_done"));
+  p.line.classList.add("job-done");
+  if (p.step.shot >= 0) {
+    studio.finished = Math.max(studio.finished, p.step.shot + 1);
+    renderStrip();
+    if (!studio.playing) showFrame(p.step.shot);
+    /* theater15 Auto-QC: every finished shot is checked in the
+       open — face, lip-sync, dialogue fit, hook timing, licence. */
+    const sh = studioShots()[p.step.shot];
+    if (sh) feedLine(qcLineHTML(sh, p.step.shot), "qc-feed");
+  }
+  studio.idx++;
+  studioMoney();
+  if (studio.mode === "running") studio.timer = setTimeout(tickStep, 450);
+}
+function startDemo() {
+  stopPlayback();
+  studio.steps = buildSteps();
+  studio.idx = 0; studio.spent = 0; studio.finished = 0; studio.pending = null;
+  studio.planned = (journeyRoute() === "free" || draftRun) ? 0 : Math.max(
+    studio.steps.reduce((a, s) => a + s.cost, 0),
+    (loadBudgetPlan() || {}).total || 0);
+  studio.mode = "running";
+  showPoster();
+  renderStrip();
+  studioMoney();
+  renderConsoleFF();
+  studioControls();
+  feedLine(`${ic("clapper")} <strong>${esc(studioPkg().title || "")}</strong> · ${studio.steps.length} steps · ${money(studio.planned)}`);
+  tickStep();
+}
+function pauseDemo() {
+  if (studio.mode !== "running") return;
+  clearTimeout(studio.timer);
+  studio.mode = "paused";
+  studioControls();
+}
+function resumeDemo() {
+  if (studio.mode !== "paused") return;
+  studio.mode = "running";
+  studioControls();
+  if (studio.pending) armStep(); else tickStep();
+}
+function stopDemo() {
+  if (studio.mode !== "running" && studio.mode !== "paused") return;
+  clearTimeout(studio.timer);
+  if (studio.pending) {
+    studio.pending.line.innerHTML = stepLine(studio.pending.step, ic("stop") + " " + t("studio_stopped"));
+    studio.pending = null;
+  }
+  studio.mode = "stopped";
+  feedLine(t("studio_run_stopped"), "job-warn");
+  studioControls();
+}
+
+/* ----- change something (cost-warning gate) ----- */
+const PAID_CHANGE = /voice|narrat|dub|render|regener|redo|again|music|song|translate|language|face|actor|voz|dobl|renderiz|regener|rehacer|música|traduc|idioma|cara|voz|dubl|renderiz|regener|refazer|música|traduz|idioma|rosto/i;
+function submitChange() {
+  const input = $("console-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  if (studio.mode !== "running" && studio.mode !== "paused") {
+    feedLine(ic("user") + " " + esc(text));
+    return;
+  }
+  pauseDemo();
+  const paid = PAID_CHANGE.test(text);
+  const est = paid ? 0.30 : 0;
+  studio.change = { text, est };
+  const card = $("studio-change-card");
+  card.className = "change-card";
+  /* theater14 Studio Law: on a PAID route, a paid change shows the
+     FREE way to do it FIRST, then the credit cost. */
+  const freeAlt = /voice|narrat|dub|voz|dubl/i.test(text) ? "Edge TTS"
+    : /music|song|música/i.test(text) ? "Ace Music"
+    : /face|actor|cara|rosto/i.test(text) ? "Dreamina" : "PixVerse";
+  card.innerHTML = `
+    <div>${ic("edit")} <strong>${esc(text)}</strong></div>
+    ${paid && journeyRoute() === "paid" ? `<div class="cc-cost free-first">${ic("spark")} ${t("chg_free_first").replace("{e}", freeAlt)}</div>` : ""}
+    <div class="cc-cost">${paid ? t("studio_change_paid").replace("{x}", money(est)) : t("studio_change_free")}</div>
+    <div class="row gap">
+      <button id="cc-apply" class="btn btn-gold small" type="button">${ic("check")} ${t("studio_apply")}</button>
+      <button id="cc-cancel" class="btn small" type="button">${t("studio_cancel")}</button>
+    </div>`;
+  $("cc-apply").addEventListener("click", applyChange);
+  $("cc-cancel").addEventListener("click", cancelChange);
+}
+function applyChange() {
+  const ch = studio.change;
+  if (!ch) return;
+  studio.change = null;
+  $("studio-change-card").className = "hidden";
+  $("studio-change-card").innerHTML = "";
+  if (ch.est > 0) { studio.spent += ch.est; studio.planned += ch.est; studioMoney(); }
+  feedLine(`${ic("edit")} <strong>${t("studio_change_applied")}</strong>: “${esc(ch.text)}” · ${money(ch.est)}`, "job-done");
+  snapshotVersion(t("t25_ver_change"));
+  if (studio.mode === "paused" && studio.idx < studio.steps.length) resumeDemo();
+}
+function cancelChange() {
+  studio.change = null;
+  $("studio-change-card").className = "hidden";
+  $("studio-change-card").innerHTML = "";
+  feedLine(t("studio_change_cancelled"), "job-warn");
+}
+
+$("studio-run").addEventListener("click", startDemo);
+$("studio-pause").addEventListener("click", () => studio.mode === "paused" ? resumeDemo() : pauseDemo());
+$("studio-stop").addEventListener("click", stopDemo);
+$("studio-play").addEventListener("click", playPreview);
+$("console-send").addEventListener("click", submitChange);
+$("console-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitChange(); });
+/* Home hero ▶ = the same Studio Window player: jump to the Console and play. */
+$("home-play").addEventListener("click", () => {
+  /* theater28fix1: the Home feature card IS THE LAST ROSE — opening it
+     makes the featured sample the active project, so the Console (and
+     its Compare Window) shows the project the card names, never a
+     leftover package. A package the owner already saved stays saved
+     in the Library / Projects, untouched. */
+  if (!sampleGone() && !isFeaturedSample(currentPackage)) {
+    renderPackage(SAMPLE_PACKAGE, { navigate: false, sample: true });
+    renderPreviewPanel();
+  }
+  go("console"); if (!studio.playing) playPreview();
 });
+renderStrip();
+studioControls();
+
+/* ==================== THEATER TOP + SAVE MENU + UPGRADE PANEL ====================
+   THEATER TOP: a slim chrome-framed player pinned in the sticky top
+   stack, present on EVERY screen. It is a mirror of the Studio Window
+   player — both read and write the same `studio` state, so a shot
+   that finishes in the Console appears up top at the same moment, and
+   ▶ up top plays the same animatic. Tap the frame → full-screen
+   theater (filmstrip + captions + Save). paintTheater() is the single
+   mirror function; showFrame/showPoster/renderStrip call it.
+
+   SAVE MENU: definition picker (480p→4K) with estimated file sizes
+   and honest TRUE / UPSCALED tags against the project's render tier
+   (the chosen Budget plan's tier, default 720p, plus any upgrade the
+   owner applied). At-or-below the tier → simulated save. Above the
+   tier → the Upgrade panel. Nothing is ever silently upscaled, and
+   this preview fakes no download: the export arrives with the render
+   pass and the sheet says so.
+
+   UPGRADE PANEL: free first, always. A free upscale pass exists when
+   the target is ≤1080p from a master of ≥720p (or the single step
+   480p→720p); it is shown first with a $0 badge and honestly tagged
+   UPSCALED. Otherwise the paid route is a re-render on ZZAI priced
+   from the calculator's rate table: (rate(target) − rate(current))
+   × minutes, shown as paid A · adds B · new total A+B. */
+
+function setPlayGlyphs() {
+  const g = studio.playing ? ic("pause") : ic("play");
+  for (const id of ["studio-play", "th-play", "tf-play"]) {
+    const b = $(id);
+    if (b) b.innerHTML = g;
+  }
+}
+/* A function declaration, not a const: paintTheater() is already
+   called during the Studio Window's init (via renderStrip), which
+   runs before this section — a const would still be in its TDZ. */
+function builtSecs() {
+  return studioShots().slice(0, studio.finished).reduce((a, s) => a + (Number(s.duration) || 0), 0);
+}
+
+function paintTheater() {
+  const pkg = studioPkg(), shots = studioShots();
+  const title = pkg.title || "";
+  const i = studio.viewIdx, showing = i >= 0 && i < shots.length;
+  const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+  set("th-title", title);
+  { const st = $("th-sample"); if (st) { st.textContent = t("sample_tag"); st.classList.toggle("hidden", pkg !== SAMPLE_PACKAGE || sampleGone()); } }
+  { const el = $("tf-title"); if (el) el.innerHTML = ic("clapper") + " " + esc(title); }
+  set("tf-poster-v", title);
+  { const el = $("th-built"); if (el) el.innerHTML = ic("clapper") + " " + esc(title) + " · " + fmtDur(builtSecs()) + " " + esc(t("th_built")); }
+  const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+  set("tf-poster-s", fmtDur(totalSecs) + " · " + shots.length + " " + t("chain_shots_lbl") + " · " +
+    (pkg.characters || []).map(c => c.name).join(" + "));
+  for (const p of ["th", "tf"]) {
+    const art = $(p + "-art"), poster = $(p + "-poster"), num = $(p + "-num"),
+          cap = $(p + "-cap"), fill = $(p + "-bar-fill");
+    if (!art) continue;
+    const meta = $(p + "-meta"), act = $(p + "-action");
+    if (showing) {
+      const sh = shots[i];
+      poster.classList.add("hidden");
+      art.className = "pf-art";
+      art.style.background = frameArt(i);
+      if (num) { num.textContent = i + 1; num.classList.remove("hidden"); }
+      if (meta) {
+        meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
+        meta.classList.remove("hidden");
+      }
+      if (act) { act.textContent = sh.action || ""; act.classList.remove("hidden"); }
+      if (cap) cap.innerHTML = sh.dialogue ? ic("chat") + " " + esc(sh.dialogue) : "";
+      if (fill) fill.style.width = ((i + 1) / shots.length * 100) + "%";
+    } else {
+      poster.classList.remove("hidden");
+      art.className = "pf-art poster-art";
+      art.style.background = "";
+      if (num) num.classList.add("hidden");
+      if (meta) meta.classList.add("hidden");
+      if (act) act.classList.add("hidden");
+      if (cap) cap.textContent = "";
+      if (fill) fill.style.width = "0%";
+    }
+  }
+  document.querySelectorAll("#tf-strip .cell").forEach((c, ci) => c.classList.toggle("now", ci === i));
+  setPlayGlyphs();
+}
+
+function renderStripFull() {
+  const strip = $("tf-strip");
+  if (!strip) return;
+  const shots = studioShots();
+  strip.innerHTML = shots.map((sh, i) =>
+    i < studio.finished
+      ? `<div class="cell done" data-tframe="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
+      : `<div class="cell">${i + 1}</div>`).join("");
+  strip.querySelectorAll("[data-tframe]").forEach(c =>
+    c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.tframe)); }));
+}
+
+function openTheaterFull() {
+  $("theater-full").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  renderStripFull();
+  paintTheater();
+}
+function closeTheaterFull() {
+  const o = $("theater-full");
+  if (o && !o.classList.contains("hidden")) {
+    o.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+}
+$("th-frame").addEventListener("click", openTheaterFull);
+$("th-play").addEventListener("click", (e) => { e.stopPropagation(); playPreview(); });
+$("tf-close").addEventListener("click", closeTheaterFull);
+$("tf-play").addEventListener("click", playPreview);
+for (const id of ["studio-listen", "th-listen", "tf-listen"]) {
+  const b = $(id);
+  if (b) b.addEventListener("click", (e) => { e.stopPropagation(); playListen(); });
+}
+$("tf-save").addEventListener("click", openSaveMenu);
+
+/* ----- sheet plumbing (Save menu + Upgrade panel share it) ----- */
+function openSheet(html) {
+  const body = $("sheet-body");
+  body.innerHTML = html;
+  $("ad-sheet").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  body.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+}
+function closeSheet() {
+  const s = $("ad-sheet");
+  if (!s || s.classList.contains("hidden")) return;
+  s.classList.add("hidden");
+  $("sheet-body").innerHTML = "";
+  if ($("theater-full").classList.contains("hidden")) document.body.style.overflow = "";
+}
+$("ad-sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); closeTheaterFull(); } });
+
+/* ----- render tier / money already in / movie length ----- */
+function renderTier() {
+  let o = null;
+  try { o = localStorage.getItem("ad_render_tier"); } catch { /* private mode */ }
+  if (o && RES_TIERS.includes(o)) return o;
+  const bp = loadBudgetPlan();
+  return (bp && RES_TIERS.includes(bp.res)) ? bp.res : "720p";
+}
+function paidAmount() {
+  const bp = loadBudgetPlan();
+  if (bp) return bp.total;
+  const dur = (document.getElementById("dur-select") || {}).value || "30";
+  return JOB_ESTIMATES.render[dur] || JOB_ESTIMATES.render[30];
+}
+function movieSeconds() {
+  const tot = studioShots().reduce((a, s) => a + (Number(s.duration) || 0), 0);
+  return tot > 0 ? tot : 30;
+}
+
+/* ----- Save menu ----- */
+/* Estimated delivery sizes (H.264, typical streaming bitrates):
+   480p ≈ 10 MB/min · 720p ≈ 22 MB/min · 1080p ≈ 45 MB/min ·
+   2K ≈ 85 MB/min · 4K ≈ 160 MB/min. Shown in the sheet itself. */
+const SAVE_MB_MIN = { "480p": 10, "720p": 22, "1080p": 45, "2K": 85, "4K": 160 };
+const fmtSize = (mb) => mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.max(1, Math.round(mb)) + " MB";
+
+function openSaveMenu() {
+  const cur = renderTier(), secs = movieSeconds(), ci = RES_TIERS.indexOf(cur);
+  const rows = RES_TIERS.map(tier => {
+    const isTrue = RES_TIERS.indexOf(tier) <= ci;
+    return `<button type="button" class="save-row" data-save-tier="${tier}">
+      <span class="sr-tier">${tier}</span>
+      <span class="badge ${isTrue ? "ok" : "warn"}">${isTrue ? t("calc_true") : t("calc_upscaled")}</span>
+      <span class="sr-size">≈ ${fmtSize(SAVE_MB_MIN[tier] * secs / 60)}</span>
+      <span class="sr-act">${isTrue ? ic("save") : ic("up") + " " + t("save_needs")}</span>
+    </button>`;
+  }).join("");
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("save")} ${t("save_title")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta">${t("save_pick")}</p>
+    <p class="meta">${t("save_tier_now")}: <strong>${cur}</strong> · ${fmtDur(secs)}</p>
+    <label class="field-label">${ic("film")} ${t("size_t")}</label>
+    <div class="size-chips" id="sheet-sizes">${sizeChipsHTML()}</div>
+    <p class="hint">${t("size_note")}</p>
+    <div class="save-rows">${rows}</div>
+    <div id="save-status"></div>
+    <p class="hint">${t("save_size_note")}</p>
+    <div class="row gap wrap" style="margin-top:10px"><a class="btn btn-ghost" href="https://www.capcut.com" target="_blank" rel="noopener">${ic("scissors")} ${t("capcut_finish")}</a></div>`);
+  bindSizeChips($("sheet-body"));
+  document.querySelectorAll("[data-save-tier]").forEach(b => b.addEventListener("click", () => {
+    const tier = b.dataset.saveTier;
+    if (RES_TIERS.indexOf(tier) <= RES_TIERS.indexOf(renderTier())) simulateSave(tier);
+    else openUpgrade(tier);
+  }));
+}
+
+function simulateSave(tier) {
+  const st = $("save-status");
+  if (!st) return;
+  document.querySelectorAll("[data-save-tier]").forEach(b => { b.disabled = true; });
+  const size = fmtSize(SAVE_MB_MIN[tier] * movieSeconds() / 60);
+  st.innerHTML = `<p class="meta">${t("save_working")}</p><div class="bar"><i id="save-bar" style="width:0%"></i></div>`;
+  let w = 0;
+  const iv = setInterval(() => {
+    w += 9 + Math.random() * 14;
+    const bar = $("save-bar");
+    if (!bar) { clearInterval(iv); return; }
+    if (w >= 100) {
+      clearInterval(iv);
+      st.innerHTML = `<p class="save-done">${ic("check")} ${t("save_done").replace("{tier}", tier).replace("{size}", size)}</p><p class="hint">${t("save_note")}</p>`;
+    } else bar.style.width = w + "%";
+  }, 110);
+}
+
+/* ----- Upgrade panel ----- */
+function freeUpgradeOK(cur, tgt) {
+  const ci = RES_TIERS.indexOf(cur), ti = RES_TIERS.indexOf(tgt);
+  if (ti <= ci) return false;
+  if (ti <= RES_TIERS.indexOf("1080p") && ci >= RES_TIERS.indexOf("720p")) return true;
+  if (cur === "480p" && tgt === "720p") return true;
+  return false;
+}
+const upgradeAddCost = (cur, tgt) =>
+  r2(Math.max(0, (zzaiRate(tgt) - zzaiRate(cur)) * movieSeconds() / 60));
+const targetTag = (tgt, free) => free ? t("calc_upscaled")
+  : ((UPSCALED.zzai || []).includes(tgt) ? t("calc_upscaled") : t("calc_true"));
+
+function openUpgrade(target) {
+  const cur = renderTier();
+  const free = freeUpgradeOK(cur, target);
+  const A = paidAmount(), B = upgradeAddCost(cur, target);
+  const tag = targetTag(target, free);
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("up")} ${t("upg_title")} — ${target}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <div class="upg-vs">
+      <figure><canvas id="upg-cv-cur" width="480" height="270"></canvas><figcaption>${t("upg_now")} · ${cur} · ${t("calc_true")}</figcaption></figure>
+      <figure><canvas id="upg-cv-tgt" width="480" height="270"></canvas><figcaption>${target} · ${tag}</figcaption></figure>
+    </div>
+    ${free
+      ? `<div class="banner"><strong>$0 — FREE</strong> · ${t("upg_free_d")}</div>
+         <button class="btn btn-gold big" id="upg-go" type="button">${t("upg_free_btn")}</button>`
+      : `<p class="meta">${t("upg_paid_d").replace("{engine}", "ZZAI (Seedance)").replace("{tier}", target)}</p>
+         <p class="upg-line">${t("upg_paid_line").replace("{a}", money(A)).replace("{b}", money(B)).replace("{c}", money(r2(A + B)))}</p>
+         <button class="btn btn-gold big" id="upg-go" type="button">${ic("up")} ${t("upg_btn")} · +${money(B)}</button>`}
+    <div class="row gap"><button class="btn" id="upg-no" type="button">${t("upg_notnow")}</button></div>
+    <div id="upg-status"></div>`);
+  drawTierInto($("upg-cv-cur"), cur);
+  drawTierInto($("upg-cv-tgt"), target);
+  $("upg-no").addEventListener("click", closeSheet);
+  $("upg-go").addEventListener("click", () => runUpgrade(target, tag));
+}
+
+function runUpgrade(target, tag) {
+  const st = $("upg-status"), go = $("upg-go");
+  if (go) go.disabled = true;
+  if (st) st.innerHTML = `<p class="meta">${t("upg_working")}</p><div class="bar"><i id="upg-bar" style="width:0%"></i></div>`;
+  let w = 0;
+  const iv = setInterval(() => {
+    w += 8 + Math.random() * 13;
+    const bar = $("upg-bar");
+    if (!bar) { clearInterval(iv); return; }
+    if (w >= 100) {
+      clearInterval(iv);
+      try { localStorage.setItem("ad_render_tier", target); } catch { /* private mode */ }
+      if (st) st.innerHTML = `<p class="save-done">${ic("check")} ${t("upg_done").replace("{tier}", target).replace("{tag}", tag)}</p>
+        <div class="row gap"><button class="btn btn-gold small" id="upg-save" type="button">${ic("save")} ${t("upg_save_now")}</button></div>`;
+      const sv = $("upg-save");
+      if (sv) sv.addEventListener("click", openSaveMenu);
+    } else bar.style.width = w + "%";
+  }, 120);
+}
 
 /* Mic button — placeholder in Pass 1 (real dictation + red-word gate in Pass 2). */
 document.getElementById("mic-btn").addEventListener("click", () => {
@@ -1201,11 +3568,11 @@ function slotWhy(slot) {
   return base + " · " + t("why_shots").replace("{n}", slot.shots);
 }
 function verdictBadge(st) {
-  if (st === "ready") return `<span class="badge ok">${t("verdict_ready")}</span>`;
-  if (st === "weak") return `<span class="badge warn">${t("verdict_weak")}</span>`;
+  if (st === "ready") return `<span class="badge ok">${ic("check")} ${t("verdict_ready")}</span>`;
+  if (st === "weak") return `<span class="badge warn">${ic("warn")} ${t("verdict_weak")}</span>`;
   if (st === "accepted") return `<span class="badge gold">${t("slot_accepted")}</span>`;
   if (st === "skipped") return `<span class="badge">${t("slot_skipped")}</span>`;
-  return `<span class="badge bad">${t("verdict_missing")}</span>`;
+  return `<span class="badge bad">${ic("x")} ${t("verdict_missing")}</span>`;
 }
 
 function renderPrep() {
@@ -1215,6 +3582,15 @@ function renderPrep() {
   const summary = document.getElementById("prep-summary");
   const flash = document.getElementById("prep-flash");
   if (flash) flash.innerHTML = prepFlash ? `<div class="banner warn">${esc(prepFlash)}</div>` : "";
+  /* theater11: AI Pick header (toggle + Dreamina free-team card), the
+     AI cast itself, and the Produce bar ride along with every Prep
+     render. ensureAiCast runs BEFORE the gate summary below so the
+     counts already include the AI photos. */
+  renderPrepTop();
+  ensureAiCast();
+  renderBoard();
+  renderScenes();
+  renderPrepProduce();
   if (!wrap || !summary) return;
   if (!currentPackage) {
     summary.innerHTML = "";
@@ -1224,7 +3600,7 @@ function renderPrep() {
   const gate = computeGate();
   summary.innerHTML = `<div class="gatebar ${gate.pass ? "ok" : ""}">
       <strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong><br>
-      ${gate.pass ? t("gate_ready") : "🔒 " + t("gate_locked").replace("{names}", gate.blocking.join(", "))}
+      ${gate.pass ? ic("check") + " " + t("gate_ready") : ic("lock") + " " + t("gate_locked").replace("{names}", gate.blocking.join(", "))}
     </div>`;
   const st = prepState();
   wrap.innerHTML = "";
@@ -1243,15 +3619,20 @@ function renderPrep() {
       </div>
       <p class="why">${esc(slotWhy(slot))}</p>
       ${asset ? `<img class="thumb" src="${asset.dataUrl}" alt="${esc(slot.name)}">` : ""}
+      ${asset && asset.ai ? aiAssetHTML(asset) : ""}
+      ${slot.kind === "character" ? charOptsHTML(slot) : ""}
+      ${link.voiceName ? `<p class="meta">${ic("mic")} ${t("pick_done").replace("{n}", esc(link.voiceName))}</p>` : ""}
       ${status === "weak" && asset ? `<ul class="warn-list">${(asset.quality.warnings || []).map(wk => `<li>${t(wk)}</li>`).join("")}</ul>` : ""}
       <div class="row gap wrap">
         <button class="btn ${asset ? "btn-ghost" : "btn-gold"} small" type="button" data-slot-upload="${esc(slot.id)}">${asset ? t("slot_replace") : t("slot_upload")}</button>
         <input type="file" accept="image/*" class="hidden" data-slot-file="${esc(slot.id)}">
         ${savedOptions ? `<select data-slot-pick="${esc(slot.id)}" style="flex:1;min-width:150px"><option value="">${t("slot_saved_pick")}</option>${savedOptions}</select>` : ""}
+        <button class="btn btn-ghost small" type="button" data-slot-libpick="${esc(slot.id)}">${ic("archive")} ${t("pick_lib")}</button>
         ${status === "weak" ? `<button class="btn btn-ghost small" type="button" data-slot-accept="${esc(slot.id)}">${t("slot_use_anyway")}</button>` : ""}
         ${slot.kind !== "character" && status !== "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-skip="${esc(slot.id)}">${t("slot_not_needed")}</button>` : ""}
         ${status === "skipped" ? `<button class="btn btn-ghost small" type="button" data-slot-unskip="${esc(slot.id)}">${t("slot_undo")}</button>` : ""}
-      </div>`;
+      </div>
+      ${stockLinksHTML(slot.name)}`;
     wrap.appendChild(card);
   }
   wrap.querySelectorAll("[data-slot-upload]").forEach(b => b.addEventListener("click", () => {
@@ -1267,6 +3648,45 @@ function renderPrep() {
     const s2 = prepState(); s2[sel.dataset.slotPick] = { assetId: sel.value };
     setPrepState(s2); refreshPrepUI();
   }));
+  /* theater14: Pick from Library — faces/voices/photos saved in the
+     Library can fill a slot. A picked face/photo becomes a vault
+     asset and links like an upload; a picked voice is recorded on
+     the slot and shown in its Recipe (Cast File v2). */
+  wrap.querySelectorAll("[data-slot-libpick]").forEach(b => b.addEventListener("click", () => {
+    const slot = analyzePackage(currentPackage).find(s => s.id === b.dataset.slotLibpick);
+    if (!slot) return;
+    const items = libraryItems();
+    const faces = items.filter(r => r.kind === "face");
+    const voices = items.filter(r => r.kind === "voice");
+    const photos = items.filter(r => r.kind === "image");
+    const tracks = items.filter(r => r.kind === "music" || r.kind === "sfx");
+    const pool = slot.kind === "character" ? [...faces, ...voices, ...tracks] : [...photos, ...faces, ...tracks];
+    openSheet(`<h3>${ic("archive")} ${t("pick_lib_t")} — ${esc(slot.name)}</h3>
+      ${pool.length ? pool.map(r => `<div class="src-row"><span class="src-name">${r.kind === "face" ? ic("user") : r.kind === "voice" ? ic("mic") : ic("image")} ${esc(r.title || "")}</span><button class="btn btn-gold small" type="button" data-pick-lib="${r.id}">${t("pick_lib")}</button></div>`).join("") : `<p class="hint">${t("pick_none")}</p>`}
+      <div class="row gap"><button class="btn btn-ghost small" type="button" data-close>${t("studio_cancel")}</button></div>`);
+    document.querySelectorAll("[data-pick-lib]").forEach(pb => pb.addEventListener("click", () => {
+      const rec = items.find(r => r.id === pb.dataset.pickLib);
+      if (!rec) return;
+      const s2 = prepState(); const cur = s2[slot.id] || {};
+      if (rec.kind === "voice") {
+        cur.voiceName = rec.title || "";
+      } else if (rec.kind === "music" || rec.kind === "sfx") {
+        /* a Library track becomes this project's music pick — the
+           Produce step's music line plays it. */
+        s2.musicPick = rec.title || "";
+      } else {
+        const vid = "lib" + rec.id;
+        if (!vaultAsset(vid)) {
+          const list = vaultAssets();
+          list.unshift({ id: vid, kind: slot.kind, name: rec.title || "", dataUrl: rec.thumb || "", ts: Date.now() });
+          saveVaultAssets(list);
+        }
+        cur.assetId = vid;
+      }
+      s2[slot.id] = cur; setPrepState(s2);
+      closeSheet(); refreshPrepUI();
+    }));
+  }));
   wrap.querySelectorAll("[data-slot-accept]").forEach(b => b.addEventListener("click", () => {
     const s2 = prepState(); const cur = s2[b.dataset.slotAccept] || {};
     cur.accepted = true; s2[b.dataset.slotAccept] = cur; setPrepState(s2); refreshPrepUI();
@@ -1280,6 +3700,22 @@ function renderPrep() {
     const s2 = prepState(); delete s2[b.dataset.slotUnskip];
     setPrepState(s2); refreshPrepUI();
   }));
+  /* theater25 refinement: CHARACTER builds follow the Two-Ideas
+     rule too — two EZ portrait options per character; tapping one
+     makes it the slot's photo. "Use my own" is the upload above. */
+  wrap.querySelectorAll("[data-char-opt]").forEach(b => b.addEventListener("click", () => {
+    const slot = analyzePackage(currentPackage).find(s => s.id === b.dataset.charOpt);
+    if (slot) pickCharOption(slot, b.dataset.opt);
+  }));
+  wrap.querySelectorAll("[data-ai-upgrade]").forEach(b => b.addEventListener("click", () => {
+    aiUpgradeArm = b.dataset.aiUpgrade; renderPrep();
+  }));
+  wrap.querySelectorAll("[data-ai-upgrade-no]").forEach(b => b.addEventListener("click", () => {
+    aiUpgradeArm = null; renderPrep();
+  }));
+  wrap.querySelectorAll("[data-ai-upgrade-go]").forEach(b => b.addEventListener("click", () => {
+    upgradeAiAsset(b.dataset.aiUpgradeGo);
+  }));
 }
 
 /* Package-screen entry card for the Prep Room, with the live gate count. */
@@ -1288,12 +3724,11 @@ function renderPrepEntry() {
   if (!el) return;
   if (!currentPackage) { el.innerHTML = ""; return; }
   const gate = computeGate();
-  el.innerHTML = `<div class="card prep-entry-card">
-      <h3>🧳 ${t("prep_card_t")}</h3>
+  el.innerHTML = accHTML("prep-entry", t("prep_card_t"), t("acc_prep_d"), `<div class="card prep-entry-card">
       <p class="meta">${t("prep_card_d")}</p>
-      <p class="meta"><strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong>${gate.pass ? " · " + t("gate_ready") : ""}</p>
-      <div class="row gap"><button class="btn btn-gold small" type="button" id="prep-open-btn">🧳 ${t("prep_open")}</button></div>
-    </div>`;
+      <p class="meta"><strong>${t("gate_summary").replace("{x}", gate.ready).replace("{y}", gate.total)}</strong>${gate.pass ? " · " + ic("check") + " " + t("gate_ready") : ""}</p>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="prep-open-btn">${ic("aperture")} ${t("prep_open")}</button></div>
+    </div>`, false);
   const btn = document.getElementById("prep-open-btn");
   if (btn) btn.addEventListener("click", () => go("prep"));
 }
@@ -1308,8 +3743,8 @@ function renderVaultAll() {
         <div class="vmeta">
           <strong>${esc(a.name)}</strong> <span class="badge gold">${t("kind_" + a.kind)}</span>
           ${a.quality ? (a.quality.verdict === "weak"
-            ? `<span class="badge warn">${t("verdict_weak")}</span>`
-            : `<span class="badge ok">${t("verdict_ready")}</span>`) : ""}
+            ? `<span class="badge warn">${ic("warn")} ${t("verdict_weak")}</span>`
+            : `<span class="badge ok">${ic("check")} ${t("verdict_ready")}</span>`) : ""}
           ${a.quality && a.quality.warnings && a.quality.warnings.length ? `<p class="meta">${a.quality.warnings.map(wk => t(wk)).join(" · ")}</p>` : ""}
         </div>
         <button class="btn btn-ghost small" type="button" data-vault-del="${a.id}">${t("vault_delete")}</button>
@@ -1371,7 +3806,7 @@ function clipFirstFrameText(clipIdx) {
 
 function clipPromptsText(clip, clipIdx) {
   const lines = [
-    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — AutoDirector`,
+    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — Easy Prompt`,
     t("chain_orders"),
     clipFirstFrameText(clipIdx) + ".",
     "",
@@ -1379,7 +3814,7 @@ function clipPromptsText(clip, clipIdx) {
   for (const s of clip.shots) {
     lines.push(`Shot ${s.idx + 1} · ${s.sh.scene || ""} · ${s.dur}s`);
     if (s.sh.action) lines.push(s.sh.action);
-    if (s.sh.dialogue) lines.push("💬 " + s.sh.dialogue);
+    if (s.sh.dialogue) lines.push("Dialogue: " + s.sh.dialogue);
     lines.push("Image: " + (s.sh.image_prompt || ""));
     lines.push("Video: " + (s.sh.video_prompt || ""));
     lines.push("Negative: " + (s.sh.negative_prompt || ""));
@@ -1397,12 +3832,12 @@ function renderChain() {
   const tool = CHAIN_TOOLS.find(x => x.id === toolId) || CHAIN_TOOLS[0];
   const clips = chainClips(tool.secs);
   panel.innerHTML = `<div class="card">
-      <h3>🔗 ${t("chain_title")}</h3>
+      <h3>${ic("chain")} ${t("chain_title")}</h3>
       <div class="row gap">
         <label class="field-label small" for="chain-tool">${t("chain_tool_lbl")}</label>
         <select id="chain-tool">${CHAIN_TOOLS.map(x => `<option value="${x.id}" ${x.id === tool.id ? "selected" : ""}>${x.name} · ~${x.secs}s</option>`).join("")}</select>
       </div>
-      <p class="meta" style="margin-top:8px">🎙️ ${t("chain_voice")}</p>
+      <p class="meta" style="margin-top:8px">${ic("mic")} ${t("chain_voice")}</p>
       <div id="chain-clips"></div>
     </div>`;
   const wrap = document.getElementById("chain-clips");
@@ -1411,7 +3846,7 @@ function renderChain() {
     if (ci > 0) {
       const link = document.createElement("p");
       link.className = "chain-link";
-      link.textContent = t("chain_link");
+      link.innerHTML = ic("down") + " " + esc(t("chain_link")) + " " + ic("down");
       wrap.appendChild(link);
     }
     const div = document.createElement("div");
@@ -1419,11 +3854,11 @@ function renderChain() {
     div.innerHTML = `
       <h3>${t("chain_clip").replace("{n}", ci + 1)} · ${clip.start}–${clip.end}s</h3>
       <p class="meta">${t("chain_shots_lbl")}: ${clip.shots.map(s => s.idx + 1).join(", ")}</p>
-      <p class="meta">🖼️ ${esc(clipFirstFrameText(ci))}</p>
-      <p class="meta">🔒 ${t("chain_orders")}</p>
-      <div class="row gap"><button class="btn btn-ghost small" type="button" data-chain-copy="${ci}">📋 ${t("chain_copy")}</button>
+      <p class="meta">${ic("image")} ${esc(clipFirstFrameText(ci))}</p>
+      <p class="meta">${ic("lock")} ${t("chain_orders")}</p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" data-chain-copy="${ci}">${ic("copy")} ${t("chain_copy")}</button>
       <span class="hint" data-chain-status="${ci}"></span></div>
-      ${ci < clips.length - 1 ? `<p class="seam-line">🧵 ${t("chain_seam")}</p>` : ""}`;
+      ${ci < clips.length - 1 ? `<p class="seam-line">${ic("seam")} ${t("chain_seam")}</p>` : ""}`;
     wrap.appendChild(div);
   });
   const sel = document.getElementById("chain-tool");
@@ -1479,9 +3914,9 @@ function renderCutEntry() {
   if (!el) return;
   if (!currentPackage) { el.innerHTML = ""; return; }
   el.innerHTML = `<div class="card">
-      <h3>✂️ ${t("cut_card_t")}</h3>
+      <h3>${ic("scissors")} ${t("cut_card_t")}</h3>
       <p class="meta">${t("cut_card_d")}</p>
-      <div class="row gap"><button class="btn btn-gold small" type="button" id="cut-open-btn">✂️ ${t("cut_open")}</button></div>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="cut-open-btn">${ic("scissors")} ${t("cut_open")}</button></div>
     </div>`;
   const btn = document.getElementById("cut-open-btn");
   if (btn) btn.addEventListener("click", () => go("cutroom"));
@@ -1526,15 +3961,20 @@ function renderCutRoom() {
   if (!cutState) loadCutState();
   const shots = flatShots(currentPackage);
   const vault = vaultAssets();
-  body.innerHTML = `
+  body.innerHTML = accHTML("cutroom", t("cut_title"), t("acc_cut_d"), `
     <h2 class="section-title" style="margin-top:6px">${t("cut_preview_lbl")}</h2>
     <div id="cut-stage" class="stage none"></div>
+    ${timelineHTML()}
     <div id="cut-shots" class="cards"></div>
     <div class="row gap wrap" style="margin-top:14px">
       <button class="btn btn-gold" type="button" id="cut-save">${t("cut_save")}</button>
+      <button class="btn btn-ghost" type="button" id="cut-copy-caps">${ic("copy")} ${t("copy")} SRT</button>
       <span class="hint" id="cut-status"></span>
     </div>
-    <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`;
+    <p class="hint" style="margin-top:10px">${t("cut_note")}</p>`, true);
+  wireTimeline();
+  const ccb = document.getElementById("cut-copy-caps");
+  if (ccb) ccb.addEventListener("click", () => copyTextOK(buildSRT(currentPackage), ccb));
   const wrap = document.getElementById("cut-shots");
   cutState.order.forEach((idx, pos) => {
     const sh = shots[idx];
@@ -1545,8 +3985,8 @@ function renderCutRoom() {
       <div class="cut-head">
         <h3>${t("cut_shot").replace("{n}", idx + 1)}${sh.scene ? " · " + esc(sh.scene) : ""}</h3>
         <div class="row gap" style="margin-top:0">
-          <button class="btn btn-ghost small" type="button" data-cut-up="${pos}" ${pos === 0 ? "disabled" : ""}>↑</button>
-          <button class="btn btn-ghost small" type="button" data-cut-down="${pos}" ${pos === cutState.order.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="btn btn-ghost small" type="button" data-cut-up="${pos}" ${pos === 0 ? "disabled" : ""}>${ic("up")}</button>
+          <button class="btn btn-ghost small" type="button" data-cut-down="${pos}" ${pos === cutState.order.length - 1 ? "disabled" : ""}>${ic("down")}</button>
           <button class="btn ${pos === cutSelectedPos ? "btn-gold" : "btn-ghost"} small" type="button" data-cut-preview="${pos}">${t("cut_preview_lbl")}</button>
         </div>
       </div>
@@ -1566,7 +4006,8 @@ function renderCutRoom() {
       <select data-cut-ovasset="${idx}" style="width:100%">
         <option value="">${t("cut_pick_photo")}</option>
         ${vault.map(a => `<option value="${a.id}" ${ed.overlayAssetId === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
-      </select>` : ""}`;
+      </select>
+      ${stockLinksHTML(sh.scene || (currentPackage && currentPackage.title) || "")}` : ""}`;
     wrap.appendChild(card);
   });
   renderCutPreview();
@@ -1609,15 +4050,12590 @@ function renderCutRoom() {
   });
 }
 
+/* ==================== THEME — Chrome (design J reskin) ====================
+   Day (silver-white Chrome, the J look) is the default. The sun/moon
+   header toggle flips data-theme on <html>; every color in styles.css
+   flows from CSS variables, so all screens follow in both modes. The
+   choice persists in localStorage ("ad_theme") and the inline script
+   in index.html restores it before first paint. */
+function applyTheme(name) {
+  document.documentElement.dataset.theme = name;
+  try { localStorage.setItem("ad_theme", name); } catch { /* private mode */ }
+  const btn = document.getElementById("theme-toggle");
+  if (btn) btn.innerHTML = name === "day" ? ic("moon") : ic("sun");
+}
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "day");
+document.getElementById("theme-toggle").addEventListener("click", () =>
+  applyTheme(document.documentElement.dataset.theme === "day" ? "dark" : "day"));
+
+/* ==================== theater11: THE JOURNEY ====================
+   One road through the app, in three flavors:
+     VIDEO:        Prompt → Script → Free/Paid → Cast → Produce → Watch
+     PHOTO:        Prompt → Enhance → Free/Paid → Result
+     PRESENTATION: Prompt → Enhance → Options → Result
+   Everything the owner creates is auto-saved (prompts, scripts,
+   images, decks) into ONE Library. AI Pick (default ON) casts any
+   missing photo for free. In this preview the brains are simulated
+   on-device when nobody is signed in — every button still works;
+   with a session, the real Supabase brain chain runs instead. */
+
+/* Extra icons for the doors / deck (same SVG family). */
+ICONS.phone = '<rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.8 18.4h2.4"/>';
+ICONS.mega = '<path d="m4 10.6v3l9.5 4.5V6.3L4 10.6Z"/><path d="M13.5 8.4a4.3 4.3 0 0 1 0 7.7"/><path d="M6.6 14.3v3.1a1.9 1.9 0 0 0 3.8 0v-2"/>';
+
+/* Deck/door strings (merged like the journey strings above). */
+const I18N_MORE = {
+en: { door_video:"Video", door_photo:"Photo", door_presentation:"Presentation", door_pdf:"PDF", door_voice:"Voice Clone", door_avatar:"Face Avatar", door_music:"Music & SFX",
+  deck_continue:"Continue — deck options", deck_options_t:"Design your deck",
+  deck_options_sub:"AI Pick already chose for you — change anything with one tap.",
+  deck_theme:"Theme", deck_layout:"Layout", deck_colors:"Colors", deck_heading:"Heading style", deck_art:"Slide art",
+  deck_theme_orb:"Chrome Orb", deck_theme_porcelain:"Porcelain Day", deck_theme_midnight:"Midnight Cinema",
+  deck_layout_bullets:"Title + bullets", deck_layout_image:"Big image", deck_layout_columns:"Two columns", deck_layout_quote:"Big quote",
+  deck_pal_cyan:"Cyan Chrome", deck_pal_gold:"Gold Night", deck_pal_ocean:"Ocean", deck_pal_rose:"Rose Dusk",
+  deck_h_syne:"Bold Display", deck_h_serif:"Classic Serif", deck_h_mono:"Tech Mono",
+  deck_art_free:"Free art — $0", deck_art_paid:"Paid art — ≈ {x}",
+  deck_art_free_d:"Dreamina free pictures + app art. $0.00.",
+  deck_art_paid_d:"Your image credits, priced per art slide. The price is always shown before anything is spent.",
+  deck_aipick:"AI Pick — for you", deck_build:"Build my deck",
+  deck_title_screen:"Your deck", deck_slide:"Slide", deck_save:"Save deck",
+  deck_saved:"Deck saved — it lives in the Library", deck_pdf:"Make PDF", deck_share:"Share",
+  deck_empty:"No deck yet — start one from Home.", back_options:"Back to Options",
+  lib_deck_badge:"DECK", road_options:"Options" },
+es: { door_video:"Video", door_photo:"Foto", door_presentation:"Presentación", door_pdf:"PDF", door_voice:"Clonar voz", door_avatar:"Avatar de rostro", door_music:"Música y SFX",
+  deck_continue:"Continuar — opciones del deck", deck_options_t:"Diseña tu presentación",
+  deck_options_sub:"AI Pick ya eligió por ti — cambia lo que quieras con un toque.",
+  deck_theme:"Tema", deck_layout:"Diseño", deck_colors:"Colores", deck_heading:"Estilo de títulos", deck_art:"Arte de diapositivas",
+  deck_theme_orb:"Chrome Orb", deck_theme_porcelain:"Día Porcelana", deck_theme_midnight:"Cine Medianoche",
+  deck_layout_bullets:"Título + puntos", deck_layout_image:"Imagen grande", deck_layout_columns:"Dos columnas", deck_layout_quote:"Cita grande",
+  deck_pal_cyan:"Cromo Cian", deck_pal_gold:"Noche Dorada", deck_pal_ocean:"Océano", deck_pal_rose:"Atardecer Rosa",
+  deck_h_syne:"Display fuerte", deck_h_serif:"Serif clásica", deck_h_mono:"Mono tech",
+  deck_art_free:"Arte gratis — $0", deck_art_paid:"Arte pagado — ≈ {x}",
+  deck_art_free_d:"Fotos gratis de Dreamina + arte de la app. $0.00.",
+  deck_art_paid_d:"Tus créditos de imagen, con precio por diapositiva con arte. El precio siempre se muestra antes de gastar.",
+  deck_aipick:"AI Pick — para ti", deck_build:"Crear mi presentación",
+  deck_title_screen:"Tu presentación", deck_slide:"Diapositiva", deck_save:"Guardar presentación",
+  deck_saved:"Presentación guardada — vive en la Biblioteca", deck_pdf:"Crear PDF", deck_share:"Compartir",
+  deck_empty:"Aún no hay presentación — empieza una desde Inicio.", back_options:"Volver a Opciones",
+  lib_deck_badge:"DECK", road_options:"Opciones" },
+pt: { door_video:"Vídeo", door_photo:"Foto", door_presentation:"Apresentação", door_pdf:"PDF", door_voice:"Clonar voz", door_avatar:"Avatar de rosto", door_music:"Música e SFX",
+  deck_continue:"Continuar — opções do deck", deck_options_t:"Monte sua apresentação",
+  deck_options_sub:"O AI Pick já escolheu por você — mude o que quiser com um toque.",
+  deck_theme:"Tema", deck_layout:"Layout", deck_colors:"Cores", deck_heading:"Estilo dos títulos", deck_art:"Arte dos slides",
+  deck_theme_orb:"Chrome Orb", deck_theme_porcelain:"Dia Porcelana", deck_theme_midnight:"Cinema Meia-noite",
+  deck_layout_bullets:"Título + tópicos", deck_layout_image:"Imagem grande", deck_layout_columns:"Duas colunas", deck_layout_quote:"Citação grande",
+  deck_pal_cyan:"Cromo Ciano", deck_pal_gold:"Noite Dourada", deck_pal_ocean:"Oceano", deck_pal_rose:"Entardecer Rosa",
+  deck_h_syne:"Display forte", deck_h_serif:"Serif clássica", deck_h_mono:"Mono tech",
+  deck_art_free:"Arte grátis — $0", deck_art_paid:"Arte paga — ≈ {x}",
+  deck_art_free_d:"Fotos grátis da Dreamina + arte do app. $0.00.",
+  deck_art_paid_d:"Seus créditos de imagem, com preço por slide com arte. O preço sempre aparece antes de gastar.",
+  deck_aipick:"AI Pick — para você", deck_build:"Criar minha apresentação",
+  deck_title_screen:"Sua apresentação", deck_slide:"Slide", deck_save:"Salvar apresentação",
+  deck_saved:"Apresentação salva — ela fica na Biblioteca", deck_pdf:"Criar PDF", deck_share:"Compartilhar",
+  deck_empty:"Ainda não há apresentação — comece uma no Início.", back_options:"Voltar às Opções",
+  lib_deck_badge:"DECK", road_options:"Opções" }};
+for (const L of Object.keys(I18N_MORE)) { if (I18N[L]) Object.assign(I18N[L], I18N_MORE[L]); }
+
+/* theater12 late override: I18N_MORE (merged just above) owns the
+   deck strings, so the Deckrun naming for the Presentation road's
+   FREE art option must be applied AFTER it. */
+const I18N_FREE2 = {
+en: { deck_art_free_d:"Dreamina free pictures + app art — or export via Deckrun, free. $0.00." },
+es: { deck_art_free_d:"Fotos gratis de Dreamina + arte de la app — o exporta vía Deckrun, gratis. $0.00." },
+pt: { deck_art_free_d:"Fotos grátis da Dreamina + arte do app — ou exporte via Deckrun, grátis. $0.00." },
+};
+for (const L of Object.keys(I18N_FREE2)) { if (I18N[L]) Object.assign(I18N[L], I18N_FREE2[L]); }
+
+/* ---------- doors + video categories (Step 0) ---------- */
+const DOORS = [
+  { id: "video", icon: "clapper" },
+  { id: "photo", icon: "image" },
+  { id: "presentation", icon: "film" },
+  /* theater14: three more doors — PDF, Voice Clone, Face Avatar. */
+  { id: "pdf", icon: "save" },
+  { id: "voice", icon: "mic" },
+  { id: "avatar", icon: "user" },
+  /* theater14 round 2: the seventh door — Music & SFX. */
+  { id: "music", icon: "music" },
+];
+const CATEGORIES = [
+  { id: "trailer",   icon: "clapper", fmt: "trailer", dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2] },
+  { id: "short",     icon: "film",    fmt: "short",   dur: 60, aspect: "16:9", shot: [4, 6], scenes: [3, 3, 3] },
+  { id: "scene",     icon: "camera",  fmt: "short",   dur: 120, aspect: "16:9", shot: [5, 8], scenes: [4, 4, 3] },
+  { id: "animation", icon: "spark",   fmt: "short",   dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 3, 2], style: "animated" },
+  { id: "social",    icon: "phone",   fmt: "short",   dur: 30, aspect: "9:16", shot: [2, 3], scenes: [3, 3, 3] },
+  { id: "ad",        icon: "mega",    fmt: "ad",      dur: 30, aspect: "16:9", shot: [3, 4], scenes: [3, 2, 2] },
+  { id: "music",     icon: "music",   fmt: "short",   dur: 60, aspect: "16:9", shot: [4, 4], scenes: [3, 3, 3] },
+  { id: "explainer", icon: "bulb",    fmt: "short",   dur: 60, aspect: "16:9", shot: [5, 6], scenes: [3, 3, 2] },
+];
+const catDef = () => CATEGORIES.find(c => c.id === journey.category) || CATEGORIES[0];
+
+/* ---------- journey state (persisted — nothing gets lost) ---------- */
+let journey = { step: "prompt", route: null, imgRoute: null, promptFrom: "home",
+  enhancedOk: false, category: "trailer", door: "video" };
+function loadJourney() {
+  try { const j = JSON.parse(localStorage.getItem("ad_journey") || "null"); if (j) journey = Object.assign(journey, j); } catch { /* fresh */ }
+}
+function saveJourney() { try { localStorage.setItem("ad_journey", JSON.stringify(journey)); } catch { /* private mode */ } }
+const door = () => journey.door || "video";
+const journeyMode = () => door() === "photo" ? "photo" : door() === "presentation" ? "deck"
+  : door() === "pdf" ? "pdf" : door() === "voice" ? "voice" : door() === "avatar" ? "avatar" : door() === "music" ? "music" : "video";
+const journeyRoute = () => journey.route || "free";
+function hasUserPkg() { try { return !!localStorage.getItem("ad_current_pkg"); } catch { return false; } }
+function persistCurrentPackage() {
+  if (!currentPackage) return;
+  try { localStorage.setItem("ad_current_pkg", JSON.stringify(currentPackage)); } catch { /* quota */ }
+}
+function loadCurrentPackage() {
+  try {
+    const p = JSON.parse(localStorage.getItem("ad_current_pkg") || "null");
+    return (p && p.title && Array.isArray(p.scenes)) ? p : null;
+  } catch { return null; }
+}
+let lastIdeaText = "";
+let lastGenSimulated = false;
+
+/* ---------- money for the PAID road (Budget Calculator rates) ---------- */
+function paidEstimate() {
+  const secs = currentPackage ? movieSeconds() : Number((document.getElementById("dur-select") || {}).value || 30);
+  const budget = (loadBudgetPlan() || {}).budget || 5;
+  const plans = buildPlans(Math.max(budget, 1), Math.max(secs, 5));
+  const bal = plans.find(p => p.id === "balanced") || plans[0];
+  return bal ? bal.total : JOB_ESTIMATES.render[30];
+}
+function safeRoute() {
+  /* studioControls() runs once at script top level, before the journey
+     state declarations below are initialized — never let the badge
+     crash that early pass (it aborted the whole script after a reload
+     once a package was saved). */
+  try { return journeyRoute(); } catch { return "free"; }
+}
+function produceLabel() {
+  return safeRoute() === "free" ? t("produce_free") : t("produce_paid").replace("{x}", money(paidEstimate()));
+}
+function routeBadgeHTML() {
+  return safeRoute() === "free"
+    ? `<span class="route-badge">${ic("check")} ${t("route_badge_free")}</span>`
+    : `<span class="route-badge paid">${ic("money")} ${t("route_badge_paid").replace("{x}", money(paidEstimate()))}</span>`;
+}
+function renderConsoleBadge() {
+  const el = document.getElementById("console-route-badge");
+  if (el) el.innerHTML = hasUserPkg() ? routeBadgeHTML() : "";
+}
+
+/* ---------- the road (step-path bar) ---------- */
+const ROAD_SETS = {
+  /* theater25: THE 5-STEP ROAD (Rodrigo's architecture order,
+     2026-12-15) — the video creation road is exactly five stops:
+     Idea · Script · Scenes · Preview · Saved. Prompt = the idea he
+     types; Script = the second-by-second movie script built from
+     the chosen idea. The Free/Paid choice and the Cast room now live
+     INSIDE the road (route under Script, cast inside Scenes). */
+  video: ["idea", "script", "scenes", "preview", "saved"],
+  photo: ["prompt", "enhance", "route", "result"],
+  deck:  ["prompt", "enhance", "options", "result"],
+  /* theater14: the new doors are one-room roads. */
+  pdf:   ["prompt", "result"],
+  voice: ["prompt", "result"],
+  avatar: ["prompt", "result"],
+  music: ["prompt", "result"],
+};
+const ROAD_ICONS = { prompt: "edit", script: "film", route: "money", cast: "user",
+  produce: "render", watch: "play", enhance: "wand", options: "sliders", result: "check",
+  idea: "spark", scenes: "camera", preview: "play", saved: "archive" };
+const ROAD_LABELS = { prompt: "road_prompt", script: "road_script", route: "road_route", cast: "road_cast",
+  produce: "road_produce", watch: "road_watch", enhance: "road_enhance", options: "road_options", result: "road_result",
+  idea: "road_idea", scenes: "road_scenes", preview: "road_preview", saved: "road_saved" };
+/* theater25: legacy journey.step values (saved before the 5-step
+   road) read as their new stop. */
+const STEP_ALIAS = { prompt: "idea", enhance: "idea", route: "script", options: "script",
+  cast: "scenes", produce: "preview", watch: "preview", result: "saved" };
+const aliasStep = (s) => journeyMode() === "video" ? (STEP_ALIAS[s] || s) : s;
+const JOURNEY_SCREENS = ["home", "prompt-editor", "script", "route", "prep", "result", "console", "cutroom", "image", "deck-options", "deck", "photovid"];
+let homePending = null;   // { original, enhanced } awaiting the owner's OK
+let pePending = false;    // Prompt Editor winner awaiting the owner's OK
+
+function roadStepDone(step) {
+  switch (step) {
+    /* theater25 video stops */
+    case "idea": return Boolean(journey.ideaPick != null && journey.ideaPick !== -1 || journey.ideaOwn || (document.getElementById("idea-input") || {}).value?.trim() || hasUserPkg());
+    case "scenes": return hasUserPkg() && scenesAllApproved();
+    case "preview": return studio.mode === "done";
+    case "saved": return Boolean(journey.savedKey) && journey.savedKey === projectKey() && hasUserPkg();
+    /* shared + other roads */
+    case "prompt": return Boolean((document.getElementById("idea-input") || {}).value?.trim() || savedPrompts().length || hasUserPkg() || deckState);
+    case "enhance": return journey.enhancedOk === true;
+    case "script": return hasUserPkg();
+    case "route": return journeyMode() === "photo" ? !!journey.imgRoute : !!journey.route;
+    case "cast": return hasUserPkg() && computeGate().pass;
+    case "produce": return studio.finished > 0;
+    case "watch": return studio.mode === "done";
+    case "options": return !!deckState;
+    case "result": return journeyMode() === "photo" ? !!currentImage : !!deckState;
+    default: return false;
+  }
+}
+function roadStepForScreen(s) {
+  if (journeyMode() === "video") {
+    /* theater25: the 5-step map. The Free/Paid screen lives under
+       Script; the Prep Room IS Scenes; Console + Cut Room are the
+       Preview; the Package screen is the Saved stop's home. */
+    switch (s) {
+      case "script": case "route": return "script";
+      case "prep": return "scenes";
+      case "console": case "cutroom": return "preview";
+      case "result": return "saved";
+      default: return "idea";
+    }
+  }
+  switch (s) {
+    case "script": return "script";
+    case "route": return "route";
+    case "prep": return "cast";
+    case "console": return studio.mode === "done" ? "watch" : "produce";
+    case "cutroom": return "watch";
+    case "image": case "deck": return "result";
+    case "deck-options": return "options";
+    case "result": return "script";
+    default: return (homePending || pePending) ? "enhance" : "prompt";
+  }
+}
+function stepGo(step) {
+  try { upsertProject(); } catch { /* board is best-effort */ }
+  step = aliasStep(step);
+  switch (step) {
+    /* theater25 video stops */
+    case "idea": go("home"); break;
+    case "scenes": go("prep"); break;
+    case "preview": go("console"); break;
+    case "saved": go("result"); break;
+    /* shared + other roads */
+    case "prompt": case "enhance": go("home"); break;
+    case "script": if (currentPackage) go("script"); break;
+    case "route": go("route"); break;
+    case "cast": go("prep"); break;
+    case "produce": go("console"); break;
+    case "watch": go("console"); if (studio.mode === "done") openTheaterFull(); break;
+    case "options": if (deckDraft || deckState) { if (!deckDraft && deckState) deckDraft = deckFromState(); go("deck-options"); } break;
+    case "result": go(journeyMode() === "photo" ? "image" : journeyMode() === "deck" ? "deck" : journeyMode()); break;
+  }
+}
+function renderRoad() {
+  const bar = document.getElementById("roadbar");
+  if (!bar) return;
+  if (!JOURNEY_SCREENS.includes(currentScreen)) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  const steps = ROAD_SETS[journeyMode()];
+  const cur = roadStepForScreen(currentScreen);
+  const roadTitle = (currentPackage && hasUserPkg()) ? currentPackage.title : "";
+  let prevDone = true;
+  bar.innerHTML = (roadTitle ? `<div class="road-title">${ic("film")} ${esc(roadTitle)}</div>` : "") + steps.map((step, i) => {
+    const done = roadStepDone(step);
+    const isCur = step === cur;
+    const enabled = done || isCur || prevDone;
+    prevDone = done;
+    const cls = isCur ? "current" : done ? "done" : enabled ? "" : "locked";
+    const icon = done && !isCur ? "check" : ROAD_ICONS[step];
+    let sub = "";
+    if (step === "route" && journeyMode() === "video" && journey.route)
+      sub = `<span class="road-sub ${journey.route === "paid" ? "paid" : ""}">${journey.route === "paid" ? money(paidEstimate()) : "$0"}</span>`;
+    if (step === "route" && journeyMode() === "photo" && journey.imgRoute)
+      sub = `<span class="road-sub ${journey.imgRoute === "paid" ? "paid" : ""}">${journey.imgRoute === "paid" ? money(IMG_PAID_COST) : "$0"}</span>`;
+    return `${i ? '<span class="road-link"></span>' : ""}<button type="button" class="road-step ${cls}" data-road="${step}" ${enabled ? "" : "disabled"}>${ic(icon)}<span>${t(ROAD_LABELS[step])}</span>${sub}</button>`;
+  }).join("");
+  bar.querySelectorAll("[data-road]").forEach(b => b.addEventListener("click", () => stepGo(b.dataset.road)));
+}
+
+/* ---------- Continue your movie (Home) ---------- */
+function renderContinue() {
+  const wrap = document.getElementById("continue-card");
+  if (!wrap) return;
+  const mode = journeyMode();
+  const active = hasUserPkg() || deckState || currentImage || journey.step !== "prompt";
+  if (!active) { wrap.innerHTML = ""; return; }
+  const title = mode === "deck" && deckState ? deckState.title
+    : mode === "photo" && currentImage ? currentImage.prompt
+    : currentPackage ? currentPackage.title : "";
+  if (!title) { wrap.innerHTML = ""; return; }
+  const stepName = t(ROAD_LABELS[aliasStep(journey.step)] || "road_prompt");
+  const ready = studio.mode === "done" && mode === "video";
+  wrap.innerHTML = `<div class="card continue-card">
+      <h3>${ic("render")} ${t("continue_t")}</h3>
+      <p class="meta"><strong>${esc(String(title).slice(0, 90))}</strong>${currentPackage === SAMPLE_PACKAGE ? ` <span class="badge gold">${t("sample_tag")}</span>` : ""}</p>
+      <p class="meta">${ready ? t("continue_ready") : t("continue_step").replace("{step}", stepName)}</p>
+      <div class="row gap"><button class="btn btn-gold small" type="button" id="continue-btn">${ic("arrowR")} ${t("continue_btn")}</button></div>
+    </div>`;
+  const b = document.getElementById("continue-btn");
+  if (b) b.addEventListener("click", () => stepGo(journey.step || "prompt"));
+}
+
+/* ---------- Library: prompts + scripts + images + decks ---------- */
+const slug = (s) => String(s || "file").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "file";
+const hashId = (s) => { let h = 0; const x = String(s || ""); for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return "id" + Math.abs(h).toString(36); };
+
+function savedPrompts() { try { return JSON.parse(localStorage.getItem("ad_saved_prompts") || "[]"); } catch { return []; } }
+function savePrompt(text, source) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  const list = savedPrompts();
+  if (list.some(p => p.text === clean)) return;
+  list.unshift({ id: hashId(clean), text: clean, source: source || "home", ts: Date.now() });
+  try { localStorage.setItem("ad_saved_prompts", JSON.stringify(list.slice(0, 60))); } catch { /* quota */ }
+  renderLibrary();
+}
+function libraryItems() { try { return JSON.parse(localStorage.getItem("ad_library") || "[]"); } catch { return []; } }
+function saveLibraryItem(rec) {
+  const list = libraryItems().filter(r => r.id !== rec.id);
+  list.unshift(rec);
+  try { localStorage.setItem("ad_library", JSON.stringify(list.slice(0, 40))); } catch { /* quota — keep the newest only */
+    try { localStorage.setItem("ad_library", JSON.stringify(list.slice(0, 8))); } catch { /* give up quietly */ } }
+  renderLibrary();
+}
+function saveScriptRecord(pkg) {
+  if (!pkg) return;
+  saveLibraryItem({ kind: "script", id: hashId((pkg.title || "") + "|" + (pkg.logline || "")),
+    title: pkg.title || "", logline: pkg.logline || "", idea: lastIdeaText, pkg,
+    route: journey.route, category: pkg.category || journey.category, ts: Date.now() });
+}
+
+/* ----- a real, minimal PDF writer (no library, no network) ----- */
+function pdfEscape(s) {
+  return String(s ?? "")
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, "-").replace(/–/g, "-")
+    .replace(/≈/g, "~").replace(/·/g, "-").replace(/[^\x20-\x7E]/g, "")
+    .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function wrapText(s, n) {
+  const words = String(s || "").split(/\s+/).filter(Boolean);
+  const lines = []; let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > n) { if (cur) lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [""];
+}
+/* pages: [{t, s(size), b(bold), g(gap after)}] laid out top-down. */
+function buildPDF(pages, W, H) {
+  const objs = [];
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  const kids = [];
+  pages.forEach((lines, i) => {
+    const pageObj = 5 + i * 2, contObj = 6 + i * 2;
+    kids.push(pageObj + " 0 R");
+    let y = H - 54, stream = "";
+    for (const ln of lines) {
+      const size = ln.s || 12;
+      if (y < 48) break;
+      stream += `BT /${ln.b ? "F2" : "F1"} ${size} Tf 54 ${y.toFixed(1)} Td (${pdfEscape(ln.t)}) Tj ET\n`;
+      y -= size * 1.4 + (ln.g || 3);
+    }
+    objs[pageObj] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contObj} 0 R >>`;
+    objs[contObj] = `<< /Length ${stream.length} >>\nstream\n${stream}endstream`;
+  });
+  objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pages.length} >>`;
+  let pdf = "%PDF-1.4\n"; const offsets = [0];
+  for (let i = 1; i < objs.length; i++) {
+    if (!objs[i]) continue;
+    offsets[i] = pdf.length;
+    pdf += `${i} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xrefAt = pdf.length;
+  pdf += `xref\n0 ${objs.length}\n0000000000 65535 f \n`;
+  for (let i = 1; i < objs.length; i++) pdf += String(offsets[i] || 0).padStart(10, "0") + " 00000 n \n";
+  pdf += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+function paginate(lines, H) {
+  const pages = []; let cur = [], used = 54;
+  for (const ln of lines) {
+    const h = (ln.s || 12) * 1.4 + (ln.g || 3);
+    if (used + h > H - 48 && cur.length) { pages.push(cur); cur = []; used = 54; }
+    cur.push(ln); used += h;
+  }
+  if (cur.length || !pages.length) pages.push(cur);
+  return pages;
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function scriptText(pkg) {
+  const out = [pkg.title || "", pkg.logline || "", ""];
+  for (const c of (pkg.characters || [])) out.push(`${c.name} — ${c.desc || ""}`);
+  if ((pkg.characters || []).length) out.push("");
+  (pkg.beats || []).forEach((b, i) => out.push(`${i + 1}. ${b}`));
+  if ((pkg.beats || []).length) out.push("");
+  for (const sc of (pkg.scenes || [])) {
+    out.push((sc.name || "").toUpperCase());
+    for (const sh of (sc.shots || [])) {
+      out.push(`  [${sh.duration || ""}s] ${sh.action || ""}`);
+      if (sh.dialogue) out.push(`  "${sh.dialogue}"`);
+    }
+    out.push("");
+  }
+  return out.join("\n");
+}
+function makeScriptPDF(rec) {
+  const pkg = rec.pkg || {};
+  const L = [];
+  L.push({ t: pkg.title || "Script", s: 22, b: true, g: 6 });
+  for (const w of wrapText(pkg.logline || "", 78)) L.push({ t: w, s: 12, g: 2 });
+  L.push({ t: "", s: 8, g: 6 });
+  for (const c of (pkg.characters || [])) L.push({ t: `${c.name} - ${c.desc || ""}`, s: 12, g: 3 });
+  if ((pkg.characters || []).length) L.push({ t: "", s: 8, g: 6 });
+  (pkg.beats || []).forEach((b, i) => L.push({ t: `${i + 1}. ${b}`, s: 12, g: 3 }));
+  if ((pkg.beats || []).length) L.push({ t: "", s: 8, g: 6 });
+  for (const sc of (pkg.scenes || [])) {
+    L.push({ t: (sc.name || "").toUpperCase(), s: 14, b: true, g: 5 });
+    for (const sh of (sc.shots || [])) {
+      for (const w of wrapText(`[${sh.duration || ""}s] ${sh.action || ""}`, 84)) L.push({ t: w, s: 11.5, g: 2 });
+      if (sh.dialogue) for (const w of wrapText(`"${sh.dialogue}"`, 84)) L.push({ t: "   " + w, s: 11.5, g: 2 });
+      L.push({ t: "", s: 6, g: 3 });
+    }
+  }
+  downloadBlob(buildPDF(paginate(L, 792), 612, 792), slug(rec.title) + "-script.pdf");
+}
+async function shareText(title, text, statusEl) {
+  try {
+    if (navigator.share) { await navigator.share({ title, text }); return; }
+    throw new Error("no-share");
+  } catch {
+    try { await navigator.clipboard.writeText(text); if (statusEl) statusEl.textContent = t("lib_copied"); } catch { /* clipboard denied */ }
+  }
+}
+
+function renderLibrary() {
+  const sWrap = document.getElementById("library-scripts");
+  const pWrap = document.getElementById("library-prompts");
+  if (!sWrap || !pWrap) return;
+  const items = libraryItems();
+  sWrap.innerHTML = items.length ? "" : `<p class="hint">${t("lib_empty_s")}</p>`;
+  for (const rec of items) {
+    const card = document.createElement("div");
+    card.className = "card lib-card";
+    const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+    if (rec.kind === "script") {
+      card.innerHTML = `<h3>${esc(rec.title || "")}</h3>
+        <p class="meta">${esc(rec.logline || "")}</p>
+        <p class="meta">${date}${rec.route ? " · " + (rec.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")) : ""}</p>
+        <div class="row gap">
+          <button class="btn btn-gold small" type="button" data-lib-read="${rec.id}">${ic("film")} ${t("lib_read")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-pdf="${rec.id}">${ic("save")} ${t("lib_pdf")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-share="${rec.id}">${ic("share")} ${t("lib_share")}</button>
+          <span class="hint lib-status" data-lib-status="${rec.id}"></span>
+        </div>`;
+    } else if (rec.kind === "image") {
+      card.innerHTML = `<div class="vault-item"><img class="thumb sm" src="${rec.thumb || ""}" alt="">
+        <div class="vmeta"><strong>${esc(String(rec.title || "").slice(0, 60))}</strong> <span class="badge ai">${t("lib_image_badge")}</span>
+        <p class="meta">${date} · ${rec.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")}</p></div></div>
+        <div class="row gap">
+          <button class="btn btn-gold small" type="button" data-lib-viewimg="${rec.id}">${ic("image")} ${t("lib_view")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-dlimg="${rec.id}">${ic("save")} ${t("img_download")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-share="${rec.id}">${ic("share")} ${t("lib_share")}</button>
+          <span class="hint lib-status" data-lib-status="${rec.id}"></span>
+        </div>`;
+    } else if (rec.kind === "deck") {
+      card.innerHTML = `<h3>${esc(rec.title || "")}</h3>
+        <p class="meta"><span class="badge gold">${t("lib_deck_badge")}</span> ${date} · ${(rec.deck && rec.deck.slides ? rec.deck.slides.length : 0)} ${t("deck_slide")}</p>
+        <div class="row gap">
+          <button class="btn btn-gold small" type="button" data-lib-deck="${rec.id}">${ic("film")} ${t("lib_read")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-deckpdf="${rec.id}">${ic("save")} ${t("lib_pdf")}</button>
+          <button class="btn btn-ghost small" type="button" data-lib-share="${rec.id}">${ic("share")} ${t("lib_share")}</button>
+          <span class="hint lib-status" data-lib-status="${rec.id}"></span>
+        </div>`;
+    }
+    sWrap.appendChild(card);
+  }
+  const prompts = savedPrompts();
+  pWrap.innerHTML = prompts.length ? "" : `<p class="hint">${t("lib_empty_p")}</p>`;
+  for (const p of prompts) {
+    const card = document.createElement("div");
+    card.className = "card lib-card";
+    card.innerHTML = `<p class="meta">${new Date(p.ts || Date.now()).toLocaleDateString()} · ${t("lib_from")} ${p.source === "editor" ? "Prompt Editor" : "Home"} ${p.brief ? `<span class="badge ai">${t("brief_badge")}</span>` : ""}</p>
+      <p class="lib-text">${esc(p.text)}</p>
+      <div class="row gap">
+        <button class="btn btn-gold small" type="button" data-lib-use="${p.id}">${ic("arrowR")} ${t("lib_use")}</button>
+        <button class="btn btn-ghost small" type="button" data-lib-copy="${p.id}">${ic("copy")} ${t("lib_copy")}</button>
+        ${p.brief ? `<button class="btn btn-ghost small" type="button" data-pbrief-recipe="${p.id}">${ic("film")} ${t("lib_recipe")}</button>
+        <button class="btn btn-ghost small" type="button" data-pbrief-redo="${p.id}">${ic("arrowR")} ${t("lib_redo")}</button>` : ""}
+        <span class="hint lib-status" data-lib-pstatus="${p.id}"></span>
+      </div>`;
+    pWrap.appendChild(card);
+  }
+  const find = (id) => libraryItems().find(r => r.id === id);
+  const statusFor = (id) => sWrap.querySelector(`[data-lib-status="${CSS.escape(id)}"]`);
+  sWrap.querySelectorAll("[data-lib-read]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libRead); if (!rec || !rec.pkg) return;
+    journey.step = "script"; saveJourney();
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("script");
+  }));
+  sWrap.querySelectorAll("[data-lib-pdf]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libPdf); if (rec) makeScriptPDF(rec);
+  }));
+  sWrap.querySelectorAll("[data-lib-viewimg]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libViewimg); if (!rec) return;
+    currentImage = { id: rec.id, prompt: rec.prompt || rec.title || "", route: rec.route || "free", dataUrl: rec.thumb, thumb: rec.thumb, ts: rec.ts };
+    renderImageResult(); go("image");
+  }));
+  sWrap.querySelectorAll("[data-lib-dlimg]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libDlimg); if (!rec || !rec.thumb) return;
+    const a = document.createElement("a"); a.href = rec.thumb; a.download = slug(rec.title) + ".jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+  }));
+  sWrap.querySelectorAll("[data-lib-deck]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libDeck); if (!rec || !rec.deck) return;
+    deckState = JSON.parse(JSON.stringify(rec.deck));
+    journey.step = "result"; saveJourney(); renderDeck(); go("deck");
+  }));
+  sWrap.querySelectorAll("[data-lib-deckpdf]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libDeckpdf); if (rec && rec.deck) makeDeckPDF(rec.deck);
+  }));
+  sWrap.querySelectorAll("[data-lib-share]").forEach(b => b.addEventListener("click", () => {
+    const rec = find(b.dataset.libShare); if (!rec) return;
+    const text = rec.kind === "script" ? scriptText(rec.pkg || {})
+      : rec.kind === "deck" ? deckText(rec.deck || {})
+      : (rec.prompt || rec.title || "");
+    shareText(rec.title || "Easy Prompt", text, statusFor(rec.id));
+  }));
+  pWrap.querySelectorAll("[data-lib-use]").forEach(b => b.addEventListener("click", () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.libUse); if (!p) return;
+    document.getElementById("idea-input").value = p.text;
+    try { localStorage.setItem(draftKey(), p.text); } catch { /* ignore */ }
+    go("home");
+  }));
+  pWrap.querySelectorAll("[data-lib-copy]").forEach(b => b.addEventListener("click", async () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.libCopy); if (!p) return;
+    try { await navigator.clipboard.writeText(p.text); } catch { /* denied */ }
+    const st = pWrap.querySelector(`[data-lib-pstatus="${CSS.escape(p.id)}"]`);
+    if (st) st.textContent = t("lib_copied");
+  }));
+  pWrap.querySelectorAll("[data-pbrief-recipe]").forEach(b => b.addEventListener("click", () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.pbriefRecipe);
+    if (!p || !p.brief) return;
+    const bf = p.brief;
+    openSheet(`<h3>${ic("clapper")} ${t("brief_t")} — ${t("lib_recipe")}</h3>
+      ${[[t("brief_f_what"), t("cat_" + bf.what)], [t("brief_f_who"), bf.whoMode === "library" ? (bf.whoLib || "—") : bf.whoMode === "describe" ? (bf.whoText || "—") : t("brief_who_ai_b")],
+        [t("brief_f_story"), bf.story || "—"], [t("brief_f_look"), t("brief_st_" + bf.style) + " · " + bf.len + "s · " + bf.size],
+        [t("brief_f_lang"), (bf.lang || "").toUpperCase()], [t("brief_f_money"), t("brief_money_" + bf.money)]]
+        .map(([k, v]) => `<div class="route-line"><span>${esc(k)}</span></div><p class="lib-text">${esc(v)}</p>`).join("")}
+      <div class="row gap"><button class="btn btn-gold small" type="button" data-close>OK</button></div>`);
+  }));
+  pWrap.querySelectorAll("[data-pbrief-redo]").forEach(b => b.addEventListener("click", () => {
+    const p = savedPrompts().find(x => x.id === b.dataset.pbriefRedo);
+    if (p) applyBrief(p);
+  }));
+  /* theater14 pass 2: the eight shelves filter the one list; the
+     new kinds (video / pdf / voice / face) get their cards here;
+     EVERY item gains Recipe / REDO / Delete. Cards sit in sWrap in
+     the same order as `items`. */
+  renderShelves(items);
+  [...sWrap.children].forEach((card, i) => {
+    const rec = items[i];
+    if (!rec || !card.classList || !card.classList.contains("lib-card")) return;
+    if (rec.kind === "video" || rec.kind === "pdf" || rec.kind === "voice" || rec.kind === "face") card.innerHTML = libCardHTML(rec);
+    const row = document.createElement("div");
+    row.className = "row gap lib-actions";
+    row.innerHTML = `<button class="btn btn-ghost small" type="button" data-lib-recipe2="${rec.id}">${ic("film")} ${t("lib_recipe")}</button>
+      <button class="btn btn-ghost small" type="button" data-lib-redo="${rec.id}">${ic("arrowR")} ${t("lib_redo")}</button>
+      <button class="btn btn-ghost small" type="button" data-lib-del="${rec.id}">${ic("close")} ${t("lib_delete")}</button>`;
+    card.appendChild(row);
+    const shelf = SHELF_OF_KIND[rec.kind] || "scripts";
+    card.style.display = (libShelf === "all" || libShelf === shelf) ? "" : "none";
+  });
+  pWrap.style.display = (libShelf === "all" || libShelf === "prompts") ? "" : "none";
+  const scriptsH = sWrap.previousElementSibling;
+  sWrap.querySelectorAll("[data-lib-recipe2]").forEach(b => b.addEventListener("click", () => { const r = find(b.dataset.libRecipe2); if (r) openRecipe(r); }));
+  sWrap.querySelectorAll("[data-lib-redo]").forEach(b => b.addEventListener("click", () => redoItem(find(b.dataset.libRedo))));
+  sWrap.querySelectorAll("[data-lib-play]").forEach(b => b.addEventListener("click", playTone));
+  sWrap.querySelectorAll("[data-lib-srt]").forEach(b => b.addEventListener("click", () => { const r = find(b.dataset.libSrt); if (r && r.pkg) downloadBlob(new Blob([buildSRT(r.pkg)], { type: "text/plain" }), slug(r.title) + ".srt"); }));
+  sWrap.querySelectorAll("[data-lib-vtt]").forEach(b => b.addEventListener("click", () => { const r = find(b.dataset.libVtt); if (r && r.pkg) downloadBlob(new Blob([buildVTT(r.pkg)], { type: "text/vtt" }), slug(r.title) + ".vtt"); }));
+  sWrap.querySelectorAll("[data-dist]").forEach(b => b.addEventListener("click", () => { const [id, aspect] = b.dataset.dist.split(":"); const r = find(id); if (r) distReframe(r, aspect + ":" + b.dataset.dist.split(":")[2]); }));
+  sWrap.querySelectorAll("[data-lib-del]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.armed) { deleteLibItem(b.dataset.libDel); return; }
+    b.dataset.armed = "1"; b.textContent = t("lib_del_q");
+  }));
+}
+
+/* ---------- Enhance: his words in, the better prompt back, his OK ---------- */
+function enhancePromptText(txt) {
+  const core = String(txt || "").trim().replace(/\s+/g, " ");
+  if (!core) return "";
+  if (core.includes("Easy Prompt enhanced")) return core;
+  const cat = catDef();
+  const noun = t("cat_" + cat.id).toLowerCase();
+  return core + " — Easy Prompt enhanced: a " + noun + " with one clear action per shot, a hook in the first 3 seconds, motivated light and shadow, shallow depth of field, one locked face per character, dialogue that fits each shot (seconds x 2.5 = max words), captions on, " +
+    (cat.aspect === "9:16" ? "vertical 9:16 framing." : "cinematic 16:9 framing.");
+}
+function renderEnhanceCard() {
+  const wrap = document.getElementById("enhance-card");
+  if (!wrap) return;
+  if (!homePending) {
+    wrap.innerHTML = journey.enhancedOk && enhanceApprovedText
+      ? `<div class="card enhance-card"><p class="meta" style="margin:0">${ic("check")} <strong>${t("enhanced_ok")}</strong></p><p class="ba-after" style="margin-top:6px">${esc(enhanceApprovedText)}</p></div>`
+      : "";
+    return;
+  }
+  wrap.innerHTML = `<div class="card enhance-card">
+      <p class="ba-lbl">${t("enhance_before")}</p>
+      <p class="ba-before">${esc(homePending.original)}</p>
+      <p class="ba-lbl">${t("enhance_after")}</p>
+      <textarea id="enhance-after" rows="5">${esc(homePending.enhanced)}</textarea>
+      <p class="hint">${t("enhance_pending_hint")}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-gold small" type="button" id="enhance-approve">${ic("check")} ${t("enhance_approve")}</button>
+        <button class="btn btn-ghost small" type="button" id="enhance-keep">${t("enhance_keep")}</button>
+      </div>
+    </div>`;
+  document.getElementById("enhance-approve").addEventListener("click", () => {
+    const after = document.getElementById("enhance-after").value.trim();
+    if (after) {
+      document.getElementById("idea-input").value = after;
+      try { localStorage.setItem(draftKey(), after); } catch { /* ignore */ }
+      enhanceApprovedText = after;
+      savePrompt(after, "home");
+    }
+    journey.enhancedOk = true; saveJourney();
+    homePending = null;
+    renderEnhanceCard(); renderRoad();
+  });
+  document.getElementById("enhance-keep").addEventListener("click", () => {
+    homePending = null;
+    renderEnhanceCard(); renderRoad();
+  });
+}
+let enhanceApprovedText = "";
+function homeEnhance() {
+  const box = document.getElementById("idea-input");
+  const original = box.value.trim();
+  const status = document.getElementById("generate-status");
+  if (!original) { status.textContent = t("need_idea"); return; }
+  homePending = { original, enhanced: enhancePromptText(original) };
+  status.textContent = "";
+  renderEnhanceCard(); renderRoad();
+  const card = document.getElementById("enhance-card");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+/* The gate: while an enhanced prompt waits for his OK, nothing generates. */
+function enhanceGateBlocked(statusEl) {
+  if (!homePending) return false;
+  if (statusEl) statusEl.textContent = t("enhance_pending_hint");
+  renderEnhanceCard();
+  const card = document.getElementById("enhance-card");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  return true;
+}
+
+/* ---------- Prompt Editor chain (works signed-in or simulated) ---------- */
+async function createBestPrompt() {
+  const st = document.getElementById("pe-status");
+  const idea = document.getElementById("pe-input").value.trim();
+  if (!idea) { st.textContent = t("need_idea"); return; }
+  st.textContent = t("working");
+  savePrompt(idea, "editor");
+  try {
+    if (!session()) throw new Error("sim");
+    const d = await runBrain("deepseek", "prompt_draft", { idea });
+    const g = await runBrain("xai", "prompt_angles", { idea });
+    const w = await runBrain("anthropic", "prompt_judge", { idea, deepseek: d.text, grok: g.text });
+    document.getElementById("pe-drafts").innerHTML =
+      [["DeepSeek", d.text], ["Grok", g.text]].map(([n, x]) =>
+        `<div class="card"><h3>${n}</h3><p class="meta" style="white-space:pre-wrap">${esc(x)}</p></div>`).join("");
+    document.getElementById("pe-winner").value = w.text;
+    lastMovieSpend = { free: false, byProvider: { deepseek: d.cost_usd || 0, xai: g.cost_usd || 0, anthropic: w.cost_usd || 0 } };
+    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
+    renderGauges();
+  } catch {
+    /* Simulated chain: DeepSeek structures it, Grok hooks it, Claude's
+       merge wins — the same three voices, on-device. */
+    const structured = idea.replace(/\s+/g, " ").trim() + " — structured as a single cinematic moment: subject, one action, one emotion, one location, golden motivated light.";
+    const hooky = "OPEN ON THE HOOK: " + idea.replace(/\s+/g, " ").trim() + " — the most surprising frame first, then the story in one breath.";
+    document.getElementById("pe-drafts").innerHTML =
+      [["DeepSeek", structured], ["Grok", hooky]].map(([n, x]) =>
+        `<div class="card"><h3>${n}</h3><p class="meta" style="white-space:pre-wrap">${esc(x)}</p></div>`).join("");
+    document.getElementById("pe-winner").value = enhancePromptText(idea);
+  }
+  pePending = true;
+  renderPeApprove();
+  st.textContent = t("enhance_pending_hint");
+}
+function enhanceWinner() {
+  const box = document.getElementById("pe-winner");
+  if (!box.value.trim()) return;
+  box.value = enhancePromptText(box.value);
+  pePending = true;
+  renderPeApprove();
+  document.getElementById("pe-status").textContent = t("enhance_pending_hint");
+}
+function renderPeApprove() {
+  let btn = document.getElementById("pe-approve");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "pe-approve"; btn.type = "button"; btn.className = "btn btn-gold small";
+    btn.innerHTML = ic("check") + ' <span data-i18n="enhance_approve"></span>';
+    btn.querySelector("span").textContent = t("enhance_approve");
+    document.getElementById("pe-winner").after(btn);
+    btn.addEventListener("click", () => {
+      pePending = false;
+      savePrompt(document.getElementById("pe-winner").value, "editor");
+      document.getElementById("pe-status").textContent = t("enhanced_ok");
+      renderPeApprove();
+    });
+  }
+  btn.classList.toggle("hidden", !pePending);
+  btn.style.marginTop = "10px";
+}
+
+/* ---------- Step 0: doors + categories ---------- */
+function renderCategoryPicker() {
+  const wrap = document.getElementById("create-picker");
+  if (!wrap) return;
+  const d = door();
+  wrap.innerHTML = `<div class="door-grid">${DOORS.map(dr =>
+    `<button type="button" class="door-card ${d === dr.id ? "sel" : ""}" data-door="${dr.id}">${ic(dr.icon)}<span>${t("door_" + dr.id)}</span></button>`).join("")}</div>` +
+    (d === "video" ? `<div class="create-grid">${CATEGORIES.map(c =>
+      `<button type="button" class="create-card ${journey.category === c.id ? "sel" : ""}" data-cat="${c.id}">${ic(c.icon)}<span>${t("cat_" + c.id)}</span><span class="create-sub">${t("catd_" + c.id)}</span><span class="create-aspect">${c.aspect}</span>${c.id === ezRecType() ? ezRecTag() : ""}</button>`).join("")}</div>` : "");
+  wrap.querySelectorAll("[data-door]").forEach(b => b.addEventListener("click", () => switchDoor(b.dataset.door)));
+  wrap.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+    journey.category = b.dataset.cat; saveJourney();
+    const cat = catDef();
+    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.id;
+    const dur = document.getElementById("dur-select"); if (dur) dur.value = String(cat.dur);
+    renderCategoryPicker(); renderJobCards();
+  }));
+  const fmtRow = document.getElementById("fmt-row");
+  if (fmtRow) fmtRow.style.display = d === "video" ? "" : "none";
+  const genSpan = document.querySelector("#generate-btn span");
+  if (genSpan) genSpan.textContent = d === "photo" ? t("img_create") : d === "presentation" ? t("deck_continue") : t("generate");
+  renderDurInsight();
+  renderBrief();
+  renderFixSection();
+}
+
+/* ---------- the simulated brain (preview) ----------
+   Deterministic, on-device, shaped by the Step-0 category: shot
+   lengths, scene counts, aspect and style all follow the pick. With
+   a signed-in session the real chain runs instead (generateVideoScript). */
+function deriveTitle(idea) {
+  const STOP = new Set(["the", "and", "with", "that", "this", "from", "into", "about", "una", "que", "los", "las", "para", "com", "uma", "dos", "das", "sobre", "del"]);
+  const words = String(idea || "").replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w.toLowerCase()));
+  const tw = words.slice(0, 4).map(w => w.charAt(0).toUpperCase() + w.slice(1));
+  return { title: (tw.join(" ") || "The Moment").toUpperCase(), kw: words[0] || "the moment", words };
+}
+const SIM_LOGLINE = {
+  en: (s) => `One idea, fully staged: "${s}" — a lead, a turn, and a final image nobody forgets.`,
+  es: (s) => `Una idea, puesta en escena por completo: "${s}" — un protagonista, un giro y una imagen final que nadie olvida.`,
+  pt: (s) => `Uma ideia, encenada por completo: "${s}" — um protagonista, uma virada e uma imagem final que ninguém esquece.`,
+};
+function simulatePackage(idea) {
+  const cat = catDef();
+  const clean = String(idea || "").replace(/\s+/g, " ").trim();
+  const snippet = clean.length > 90 ? clean.slice(0, 90) + "…" : clean;
+  const { title, kw } = deriveTitle(clean);
+  const frameTag = cat.aspect === "9:16" ? "vertical 9:16" : "cinematic 16:9";
+  const styleTag = cat.style === "animated" ? "animated cartoon style, " : "";
+  const durAt = (i) => cat.shot[i % cat.shot.length];
+  const mkShot = (action, dialogue, i) => ({
+    duration: durAt(i), action, dialogue: dialogue || "",
+    image_prompt: `${styleTag}${action.charAt(0).toLowerCase() + action.slice(1, 90)}, ${frameTag}, motivated light, shallow depth of field`,
+    video_prompt: "slow push-in, one clear action, locked character face",
+    negative_prompt: "blurry, extra people, extra hands, text, watermark",
+  });
+  const sceneDefs = [
+    { name: `The World of ${kw.charAt(0).toUpperCase() + kw.slice(1)}`, shots: [
+      mkShot(`Wide shot — the world of ${kw} wakes up; one figure steps into frame and owns it.`, "Every story starts with a door.", 0),
+      mkShot("Close on hands, then the face: the decision is made before a word is spoken.", "", 1),
+      mkShot(`The hook lands: something about ${kw} is not what it seemed.`, "You knew this day would come.", 2),
+      mkShot("A detail nobody else notices — she does. The plan changes in her eyes.", "", 3),
+    ]},
+    { name: "The Turn", shots: [
+      mkShot("The turn: a door, a message, an arrival — the plan breaks in one beat.", "", 0),
+      mkShot("Two-shot: the lead and the keeper argue without raising their voices.", "Then we do it my way.", 1),
+      mkShot("Push-in: the spark enters and changes the temperature of the room.", "", 2),
+      mkShot("Silence. One object on the table says everything.", "Look closer.", 3),
+    ]},
+    { name: "The Payoff", shots: [
+      mkShot("The payoff image the whole piece was aiming at — hold it one beat longer.", "Some moments only open once.", 0),
+      mkShot("Final line, final look. Cut to black on the breath.", "", 1),
+      mkShot("One last wide: the world, changed, keeps moving without them.", "", 2),
+    ]},
+  ];
+  const scenes = sceneDefs.map((sd, i) => ({ name: sd.name, shots: sd.shots.slice(0, cat.scenes[i] || 3) }));
+  return {
+    title,
+    logline: (SIM_LOGLINE[LANG] || SIM_LOGLINE.en)(snippet),
+    characters: [
+      { name: "Mara Voss", desc: `The lead — carries ${kw} in her face; quiet, exact, impossible to ignore` },
+      { name: "Old Tomas", desc: "The keeper of the place — few words, all weight" },
+      { name: "The Voice", desc: "V.O. narrator — warm, low, never on screen" },
+    ],
+    beats: ["Hook in the first 3 seconds", `The world of ${kw} is established`, "The turn nobody expects", "The price of the choice", "The payoff image"],
+    scenes,
+    category: cat.id, aspect: cat.aspect,
+  };
+}
+
+/* ---------- Generate: one button, three roads ---------- */
+async function generateScript(from) {
+  /* theater14: in Brief mode, the brief commits first — its money
+     pick sets the route, its length sets the duration, and the
+     brief itself saves to the Prompts shelf as a reusable Brief. */
+  if (briefActive()) commitBrief();
+  if (door() === "photo") return createImageFlow(from);
+  if (door() === "presentation") return deckStart(from);
+  /* theater14: the three new doors open their own roads. */
+  if (door() === "pdf") { renderPdfRoad(); go("pdf"); return; }
+  if (door() === "voice") { renderVoiceRoad(); go("voice"); return; }
+  if (door() === "avatar") { renderAvatarRoad(); go("avatar"); return; }
+  if (door() === "music") { renderMusicRoad(); go("music"); return; }
+  return generateVideoScript(from);
+}
+async function generateVideoScript(from) {
+  const status = document.getElementById("generate-status");
+  let idea = "";
+  if (from === "editor") {
+    if (pePending) { document.getElementById("pe-status").textContent = t("enhance_pending_hint"); return; }
+    idea = document.getElementById("pe-winner").value.trim();
+    if (idea) document.getElementById("idea-input").value = idea;
+  } else {
+    if (enhanceGateBlocked(status)) return;
+    idea = document.getElementById("idea-input").value.trim();
+  }
+  if (!idea) { status.textContent = t("need_idea"); return; }
+  status.textContent = t("working");
+  lastIdeaText = idea;
+  savePrompt(idea, from === "editor" ? "editor" : "home");
+  const meta = { format: document.getElementById("fmt-select").value,
+                 duration: document.getElementById("dur-select").value,
+                 language: LANG, captions: document.getElementById("captions-toggle").checked };
+  let pkg = null;
+  lastGenSimulated = false;
+  try {
+    if (!session()) throw new Error("sim");
+    const draft  = await runBrain("deepseek",  "draft_package",  { idea, ...meta });
+    const angles = await runBrain("xai",       "hook_angles",    { idea, draft: draft.text });
+    const fin    = await runBrain("anthropic", "direct_package", { idea, draft: draft.text, angles: angles.text, ...meta });
+    pkg = JSON.parse(fin.text);
+    lastMovieSpend = { free: false, byProvider: { deepseek: draft.cost_usd || 0, xai: angles.cost_usd || 0, anthropic: fin.cost_usd || 0 } };
+    localStorage.setItem("ad_last_movie", JSON.stringify(lastMovieSpend));
+    const total = Object.values(lastMovieSpend.byProvider).reduce((a, b) => a + b, 0);
+    localStorage.setItem("ad_spent_total", String(Number(localStorage.getItem("ad_spent_total") || 0) + total));
+  } catch {
+    pkg = simulatePackage(idea);
+    lastGenSimulated = true;
+    lastMovieSpend = { free: false, byProvider: {} };
+  }
+  if (!pkg || !pkg.title || !Array.isArray(pkg.scenes)) { pkg = simulatePackage(idea); lastGenSimulated = true; }
+  pkg.category = journey.category;
+  pkg.aspect = catDef().aspect;
+  journey.promptFrom = from === "editor" ? "editor" : "home";
+  journey.step = "script";
+  saveJourney();
+  renderPackage(pkg, { navigate: false });
+  renderGauges();
+  status.textContent = "";
+  go("script");
+}
+
+/* ---------- Script screen: read it, tap a line, fix it ---------- */
+function renderScript() {
+  const body = document.getElementById("script-body");
+  if (!body) return;
+  if (!currentPackage) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; renderHookPanel(); return; }
+  const pkg = currentPackage;
+  /* theater25 refinement 3: the BOARD face of the script screen —
+     renders for any current package (the sample included); the
+     second-by-second table below keeps its user-package gate. */
+  if (scriptFace === "board") {
+    body.innerHTML = `${faceToggleHTML()}${boardHTML(pkg)}`;
+    wireFaceToggle(body);
+    wireBoard(body);
+    renderHookPanel();
+    return;
+  }
+  if (!hasUserPkg()) { body.innerHTML = `${faceToggleHTML()}<p class="hint">${t("script_empty")}</p>`; wireFaceToggle(body); renderHookPanel(); return; }
+  const shots = flatShots(pkg);
+  const totalSecs = shots.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+  let n = 0;
+  body.innerHTML = `
+    ${pkgControlsHTML("scr")}
+    <div class="script-head">
+      <h2>${esc(pkg.title || "")}</h2>
+      <p class="meta">${esc(pkg.logline || "")}</p>
+      <p class="meta">${(pkg.characters || []).map(c => `<strong>${esc(c.name)}</strong> — ${esc(c.desc || "")}`).join("<br>")}</p>
+      ${castCardHTML(pkg)}
+      <p class="meta">${routeBadgeHTML()} <span class="badge gold">${esc(t("cat_" + (pkg.category || journey.category)))}</span> <span class="badge">${esc(pkg.aspect || catDef().aspect)}</span> <span class="badge">${shots.length} ${t("chain_shots_lbl")} · ${fmtDur(totalSecs)}</span></p>
+      ${lastGenSimulated ? `<p class="hint">${t("sim_note")}</p>` : ""}
+    </div>
+    ${faceToggleHTML()}
+    ${scriptTableHTML(pkg)}
+      ${captionsCardHTML()}`;
+  wireFaceToggle(body);
+  body.querySelectorAll("[data-sa]").forEach(inp => inp.addEventListener("input", () => {
+    const [si, shi] = inp.dataset.sa.split(":").map(Number);
+    if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].action = inp.value;
+  }));
+  body.querySelectorAll("[data-sd]").forEach(inp => inp.addEventListener("input", () => {
+    const [si, shi] = inp.dataset.sd.split(":").map(Number);
+    if (pkg.scenes[si] && pkg.scenes[si].shots[shi]) pkg.scenes[si].shots[shi].dialogue = inp.value;
+  }));
+  body.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => {
+    const [kind, si, shi, val] = b.dataset.dir.split(":");
+    const sh = pkg.scenes[Number(si)] && pkg.scenes[Number(si)].shots[Number(shi)];
+    if (!sh) return;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    sh.director[kind] = val;
+    applyDirector(sh); persistCurrentPackage(); renderScript();
+  }));
+  body.querySelectorAll("[data-dir-end]").forEach(sel => sel.addEventListener("change", () => {
+    const [si, shi] = sel.dataset.dirEnd.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (!sh) return;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    sh.director.end = sel.value;
+    applyDirector(sh); persistCurrentPackage(); renderScript();
+  }));
+  body.querySelectorAll("[data-lad]").forEach(b => b.addEventListener("click", () => {
+    const [idx, rung] = b.dataset.lad.split(":").map(Number);
+    ladderSet(hashId((pkg.title || "") + "|" + (pkg.logline || "")), idx, rung);
+    renderScript();
+  }));
+  body.querySelectorAll("[data-cmpq]").forEach(b => b.addEventListener("click", () => openCompare(Number(b.dataset.cmpq), {})));
+  body.querySelectorAll("[data-snd]").forEach(inp => inp.addEventListener("input", () => {
+    const [kind, si, shi] = inp.dataset.snd.split(":");
+    const sh = pkg.scenes[Number(si)] && pkg.scenes[Number(si)].shots[Number(shi)];
+    if (sh) { sh.sound = sh.sound || {}; sh.sound[kind] = inp.value; persistCurrentPackage(); }
+  }));
+  body.querySelectorAll("[data-cap-style]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_cap_style", b.dataset.capStyle); } catch { /* ignore */ }
+    renderScript();
+  }));
+  /* theater25: the second-by-second table's own wiring — duration
+     edits re-time the whole table, the camera select feeds the
+     Director state, dialogue edits auto-save and re-check the
+     voice-fit flag live, and every row carries its Copy buttons. */
+  body.querySelectorAll("[data-sdur]").forEach(inp => inp.addEventListener("change", () => {
+    const [si, shi] = inp.dataset.sdur.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (!sh) return;
+    sh.duration = Math.max(1, Math.min(120, Number(inp.value) || 1));
+    persistCurrentPackage(); renderScript();
+  }));
+  body.querySelectorAll("[data-dircam]").forEach(sel => sel.addEventListener("change", () => {
+    const [si, shi] = sel.dataset.dircam.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (!sh) return;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    sh.director.cam = sel.value;
+    applyDirector(sh); persistCurrentPackage();
+  }));
+  body.querySelectorAll("[data-sa]").forEach(inp => inp.addEventListener("input", () => persistCurrentPackage()));
+  body.querySelectorAll("[data-sd]").forEach(inp => inp.addEventListener("input", () => {
+    persistCurrentPackage();
+    const flag = body.querySelector(`[data-dflag="${inp.dataset.sd}"]`);
+    if (flag) paintDlgFlag(flag, inp.value, Number(inp.dataset.dur) || 0);
+    const st = document.getElementById("script-status");
+    if (st) st.textContent = t("t25_autosaved");
+  }));
+  body.querySelectorAll("[data-copy-dlg]").forEach(b => b.addEventListener("click", () => {
+    const [si, shi] = b.dataset.copyDlg.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    copyTextOK(sh ? (sh.dialogue || "") : "", b);
+  }));
+  body.querySelectorAll("[data-copy-shotprompts]").forEach(b => b.addEventListener("click", () => {
+    const [si, shi] = b.dataset.copyShotprompts.split(":").map(Number);
+    const sh = pkg.scenes[si] && pkg.scenes[si].shots[shi];
+    if (sh) copyTextOK(shotPromptsText(sh), b);
+  }));
+  wirePkgControls(body);
+  const srtB = document.getElementById("cap-srt"), vttB = document.getElementById("cap-vtt");
+  if (srtB) srtB.addEventListener("click", () => downloadBlob(new Blob([buildSRT(pkg)], { type: "text/plain" }), slug(pkg.title) + ".srt"));
+  if (vttB) vttB.addEventListener("click", () => downloadBlob(new Blob([buildVTT(pkg)], { type: "text/vtt" }), slug(pkg.title) + ".vtt"));
+  const capCopyB = document.getElementById("cap-copy");
+  if (capCopyB) capCopyB.addEventListener("click", () => copyTextOK(buildSRT(pkg), capCopyB));
+  renderHookPanel();
+}
+
+/* ----- theater15: DIRECTOR CONTROL per shot -----
+   Camera presets, lens feel and an end-frame picker, written
+   visibly into the shot's video prompt. */
+const CAMS = ["static", "push", "orbit", "whip", "crane", "hand", "dolly"];
+const CAM_EN = { static: "Static", push: "Slow push-in", orbit: "Orbit", whip: "Whip pan", crane: "Crane up", hand: "Handheld", dolly: "Dolly zoom" };
+const LENSES = ["35mm", "50mm", "85mm", "Anamorphic"];
+function directorHTML(sh, si, shi) {
+  const dr = sh.director || (sh.director = { cam: "push", lens: "35mm", end: "AI Pick" });
+  const photos = libraryItems().filter(r => r.kind === "image");
+  return `<div class="dir-box"><p class="ss-lbl">${t("dir_t")}</p>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_cam")}</span><span class="brief-chips">${CAMS.map(c => `<button type="button" class="brief-chip ${dr.cam === c ? "sel" : ""}" data-dir="cam:${si}:${shi}:${c}">${t("cam_" + c)}</button>`).join("")}</span></div>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_lens")}</span><span class="brief-chips">${LENSES.map(l => `<button type="button" class="brief-chip ${dr.lens === l ? "sel" : ""}" data-dir="lens:${si}:${shi}:${l}">${l}</button>`).join("")}</span></div>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_end")}</span><select data-dir-end="${si}:${shi}">
+      <option value="AI Pick" ${dr.end === "AI Pick" ? "selected" : ""}>${t("dir_ai")}</option>
+      ${photos.map(p => `<option value="${esc(p.title || "")}" ${dr.end === p.title ? "selected" : ""}>${esc(p.title || "")}</option>`).join("")}
+    </select></div>
+  </div>`;
+}
+function applyDirector(sh) {
+  const dr = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+  if (!sh.video_prompt_base) sh.video_prompt_base = sh.video_prompt || "";
+  sh.video_prompt = `${sh.video_prompt_base} Camera: ${CAM_EN[dr.cam] || dr.cam}. Lens: ${dr.lens} feel. End frame: ${dr.end}.`;
+}
+
+/* ----- theater14: SOUND DESIGN per shot + CAPTIONS PACK -----
+   Every shot carries sound lines (Dialogue lives in its own row;
+   SFX / Ambience / Music here), editable like dialogue, stored on
+   the shot, summarized into its prompts and the Recipe. Captions:
+   style choice (clean / animated pop), language follows the app
+   language, and every package exports real SRT + VTT files. */
+function shotSound(sh) {
+  if (!sh.sound) sh.sound = { sfx: "", amb: "room tone, soft city hum", mus: "score low, under the voices" };
+  return sh.sound;
+}
+function soundSummary(sh) {
+  const s = shotSound(sh);
+  return [sh.dialogue ? "Dialogue: " + sh.dialogue : "", s.sfx ? "SFX: " + s.sfx : "", s.amb ? "Ambience: " + s.amb : "", s.mus ? "Music: " + s.mus : ""].filter(Boolean).join(" · ");
+}
+function soundLinesHTML(sh, si, shi) {
+  const s = shotSound(sh);
+  const row = (kind, lbl, val, ph) => `<div class="dlg-row snd"><span class="snd-lbl">${lbl}</span><input type="text" data-snd="${kind}:${si}:${shi}" value="${esc(val || "")}" placeholder="${ph}"></div>`;
+  return `<div class="snd-box"><p class="ss-lbl">${t("snd_t")}</p>
+    ${row("sfx", "SFX", s.sfx, t("snd_sfx_ph"))}
+    ${row("amb", t("snd_amb"), s.amb, "")}
+    ${row("mus", t("snd_mus"), s.mus, "")}
+  </div>`;
+}
+function capStyle() { try { return localStorage.getItem("ad_cap_style") || "clean"; } catch { return "clean"; } }
+function capLangName() { return LANG === "es" ? "Español" : LANG === "pt" ? "Português" : "English"; }
+function captionsCardHTML() {
+  const st = capStyle();
+  return `<div class="card cap-card"><h3>${ic("chat")} ${t("cap_t")} <span class="badge ok">${t("cap_pack")}</span> ${rulesChipHTML()}</h3>
+    <p class="meta">${t("cap_lang")}: <strong>${capLangName()}</strong> · ${t("cap_on_locked")}</p>
+    <div class="row gap">
+      <button class="btn small ${st === "clean" ? "btn-gold" : "btn-ghost"}" type="button" data-cap-style="clean">${t("cap_clean")}</button>
+      <button class="btn small ${st === "pop" ? "btn-gold" : "btn-ghost"}" type="button" data-cap-style="pop">${t("cap_pop")}</button>
+    </div>
+    <div class="row gap" style="margin-top:10px">
+      <button class="btn btn-ghost small" type="button" id="cap-srt">${ic("save")} SRT</button>
+      <button class="btn btn-ghost small" type="button" id="cap-vtt">${ic("save")} VTT</button>
+      <button class="btn btn-ghost small" type="button" id="cap-copy">${ic("copy")} ${t("copy")} SRT</button>
+    </div></div>`;
+}
+function capTime(sec, vtt) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60), ms = Math.round((sec - Math.floor(sec)) * 1000);
+  const p = (n, l) => String(n).padStart(l, "0");
+  return `${p(h, 2)}:${p(m, 2)}:${p(s, 2)}${vtt ? "." : ","}${p(ms, 3)}`;
+}
+function capCues(pkg) {
+  const cues = []; let at = 0;
+  for (const sh of flatShots(pkg)) {
+    const dur = Number(sh.duration) || 4;
+    const text = (sh.dialogue || sh.action || "").trim();
+    if (text) cues.push({ from: at, to: at + dur, text });
+    at += dur;
+  }
+  return cues;
+}
+function buildSRT(pkg) { return capCues(pkg).map((c, i) => `${i + 1}\n${capTime(c.from)} --> ${capTime(c.to)}\n${c.text}\n`).join("\n"); }
+function buildVTT(pkg) { return "WEBVTT\n\n" + capCues(pkg).map(c => `${capTime(c.from, true)} --> ${capTime(c.to, true)}\n${c.text}\n`).join("\n"); }
+
+/* ---------- Free / Paid route screen ---------- */
+function renderRoute() {
+  const body = document.getElementById("route-body");
+  if (!body) return;
+  if (journeyMode() === "photo") { renderRouteImage(body); return; }
+  if (!currentPackage || !hasUserPkg()) { body.innerHTML = `<p class="hint">${t("script_empty")}</p>`; setRouteContinue(); return; }
+  const secs = movieSeconds();
+  const est = paidEstimate();
+  const budget = (loadBudgetPlan() || {}).budget || 5;
+  const plans = buildPlans(Math.max(budget, 1), Math.max(secs, 5));
+  const bal = plans.find(p => p.id === "balanced") || plans[0];
+  const days = Math.ceil(secs / CALC.freeSecsPerDay);
+  const sel = journeyRoute();
+  const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
+  body.innerHTML = `
+    ${orderCardHTML("video")}
+    ${r28LadderHTML("video")}
+    <div id="r28-testmount"></div>
+    <div class="route-card free ${sel === "free" ? "sel" : ""}" data-route-pick="free" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
+      <p class="route-look">${t("route_free_look")}</p>
+      <p class="route-look qual-insight"><strong>${t("lad_better")} · 720p</strong> — ${t("qd_better")}</p>
+      <label class="field-label">${t("route_tools_h")}</label>
+      <div class="route-lines">
+        ${line(t("cat_image"), t("calc_img_free"))}
+        ${line("Video", FREE_ROUTES.video.route)}
+        ${line("Voices", FREE_ROUTES.voices.route)}
+        ${line(t("free_music"), FREE_ROUTES.music.route)}
+        ${line("Brains", FREE_ROUTES.brains.route)}
+      </div>
+      ${ffStrip(["pollinations", "dreamina", "pixverse", "edgetts"])}
+      <p class="route-look">${t("route_days").replace("{d}", days)} · ${t("route_watermark")}</p>
+      <p style="margin:10px 0 0"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("image")} ${t("route_open_dreamina")}</a></p>
+      <div class="route-pick">${ic(sel === "free" ? "check" : "spark")} ${sel === "free" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>
+    <div class="route-card paid ${sel === "paid" ? "sel" : ""}" data-route-pick="paid" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_final_name")}</span><span class="route-price">≈ ${money(est)}</span></div>
+      <p class="route-look qual-insight"><strong>${t("lad_hero")} · 1080p–4K</strong> — ${t("qd_hero")}</p>
+      <p class="route-look">${t("route_final_rates")}</p>
+      <p class="route-look">${t("route_final_note")}</p>
+      <label class="field-label">${t("route_tools_h")}</label>
+      <div class="route-lines">
+        ${(bal ? bal.lines : []).map(l => line(l.detail, money(l.cost))).join("")}
+        ${line(t("calc_plan_balanced") || "Balanced — AI Pick", money(est))}
+      </div>
+      <div class="route-pick">${ic(sel === "paid" ? "check" : "spark")} ${sel === "paid" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>`;
+  body.querySelectorAll("[data-route-pick]").forEach(c => c.addEventListener("click", () => {
+    journey.route = c.dataset.routePick; saveJourney();
+    styleRecord("route", c.dataset.routePick);
+    renderRoute(); renderRoad(); renderConsoleBadge(); renderPrepProduce();
+  }));
+  wireR28Ladder(body, renderRoute);
+  renderTestModeCard();
+  setRouteContinue();
+}
+function renderRouteImage(body) {
+  const sel = journey.imgRoute || "free";
+  const line = (a, b) => `<div class="route-line"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
+  body.innerHTML = `
+    ${orderCardHTML("photo")}
+    ${r28LadderHTML("photo")}
+    <div class="route-card free ${sel === "free" ? "sel" : ""}" data-imgroute-pick="free" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_free_name")}</span><span class="route-price">$0.00</span></div>
+      <p class="route-look">${t("img_free_d")}</p>
+      <div class="route-lines">
+        ${line(t("cat_image"), t("calc_img_free"))}
+        ${line("Dreamina", "≈120 free credits/day")}
+      </div>
+      ${ffStrip(["pollinations", "dreamina"])}
+      <p class="route-look">${t("route_watermark")}</p>
+      <p style="margin:10px 0 0"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("image")} ${t("route_open_dreamina")}</a></p>
+      <div class="route-pick">${ic(sel === "free" ? "check" : "spark")} ${sel === "free" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>
+    <div class="route-card paid ${sel === "paid" ? "sel" : ""}" data-imgroute-pick="paid" role="button" tabindex="0">
+      <div class="route-head"><span class="route-name">${t("route_paid_name")}</span><span class="route-price">≈ ${money(IMG_PAID_COST)}</span></div>
+      <p class="route-look">${t("img_paid_d")}</p>
+      <div class="route-lines">${line("Magnific", t("img_price_line").replace("{x}", money(IMG_PAID_COST)))}</div>
+      <div class="route-pick">${ic(sel === "paid" ? "check" : "spark")} ${sel === "paid" ? t("route_pick_sel") : t("route_pick_tap")}</div>
+    </div>`;
+  body.querySelectorAll("[data-imgroute-pick]").forEach(c => c.addEventListener("click", () => {
+    journey.imgRoute = c.dataset.imgroutePick; saveJourney();
+    styleRecord("route", c.dataset.imgroutePick);
+    renderRoute(); renderRoad();
+  }));
+  wireR28Ladder(body, renderRoute);
+  setRouteContinue();
+}
+function setRouteContinue() {
+  const lbl = document.getElementById("route-continue-label");
+  if (!lbl) return;
+  if (journeyMode() === "photo") {
+    const free = (journey.imgRoute || "free") === "free";
+    lbl.textContent = t("img_create") + (free ? " — $0.00" : " — ≈ " + money(IMG_PAID_COST));
+    return;
+  }
+  lbl.textContent = journeyRoute() === "paid"
+    ? t("route_cont_paid").replace("{x}", money(paidEstimate()))
+    : t("route_cont_free");
+}
+
+/* ---------- AI art (free, on-device, app style) ---------- */
+function rngFrom(seed) {
+  let h = 2166136261;
+  const s = String(seed || "seed");
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function () {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+/* A generated placeholder in the app's own language: black chrome,
+   one cyan glow, a motif per kind. HD adds particles + a rim light —
+   visibly finer, still $0 in this preview (the paid button exists to
+   show the price first, per Rodrigo's image rule). */
+function aiArtCanvas({ kind, seed, w, h, hd }) {
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const x = cv.getContext("2d");
+  const rnd = rngFrom(seed);
+  const hues = [208, 222, 262, 18, 336, 190];
+  const hue = hues[Math.floor(rnd() * hues.length)];
+  const g = x.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, `hsl(${hue},48%,${hd ? 16 : 12}%)`);
+  g.addColorStop(0.55, `hsl(${hue + 24},42%,24%)`);
+  g.addColorStop(1, "#04060a");
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const gx = w * (0.3 + rnd() * 0.4), gy = h * 0.3;
+  const glow = x.createRadialGradient(gx, gy, 4, gx, gy, w * 0.55);
+  glow.addColorStop(0, "rgba(53,196,255,.5)");
+  glow.addColorStop(1, "rgba(53,196,255,0)");
+  x.fillStyle = glow; x.fillRect(0, 0, w, h);
+  if (hd) {
+    x.fillStyle = "rgba(255,255,255,.5)";
+    for (let i = 0; i < 90; i++) { const r = rnd() * 1.6 + 0.4; x.beginPath(); x.arc(rnd() * w, rnd() * h * 0.7, r, 0, 7); x.fill(); }
+  }
+  const cx = w / 2;
+  if (kind === "character") {
+    const headR = w * 0.16, headY = h * 0.38;
+    const rim = x.createRadialGradient(cx - headR * 0.4, headY - headR * 0.4, headR * 0.2, cx, headY, headR * 1.6);
+    rim.addColorStop(0, "#e8eef5"); rim.addColorStop(0.55, "#8d99a8"); rim.addColorStop(1, "#14181f");
+    x.fillStyle = rim;
+    x.beginPath(); x.arc(cx, headY, headR, 0, 7); x.fill();
+    x.beginPath(); x.ellipse(cx, h * 0.86, w * 0.3, h * 0.24, 0, Math.PI, 0); x.fill();
+    x.fillStyle = "rgba(53,196,255,.9)";
+    x.beginPath(); x.moveTo(cx - headR * 0.28, headY - headR * 0.34);
+    x.lineTo(cx + headR * 0.42, headY); x.lineTo(cx - headR * 0.28, headY + headR * 0.34); x.closePath(); x.fill();
+  } else if (kind === "place" || kind === "image") {
+    const horizon = h * 0.62;
+    x.fillStyle = "rgba(255,214,150,.92)";
+    x.beginPath(); x.arc(w * (0.3 + rnd() * 0.4), h * 0.3, w * 0.055, 0, 7); x.fill();
+    x.fillStyle = "rgba(4,6,10,.85)";
+    let bx = 0;
+    while (bx < w) { const bw = w * (0.06 + rnd() * 0.1), bh = h * (0.1 + rnd() * 0.22); x.fillRect(bx, horizon - bh, bw, bh); bx += bw + w * 0.015; }
+    x.fillRect(0, horizon, w, h - horizon);
+    x.fillStyle = "rgba(53,196,255,.16)"; x.fillRect(0, horizon, w, 3);
+    x.beginPath(); x.moveTo(0, h); x.lineTo(w * 0.3, horizon + 4); x.lineTo(w * 0.52, h); x.closePath();
+    x.fillStyle = "rgba(10,14,20,.9)"; x.fill();
+    x.beginPath(); x.moveTo(w * 0.42, h); x.lineTo(w * 0.74, horizon + 4); x.lineTo(w, h); x.closePath(); x.fill();
+  } else {
+    const s = Math.min(w, h) * 0.44, x0 = cx - s / 2, y0 = h / 2 - s / 2;
+    const metal = x.createLinearGradient(x0, y0, x0 + s, y0 + s);
+    metal.addColorStop(0, "#eef2f6"); metal.addColorStop(0.5, "#98a3b1"); metal.addColorStop(1, "#2b3038");
+    x.fillStyle = metal;
+    x.beginPath(); x.roundRect(x0, y0, s, s, s * 0.18); x.fill();
+    x.fillStyle = "#0a0d11";
+    x.font = `800 ${s * 0.52}px Syne, sans-serif`;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(String(seed || "P").replace(/^.*\|/, "").charAt(0).toUpperCase() || "P", cx, h / 2 + s * 0.03);
+  }
+  if (hd) {
+    x.strokeStyle = "rgba(53,196,255,.55)"; x.lineWidth = Math.max(2, w * 0.006);
+    x.strokeRect(x.lineWidth, x.lineWidth, w - x.lineWidth * 2, h - x.lineWidth * 2);
+  }
+  return cv;
+}
+function downscaleCanvas(cv, maxDim) {
+  const s = Math.min(1, maxDim / Math.max(cv.width, cv.height));
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(cv.width * s));
+  out.height = Math.max(1, Math.round(cv.height * s));
+  out.getContext("2d").drawImage(cv, 0, 0, out.width, out.height);
+  return out.toDataURL("image/jpeg", 0.82);
+}
+
+/* ---------- AI Pick cast: characters never block ---------- */
+const AI_UPGRADE_COST = { character: 0.65, place: 0.45, prop: 0.35 };
+let aiUpgradeArm = null;
+function aiPickOn() { try { return localStorage.getItem("ad_ai_pick") !== "0"; } catch { return true; } }
+function makeAiAsset(slot) {
+  const seed = slot.id + "|" + slot.name;
+  const cv = aiArtCanvas({ kind: slot.kind, seed, w: slot.kind === "character" ? 512 : 640, h: slot.kind === "character" ? 640 : 400, hd: false });
+  return { id: "ai" + Date.now().toString(36) + Math.floor(Math.random() * 9999),
+    name: slot.name, kind: slot.kind, seed, dataUrl: downscaleCanvas(cv, 640),
+    ai: true, hd: false, quality: { verdict: "ready", warnings: [] } };
+}
+function ensureAiCast() {
+  if (!currentPackage || !aiPickOn()) return;
+  const st = prepState();
+  let changed = false;
+  for (const slot of analyzePackage(currentPackage)) {
+    const link = st[slot.id] || {};
+    if (link.skipped) continue;
+    if (link.assetId && vaultAsset(link.assetId)) continue;
+    const list = vaultAssets();
+    const a = makeAiAsset(slot);
+    list.push(a);
+    if (!saveVaultAssets(list)) return;
+    st[slot.id] = { assetId: a.id };
+    changed = true;
+  }
+  if (changed) setPrepState(st);
+}
+function aiAssetHTML(asset) {
+  const cost = AI_UPGRADE_COST[asset.kind] || 0.5;
+  if (asset.hd) return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ok">${t("ai_hd")} · ${t("upgraded_ok")}</span></p>`;
+  if (aiUpgradeArm === asset.id) return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")}</p>
+    <div class="ai-upgrade-row">
+      <button class="btn btn-gold small" type="button" data-ai-upgrade-go="${asset.id}">${ic("image")} ${t("upgrade_go").replace("{x}", money(cost))}</button>
+      <button class="btn btn-ghost small" type="button" data-ai-upgrade-no="1">${t("upgrade_notnow")}</button>
+    </div>`;
+  return `<p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_by")} <span class="badge ai">${t("ai_badge")}</span></p>
+    <div class="ai-upgrade-row">
+      <button class="btn btn-ghost small" type="button" data-ai-upgrade="${asset.id}">${ic("image")} ${t("upgrade_hd")} — ${money(cost)}</button>
+    </div>`;
+}
+function upgradeAiAsset(id) {
+  const list = vaultAssets();
+  const a = list.find(v => v.id === id);
+  if (!a) return;
+  const cv = aiArtCanvas({ kind: a.kind, seed: a.seed || (a.kind + "|" + a.name), w: 1024, h: a.kind === "character" ? 1280 : 800, hd: true });
+  a.dataUrl = downscaleCanvas(cv, 1024);
+  a.hd = true;
+  saveVaultAssets(list);
+  aiUpgradeArm = null;
+  refreshPrepUI();
+}
+function renderPrepTop() {
+  const el = document.getElementById("prep-top");
+  if (!el) return;
+  if (!currentPackage) { el.innerHTML = ""; return; }
+  const on = aiPickOn();
+  el.innerHTML = `
+    <div class="card aipick-card">
+      <h3>${ic("spark")} ${t("cast_ai_pick")}</h3>
+      <label class="toggle-row">
+        <input type="checkbox" id="aipick-toggle" ${on ? "checked" : ""}>
+        <span>${on ? t("cast_ai_on") : t("cast_ai_off")}</span>
+      </label>
+      <p class="meta" style="margin-top:8px">${ic("spark")} ${t("ai_engine_note")}</p>
+    </div>
+    <div class="card dreamina-card">
+      <h3>${ic("image")} ${t("dreamina_t")}</h3>
+      <p class="meta">${t("dreamina_d")}</p>
+      <p class="meta">${t("route_watermark")}</p>
+      <div class="row gap"><a class="btn btn-ghost small" href="${FREE_ROUTES.dreamina.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("route_open_dreamina")}</a></div>
+    </div>`;
+  const tg = document.getElementById("aipick-toggle");
+  if (tg) tg.addEventListener("change", () => {
+    try { localStorage.setItem("ad_ai_pick", tg.checked ? "1" : "0"); } catch { /* ignore */ }
+    if (tg.checked) ensureAiCast();
+    refreshPrepUI();
+  });
+}
+function renderPrepProduce() {
+  const el = document.getElementById("prep-produce");
+  if (!el) return;
+  if (!currentPackage) { el.innerHTML = ""; return; }
+  const gate = computeGate();
+  /* theater25 improvement 4: on a paid route, until the free draft
+     exists, the Produce button itself promises the draft first. */
+  const draftFirst = journeyRoute() === "paid" && !draftState().done;
+  /* theater25 refinement 3: only a SAVED draft unlocks Make the
+     movie — and the button says why while it is locked. */
+  const dSaved = boardDraftSaved();
+  const canMake = gate.pass && dSaved;
+  el.innerHTML = `<div class="prep-produce">
+      <p class="meta" style="margin-bottom:8px">${routeBadgeHTML()}</p>
+      <button class="btn btn-gold big" type="button" id="prep-produce-btn" ${canMake ? "" : "disabled"}>${ic("render")} ${esc(draftFirst ? t("t25_draft_first_btn") : produceLabel())}</button>
+      ${!gate.pass ? `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("gate_locked").replace("{names}", gate.blocking.join(", ")))}</p>`
+        : !dSaved ? `<p class="hint" style="margin-top:8px">${ic("lock")} ${esc(t("t25b_save_first"))}</p>` : ""}
+    </div>`;
+  const b = document.getElementById("prep-produce-btn");
+  /* theater28: Produce confirms through the visual sheet first —
+     the frame and the compare strip ride BEFORE the action button. */
+  if (b) b.addEventListener("click", () => openProduceConfirm());
+}
+function startProduction() {
+  if (!currentPackage) { go("home"); return; }
+  /* theater25 refinement 3: the saved-draft lock, enforced here too
+     (the Produce button is disabled in this state; this is the
+     safety net for every other road into production). */
+  if (!boardDraftSaved()) { prepFlash = t("t25b_save_first"); renderPrep(); go("prep"); return; }
+  /* theater13: a FREE-route production is a free video draft —
+     PixVerse's daily shelf pays for it in the preview's count
+     (10 credits ≈ a typical draft clip), counted by this app. */
+  if (journeyRoute() === "free") freeUse("pixverse", 10);
+  /* theater25 improvement 4: FREE DRAFT FIRST — the first production
+     of a project is always the PLAN 1 free draft, even on a paid
+     route. draftRun makes the demo engine price every step $0. */
+  if (!draftState().done) draftRun = true;
+  journey.step = "preview";
+  saveJourney(); renderRoad();
+  go("console");
+  startDemo();
+}
+
+/* ---------- PHOTO road ---------- */
+const IMG_PAID_COST = 0.65;
+let currentImage = null;
+function createImageFlow() {
+  const status = document.getElementById("generate-status");
+  if (enhanceGateBlocked(status)) return;
+  const idea = document.getElementById("idea-input").value.trim();
+  if (!idea) { status.textContent = t("need_idea"); return; }
+  lastIdeaText = idea;
+  savePrompt(idea, "home");
+  journey.step = "route"; saveJourney();
+  renderRoute(); go("route");
+}
+function makeImage() {
+  const prompt = document.getElementById("idea-input").value.trim() || lastIdeaText;
+  const paid = (journey.imgRoute || "free") === "paid";
+  /* theater13: a FREE photo spends from Dreamina's daily shelf —
+     the metered portrait engine on this road (5 credits ≈ a typical
+     image), counted by this app. Pollinations is uncapped. */
+  if (!paid) freeUse("dreamina", 5);
+  const cv = aiArtCanvas({ kind: "image", seed: prompt, w: 1024, h: 1024, hd: paid });
+  currentImage = { id: hashId(prompt + "|" + Date.now()), prompt, route: journey.imgRoute || "free",
+    dataUrl: cv.toDataURL("image/jpeg", 0.88), thumb: downscaleCanvas(cv, 560), ts: Date.now() };
+  saveLibraryItem({ kind: "image", id: currentImage.id, title: prompt.slice(0, 80), prompt,
+    thumb: currentImage.thumb, route: currentImage.route, ts: currentImage.ts });
+  journey.step = "result"; saveJourney();
+  renderImageResult(); renderRoad(); go("image");
+}
+function renderImageResult() {
+  const body = document.getElementById("image-body");
+  if (!body) return;
+  if (!currentImage) { body.innerHTML = `<p class="hint">${t("deck_empty")}</p>`; return; }
+  body.innerHTML = `<img class="image-result" src="${currentImage.dataUrl || currentImage.thumb}" alt="">
+    <div class="card" style="margin-top:12px">
+      <label class="field-label" style="margin-top:0">${t("img_prompt_used")}</label>
+      <p class="image-prompt-used">${esc(currentImage.prompt || "")}</p>
+      <p class="meta">${currentImage.route === "paid" ? t("route_badge_paid").replace("{x}", money(IMG_PAID_COST)) : t("route_badge_free")} · ${t("img_saved")}</p>
+      ${currentImage.route === "paid" ? "" : ffStrip(["pollinations", "dreamina"])}
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-ghost small" type="button" id="img-cmp-btn">${ic("eye")} ${t("t28_see_quality")}</button></div>
+    </div>`;
+  const cb = document.getElementById("img-cmp-btn");
+  if (cb) cb.addEventListener("click", () => openCompare(-1, { photo: true }));
+}
+
+/* ---------- PRESENTATION road ---------- */
+const DECK_THEMES = {
+  orb:       { bg: "#0a0d12", fg: "#f4f7fb", accent: "#35c4ff" },
+  porcelain: { bg: "#eef1f5", fg: "#12151a", accent: "#0878ad" },
+  midnight:  { bg: "#131022", fg: "#f3e9d2", accent: "#d8a94e" },
+};
+const DECK_PALS = { cyan: "#35c4ff", gold: "#d8a94e", ocean: "#3ec6e0", rose: "#ff7d9c" };
+const DECK_FONTS = { syne: "'Syne',sans-serif", serif: "Georgia,'Times New Roman',serif", mono: "'JetBrains Mono',monospace" };
+let deckDraft = null;
+let deckState = null;
+const DECK_T = {
+  en: { problem: "The Problem", idea: "The Idea", how: "How It Works", proof: "The Proof", offer: "The Offer", next: "The Next Step",
+    b_problem: ["What is broken today", "What it costs to leave it broken", "Why now is the moment"],
+    b_idea: ["In one sentence: {s}", "Why this, why us", "The difference nobody else offers"],
+    b_how: ["Step 1 — start simple", "Step 2 — prove it fast", "Step 3 — scale what works"],
+    b_proof: ["Real numbers, real people", "Before / after", "What the first users say"],
+    b_offer: ["What you get", "What it costs", "The guarantee"],
+    b_next: ["One clear ask", "One date", "One owner"] },
+  es: { problem: "El problema", idea: "La idea", how: "Cómo funciona", proof: "La prueba", offer: "La oferta", next: "El siguiente paso",
+    b_problem: ["Qué está roto hoy", "Lo que cuesta dejarlo roto", "Por qué ahora es el momento"],
+    b_idea: ["En una frase: {s}", "Por qué esto, por qué nosotros", "La diferencia que nadie más ofrece"],
+    b_how: ["Paso 1 — empezar simple", "Paso 2 — probarlo rápido", "Paso 3 — escalar lo que funciona"],
+    b_proof: ["Números reales, gente real", "Antes / después", "Lo que dicen los primeros usuarios"],
+    b_offer: ["Lo que recibes", "Lo que cuesta", "La garantía"],
+    b_next: ["Una petición clara", "Una fecha", "Un responsable"] },
+  pt: { problem: "O problema", idea: "A ideia", how: "Como funciona", proof: "A prova", offer: "A oferta", next: "O próximo passo",
+    b_problem: ["O que está quebrado hoje", "O que custa deixar quebrado", "Por que agora é o momento"],
+    b_idea: ["Em uma frase: {s}", "Por que isto, por que nós", "A diferença que ninguém mais oferece"],
+    b_how: ["Passo 1 — começar simples", "Passo 2 — provar rápido", "Passo 3 — escalar o que funciona"],
+    b_proof: ["Números reais, pessoas reais", "Antes / depois", "O que os primeiros usuários dizem"],
+    b_offer: ["O que você recebe", "O que custa", "A garantia"],
+    b_next: ["Um pedido claro", "Uma data", "Um responsável"] },
+};
+function simulateDeck(idea) {
+  const clean = String(idea || "").replace(/\s+/g, " ").trim();
+  const snippet = clean.length > 110 ? clean.slice(0, 110) + "…" : clean;
+  const { title } = deriveTitle(clean);
+  const T = DECK_T[LANG] || DECK_T.en;
+  const fill = (arr) => arr.map(b => b.replace("{s}", snippet));
+  return {
+    title, ideaSnippet: snippet,
+    slides: [
+      { heading: title, bullets: [snippet] },
+      { heading: T.problem, bullets: fill(T.b_problem) },
+      { heading: T.idea, bullets: fill(T.b_idea) },
+      { heading: T.how, bullets: fill(T.b_how) },
+      { heading: T.proof, bullets: fill(T.b_proof) },
+      { heading: T.offer, bullets: fill(T.b_offer) },
+      { heading: T.next, bullets: fill(T.b_next) },
+    ],
+  };
+}
+function aiDeckOptions(idea) {
+  const low = String(idea || "").toLowerCase();
+  let theme = "orb", colors = "cyan", heading = "syne";
+  if (/wedding|love|romance|boda|amor|casamento/.test(low)) { theme = "porcelain"; colors = "rose"; }
+  else if (/money|invest|business|negocio|dinero|negócio|dinheiro|salon|beauty/.test(low)) { theme = "midnight"; colors = "gold"; }
+  else if (/ocean|beach|travel|viaje|praia|playa/.test(low)) { colors = "ocean"; }
+  if (/tech|code|software|app/.test(low)) heading = "mono";
+  else if (/law|legal|classic|historia|history|história/.test(low)) heading = "serif";
+  return { theme, layout: "bullets", colors, heading, art: "free" };
+}
+function deckArtCostFor(d) {
+  if (!d || !d.options) return 0;
+  const artSlides = d.options.layout === "image" ? d.slides.length : 1;
+  return r2(0.65 * artSlides);
+}
+function deckStart() {
+  const status = document.getElementById("generate-status");
+  if (enhanceGateBlocked(status)) return;
+  const idea = document.getElementById("idea-input").value.trim();
+  if (!idea) { status.textContent = t("need_idea"); return; }
+  lastIdeaText = idea;
+  savePrompt(idea, "home");
+  deckDraft = simulateDeck(idea);
+  deckDraft.options = aiDeckOptions(idea);
+  /* theater12: My Style teaches AI Pick — a learned tendency for the
+     deck's theme or colors beats the keyword guess, and the options
+     screen badges it "picked from your style". */
+  deckDraft.aiFromStyle = {};
+  const stTheme = styleTop("deck_theme"), stColors = styleTop("deck_colors");
+  if (stTheme) { deckDraft.options.theme = stTheme.v; deckDraft.aiFromStyle.theme = true; }
+  if (stColors) { deckDraft.options.colors = stColors.v; deckDraft.aiFromStyle.colors = true; }
+  /* theater13: My Brand beats the guesses — his brand colors become
+     the deck palette, badged "from your brand". */
+  deckDraft.aiFromBrand = {};
+  if (brandGet()) { deckDraft.options.colors = "brand"; deckDraft.aiFromBrand.colors = true; }
+  deckDraft.ai = { ...deckDraft.options };
+  journey.step = "options"; saveJourney();
+  renderDeckOptions(); go("deck-options");
+}
+function deckFromState() {
+  return { title: deckState.title, ideaSnippet: deckState.ideaSnippet || "", slides: deckState.slides,
+    options: { ...deckState.options }, ai: deckState.ai || { ...deckState.options } };
+}
+function renderDeckOptions() {
+  const body = document.getElementById("deck-options-body");
+  if (!body) return;
+  if (!deckDraft) { body.innerHTML = `<p class="hint">${t("deck_empty")}</p>`; return; }
+  const o = deckDraft.options, ai = deckDraft.ai || {};
+  const groups = [
+    { id: "theme", title: t("deck_theme"), opts: [
+      { v: "orb", label: t("deck_theme_orb"), chip: "linear-gradient(160deg,#23272e,#05070a)" },
+      { v: "porcelain", label: t("deck_theme_porcelain"), chip: "linear-gradient(160deg,#ffffff,#d6dde5)" },
+      { v: "midnight", label: t("deck_theme_midnight"), chip: "linear-gradient(160deg,#241d3a,#0d0a18)" } ] },
+    { id: "layout", title: t("deck_layout"), opts: ["bullets", "image", "columns", "quote"].map(v => ({ v, label: t("deck_layout_" + v) })) },
+    { id: "colors", title: t("deck_colors"), opts: [
+      { v: "cyan", label: t("deck_pal_cyan"), sw: ["#35c4ff", "#aeb9c8", "#05070a"] },
+      { v: "gold", label: t("deck_pal_gold"), sw: ["#d8a94e", "#8a6a2f", "#171208"] },
+      { v: "ocean", label: t("deck_pal_ocean"), sw: ["#3ec6e0", "#2e7fb8", "#0a1a26"] },
+      { v: "rose", label: t("deck_pal_rose"), sw: ["#ff7d9c", "#c65b78", "#1c0f14"] },
+      ...(brandGet() ? [{ v: "brand", label: brandGet().name || t("deck_pal_brand"), sw: [brandGet().c1 || "#35c4ff", brandGet().c2 || "#aeb9c8", "#0a0d12"], brand: true }] : []) ] },
+    { id: "heading", title: t("deck_heading"), opts: ["syne", "serif", "mono"].map(v => ({ v, label: t("deck_h_" + v) })) },
+    { id: "art", title: t("deck_art"), opts: [
+      { v: "free", label: t("deck_art_free"), sub: t("deck_art_free_d") },
+      { v: "paid", label: t("deck_art_paid").replace("{x}", money(deckArtCostFor(deckDraft))), sub: t("deck_art_paid_d") } ] },
+  ];
+  body.innerHTML = `<div class="card"><h3>${esc(deckDraft.title)}</h3><p class="meta">${deckDraft.slides.length} ${t("deck_slide")} · ${esc(deckDraft.ideaSnippet || "")}</p></div>` +
+    groups.map(g => `<div class="opt-group"><h3>${g.title}</h3><div class="opt-row">${g.opts.map(op => `
+      <button type="button" class="opt-card ${o[g.id] === op.v ? "sel" : ""}" data-deck-opt="${g.id}:${op.v}">
+        ${ai[g.id] === op.v ? `<span class="aipick-badge">${t("deck_aipick")}${deckDraft.aiFromStyle && deckDraft.aiFromStyle[g.id] ? " · " + t("style_from") : ""}${deckDraft.aiFromBrand && deckDraft.aiFromBrand[g.id] ? " · " + t("brand_from") : ""}</span>` : ""}
+        ${op.brand && ai[g.id] !== op.v ? `<span class="aipick-badge">${t("brand_from")}</span>` : ""}
+        ${op.chip ? `<span class="theme-chip" style="display:block;background:${op.chip}"></span>` : ""}
+        ${op.sw ? `<span class="swatches">${op.sw.map(c => `<i style="background:${c}"></i>`).join("")}</span>` : ""}
+        ${esc(op.label)}${op.sub ? `<span class="opt-sub">${esc(op.sub)}</span>` : ""}
+      </button>`).join("")}</div></div>`).join("");
+  body.querySelectorAll("[data-deck-opt]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.deckOpt.split(":");
+    deckDraft.options[parts[0]] = parts[1];
+    styleRecord("deck_" + parts[0], parts[1]);
+    renderDeckOptions();
+  }));
+  /* theater28: the Reality Ladder rides the presentation road too —
+     the art quality choice gets the same % scale and price-first law. */
+  const r28d = document.createElement("div");
+  r28d.innerHTML = r28LadderHTML("deck");
+  body.appendChild(r28d);
+  wireR28Ladder(r28d, renderDeckOptions);
+}
+function persistDeck() {
+  if (!deckState) return;
+  try { localStorage.setItem("ad_deck", JSON.stringify(deckState)); } catch { /* quota */ }
+  saveLibraryItem({ kind: "deck", id: deckState.id, title: deckState.title, deck: deckState, ts: Date.now() });
+}
+function slidePreviewHTML(s, o, th, accent, font) {
+  const bullets = (s.bullets || []).map(b => esc(b)).join("<br>");
+  const head = `<div class="sp-h" style="font-family:${font};color:${accent}">${esc(s.heading)}</div>`;
+  if (o.layout === "image") return `<div class="sp-art" style="background:linear-gradient(140deg, ${accent}, ${th.bg})"></div>${head}<div class="sp-b">${esc((s.bullets || [])[0] || "")}</div>`;
+  if (o.layout === "columns") {
+    const half = Math.ceil((s.bullets || []).length / 2);
+    return `${head}<div class="sp-cols"><div class="sp-b">${(s.bullets || []).slice(0, half).map(b => esc(b)).join("<br>")}</div><div class="sp-b">${(s.bullets || []).slice(half).map(b => esc(b)).join("<br>")}</div></div>`;
+  }
+  if (o.layout === "quote") return `<div class="sp-quote" style="font-family:${font}">"${esc((s.bullets || [])[0] || s.heading)}"</div>`;
+  return `${head}<div class="sp-b">${bullets}</div>`;
+}
+function renderDeck() {
+  const body = document.getElementById("deck-body");
+  if (!body) return;
+  if (!deckState) { body.innerHTML = `<p class="hint">${t("deck_empty")}</p>`; return; }
+  const th = DECK_THEMES[deckState.options.theme] || DECK_THEMES.orb;
+  const accent = DECK_PALS[deckState.options.colors] || th.accent;
+  const font = DECK_FONTS[deckState.options.heading] || DECK_FONTS.syne;
+  body.innerHTML = `<div class="card"><h3>${esc(deckState.title)}</h3>
+      <p class="meta">${t("deck_theme_" + deckState.options.theme)} · ${t("deck_layout_" + deckState.options.layout)} · ${t("deck_pal_" + deckState.options.colors)} · ${deckState.options.art === "paid" ? t("deck_art_paid").replace("{x}", money(deckArtCostFor(deckState))) : t("deck_art_free")}</p>
+      <div class="row gap wrap" style="margin-top:10px"><a class="btn btn-ghost small" href="https://www.canva.com" target="_blank" rel="noopener">${ic("arrowR")} ${t("canva_open")}</a><span class="hint">${t("canva_d")}</span></div></div>` +
+    deckState.slides.map((s, i) => `
+    <div class="card slide-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="display:flex;gap:8px;align-items:center"><span class="slide-num">${i + 1}</span><strong>${t("deck_slide")} ${i + 1}</strong></span>
+        <span class="row gap" style="margin-top:0">
+          <button class="btn btn-ghost small" type="button" data-deck-up="${i}" ${i === 0 ? "disabled" : ""}>${ic("up")}</button>
+          <button class="btn btn-ghost small" type="button" data-deck-down="${i}" ${i === deckState.slides.length - 1 ? "disabled" : ""}>${ic("down")}</button>
+        </span>
+      </div>
+      <div class="slide-preview" style="background:${th.bg};color:${th.fg};margin-top:10px">${slidePreviewHTML(s, deckState.options, th, accent, font)}</div>
+      <label class="field-label">${t("deck_slide")} ${i + 1}</label>
+      <input type="text" value="${esc(s.heading)}" data-deck-h="${i}">
+      <textarea rows="3" data-deck-b="${i}" style="margin-top:8px">${esc((s.bullets || []).join("\n"))}</textarea>
+    </div>`).join("");
+  body.querySelectorAll("[data-deck-up]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.deckUp);
+    [deckState.slides[i - 1], deckState.slides[i]] = [deckState.slides[i], deckState.slides[i - 1]];
+    persistDeck(); renderDeck();
+  }));
+  body.querySelectorAll("[data-deck-down]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.deckDown);
+    [deckState.slides[i + 1], deckState.slides[i]] = [deckState.slides[i], deckState.slides[i + 1]];
+    persistDeck(); renderDeck();
+  }));
+  body.querySelectorAll("[data-deck-h]").forEach(inp => inp.addEventListener("input", () => {
+    deckState.slides[Number(inp.dataset.deckH)].heading = inp.value;
+  }));
+  body.querySelectorAll("[data-deck-b]").forEach(inp => inp.addEventListener("input", () => {
+    deckState.slides[Number(inp.dataset.deckB)].bullets = inp.value.split("\n");
+  }));
+}
+function deckText(d) {
+  const out = [d.title || "", ""];
+  (d.slides || []).forEach((s, i) => {
+    out.push(`${i + 1}. ${s.heading}`);
+    (s.bullets || []).forEach(b => out.push(`   - ${b}`));
+    out.push("");
+  });
+  return out.join("\n");
+}
+function makeDeckPDF(d) {
+  /* theater13: every deck PDF counts one Deckrun use (Deckrun is
+     the deck road's free PDF engine — no cap, uses counted). */
+  freeUse("deckrun", 1);
+  const pages = (d.slides || []).map((s, i) => {
+    const L = [{ t: s.heading || "", s: 21, b: true, g: 10 }];
+    for (const b of (s.bullets || [])) for (const w of wrapText("- " + b, 92)) L.push({ t: w, s: 12.5, g: 4 });
+    L.push({ t: "", s: 10, g: 16 });
+    L.push({ t: `${t("deck_slide")} ${i + 1} · ${t("deck_theme_" + d.options.theme)} · Easy Prompt`, s: 9.5, g: 2 });
+    return L;
+  });
+  downloadBlob(buildPDF(pages.length ? pages : [[{ t: d.title || "Deck", s: 20, b: true }]], 792, 612), slug(d.title) + "-deck.pdf");
+}
+
+/* ---------- journey bindings (static buttons) ---------- */
+document.getElementById("home-enhance").addEventListener("click", homeEnhance);
+document.getElementById("home-save").addEventListener("click", () => {
+  savePrompt(document.getElementById("idea-input").value, "home");
+  const st = document.getElementById("home-save-status");
+  if (st) st.innerHTML = ic("check") + " " + t("saved_ok");
+});
+document.getElementById("pe-save").addEventListener("click", () => {
+  savePrompt(document.getElementById("pe-winner").value, "editor");
+  const st = document.getElementById("pe-save-status");
+  if (st) st.innerHTML = ic("check") + " " + t("saved_ok");
+});
+document.getElementById("idea-input").addEventListener("input", (e) => {
+  try { localStorage.setItem(draftKey(), e.target.value); } catch { /* ignore */ }
+});
+document.getElementById("pe-winner").addEventListener("input", () => {
+  if (pePending) {
+    pePending = false;
+    renderPeApprove();
+    document.getElementById("pe-status").textContent = t("enhanced_ok");
+  }
+});
+document.getElementById("script-save").addEventListener("click", () => {
+  if (!currentPackage) return;
+  persistCurrentPackage();
+  saveScriptRecord(currentPackage);
+  renderPackage(currentPackage, { navigate: false, library: false });
+  const st = document.getElementById("script-status");
+  if (st) st.innerHTML = ic("check") + " " + t("script_saved");
+});
+/* theater25 static buttons: copy the idea, make the two idea
+   options, copy the full script, and the table read. */
+document.getElementById("home-copy").addEventListener("click", (e) => {
+  copyTextOK(document.getElementById("idea-input").value || "", e.currentTarget);
+});
+document.getElementById("make-ideas").addEventListener("click", makeIdeaVariations);
+document.getElementById("script-copy").addEventListener("click", (e) => {
+  if (currentPackage) copyTextOK(scriptText(currentPackage), e.currentTarget);
+});
+document.getElementById("script-listen").addEventListener("click", toggleTableRead);
+document.getElementById("script-continue").addEventListener("click", () => {
+  journey.step = "route"; saveJourney();
+  renderRoute(); go("route");
+});
+document.getElementById("script-back").addEventListener("click", () => go(journey.promptFrom === "editor" ? "prompt-editor" : "home"));
+document.getElementById("script-package").addEventListener("click", () => go("result"));
+document.getElementById("route-continue").addEventListener("click", () => {
+  if (journeyMode() === "photo") {
+    if (!journey.imgRoute) journey.imgRoute = "free";
+    saveJourney(); makeImage(); return;
+  }
+  if (!journey.route) journey.route = "free";
+  journey.step = "cast"; saveJourney();
+  renderPrep(); go("prep");
+});
+document.getElementById("route-back").addEventListener("click", () => go(journeyMode() === "photo" ? "home" : "script"));
+document.getElementById("result-back").addEventListener("click", () => go("script"));
+document.getElementById("prep-back").addEventListener("click", () => go("route"));
+document.getElementById("cut-back").addEventListener("click", () => go("console"));
+document.getElementById("console-back").addEventListener("click", () => go("prep"));
+document.getElementById("done-watch").addEventListener("click", () => { openTheaterFull(); playPreview(); });
+document.getElementById("done-adjust").addEventListener("click", () => go("cutroom"));
+document.getElementById("deck-build-btn").addEventListener("click", () => {
+  if (!deckDraft) return;
+  deckState = { id: hashId(deckDraft.title + "|" + Date.now()), title: deckDraft.title,
+    ideaSnippet: deckDraft.ideaSnippet, options: { ...deckDraft.options }, ai: deckDraft.ai,
+    slides: JSON.parse(JSON.stringify(deckDraft.slides)), ts: Date.now() };
+  journey.step = "result"; saveJourney();
+  persistDeck(); renderDeck(); go("deck");
+});
+document.getElementById("deck-options-back").addEventListener("click", () => go("home"));
+document.getElementById("deck-back").addEventListener("click", () => {
+  if (deckState) { deckDraft = deckFromState(); renderDeckOptions(); }
+  go("deck-options");
+});
+document.getElementById("deck-save").addEventListener("click", () => {
+  persistDeck();
+  const st = document.getElementById("deck-status");
+  if (st) st.innerHTML = ic("check") + " " + t("deck_saved");
+});
+document.getElementById("deck-pdf").addEventListener("click", () => { if (deckState) makeDeckPDF(deckState); });
+document.getElementById("deck-share").addEventListener("click", () => {
+  if (deckState) shareText(deckState.title, deckText(deckState), document.getElementById("deck-status"));
+});
+document.getElementById("img-download").addEventListener("click", async () => {
+  if (!currentImage) return;
+  const src = currentImage.dataUrl || currentImage.thumb;
+  try {
+    const blob = await (await fetch(src)).blob();
+    downloadBlob(blob, slug(currentImage.prompt || "image") + ".jpg");
+  } catch {
+    const a = document.createElement("a"); a.href = src; a.download = "easy-prompt-image.jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+});
+document.getElementById("img-share").addEventListener("click", () => {
+  if (currentImage) shareText("Easy Prompt", currentImage.prompt || "", document.getElementById("img-status"));
+});
+document.getElementById("img-again").addEventListener("click", () => go("home"));
+
+function restoreDrafts() {
+  try {
+    /* theater13: drafts are per-door; the legacy single draft, if
+       any, belongs to the video door. The active door's enhance
+       state is restored with its text. */
+    let d = localStorage.getItem(draftKey());
+    if (!d && door() === "video") d = localStorage.getItem("ad_idea_draft");
+    if (d && !document.getElementById("idea-input").value) document.getElementById("idea-input").value = d;
+    loadDoorState(door());
+    renderEnhanceCard();
+    const dk = JSON.parse(localStorage.getItem("ad_deck") || "null");
+    if (dk && dk.title && Array.isArray(dk.slides)) deckState = dk;
+  } catch { /* fresh start is fine */ }
+}
+
 /* ==================== INIT ==================== */
 document.getElementById("master-text").textContent = MASTER_PROMPT;
+/* Theater safety net: whatever state the stylesheet arrived in, the
+   overlays start closed and the bar is clamped to its frame. If the
+   frame ever renders taller than its 88px design (a stale/mixed
+   stylesheet), pin it with inline styles so its absolutely-positioned
+   layers can never stretch over the page and block clicks. */
+(function theaterGuard() {
+  for (const id of ["theater-full", "ad-sheet"]) {
+    const o = document.getElementById(id);
+    if (o) o.classList.add("hidden");
+  }
+  document.body.style.overflow = "";
+  requestAnimationFrame(() => {
+    const fr = document.getElementById("th-frame");
+    if (fr && fr.getBoundingClientRect().height > 120) {
+      fr.style.setProperty("position", "relative", "important");
+      fr.style.setProperty("height", "88px", "important");
+      fr.style.setProperty("overflow", "hidden", "important");
+      const th = document.getElementById("theater");
+      if (th) {
+        th.style.setProperty("position", "relative", "important");
+        th.style.setProperty("height", "100px", "important");
+        th.style.setProperty("overflow", "hidden", "important");
+      }
+    }
+  });
+})();
+/* ==================== theater12: THE FREE SHELF ====================
+   A) FREE TEAM — $0 bridge cards in Settings. Pollinations FIRST and
+   badged apart: open-source, unified API, and its free tier needs
+   NO account and NO API key — it is the first real-wiring candidate
+   (the engine that will generate AI Pick photos, direct API, $0).
+   SkyReels and A2E carry real APIs too ("plugs in later"). The rest
+   are honest bridges: they open in the browser.
+   B) STOCK PICKER — Pexels / Pixabay search links beside Upload /
+   Vault / AI Pick in Prep slots and the Cut Room overlay picker.
+   C) ONE-TAP SIZES — chips reframe every player frame (CSS aspect),
+   persisted per project; the export crop is render-pass work and
+   the note says so.
+   D) HOOK TESTER — 3 scored openers for Shot 1 on the Script screen.
+   E) MY STYLE — his real picks, counted on this phone (ad_style);
+   AI Pick reads the tendencies. Seeded empty: no fake data. */
+const FREE_TEAM = [
+  { id: "pollinations", name: "Pollinations", icon: "spark", url: "https://pollinations.ai", hero: true },
+  { id: "dreamina", name: "Dreamina", icon: "image", url: "https://dreamina.capcut.com" },
+  { id: "pexels", name: "Pexels", icon: "camera", url: "https://www.pexels.com" },
+  { id: "pixabay", name: "Pixabay", icon: "image", url: "https://pixabay.com" },
+  { id: "pixverse", name: "PixVerse", icon: "wand", url: "https://pixverse.ai" },
+  { id: "leonardo", name: "Leonardo AI", icon: "image", url: "https://leonardo.ai" },
+  { id: "suno", name: "Suno", icon: "music", url: "https://suno.com" },
+  { id: "capcut", name: "CapCut", icon: "scissors", url: "https://www.capcut.com" },
+  { id: "canva", name: "Canva", icon: "film", url: "https://www.canva.com" },
+  { id: "deckrun", name: "Deckrun", icon: "film", url: "https://deckrun.com" },
+  { id: "skyreels", name: "SkyReels", icon: "render", url: "https://skyreels.ai", badge: "skyreels_badge" },
+  { id: "a2e", name: "A2E AI", icon: "film", url: "https://a2e.ai", badge: "a2e_badge" },
+  { id: "cf", name: "Cloudflare", icon: "globe", url: "https://www.cloudflare.com", badge: "cf_badge" },
+  /* theater13 — VOICE ROOM: cloning + TTS shelves. */
+  { id: "murf", name: "Murf AI", icon: "mic", url: "https://murf.ai", badge: "a2e_badge", group: "voice" },
+  { id: "qwen", name: "Qwen Voice Cloning", icon: "copy", url: "https://www.alibabacloud.com/product/modelstudio", badge: "a2e_badge", group: "voice" },
+  { id: "edgetts", name: "Edge TTS", icon: "speaker", url: "https://github.com/rany2/edge-tts", badge: "pol_badge", group: "voice" },
+  /* theater13 — FACE LAB: face-consistency QC. */
+  { id: "azureface", name: "Azure Face API", icon: "user", url: "https://azure.microsoft.com/products/ai-services/ai-vision", badge: "a2e_badge", group: "face" },
+  { id: "kairos", name: "Kairos", icon: "user", url: "https://www.kairos.com", group: "face" },
+  { id: "baiduface", name: "Baidu Face API", icon: "camera", url: "https://cloud.baidu.com/product/face", badge: "a2e_badge", group: "face" },
+  /* theater13 — GESTURES & MOTION. */
+  { id: "klingmc", name: "Kling Motion Control", icon: "render", url: "https://vercel.com/ai-gateway", badge: "a2e_badge", group: "gesture" },
+  /* theater13 — MUSIC & SFX. */
+  { id: "acemusic", name: "Ace Music", icon: "music", url: "https://github.com/ace-step/ACE-Step", group: "music" },
+  { id: "minimaxmusic", name: "MiniMax Music 2.6", icon: "music", url: "https://www.minimax.io", group: "music" },
+  { id: "sfxmint", name: "SFXMint", icon: "wand", url: "https://sfxmint.com", group: "music" },
+  { id: "tunetank", name: "TuneTank MCP", icon: "spark", url: "https://tunetank.com", badge: "pol_badge", group: "music" },
+  { id: "freesfx", name: "Free Sound Effects API", icon: "speaker", url: "https://lotsofsounds.com", group: "music" },
+  { id: "soundza", name: "Soundza", icon: "speaker", url: "https://soundza.com", badge: "plug_badge", group: "music" },
+  /* theater13 — VIDEO. */
+  { id: "magichour", name: "Magic Hour", icon: "film", url: "https://magichour.ai", badge: "a2e_badge", group: "video" },
+  { id: "agnes", name: "Agnes AI", icon: "render", url: "https://agnes-ai.com", group: "video" },
+  { id: "miaoda", name: "Baidu Miaoda", icon: "film", url: "https://www.miaoda.cn", group: "video" },
+  /* theater13 — SCRIPT ROOM: write, format, break down. */
+  { id: "pordl", name: "Pordl Creative Writer", icon: "edit", url: "https://pordl.com", badge: "a2e_badge", group: "script" },
+  { id: "squibler", name: "Squibler", icon: "edit", url: "https://www.squibler.io", group: "script" },
+  { id: "arcstudio", name: "Arc Studio", icon: "film", url: "https://www.arcstudiopro.com", group: "script" },
+  { id: "writerduet", name: "WriterDuet", icon: "chat", url: "https://writerduet.com", group: "script" },
+  { id: "dawnwood", name: "Dawnwood", icon: "archive", url: "https://github.com/search?q=dawnwood+mcp&type=repositories", badge: "mcp_badge", group: "script" },
+  { id: "dramacanvas", name: "DramaCanvas", icon: "render", url: "https://github.com/search?q=dramacanvas&type=repositories", badge: "mcp_badge", group: "script" },
+  { id: "aivideomcp", name: "AI-Video-Preproduction-MCP", icon: "archive", url: "https://github.com/search?q=ai-video-preproduction-mcp&type=repositories", badge: "mcp_badge", group: "script" },
+  { id: "promptplane", name: "Prompt Control Plane", icon: "sliders", url: "https://github.com/search?q=prompt+control+plane+mcp&type=repositories", badge: "mcp_badge", group: "script" },
+  /* theater13 — PROMPT LAB: the script-to-prompt translation layer. */
+  { id: "flowprompt", name: "Flow Prompt Studio", icon: "film", url: "https://www.npmjs.com/search?q=flow-prompt-studio", group: "promptlab" },
+  { id: "penshot", name: "PenShot", icon: "sliders", url: "https://github.com/search?q=penshot&type=repositories", badge: "apimcp_badge", group: "promptlab" },
+  { id: "scenecraft", name: "SceneCraft", icon: "wand", url: "https://github.com/search?q=scenecraft&type=repositories", group: "promptlab" },
+  { id: "scenedirector", name: "Scene-Director", icon: "user", url: "https://github.com/search?q=scene-director+fountain&type=repositories", group: "promptlab" },
+  { id: "promptforge", name: "PromptForge Video", icon: "spark", url: "https://github.com/search?q=promptforge+video&type=repositories", group: "promptlab" },
+  { id: "auraprompt", name: "AuraPrompt", icon: "bulb", url: "https://auraprompt.com", group: "promptlab" },
+  { id: "takewriter", name: "TakeWriter", icon: "edit", url: "https://github.com/search?q=takewriter&type=repositories", group: "promptlab" },
+  { id: "promptpilot", name: "PromptPilot", icon: "sliders", url: "https://marketplace.visualstudio.com/search?term=promptpilot", group: "promptlab" },
+  { id: "promptnatus", name: "Prompt Natus", icon: "wand", url: "https://github.com/search?q=prompt+natus&type=repositories", group: "promptlab" },
+  /* theater13 — PAID ROUTE AGGREGATORS: one key, many models.
+     Paid per generation; they sit in their own labeled group so
+     the $0 shelves stay honest. */
+  { id: "wavespeed", name: "WaveSpeedAI", icon: "globe", url: "https://wavespeed.ai", badge: "agg_badge", group: "paidagg" },
+  { id: "fal", name: "fal.ai", icon: "globe", url: "https://fal.ai", badge: "agg_badge", group: "paidagg" },
+  /* theater13 — PRESENTATION PAID ROUTE: starter-credit decks. */
+  { id: "twoslides", name: "2Slides", icon: "film", url: "https://2slides.com", badge: "a2e_badge", group: "deckpaid" },
+  { id: "apex", name: "AlchemyLake Apex", icon: "film", url: "https://alchemylake.com", badge: "a2e_badge", group: "deckpaid" },
+  /* theater13 — MACHINE ROOM: ComfyReel leads the group as the
+     production flagship, then KinoCut, the local voice/music
+     flagships, MediaPipe, the local engines, the writing bench
+     and the two theater12 residents. */
+  { id: "comfyreel", name: "ComfyReel", icon: "render", url: "https://github.com/search?q=comfyreel&type=repositories", group: "machine" },
+  { id: "kinocut", name: "KinoCut", icon: "scissors", url: "https://github.com/search?q=kinocut&type=repositories", group: "machine" },
+  { id: "voicebox", name: "VoiceBox", icon: "mic", url: "https://github.com/search?q=voicebox+voice+cloning&type=repositories", group: "machine" },
+  { id: "acestep15", name: "ACE-Step 1.5", icon: "music", url: "https://github.com/ace-step/ACE-Step", group: "machine" },
+  { id: "mediapipe", name: "MediaPipe", icon: "wand", url: "https://developers.google.com/mediapipe", group: "machine" },
+  { id: "musicgen", name: "MusicGen", icon: "music", url: "https://huggingface.co/facebook/musicgen-small", group: "machine" },
+  { id: "freeai", name: "Free.ai", icon: "film", url: "https://github.com/search?q=freeai-scene&type=repositories", group: "machine" },
+  { id: "crewai", name: "CrewAI FreeImageToVideo", icon: "render", url: "https://github.com/search?q=FreeImageToVideo&type=repositories", group: "machine" },
+  { id: "wavhost", name: "WavHost", icon: "speaker", url: "https://github.com/search?q=wavhost&type=repositories", group: "machine" },
+  { id: "fishr", name: "Fishr", icon: "chat", url: "https://github.com/search?q=fishr+tts&type=repositories", group: "machine" },
+  { id: "trelby", name: "Trelby", icon: "edit", url: "https://www.trelby.org", group: "machine" },
+  { id: "writerstudio", name: "Writer Studio", icon: "archive", url: "https://github.com/search?q=writer+studio+self-hosted&type=repositories", group: "machine" },
+  { id: "storyforge", name: "StoryForge", icon: "spark", url: "https://github.com/search?q=storyforge&type=repositories", group: "machine" },
+  { id: "toonflow", name: "ToonFlow", icon: "film", url: "https://github.com/search?q=toonflow&type=repositories", group: "machine" },
+  { id: "oga", name: "Open-Generative-AI", icon: "gauge", url: "https://github.com/search?q=open-generative-ai&type=repositories", group: "machine" },
+  { id: "ltxv", name: "LTXV", icon: "render", url: "https://github.com/Lightricks/LTX-Video", group: "machine" },
+  /* theater13 — CONSISTENCY + TRANSITIONS bench: the face-lock
+     law as tools, anti-drift seeds, and the Cut Room's joins. */
+  { id: "castlock", name: "CastLock", icon: "user", url: "https://github.com/search?q=castlock+character+consistency+skill&type=repositories", group: "machine" },
+  { id: "jellyfish", name: "Jellyfish", icon: "spark", url: "https://github.com/search?q=jellyfish+short+film+factory&type=repositories", group: "machine" },
+  { id: "seam", name: "Seam", icon: "scissors", url: "https://github.com/search?q=seam+cinematic+transitions+ltx&type=repositories", group: "machine" },
+  { id: "cutfx", name: "cut-fx", icon: "wand", url: "https://github.com/search?q=cut-fx+video+transitions+python&type=repositories", group: "machine" },
+  { id: "gmic", name: "G'MIC", icon: "image", url: "https://gmic.eu", group: "machine" },
+  { id: "opendirector", name: "OpenDirector", icon: "archive", url: "https://github.com/search?q=opendirector+video+harness&type=repositories", group: "machine" },
+  { id: "hunyuan15", name: "HunyuanVideo 1.5", icon: "render", url: "https://github.com/search?q=HunyuanVideo&type=repositories", group: "machine" },
+  { id: "ltx23", name: "LTX-2.3 Transition LoRA", icon: "film", url: "https://huggingface.co/models?search=ltx+transition+lora", group: "machine" },
+];
+const FT_GROUPS = { voice: "grp_voice", face: "grp_face", gesture: "grp_gesture", music: "grp_music", video: "grp_video", script: "grp_script", promptlab: "grp_promptlab", paidagg: "grp_paidagg", deckpaid: "grp_deckpaid", machine: "mr_title" };
+function renderFreeTeam() {
+  renderFreeGaugeBoard();
+  const el = document.getElementById("free-team");
+  if (!el) return;
+  const ftGroups = [];
+  let ftCur = null;
+  for (const m of FREE_TEAM) {
+    const g = m.group || "main";
+    if (!ftCur || ftCur.g !== g) { ftCur = { g, cards: [] }; ftGroups.push(ftCur); }
+    ftCur.cards.push(m);
+  }
+  let html = "";
+  for (const gr of ftGroups) {
+    html += accHTML("ft-" + gr.g, gr.g === "main" ? t("ft_title") : t(FT_GROUPS[gr.g] || gr.g), t("acc_ft_d"), gr.cards.map(m => `
+    <div class="card freeteam-card ${m.hero ? "ft-hero" : ""}">
+      <h3>${ic(m.icon)} ${t(m.id + "_t")} <span class="badge ok">${t("ft_free")}</span> ${licBadge(m.id)}</h3>
+      ${m.hero ? `<p style="margin:8px 0 0"><span class="ft-badge">${t("pol_badge")}</span></p>` : ""}
+      ${m.badge ? `<p style="margin:8px 0 0"><span class="ft-badge alt">${t(m.badge)}</span></p>` : ""}
+      <p class="meta">${t(m.id + "_d")}</p>
+      <p class="meta">${t(m.id + "_use")}</p>
+      ${freeThermoHTML(m.id, "mini")}
+      <div class="row gap"><a class="btn btn-ghost small" href="${m.url}" target="_blank" rel="noopener">${ic("arrowR")} ${t("ft_open")} ${m.name}</a>
+      <button class="btn btn-ghost small bell-btn ${bellOn(m.id) ? "on" : ""}" type="button" data-bell="${m.id}" title="${t("bell_t")}">${ic("bell")} ${bellOn(m.id) ? t("bell_on") : t("bell_off")}</button></div>
+    </div>`).join(""), ftGroups.indexOf(gr) === 0);
+  }
+  el.innerHTML = html;
+  el.querySelectorAll("[data-bell]").forEach(b => b.addEventListener("click", () => { toggleBell(b.dataset.bell); renderFreeTeam(); }));
+}
+
+/* ----- B) free stock links (Pexels / Pixabay public search URLs) ----- */
+function stockLinksHTML(term) {
+  const q = encodeURIComponent(String(term || "").trim() || (currentPackage && currentPackage.title) || "cinematic");
+  return `<div class="stock-row">
+    <span class="stock-lbl">${ic("image")} ${t("stock_t")} · $0</span>
+    <span class="stock-tabs">
+      <a class="stock-tab" href="https://www.pexels.com/search/${q}/" target="_blank" rel="noopener">Pexels</a>
+      <a class="stock-tab" href="https://pixabay.com/images/search/${q}/" target="_blank" rel="noopener">Pixabay</a>
+    </span>
+    <p class="hint" style="margin-top:6px">${t("stock_d")}</p>
+  </div>`;
+}
+
+/* ----- C) one-tap sizes (MOVIE_SIZES itself is declared up top:
+   studioControls() runs once at script top level, long before this
+   section, and its renderDoneExtras() call reads the table) ----- */
+function movieSize() {
+  try { return localStorage.getItem("ad_size_" + projectKey()) || "orig"; } catch { return "orig"; }
+}
+function applyMovieSize() {
+  const s = movieSize();
+  document.querySelectorAll(".player-frame").forEach(f => {
+    f.classList.remove("sz-916", "sz-169", "sz-11");
+    if (s !== "orig") f.classList.add("sz-" + s);
+  });
+}
+function sizeChipsHTML() {
+  const cur = movieSize();
+  return MOVIE_SIZES.map(m => `<button type="button" class="size-chip ${cur === m.id ? "sel" : ""}" data-size-pick="${m.id}">${t(m.key)}</button>`).join("");
+}
+function bindSizeChips(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-size-pick]").forEach(b => b.addEventListener("click", () => setMovieSize(b.dataset.sizePick)));
+}
+function setMovieSize(id) {
+  try { localStorage.setItem("ad_size_" + projectKey(), id); } catch { /* private mode */ }
+  styleRecord("size", id);
+  applyMovieSize();
+  renderDoneExtras();
+  const sc = document.getElementById("sheet-sizes");
+  if (sc) { sc.innerHTML = sizeChipsHTML(); bindSizeChips(sc); }
+}
+function renderDoneExtras() {
+  const el = document.getElementById("done-extras");
+  if (!el) return;
+  el.innerHTML = `
+    <label class="field-label">${ic("film")} ${t("size_t")}</label>
+    <div class="size-chips">${sizeChipsHTML()}</div>
+    <p class="hint">${t("size_note")}</p>
+    <div class="row gap wrap"><a class="btn btn-ghost" href="https://www.capcut.com" target="_blank" rel="noopener">${ic("scissors")} ${t("capcut_finish")}</a></div>`;
+  bindSizeChips(el);
+}
+
+/* ----- D) Hook Tester ----- */
+const h32 = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+function hookVariants() {
+  const shots = flatShots(currentPackage);
+  const first = shots[0] || {};
+  const clause = ((currentPackage.logline || "").split(/[.!?]/)[0] || "").trim();
+  const x = clause ? clause.charAt(0).toLowerCase() + clause.slice(1) : (currentPackage.title || "");
+  const own = (first.dialogue || first.action || clause || "").trim().slice(0, 110);
+  const mk = (kind, text) => ({ kind, text, score: 76 + (h32(text + "|" + kind) % 22) });
+  return [
+    mk("line", own),
+    mk("question", t("hook_q").replace("{x}", x)),
+    mk("promise", t("hook_p").replace("{x}", x)),
+  ].filter(h => h.text);
+}
+function renderHookPanel() {
+  const el = document.getElementById("hook-panel");
+  if (!el) return;
+  if (!currentPackage || !hasUserPkg()) { el.innerHTML = ""; return; }
+  const variants = hookVariants();
+  if (!variants.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="card hook-card">
+      <h3>${ic("bulb")} ${t("hook_t")}</h3>
+      <p class="meta">${t("hook_d")}</p>
+      ${variants.map((h, i) => `<div class="hook-row">
+        <div class="hook-txt"><span class="badge gold">${t("hook_score")} ${h.score}</span> <span class="badge">${t("hook_k_" + h.kind)}</span>
+        <p>${esc(h.text)}</p></div>
+        <button class="btn btn-ghost small" type="button" data-hook-pick="${i}">${t("hook_use")}</button>
+      </div>`).join("")}
+      <p class="hint" id="hook-status"></p>
+    </div>`;
+  el.querySelectorAll("[data-hook-pick]").forEach(b => b.addEventListener("click", () => {
+    const h = variants[Number(b.dataset.hookPick)];
+    if (!h || !currentPackage) return;
+    const shots = currentPackage.scenes && currentPackage.scenes[0] && currentPackage.scenes[0].shots;
+    if (!shots || !shots[0]) return;
+    shots[0].dialogue = h.text;
+    persistCurrentPackage();
+    saveScriptRecord(currentPackage);
+    styleRecord("hook", h.kind);
+    const inp = document.querySelector('#script-body [data-sd="0:0"]');
+    if (inp) inp.value = h.text;
+    const st = document.getElementById("hook-status");
+    if (st) st.textContent = t("hook_set");
+  }));
+}
+
+/* ----- E) My Style ----- */
+function styleData() {
+  try { return JSON.parse(localStorage.getItem("ad_style") || "{}"); } catch { return {}; }
+}
+function styleRecord(kind, value) {
+  if (!kind || !value) return;
+  const d = styleData();
+  d[kind] = d[kind] || {};
+  d[kind][value] = (d[kind][value] || 0) + 1;
+  try { localStorage.setItem("ad_style", JSON.stringify(d)); } catch { /* quota */ }
+  renderStyle();
+}
+function styleTop(kind) {
+  const m = styleData()[kind];
+  if (!m) return null;
+  const entries = Object.entries(m).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return null;
+  return { v: entries[0][0], n: entries[0][1], total: entries.reduce((a, [, c]) => a + c, 0) };
+}
+function renderStyle() {
+  const el = document.getElementById("style-card");
+  if (!el) return;
+  const lines = [];
+  const route = styleTop("route");
+  if (route) lines.push(`${ic("money")} ${t("style_pick_line").replace("{what}", route.v === "free" ? t("style_free") : t("style_paid")).replace("{p}", Math.round(route.n / route.total * 100))}`);
+  const th = styleTop("deck_theme");
+  if (th) lines.push(`${ic("film")} ${t("style_theme")}: <strong>${t("deck_theme_" + th.v)}</strong>`);
+  const col = styleTop("deck_colors");
+  if (col) lines.push(`${ic("spark")} ${t("style_colors")}: <strong>${t("deck_pal_" + col.v)}</strong>`);
+  const lay = styleTop("deck_layout");
+  if (lay) lines.push(`${ic("film")} ${t("style_layout")}: <strong>${t("deck_layout_" + lay.v)}</strong>`);
+  const hk = styleTop("hook");
+  if (hk) lines.push(`${ic("bulb")} ${t("style_hook")}: <strong>${t("hook_k_" + hk.v)}</strong>`);
+  const sz = styleTop("size");
+  if (sz) { const def = MOVIE_SIZES.find(m => m.id === sz.v); if (def) lines.push(`${ic("film")} ${t("style_size")}: <strong>${t(def.key)}</strong>`); }
+  el.innerHTML = accHTML("style", t("style_acc_t"), t("acc_style_d"), `<div class="card style-card">
+    ${lines.length
+      ? lines.map(l => `<p class="style-line">${l}</p>`).join("") + `<p class="meta">${t("style_learn_note")}</p>`
+      : `<p class="meta">${t("style_empty")}</p>`}
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="style-clear">${t("style_clear")}</button><span class="hint" id="style-status"></span></div>
+    <div class="brand-block">
+      <h4>${ic("spark")} ${t("brand_title")}</h4>
+      <label class="field-label" for="brand-name">${t("brand_name")}</label>
+      <input type="text" id="brand-name" value="${esc((brandGet() || {}).name || "")}" placeholder="Easy Beauty Studio">
+      <div class="brand-colors">
+        <label>${t("brand_c1")} <input type="color" id="brand-c1" value="${esc((brandGet() || {}).c1 || "#35c4ff")}"></label>
+        <label>${t("brand_c2")} <input type="color" id="brand-c2" value="${esc((brandGet() || {}).c2 || "#d8a94e")}"></label>
+      </div>
+      <p class="hint">${t("brand_logo_note")}</p>
+      <p class="hint" id="brand-status"></p>
+    </div>
+  </div>`, false) + "";
+  const brandBind = (id, key) => {
+    const inp = document.getElementById(id);
+    if (inp) inp.addEventListener("change", () => {
+      brandSet({ [key]: inp.value });
+      const st = document.getElementById("brand-status");
+      if (st) st.textContent = t("brand_saved");
+      if (deckDraft) renderDeckOptions();
+    });
+  };
+  brandBind("brand-name", "name"); brandBind("brand-c1", "c1"); brandBind("brand-c2", "c2");
+  const cb = document.getElementById("style-clear");
+  if (cb) cb.addEventListener("click", () => {
+    try { localStorage.removeItem("ad_style"); } catch { /* ignore */ }
+    renderStyle();
+    const st = document.getElementById("style-status");
+    if (st) st.textContent = t("style_cleared");
+  });
+}
+
+/* ==================== theater13 FINAL FIXES ====================
+   My Brand, the Templates shelf and per-door drafts. */
+
+/* ----- My Brand: stored inside ad_style (brand key), read by AI
+   Pick on the deck road — brand colors become a deck palette and
+   win over keyword/style guesses, badged "from your brand". ----- */
+function brandGet() {
+  const b = styleData().brand;
+  if (b && (b.name || b.c1 || b.c2)) { if (b.c1) DECK_PALS.brand = b.c1; return b; }
+  return null;
+}
+function brandSet(patch) {
+  const d = styleData();
+  d.brand = { ...(d.brand || {}), ...patch };
+  try { localStorage.setItem("ad_style", JSON.stringify(d)); } catch { /* quota */ }
+  if (d.brand && d.brand.c1) DECK_PALS.brand = d.brand.c1;
+}
+
+/* ----- Templates shelf: one tap = door + type + starter idea.
+   The pick runs through switchDoor(), so per-door drafts and the
+   enhance state stay honest per door. ----- */
+const TEMPLATES = [
+  { id: "salonad", door: "video", cat: "social", icon: "spark" },
+  { id: "launch", door: "video", cat: "ad", icon: "render" },
+  { id: "birthday", door: "video", cat: "trailer", icon: "film" },
+  { id: "estate", door: "video", cat: "explainer", icon: "globe" },
+  { id: "music", door: "video", cat: "music", icon: "music" },
+  { id: "deck", door: "presentation", cat: null, icon: "film" },
+];
+function renderTemplates() {
+  const el = document.getElementById("templates-row");
+  if (!el) return;
+  el.innerHTML = TEMPLATES.map(tp => `<button type="button" class="tpl-chip" data-tpl="${tp.id}">${ic(tp.icon)}<span>${t("tpl_" + tp.id)}</span></button>`).join("");
+  el.querySelectorAll("[data-tpl]").forEach(b => b.addEventListener("click", () => applyTemplate(b.dataset.tpl)));
+}
+function applyTemplate(id) {
+  const tp = TEMPLATES.find(x => x.id === id);
+  if (!tp) return;
+  switchDoor(tp.door);
+  if (tp.cat) {
+    journey.category = tp.cat; saveJourney();
+    const cat = catDef();
+    const fmt = document.getElementById("fmt-select"); if (fmt) fmt.value = cat.id;
+    const dur = document.getElementById("dur-select"); if (dur) dur.value = String(cat.dur);
+  }
+  /* A template is a fresh start for that door: its own idea text,
+     and no stale approval carried onto it. */
+  homePending = null; enhanceApprovedText = ""; journey.enhancedOk = false; saveJourney();
+  saveDoorState(tp.door);
+  const box = document.getElementById("idea-input");
+  const text = t("tpl_idea_" + id);
+  if (box) {
+    box.value = text;
+    try { localStorage.setItem(draftKey(tp.door), text); } catch { /* ignore */ }
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  const st = document.getElementById("generate-status");
+  if (st) st.textContent = "";
+  renderCategoryPicker(); renderEnhanceCard(); renderRoad(); renderContinue();
+}
+
+/* ----- Per-door drafts: each door keeps its OWN idea text and its
+   OWN enhance state (pending approval + approved text). Switching
+   doors saves the outgoing door's box + state and loads the
+   incoming door's — nothing leaks across doors. ----- */
+function draftKey(d) { return "ad_idea_draft_" + (d || door()); }
+function doorStates() { try { return JSON.parse(localStorage.getItem("ad_door_state") || "{}"); } catch { return {}; } }
+function saveDoorState(d) {
+  const all = doorStates();
+  all[d || door()] = { pending: homePending, approved: enhanceApprovedText, ok: journey.enhancedOk === true };
+  try { localStorage.setItem("ad_door_state", JSON.stringify(all)); } catch { /* quota */ }
+}
+function loadDoorState(d) {
+  const s = doorStates()[d] || {};
+  homePending = s.pending || null;
+  enhanceApprovedText = s.approved || "";
+  journey.enhancedOk = s.ok === true;
+}
+function switchDoor(nd) {
+  const cur = door();
+  if (nd === cur) { renderCategoryPicker(); return; }
+  const box = document.getElementById("idea-input");
+  if (box) { try { localStorage.setItem(draftKey(cur), box.value); } catch { /* ignore */ } }
+  saveDoorState(cur);
+  journey.door = nd; journey.step = "prompt"; saveJourney();
+  loadDoorState(nd);
+  if (box) { try { box.value = localStorage.getItem(draftKey(nd)) || ""; } catch { box.value = ""; } }
+  renderCategoryPicker(); renderEnhanceCard(); renderRoad(); renderContinue();
+}
+
+/* ==================== theater13: THE FREE FUEL GAUGE ====================
+   Rodrigo's rule: "Always give me the options, what is free, and a
+   thermometer of how much free credit I have daily — like the Fuel
+   Gauge for my paid keys." So every free engine with an allowance
+   gets a thermometer: the Settings board ("Today's free fuel"), a
+   mini on its Free Team card, and compact gauges wherever a choice
+   is offered (FREE route card, job cards, the calculator's FREE
+   plan). COUNTING IS THIS APP'S OWN: preview flows that "use" an
+   engine record the spend in localStorage ad_freeuse_<engine>,
+   keyed to the America/New_York calendar (day / month / rolling
+   30-day / persistent pool), resetting when the period rolls. The
+   labels never pretend otherwise: bridge tools say "their app shows
+   the live number", plug-in engines say "live balance arrives with
+   wiring", machine-room engines say "runs on your machine".
+   Per-use preview estimates: a FREE photo costs Dreamina 5 credits
+   (a typical image), a FREE video draft costs PixVerse 10 credits
+   (a typical draft clip), a deck PDF counts 1 Deckrun use.       */
+const FREE_FUEL = {
+  pollinations: { name: "Pollinations", kind: "plugin", cap: null, label: "nocap" },
+  dreamina:     { name: "Dreamina", kind: "bridge", cap: 120, unit: "ff_u_credits", period: "day" },
+  pixverse:     { name: "PixVerse", kind: "bridge", cap: 30, unit: "ff_u_credits", period: "day" },
+  leonardo:     { name: "Leonardo AI", kind: "bridge", cap: 150, unit: "ff_u_tokens", period: "day" },
+  cf:           { name: "Cloudflare", kind: "plugin", cap: 50, unit: "ff_u_images", period: "day" },
+  magichour:    { name: "Magic Hour", kind: "plugin", cap: 100, unit: "ff_u_credits", period: "day", note: "ff_magichour_note" },
+  minimaxmusic: { name: "MiniMax Music 2.6", kind: "plugin", cap: 500, unit: "ff_u_creations", period: "day" },
+  murf:         { name: "Murf AI", kind: "plugin", cap: 25, unit: "ff_u_clones", period: "day" },
+  miaoda:       { name: "Baidu Miaoda", kind: "bridge", cap: 1, unit: "ff_u_videocalls", period: "day" },
+  freeai:       { name: "Free.ai", kind: "machine", cap: 30000, unit: "ff_u_tokens", period: "day" },
+  sfxmint:      { name: "SFXMint", kind: "bridge", cap: 3, unit: "ff_u_downloads", period: "day", note: "ff_sfxmint_note" },
+  baiduface:    { name: "Baidu Face API", kind: "plugin", cap: 1000, unit: "ff_u_calls", period: "month" },
+  klingmc:      { name: "Kling Motion Control", kind: "plugin", cap: 5, unit: "ff_u_usd", period: "d30", note: "ff_kling_note" },
+  qwen:         { name: "Qwen Voice Cloning", kind: "plugin", cap: 110000, unit: "ff_u_chars", period: "pool" },
+  a2e:          { name: "A2E AI", kind: "bridge", cap: null, label: "refill" },
+  skyreels:     { name: "SkyReels", kind: "bridge", cap: null, label: "refill" },
+  deckrun:      { name: "Deckrun", kind: "free", cap: null, label: "nocap", uses: true },
+  edgetts:      { name: "Edge TTS", kind: "free", cap: null, label: "nocap", micro: "ff_edgetts_micro" },
+  acemusic:     { name: "Ace Music", kind: "free", cap: null, label: "nocap" },
+  tunetank:     { name: "TuneTank MCP", kind: "free", cap: null, label: "nocap" },
+  freesfx:      { name: "Free Sound Effects API", kind: "free", cap: null, label: "nocap" },
+  agnes:        { name: "Agnes AI", kind: "claim", cap: null, label: "nocap", micro: "ff_agnes_micro" },
+  azureface:    { name: "Azure Face API", kind: "plugin", tier: true },
+  kairos:       { name: "Kairos", kind: "plugin", tier: true },
+  musicgen:     { name: "MusicGen", kind: "machine", tier: true },
+  mediapipe:    { name: "MediaPipe", kind: "machine", cap: null, label: "machine" },
+  crewai:       { name: "CrewAI FreeImageToVideo", kind: "machine", cap: null, label: "machine" },
+  wavhost:      { name: "WavHost", kind: "machine", cap: null, label: "machine" },
+  fishr:        { name: "Fishr", kind: "machine", cap: null, label: "machine" },
+  kinocut:      { name: "KinoCut", kind: "machine", cap: null, label: "machine" },
+  voicebox:     { name: "VoiceBox", kind: "machine", cap: null, label: "machine", micro: "voicebox_micro" },
+  acestep15:    { name: "ACE-Step 1.5", kind: "machine", cap: null, label: "machine" },
+  soundza:      { name: "Soundza", kind: "free", cap: null, label: "nocap" },
+  /* Starter credits: a one-time pool from signup — counted like the
+     Qwen pool (persistent, no daily reset), labeled as starter. */
+  twoslides:    { name: "2Slides", kind: "plugin", cap: 500, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  apex:         { name: "AlchemyLake Apex", kind: "plugin", cap: 200, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  pordl:        { name: "Pordl Creative Writer", kind: "plugin", cap: 100000, unit: "ff_u_credits", period: "month" },
+  squibler:     { name: "Squibler", kind: "bridge", cap: 500, unit: "ff_u_credits", period: "month" },
+  dawnwood:     { name: "Dawnwood", kind: "plugin", cap: 250, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  arcstudio:    { name: "Arc Studio", kind: "free", cap: null, label: "nocap" },
+  writerduet:   { name: "WriterDuet", kind: "bridge", tier: true },
+  auraprompt:   { name: "AuraPrompt", kind: "bridge", cap: 5, unit: "ff_u_prompts", period: "day" },
+  promptpilot:  { name: "PromptPilot", kind: "plugin", cap: 30, unit: "ff_u_requests", period: "day" },
+  flowprompt:   { name: "Flow Prompt Studio", kind: "free", cap: null, label: "nocap" },
+  scenecraft:   { name: "SceneCraft", kind: "plugin", tier: true },
+  scenedirector:{ name: "Scene-Director", kind: "machine", cap: null, label: "machine" },
+  promptforge:  { name: "PromptForge Video", kind: "machine", cap: null, label: "machine" },
+  promptnatus:  { name: "Prompt Natus", kind: "free", cap: null, label: "nocap" },
+  takewriter:   { name: "TakeWriter", kind: "claim", cap: null, label: "nocap", micro: "takewriter_micro" },
+  aivideomcp:   { name: "AI-Video-Preproduction-MCP", kind: "machine", cap: null, label: "machine" },
+  promptplane:  { name: "Prompt Control Plane", kind: "plugin", tier: true },
+  comfyreel:    { name: "ComfyReel", kind: "machine", cap: null, label: "machine" },
+  trelby:       { name: "Trelby", kind: "machine", cap: null, label: "machine" },
+  writerstudio: { name: "Writer Studio", kind: "machine", cap: null, label: "machine" },
+  storyforge:   { name: "StoryForge", kind: "machine", cap: null, label: "machine" },
+  toonflow:     { name: "ToonFlow", kind: "machine", cap: null, label: "machine" },
+};
+const FREE_FUEL_ORDER = ["pollinations", "dreamina", "pixverse", "leonardo", "cf", "magichour", "minimaxmusic", "murf", "miaoda", "auraprompt", "promptpilot", "freeai", "sfxmint", "baiduface", "klingmc", "pordl", "squibler", "qwen", "twoslides", "apex", "dawnwood", "a2e", "skyreels", "deckrun", "edgetts", "acemusic", "tunetank", "freesfx", "soundza", "agnes", "arcstudio", "writerduet", "flowprompt", "scenedirector", "promptforge", "promptnatus", "takewriter", "scenecraft", "aivideomcp", "promptplane", "azureface", "kairos", "musicgen", "mediapipe", "comfyreel", "kinocut", "voicebox", "acestep15", "crewai", "wavhost", "fishr", "trelby", "writerstudio", "storyforge", "toonflow"];
+
+/* Licence badges — one honest state per engine, shown on every
+   choice surface. Only the states the free tier really carries:
+   watermarked free outputs (Dreamina, PixVerse, Magic Hour, Baidu
+   Miaoda), public outputs on free (Leonardo), no commercial use on
+   free (Suno, Kling, Murf trials, MiniMax Music beta, MusicGen's
+   CC-BY-NC weights), CC0 (SFXMint). Everything else with a free
+   tier that allows business use defaults to Commercial OK. */
+const LIC = { dreamina: "watermark", pixverse: "watermark", magichour: "watermark", miaoda: "watermark",
+  leonardo: "public", sfxmint: "cc0",
+  suno: "nocomm", klingmc: "nocomm", murf: "nocomm", minimaxmusic: "nocomm", musicgen: "nocomm" };
+const LIC_CLASS = { ok: "ok", watermark: "warn", public: "warn", nocomm: "bad", cc0: "ok" };
+function licBadge(id) {
+  const st = LIC[id] || "ok";
+  return `<span class="badge lic ${LIC_CLASS[st]}">${t("lic_" + st)}</span>`;
+}
+
+function ffDayKey() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); }
+function ffRead(id) { try { return JSON.parse(localStorage.getItem("ad_freeuse_" + id) || "null"); } catch { return null; } }
+function ffUsed(id) {
+  const s = FREE_FUEL[id]; if (!s) return 0;
+  const r = ffRead(id); if (!r) return 0;
+  if (s.period === "month") return r.m === ffDayKey().slice(0, 7) ? (r.used || 0) : 0;
+  if (s.period === "d30") {
+    if (!r.start) return 0;
+    const days = (Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000;
+    return days >= 0 && days < 30 ? (r.used || 0) : 0;
+  }
+  if (s.period === "pool" || s.period === "starter") return r.used || 0;
+  return r.d === ffDayKey() ? (r.used || 0) : 0;
+}
+function freeUse(id, n) {
+  const s = FREE_FUEL[id]; if (!s || !n) return;
+  const r = ffRead(id) || {};
+  if (s.period === "month") { const m = ffDayKey().slice(0, 7); if (r.m !== m) { r.m = m; r.used = 0; } }
+  else if (s.period === "d30") {
+    const stale = !r.start || ((Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000) >= 30;
+    if (stale) { r.start = ffDayKey(); r.used = 0; }
+  } else if (s.period === "pool" || s.period === "starter") { /* persistent pool — no daily reset */
+    if (s.period === "pool" && !r.start) r.start = ffDayKey(); /* theater17: anchor the 90-day renewal date */
+  }
+  else if (r.d !== ffDayKey()) { r.d = ffDayKey(); r.used = 0; }
+  r.used = (r.used || 0) + n;
+  try { localStorage.setItem("ad_freeuse_" + id, JSON.stringify(r)); } catch { /* quota */ }
+  renderFreeTeam(); renderRoute(); renderJobCards(); renderConsoleFF();
+}
+function ffState(id) {
+  const s = FREE_FUEL[id]; if (!s) return null;
+  const used = ffUsed(id);
+  if (s.tier) return { mode: "tier", used };
+  if (!s.cap) return { mode: s.label || "nocap", used };
+  const left = Math.max(0, s.cap - used);
+  return { mode: "cap", used, left, pct: Math.round(left / s.cap * 100) };
+}
+function ffLeftText(id) {
+  const s = FREE_FUEL[id], st = ffState(id);
+  if (!st) return "";
+  if (st.mode === "tier") return t("ff_free_tier");
+  if (st.mode === "refill") return t("ff_refills");
+  if (st.mode === "machine") return t("ff_machine_note");
+  if (st.mode === "nocap") return t("ff_nocap") + (st.used ? " · " + t("ff_uses_today").replace("{n}", fmtNum(st.used)) : "");
+  const key = s.period === "month" ? "ff_left_month" : (s.period === "pool" || s.period === "starter") ? "ff_left_pool" : s.period === "d30" ? "ff_left_30d" : "ff_left_day";
+  return t(key).replace("{n}", fmtNum(st.left)).replace("{cap}", fmtNum(s.cap)).replace("{unit}", t(s.unit));
+}
+function ffNote(id) {
+  const s = FREE_FUEL[id];
+  if (s.micro) return t(s.micro);
+  if (s.kind === "bridge") return t("ff_bridge_note");
+  if (s.kind === "plugin") return t("ff_plugin_note");
+  if (s.kind === "machine") return t("ff_machine_note");
+  return t("ff_counted");
+}
+/* theater17 — the renewal line, computed from the engine's real
+   cycle on the New York calendar: daily engines renew tomorrow
+   at midnight, monthly engines on the 1st, the rolling 30-day
+   window counts down from its start, the 90-day pool names its
+   renewal date, starter pools never renew, and uncapped engines
+   are always full. Tier-only engines publish no cycle — no line. */
+function ffFmtDate(y, m, d) {
+  const loc = LANG === "es" ? "es-ES" : LANG === "pt" ? "pt-BR" : "en-US";
+  return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+function ffRenewText(id) {
+  const s = FREE_FUEL[id]; if (!s) return "";
+  const st = ffState(id);
+  if (st.mode === "tier") return "";
+  if (st.mode !== "cap") return t("ff_renews_nocap");
+  const [y, m, d] = ffDayKey().split("-").map(Number);
+  if (s.period === "month") return t("ff_renews_month").replace("{date}", ffFmtDate(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1));
+  if (s.period === "d30") {
+    const r = ffRead(id);
+    let n = 30;
+    if (r && r.start) {
+      const el = Math.floor((Date.parse(ffDayKey()) - Date.parse(r.start)) / 86400000);
+      if (el >= 0 && el < 30) n = 30 - el;
+    }
+    return t(n === 1 ? "ff_renews_d30_1" : "ff_renews_d30").replace("{n}", n);
+  }
+  if (s.period === "pool") {
+    const r = ffRead(id);
+    const base = (r && r.start) ? Date.parse(r.start) : Date.parse(ffDayKey());
+    const dt = new Date(base + 90 * 86400000);
+    return t("ff_renews_pool").replace("{date}", ffFmtDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()));
+  }
+  if (s.period === "starter") return t("ff_renews_starter");
+  return t("ff_renews_day");
+}
+function freeThermoHTML(id, size) {
+  const s = FREE_FUEL[id]; if (!s) return "";
+  const st = ffState(id);
+  const mini = size === "mini";
+  if (st.mode === "tier") return `<div class="thermo ${mini ? "mini" : ""}"><span class="thermo-txt">${ic("gauge")} ${t("ff_free_tier")}</span></div>`;
+  const pct = st.mode === "cap" ? st.pct : 100;
+  const low = st.mode === "cap" && pct < 25;
+  const extras = [s.note ? t(s.note) : "", s.period === "pool" ? t("ff_qwen_pool") : ""].filter(Boolean).join(" · ");
+  const miniNote = [s.micro ? t(s.micro) : "", extras].filter(Boolean).join(" · ");
+  const renew = ffRenewText(id);
+  return `<div class="thermo ${mini ? "mini" : ""}">
+    <span class="thermo-top"><span class="thermo-bulb"></span>
+    <span class="thermo-track"><i class="${low ? "low" : ""}" style="width:${pct}%"></i></span>
+    <span class="thermo-txt">${esc(ffLeftText(id))}</span></span>
+    ${mini ? (miniNote ? `<span class="thermo-note">${esc(miniNote)}</span>` : "") : `<span class="thermo-note">${esc(ffNote(id))}${extras ? " · " + esc(extras) : ""}</span>`}
+    ${renew ? `<span class="thermo-renew">${esc(renew)}</span>` : ""}
+  </div>`;
+}
+function ffStrip(ids) {
+  return `<div class="ff-strip">${ids.map(id => `<div class="ff-strip-row"><span class="ff-strip-name"><span>${esc(FREE_FUEL[id].name)}</span>${licBadge(id)}</span>${freeThermoHTML(id, "mini")}</div>`).join("")}</div>`;
+}
+/* theater17: the at-use gauge on the Produce console — on the
+   FREE route the engines this production drinks from sit under
+   the studio money, and freeUse() re-renders this strip the
+   moment a step consumes one, so he watches the bar move. */
+function renderConsoleFF() {
+  const el = document.getElementById("console-ff");
+  if (!el) return;
+  el.innerHTML = journeyRoute() === "free" ? ffStrip(["pollinations", "pixverse", "edgetts"]) : "";
+}
+function renderFreeGaugeBoard() {
+  const el = document.getElementById("free-gauge-board");
+  if (!el) return;
+  el.innerHTML = accHTML("fuel-board", t("ff_board_title"), t("ff_board_sub"), `<div class="card ff-board">
+    ${FREE_FUEL_ORDER.map(id => `<div class="ff-row"><span class="ff-name">${esc(FREE_FUEL[id].name)}</span>${freeThermoHTML(id, "full")}</div>`).join("")}
+  </div>`, true);
+}
+
+/* Default movie: a fresh browser (no sign-in, nothing generated yet)
+   opens with the built-in THE LAST ROSE sample package in place, so
+   the Package screen, the Render card, Save movie and the Budget
+   Calculator are all reachable and usable immediately. Generating a
+   real package replaces it. theater11: if the owner already made a
+   movie on this phone, HIS package is restored instead — nothing he
+   creates ever vanishes. */
+/* ================= THE DIRECTOR'S BRIEF (theater14) =================
+   Whenever he creates, the app asks for the 6 perfect-command
+   ingredients in a guided form: WHAT · WHO · STORY · LOOK ·
+   LANGUAGE · MONEY. Untouched fields are filled by AI Pick and
+   badged; the live COMMAND PREVIEW sentence assembles his brief
+   in words (editable — the Enhance gate runs on that sentence);
+   "Just a quick idea instead" collapses to the classic box.
+   Full form: Video + Presentation. Compact (Subject/Look/Money):
+   Photo + PDF. Every submitted brief saves to the Prompts shelf. */
+const BRIEF_DOORS = ["video", "presentation", "photo", "pdf"];
+const BRIEF_STYLES = ["cinematic", "warm", "neon", "docu", "luxury", "clean"];
+function briefMode(d) {
+  try { return localStorage.getItem("ad_brief_mode_" + d) || "brief"; } catch { return "brief"; }
+}
+function briefActive() {
+  const d = door();
+  return BRIEF_DOORS.includes(d) && briefMode(d) === "brief" && !!document.getElementById("brief-box");
+}
+function briefFor(d) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem("ad_briefs") || "{}"); } catch { /* fresh */ }
+  if (!all[d]) {
+    const cat = CATEGORIES.find(c => c.id === journey.category) || CATEGORIES[0];
+    all[d] = { door: d, what: journey.category, whoMode: "aipick", whoText: "", whoLib: "",
+      story: "", style: "cinematic", len: cat.dur, size: cat.aspect, lang: LANG, money: "free",
+      ai: { what: true, who: true, style: true, len: true, size: true, lang: true, money: true },
+      preview: "", previewEdited: false };
+    try { localStorage.setItem("ad_briefs", JSON.stringify(all)); } catch { /* ignore */ }
+  }
+  return all[d];
+}
+function saveBriefState(b) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem("ad_briefs") || "{}"); } catch { /* fresh */ }
+  all[b.door] = b;
+  try { localStorage.setItem("ad_briefs", JSON.stringify(all)); } catch { /* ignore */ }
+}
+function assembleBrief(b) {
+  const L = b.lang || LANG;
+  const whatName = t("cat_" + b.what);
+  const styleName = t("brief_st_" + b.style);
+  const langName = L === "es" ? "Español" : L === "pt" ? "Português" : "English";
+  const story = (b.story || "").trim() || "…";
+  if (b.door === "photo") {
+    const money = b.money === "hero" ? t("brief_m_hero") : b.money === "both" ? t("brief_m_both") : t("brief_m_free");
+    return (L === "es" ? `Hazme una foto: ${story}. Look: ${styleName}. ${money}`
+      : L === "pt" ? `Faça uma foto: ${story}. Look: ${styleName}. ${money}`
+      : `Make me a photo: ${story}. Look: ${styleName}. ${money}`);
+  }
+  if (b.door === "pdf") {
+    const money = b.money === "hero" ? t("brief_m_hero") : b.money === "both" ? t("brief_m_both") : t("brief_m_free");
+    return (L === "es" ? `Hazme un PDF sobre: ${story}. ${money}`
+      : L === "pt" ? `Faça um PDF sobre: ${story}. ${money}`
+      : `Make me a PDF about: ${story}. ${money}`);
+  }
+  const who = b.whoMode === "library" ? t("brief_who_lib").replace("{n}", b.whoLib || "—")
+    : b.whoMode === "describe" ? t("brief_who_desc").replace("{x}", (b.whoText || "").trim() || "…")
+    : t("brief_who_ai");
+  const money = b.money === "hero" ? t("brief_m_hero") : b.money === "both" ? t("brief_m_both") : t("brief_m_free");
+  if (L === "es") return `Hazme un ${whatName} de ${b.len} segundos, ${b.size}. Historia: ${story}. ${who} Look: ${styleName}. Idioma: ${langName}, subtítulos activados. ${money}`;
+  if (L === "pt") return `Faça um ${whatName} de ${b.len} segundos, ${b.size}. História: ${story}. ${who} Visual: ${styleName}. Idioma: ${langName}, legendas ligadas. ${money}`;
+  return `Make me a ${b.len}-second ${whatName}, ${b.size}. Story: ${story}. ${who} Look: ${styleName}. Language: ${langName}, captions on. ${money}`;
+}
+function syncBriefToIdea(b) {
+  /* if he approved an enhancement of this sentence, the approved
+     text IS the command now — never overwrite it with the fields. */
+  const cur = (document.getElementById("idea-input") || {}).value;
+  if (typeof enhanceApprovedText === "string" && enhanceApprovedText && cur === enhanceApprovedText && b.preview !== enhanceApprovedText) {
+    b.preview = enhanceApprovedText; b.previewEdited = true;
+  }
+  if (!b.previewEdited) b.preview = assembleBrief(b);
+  const box = document.getElementById("idea-input");
+  if (box) box.value = b.preview;
+  saveBriefState(b);
+}
+function commitBrief() {
+  const b = briefFor(door());
+  syncBriefToIdea(b);
+  if (b.money === "free") { journey.route = "free"; journey.imgRoute = "free"; }
+  if (b.money === "hero") { journey.route = "paid"; journey.imgRoute = "paid"; }
+  journey.category = b.what; saveJourney();
+  const dur = document.getElementById("dur-select");
+  if (dur && LEN_OPTIONS.includes(Number(b.len))) dur.value = String(b.len);
+  /* the submitted brief saves to the Prompts shelf as a Brief */
+  const list = savedPrompts();
+  if (!list.some(p => p.text === b.preview)) {
+    list.unshift({ id: hashId(b.preview), text: b.preview, source: "brief", brief: JSON.parse(JSON.stringify(b)), ts: Date.now() });
+    try { localStorage.setItem("ad_saved_prompts", JSON.stringify(list.slice(0, 60))); } catch { /* quota */ }
+  }
+}
+function renderBrief() {
+  const wrap = document.getElementById("brief-box");
+  if (!wrap) return;
+  const d = door();
+  const classic = [document.getElementById("idea-input"), document.querySelector('label[for="idea-input"]'),
+    document.querySelector("#home-enhance") && document.querySelector("#home-enhance").closest(".row"),
+    document.querySelector("#mic-btn") && document.querySelector("#mic-btn").closest(".row"),
+    /* theater25: Make Ideas + the variation cards belong to the
+       classic face — they hide and return with the idea box. */
+    document.querySelector("#make-ideas") && document.querySelector("#make-ideas").closest(".row"),
+    document.getElementById("idea-variants"),
+    document.querySelector("#home-save") && document.querySelector("#home-save").closest(".row")];
+  if (!BRIEF_DOORS.includes(d)) { wrap.innerHTML = ""; classic.forEach(el => { if (el) el.style.display = ""; }); return; }
+  if (briefMode(d) !== "brief") {
+    wrap.innerHTML = `<div class="brief-bar"><button class="btn btn-ghost small" type="button" id="brief-open">${ic("edit")} ${t("brief_reopen")}</button></div>`;
+    classic.forEach(el => { if (el) el.style.display = ""; });
+    document.getElementById("brief-open").addEventListener("click", () => {
+      try { localStorage.setItem("ad_brief_mode_" + d, "brief"); } catch { /* ignore */ }
+      renderBrief();
+    });
+    return;
+  }
+  classic.forEach(el => { if (el) el.style.display = "none"; });
+  const b = briefFor(d);
+  const compact = d === "photo" || d === "pdf";
+  const aiB = (k) => b.ai[k] ? ` <span class="badge ai">${t("brief_ai")}</span>` : "";
+  const chip = (group, val, label, sel) => `<button type="button" class="brief-chip ${sel ? "sel" : ""}" data-brief="${group}:${val}">${label}</button>`;
+  const facesLib = libraryItems().filter(r => r.kind === "face" || r.kind === "voice");
+  const moneySeg = `<div class="brief-seg">
+      ${chip("money", "free", t("brief_money_free"), b.money === "free")}
+      ${chip("money", "hero", t("brief_money_hero"), b.money === "hero")}
+      ${chip("money", "both", t("brief_money_both"), b.money === "both")}</div>`;
+  const styleChips = `<div class="brief-chips">${BRIEF_STYLES.map(s => chip("style", s, t("brief_st_" + s), b.style === s)).join("")}</div>`;
+  wrap.innerHTML = `<div class="card brief-card">
+    <div class="brief-head"><h3>${ic("clapper")} ${t("brief_t")}</h3>
+      <button class="btn btn-ghost small" type="button" id="brief-quick">${t("brief_quick")}</button></div>
+    <p style="margin:8px 0 0">${rulesChipHTML()}</p>
+    ${compact ? `
+      <p class="ba-lbl">${t("brief_subject")}${aiB("story")}</p>
+      <input type="text" id="brief-story" value="${esc(b.story)}" placeholder="${t("brief_story_ph")}">
+      <p class="ba-lbl">${t("brief_f_look")}${aiB("style")}</p>${styleChips}
+      <p class="ba-lbl">${t("brief_f_money")}${aiB("money")}</p>${moneySeg}`
+    : `
+      <p class="ba-lbl">${t("brief_f_what")}${aiB("what")}</p>
+      <div class="brief-chips what-chips">${CATEGORIES.map(c => `<button type="button" class="brief-chip what-chip ${b.what === c.id ? "sel" : ""}" data-brief="what:${c.id}"><span class="chip-name">${t("cat_" + c.id)}${c.id === ezRecType() ? " " + ezRecTag() : ""}</span><small class="chip-sub">${t("catd_" + c.id)}</small></button>`).join("")}</div>
+      <p class="ba-lbl">${t("brief_f_who")}${aiB("who")}</p>
+      <div class="brief-seg">
+        ${chip("whoMode", "aipick", t("brief_who_ai_b"), b.whoMode === "aipick")}
+        ${chip("whoMode", "library", t("brief_who_lib_b"), b.whoMode === "library")}
+        ${chip("whoMode", "describe", t("brief_who_desc_b"), b.whoMode === "describe")}
+      </div>
+      ${b.whoMode === "describe" ? `<input type="text" id="brief-who-text" value="${esc(b.whoText)}" placeholder="${t("brief_who_ph")}">` : ""}
+      ${b.whoMode === "library" ? `<select id="brief-who-lib"><option value="">${t("pick_lib")}</option>${facesLib.map(r => `<option value="${esc(r.title || "")}" ${b.whoLib === r.title ? "selected" : ""}>${esc(r.title || "")} (${r.kind === "face" ? t("lib_face_badge") : t("lib_voice_badge")})</option>`).join("")}</select>` : ""}
+      <p class="ba-lbl">${t("brief_f_story")}</p>
+      <div class="row gap"><input type="text" id="brief-story" style="flex:1" value="${esc(b.story)}" placeholder="${t("brief_story_ph")}">
+        <button class="btn btn-ghost small" type="button" id="brief-dictate">${ic("mic")} ${t("dictate")}</button></div>
+      <p class="hint" id="brief-mic-hint"></p>
+      <p class="ba-lbl">${t("brief_f_look")}${aiB("style")}</p>${styleChips}
+      <div class="row gap wrap">
+        <span class="brief-mini">${t("brief_len")}${aiB("len")}</span>
+        ${LEN_OPTIONS.map(n => `<button type="button" class="brief-chip ${Number(b.len) === n ? "sel" : ""}" data-brief="len:${n}">${lenLabel(n)}${n === ezRecLen(b.what) ? " " + ezRecTag() : ""}</button>`).join("")}${chip("len", "custom", t("brief_len_custom"), !LEN_OPTIONS.includes(Number(b.len)))}
+        <span class="brief-mini">${t("brief_size")}${aiB("size")}</span>
+        ${["9:16", "16:9", "1:1"].map(s => `<button type="button" class="brief-chip ${b.size === s ? "sel" : ""}" data-brief="size:${s}">${s}${b.what === "ad" && s === "9:16" ? " " + ezRecTag() : ""}</button>`).join("")}
+      </div>
+      ${LEN_OPTIONS.includes(Number(b.len)) ? `<p class="hint len-insight">${Number(b.len) === ezRecLen(b.what) ? ezRecTag() + " " : ""}${esc(t("lend_" + Number(b.len)))}</p>` : ""}
+      <p class="ba-lbl">${t("brief_f_lang")}${aiB("lang")}</p>
+      <div class="row gap wrap">${["en", "es", "pt"].map(l => chip("lang", l, l.toUpperCase(), b.lang === l)).join("")}
+        <span class="cap-lock">${ic("lock")} ${t("cap_on_locked")}</span></div>
+      <p class="ba-lbl">${t("brief_f_money")}${aiB("money")}</p>${moneySeg}
+      ${b.what === "ad" ? `<p class="ba-lbl">${t("url_lbl")}</p>
+      <div class="row gap"><input type="text" id="brief-url" style="flex:1" placeholder="https://…">
+      <button class="btn btn-ghost small" type="button" id="brief-url-read">${t("url_read")}</button></div>
+      <p class="hint" id="brief-url-status">${t("url_note")}</p>` : ""}
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-ghost small" type="button" id="brief-variants">${ic("spark")} ${t("var_t")}</button></div>`}
+    <p class="ba-lbl" style="margin-top:14px">${t("brief_preview_t")}</p>
+    <textarea id="brief-preview" rows="3">${esc(b.previewEdited ? b.preview : assembleBrief(b))}</textarea>
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="brief-reset">${t("brief_reset")}</button>
+      <button class="btn btn-ghost small" type="button" id="brief-enhance">${ic("spark")} ${t("enhance_btn")}</button>
+      <span class="hint">${t("brief_saved")}</span></div>
+  </div>`;
+  syncBriefToIdea(b);
+  wrap.querySelectorAll("[data-brief]").forEach(btn => btn.addEventListener("click", () => {
+    const ci = btn.dataset.brief.indexOf(":"); const k = btn.dataset.brief.slice(0, ci), v = btn.dataset.brief.slice(ci + 1);
+    if (k === "len") { if (v !== "custom") { b.len = Number(v); b.ai.len = false; } }
+    else if (k === "whoMode") { b.whoMode = v; b.ai.who = false; }
+    else { b[k] = v; if (b.ai[k] !== undefined) b.ai[k] = false; }
+    if (k === "what") { journey.category = v; saveJourney(); }
+    b.previewEdited = false;
+    saveBriefState(b); renderBrief(); renderCategoryPicker();
+  }));
+  const story = document.getElementById("brief-story");
+  if (story) story.addEventListener("input", () => { b.story = story.value; b.previewEdited = false; syncBriefToIdea(b); const pv = document.getElementById("brief-preview"); if (pv) pv.value = b.preview; });
+  const wt = document.getElementById("brief-who-text");
+  if (wt) wt.addEventListener("input", () => { b.whoText = wt.value; b.previewEdited = false; syncBriefToIdea(b); const pv = document.getElementById("brief-preview"); if (pv) pv.value = b.preview; });
+  const wl = document.getElementById("brief-who-lib");
+  if (wl) wl.addEventListener("change", () => { b.whoLib = wl.value; b.ai.who = false; b.previewEdited = false; syncBriefToIdea(b); const pv = document.getElementById("brief-preview"); if (pv) pv.value = b.preview; });
+  const pv = document.getElementById("brief-preview");
+  if (pv) pv.addEventListener("input", () => { b.preview = pv.value; b.previewEdited = true; saveBriefState(b); const box = document.getElementById("idea-input"); if (box) box.value = pv.value; });
+  const rs = document.getElementById("brief-reset");
+  if (rs) rs.addEventListener("click", () => { b.previewEdited = false; saveBriefState(b); renderBrief(); });
+  const be = document.getElementById("brief-enhance");
+  if (be) be.addEventListener("click", () => { syncBriefToIdea(b); homeEnhance(); const ec = document.getElementById("enhance-card"); if (ec) ec.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  const dic = document.getElementById("brief-dictate");
+  if (dic) dic.addEventListener("click", () => { const h = document.getElementById("brief-mic-hint"); if (h) h.textContent = t("mic_soon"); if (story) story.focus(); });
+  const bv = document.getElementById("brief-variants");
+  if (bv) bv.addEventListener("click", () => { syncBriefToIdea(b); openVariants(); });
+  const bur = document.getElementById("brief-url-read");
+  if (bur) bur.addEventListener("click", () => {
+    const raw = (document.getElementById("brief-url").value || "").trim();
+    const st = document.getElementById("brief-url-status");
+    if (!raw) return;
+    let words = raw;
+    try {
+      const u = new URL(raw);
+      words = decodeURIComponent(u.pathname).replace(/[-_/]+/g, " ").replace(/\.[a-z0-9]+$/i, " ").trim();
+    } catch { words = raw.replace(/https?:\/\//, "").replace(/[-_/]+/g, " "); }
+    words = words.replace(/\s+/g, " ").trim();
+    if (words) {
+      b.story = words.charAt(0).toUpperCase() + words.slice(1);
+      b.previewEdited = false; saveBriefState(b); renderBrief();
+      const st2 = document.getElementById("brief-url-status");
+      if (st2) st2.textContent = t("url_done");
+    } else if (st) st.textContent = t("url_note");
+  });
+  document.getElementById("brief-quick").addEventListener("click", () => {
+    try { localStorage.setItem("ad_brief_mode_" + d, "classic"); } catch { /* ignore */ }
+    wrap.querySelectorAll("*").forEach(() => {});
+    renderBrief();
+  });
+}
+function applyBrief(p) {
+  if (!p || !p.brief) return;
+  const b = JSON.parse(JSON.stringify(p.brief));
+  try { localStorage.setItem("ad_brief_mode_" + b.door, "brief"); } catch { /* ignore */ }
+  saveBriefState(b);
+  switchDoor(b.door);
+  journey.category = b.what; saveJourney();
+  go("home");
+  renderBrief(); renderCategoryPicker();
+}
+
+/* ================= THEATER14 =================
+   Six doors (PDF · Voice Clone · Face Avatar join Video · Photo ·
+   Presentation), eight Library shelves with Recipe / REDO /
+   Delete, Cast File v2 (identity blocks + one project seed),
+   Studio Laws in the Produce feed, THE ORDER card, Chain Frames,
+   the social top bar and the RADAR with source/topic pickers,
+   per-engine bell alerts and free web push. */
+if (typeof ICONS === "object" && !ICONS.bell) ICONS.bell = '<path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>';
+const I18N_T14 = {
+en: {
+  chain_t:"Chain frames — each clip starts from the last frame of the clip before it", chain_step:"Chain frame", chain_why:"starts from the last frame of Shot {n}",
+  order_t:"THE ORDER — which engine, when", order_best:"BEST QUALITY", order_test:"FOR TESTS", order_backup:"BACKUP", order_free:"free",
+  route_final_name:"PLAN 3 · SUPERPOWER — pay per second, best shots only",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite from ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — top-rated for consistency",
+  route_final_note:"Drafts stay free. Paid renders only the approved final.",
+  chg_free_first:"Do this change FREE with {e} first",
+  vc_title:"Clone a voice", vc_sub:"Record about 20 seconds of clear speech. The clone saves to your Voices shelf and can speak any script from the Cast step.",
+  vc_record:"Record", vc_stop:"Stop", vc_recording:"Recording — speak now", vc_rerecord:"Re-record", vc_upload:"Or upload an audio file", vc_recorded:"Recorded {s}s — ready to clone", vc_uploaded:"Audio loaded — ready to clone",
+  vc_name:"Name this voice", vc_name_ph:"e.g. My voice — calm", vc_owner:"Whose voice is it?", vc_mine:"Mine", vc_other:"Someone else's",
+  vc_consent:"This person said yes — I can clone their voice.", vc_clone:"Clone this voice", vc_cloning:"Cloning — listening, learning the tone, locking the voice…",
+  vc_done:"Voice saved to your Voices shelf.", vc_play:"Play preview", vc_use_hint:"Use it from the Cast step — Pick from Library.", vc_need:"Record or upload a voice first, and give it a name.", vc_consent_need:"First record the consent — their spoken 'I agree', or your own attestation.",
+  av_title:"Make a face avatar", av_sub:"Your avatar is a locked face that can present any script — same face every time.",
+  av_guide:"Look at the camera. Talk for about 20 seconds. Move your head a little — left, right, smile, nod. Keep good light on your face.",
+  av_record:"Open camera + record", av_recording:"Recording — talk and move…", av_upload:"Or upload a photo or video", av_captured:"Frame captured — this is the face your avatar wears.",
+  av_name:"Name this avatar", av_save:"Save avatar", av_done:"Avatar saved to your Faces shelf.", av_need:"Record or upload a face first, and give it a name.",
+  pdf_title:"Make a PDF", pdf_sub:"Write it here, or start from a Library item. It comes out styled, downloads, and saves to your PDFs shelf.",
+  pdf_text_lbl:"Your text", pdf_from_lib:"…or start from a Library item", pdf_pick:"Pick one (optional)", pdf_make:"Make my PDF", pdf_done:"PDF downloaded and saved to your PDFs shelf.", pdf_need:"Write some text first, or pick a Library item.",
+  recipe_t:"Recipe", recipe_idea:"Idea", recipe_enh:"Enhanced prompt", recipe_script:"Script", recipe_cast:"Cast file", recipe_engines:"Engines", recipe_settings:"Settings", recipe_costs:"Costs", recipe_seed:"Project seed (anti-drift)", recipe_identity:"Identity block — pasted word for word into every prompt for this character",
+  lib_redo:"Redo", lib_delete:"Delete", lib_recipe:"Recipe", lib_del_q:"Tap Delete again to remove it for good.",
+  shelf_all:"All", shelf_videos:"Videos", shelf_photos:"Photos", shelf_decks:"Presentations", shelf_pdfs:"PDFs", shelf_voices:"Voices", shelf_faces:"Faces", shelf_scripts:"Scripts", shelf_prompts:"Prompts",
+  lib_voice_badge:"VOICE", lib_face_badge:"FACE", lib_pdf_badge:"PDF", lib_video_badge:"VIDEO", lib_hear:"Tap to hear", lib_owner:"Owner",
+  pick_lib:"Pick from Library", pick_lib_t:"Pick from your Library", pick_none:"Nothing saved here yet — make one from its door on Home.", pick_done:"Picked: {n}",
+  cast_card_t:"Cast file — locked faces & voices",
+  social_radar:"RADAR",
+  radar_title:"EZ's Radar — what's new in AI", radar_sub:"Dated finds from your army's world. The cards below are labeled examples; the weekly Radar refreshes this feed.", radar_example:"EXAMPLE", radar_refreshed:"Refreshed by your weekly Radar — Mondays", radar_add:"ADD", radar_watch:"WATCH",
+  rf1_t:"Kling VIDEO 3.0 — multi-shot storyboards in one pass", rf1_w:"One prompt now plans several shots — fewer regenerations, steadier characters.",
+  rf2_t:"Google Flow — 50 free credits a day", rf2_w:"A real free daily budget for Veo drafts — tests cost $0 while it lasts.",
+  rf3_t:"Luma agents — models bundled into one workflow", rf3_w:"Agents that pick and chain models for you — worth watching for the Prep Room.",
+  pri_breaking:"BREAKING", pri_daily:"DAILY", pri_monday:"MONDAY DIGEST", pri_breaking_d:"Pushes to your phone right away.", pri_daily_d:"Waits for the daily round-up in this feed.", pri_monday_d:"Waits for the Monday digest.",
+  alerts_t:"Alerts — free web push", alerts_d:"The same free web push as Coach Pro and FJV: it works from the Home Screen install plus notification permission. Free, forever.",
+  alerts_enable:"Turn on notifications", alerts_test:"Send me a test alert", alerts_state_on:"Notifications are ON for this app.", alerts_state_off:"Notifications are not on yet — tap Turn on and allow.", alerts_state_denied:"Notifications are BLOCKED. Fix: Settings → Notifications → Easy Prompt → Allow.", alerts_state_no:"This browser cannot do notifications here — on your iPhone, from the Home Screen icon, it can.", alerts_test_title:"Easy Prompt — test alert", alerts_test_body:"It works. BREAKING Radar alerts will land like this.", alerts_breaking_note:"BREAKING Radar alerts use this push.",
+  src_t:"News sources", src_official:"OFFICIAL — the army's own channels", src_press:"PRESS", src_news:"NEWSLETTERS", src_blog:"Blog",
+  topics_t:"Alert me about", topic_models:"New models", topic_free:"Free-tier changes", topic_price:"Price drops", topic_tools:"New free tools",
+  bell_t:"Alerts for this engine", bell_on:"Alerting", bell_off:"Alert me",
+},
+es: {
+  chain_t:"Encadenar frames — cada clip empieza en el último frame del clip anterior", chain_step:"Frame encadenado", chain_why:"empieza en el último frame de la toma {n}",
+  order_t:"EL ORDEN — qué motor, cuándo", order_best:"MEJOR CALIDAD", order_test:"PARA PRUEBAS", order_backup:"RESPALDO", order_free:"gratis",
+  route_final_name:"PLAN 3 · SUPERPODER — pago por segundo, solo las mejores tomas",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — el mejor en consistencia",
+  route_final_note:"Los borradores siguen gratis. El pago renderiza solo el final aprobado.",
+  chg_free_first:"Haz este cambio GRATIS primero con {e}",
+  vc_title:"Clonar una voz", vc_sub:"Graba unos 20 segundos de voz clara. El clon se guarda en tu estante de Voces y puede decir cualquier guión desde el paso de Reparto.",
+  vc_record:"Grabar", vc_stop:"Parar", vc_recording:"Grabando — habla ahora", vc_rerecord:"Grabar de nuevo", vc_upload:"O sube un archivo de audio", vc_recorded:"Grabado {s}s — listo para clonar", vc_uploaded:"Audio cargado — listo para clonar",
+  vc_name:"Nombre de esta voz", vc_name_ph:"ej. Mi voz — calma", vc_owner:"¿De quién es la voz?", vc_mine:"Mía", vc_other:"De otra persona",
+  vc_consent:"Esta persona dijo que sí — puedo clonar su voz.", vc_clone:"Clonar esta voz", vc_cloning:"Clonando — escuchando, aprendiendo el tono, fijando la voz…",
+  vc_done:"Voz guardada en tu estante de Voces.", vc_play:"Escuchar", vc_use_hint:"Úsala desde el paso de Reparto — Elegir de la Biblioteca.", vc_need:"Primero graba o sube una voz, y dale un nombre.", vc_consent_need:"Primero graba el consentimiento — su 'acepto' hablado, o tu propia atestación.",
+  av_title:"Crear un avatar de rostro", av_sub:"Tu avatar es un rostro fijo que puede presentar cualquier guión — el mismo rostro siempre.",
+  av_guide:"Mira a la cámara. Habla unos 20 segundos. Mueve la cabeza un poco — izquierda, derecha, sonríe, asiente. Buena luz en tu rostro.",
+  av_record:"Abrir cámara + grabar", av_recording:"Grabando — habla y muévete…", av_upload:"O sube una foto o video", av_captured:"Frame capturado — este es el rostro de tu avatar.",
+  av_name:"Nombre de este avatar", av_save:"Guardar avatar", av_done:"Avatar guardado en tu estante de Rostros.", av_need:"Primero graba o sube un rostro, y dale un nombre.",
+  pdf_title:"Crear un PDF", pdf_sub:"Escríbelo aquí, o empieza desde un ítem de la Biblioteca. Sale con estilo, se descarga y se guarda en tu estante de PDFs.",
+  pdf_text_lbl:"Tu texto", pdf_from_lib:"…o empieza desde un ítem de la Biblioteca", pdf_pick:"Elige uno (opcional)", pdf_make:"Crear mi PDF", pdf_done:"PDF descargado y guardado en tu estante de PDFs.", pdf_need:"Escribe un texto primero, o elige un ítem de la Biblioteca.",
+  recipe_t:"Receta", recipe_idea:"Idea", recipe_enh:"Prompt mejorado", recipe_script:"Guión", recipe_cast:"Archivo de reparto", recipe_engines:"Motores", recipe_settings:"Ajustes", recipe_costs:"Costos", recipe_seed:"Semilla del proyecto (anti-deriva)", recipe_identity:"Bloque de identidad — pegado palabra por palabra en cada prompt de este personaje",
+  lib_redo:"Rehacer", lib_delete:"Borrar", lib_recipe:"Receta", lib_del_q:"Toca Borrar otra vez para eliminarlo para siempre.",
+  shelf_all:"Todo", shelf_videos:"Videos", shelf_photos:"Fotos", shelf_decks:"Presentaciones", shelf_pdfs:"PDFs", shelf_voices:"Voces", shelf_faces:"Rostros", shelf_scripts:"Guiones", shelf_prompts:"Prompts",
+  lib_voice_badge:"VOZ", lib_face_badge:"ROSTRO", lib_pdf_badge:"PDF", lib_video_badge:"VIDEO", lib_hear:"Toca para escuchar", lib_owner:"Dueño",
+  pick_lib:"Elegir de la Biblioteca", pick_lib_t:"Elige de tu Biblioteca", pick_none:"Nada guardado aquí todavía — crea uno desde su puerta en Inicio.", pick_done:"Elegido: {n}",
+  cast_card_t:"Archivo de reparto — rostros y voces fijos",
+  social_radar:"RADAR",
+  radar_title:"El Radar de EZ — novedades en IA", radar_sub:"Hallazgos con fecha del mundo de tu ejército. Las tarjetas son ejemplos etiquetados; el Radar semanal refresca este feed.", radar_example:"EJEMPLO", radar_refreshed:"Refrescado por tu Radar semanal — lunes", radar_add:"AÑADIR", radar_watch:"VIGILAR",
+  rf1_t:"Kling VIDEO 3.0 — storyboards multi-toma de una pasada", rf1_w:"Un prompt ahora planifica varias tomas — menos regeneraciones, personajes más estables.",
+  rf2_t:"Google Flow — 50 créditos gratis al día", rf2_w:"Un presupuesto diario gratis real para borradores Veo — las pruebas cuestan $0 mientras dure.",
+  rf3_t:"Agentes de Luma — modelos unidos en un flujo", rf3_w:"Agentes que eligen y encadenan modelos por ti — vale la pena vigilarlos para el Prep Room.",
+  pri_breaking:"URGENTE", pri_daily:"DIARIO", pri_monday:"RESUMEN DEL LUNES", pri_breaking_d:"Llega a tu teléfono enseguida.", pri_daily_d:"Espera el resumen diario en este feed.", pri_monday_d:"Espera el resumen del lunes.",
+  alerts_t:"Alertas — web push gratis", alerts_d:"El mismo web push gratis de Coach Pro y FJV: funciona desde el ícono en Pantalla de inicio más el permiso de notificaciones. Gratis, siempre.",
+  alerts_enable:"Activar notificaciones", alerts_test:"Enviarme una alerta de prueba", alerts_state_on:"Las notificaciones están ACTIVAS para esta app.", alerts_state_off:"Aún no están activas — toca Activar y permite.", alerts_state_denied:"Las notificaciones están BLOQUEADAS. Arreglo: Ajustes → Notificaciones → Easy Prompt → Permitir.", alerts_state_no:"Este navegador no puede notificar aquí — en tu iPhone, desde el ícono de inicio, sí puede.", alerts_test_title:"Easy Prompt — alerta de prueba", alerts_test_body:"Funciona. Las alertas URGENTES del Radar llegarán así.", alerts_breaking_note:"Las alertas URGENTES del Radar usan este push.",
+  src_t:"Fuentes de noticias", src_official:"OFICIAL — los canales del ejército", src_press:"PRENSA", src_news:"NEWSLETTERS", src_blog:"Blog",
+  topics_t:"Avísame de", topic_models:"Modelos nuevos", topic_free:"Cambios en planes gratis", topic_price:"Bajas de precio", topic_tools:"Herramientas gratis nuevas",
+  bell_t:"Alertas de este motor", bell_on:"Avisando", bell_off:"Avísame",
+},
+pt: {
+  chain_t:"Encadear frames — cada clipe começa no último frame do clipe anterior", chain_step:"Frame encadeado", chain_why:"começa no último frame da cena {n}",
+  order_t:"A ORDEM — qual motor, quando", order_best:"MELHOR QUALIDADE", order_test:"PARA TESTES", order_backup:"RESERVA", order_free:"grátis",
+  route_final_name:"PLANO 3 · SUPERPODER — pago por segundo, só as melhores cenas",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — o melhor em consistência",
+  route_final_note:"Os rascunhos continuam grátis. O pago renderiza só o final aprovado.",
+  chg_free_first:"Faça esta mudança GRÁTIS primeiro com {e}",
+  vc_title:"Clonar uma voz", vc_sub:"Grave uns 20 segundos de fala clara. O clone salva na sua prateleira de Vozes e pode falar qualquer roteiro no passo de Elenco.",
+  vc_record:"Gravar", vc_stop:"Parar", vc_recording:"Gravando — fale agora", vc_rerecord:"Gravar de novo", vc_upload:"Ou envie um arquivo de áudio", vc_recorded:"Gravado {s}s — pronto para clonar", vc_uploaded:"Áudio carregado — pronto para clonar",
+  vc_name:"Nome desta voz", vc_name_ph:"ex. Minha voz — calma", vc_owner:"De quem é a voz?", vc_mine:"Minha", vc_other:"De outra pessoa",
+  vc_consent:"Esta pessoa disse sim — posso clonar a voz dela.", vc_clone:"Clonar esta voz", vc_cloning:"Clonando — ouvindo, aprendendo o tom, travando a voz…",
+  vc_done:"Voz salva na sua prateleira de Vozes.", vc_play:"Ouvir prévia", vc_use_hint:"Use no passo de Elenco — Escolher da Biblioteca.", vc_need:"Primeiro grave ou envie uma voz, e dê um nome.", vc_consent_need:"Primeiro grave o consentimento — o 'eu concordo' falado, ou sua própria atestação.",
+  av_title:"Criar um avatar de rosto", av_sub:"Seu avatar é um rosto travado que apresenta qualquer roteiro — o mesmo rosto sempre.",
+  av_guide:"Olhe para a câmera. Fale por uns 20 segundos. Mova a cabeça um pouco — esquerda, direita, sorria, acene. Boa luz no rosto.",
+  av_record:"Abrir câmera + gravar", av_recording:"Gravando — fale e se mova…", av_upload:"Ou envie uma foto ou vídeo", av_captured:"Frame capturado — este é o rosto do seu avatar.",
+  av_name:"Nome deste avatar", av_save:"Salvar avatar", av_done:"Avatar salvo na sua prateleira de Rostos.", av_need:"Primeiro grave ou envie um rosto, e dê um nome.",
+  pdf_title:"Criar um PDF", pdf_sub:"Escreva aqui, ou comece de um item da Biblioteca. Sai estilizado, baixa e salva na sua prateleira de PDFs.",
+  pdf_text_lbl:"Seu texto", pdf_from_lib:"…ou comece de um item da Biblioteca", pdf_pick:"Escolha um (opcional)", pdf_make:"Criar meu PDF", pdf_done:"PDF baixado e salvo na sua prateleira de PDFs.", pdf_need:"Escreva um texto primeiro, ou escolha um item da Biblioteca.",
+  recipe_t:"Receita", recipe_idea:"Ideia", recipe_enh:"Prompt melhorado", recipe_script:"Roteiro", recipe_cast:"Arquivo de elenco", recipe_engines:"Motores", recipe_settings:"Ajustes", recipe_costs:"Custos", recipe_seed:"Semente do projeto (anti-deriva)", recipe_identity:"Bloco de identidade — colado palavra por palavra em cada prompt deste personagem",
+  lib_redo:"Refazer", lib_delete:"Excluir", lib_recipe:"Receita", lib_del_q:"Toque em Excluir de novo para remover de vez.",
+  shelf_all:"Tudo", shelf_videos:"Vídeos", shelf_photos:"Fotos", shelf_decks:"Apresentações", shelf_pdfs:"PDFs", shelf_voices:"Vozes", shelf_faces:"Rostos", shelf_scripts:"Roteiros", shelf_prompts:"Prompts",
+  lib_voice_badge:"VOZ", lib_face_badge:"ROSTO", lib_pdf_badge:"PDF", lib_video_badge:"VÍDEO", lib_hear:"Toque para ouvir", lib_owner:"Dono",
+  pick_lib:"Escolher da Biblioteca", pick_lib_t:"Escolha da sua Biblioteca", pick_none:"Nada salvo aqui ainda — crie um na porta certa no Início.", pick_done:"Escolhido: {n}",
+  cast_card_t:"Arquivo de elenco — rostos e vozes travados",
+  social_radar:"RADAR",
+  radar_title:"O Radar do EZ — novidades em IA", radar_sub:"Achados datados do mundo do seu exército. Os cartões são exemplos etiquetados; o Radar semanal atualiza este feed.", radar_example:"EXEMPLO", radar_refreshed:"Atualizado pelo seu Radar semanal — segundas", radar_add:"ADICIONAR", radar_watch:"VIGIAR",
+  rf1_t:"Kling VIDEO 3.0 — storyboards multi-cena de uma vez", rf1_w:"Um prompt agora planeja várias cenas — menos regenerações, personagens mais estáveis.",
+  rf2_t:"Google Flow — 50 créditos grátis por dia", rf2_w:"Um orçamento diário grátis real para rascunhos Veo — testes custam $0 enquanto durar.",
+  rf3_t:"Agentes Luma — modelos unidos num fluxo", rf3_w:"Agentes que escolhem e encadeiam modelos por você — vale vigiar para o Prep Room.",
+  pri_breaking:"URGENTE", pri_daily:"DIÁRIO", pri_monday:"RESUMO DE SEGUNDA", pri_breaking_d:"Chega no seu telefone na hora.", pri_daily_d:"Espera o resumo diário neste feed.", pri_monday_d:"Espera o resumo de segunda.",
+  alerts_t:"Alertas — web push grátis", alerts_d:"O mesmo web push grátis do Coach Pro e do FJV: funciona pelo ícone na Tela de Início mais a permissão de notificações. Grátis, sempre.",
+  alerts_enable:"Ativar notificações", alerts_test:"Me envie um alerta de teste", alerts_state_on:"As notificações estão ATIVAS para este app.", alerts_state_off:"Ainda não estão ativas — toque em Ativar e permita.", alerts_state_denied:"As notificações estão BLOQUEADAS. Correção: Ajustes → Notificações → Easy Prompt → Permitir.", alerts_state_no:"Este navegador não notifica aqui — no seu iPhone, pelo ícone da tela inicial, ele pode.", alerts_test_title:"Easy Prompt — alerta de teste", alerts_test_body:"Funciona. Os alertas URGENTES do Radar chegarão assim.", alerts_breaking_note:"Os alertas URGENTES do Radar usam este push.",
+  src_t:"Fontes de notícias", src_official:"OFICIAL — os canais do exército", src_press:"IMPRENSA", src_news:"NEWSLETTERS", src_blog:"Blog",
+  topics_t:"Me avise sobre", topic_models:"Modelos novos", topic_free:"Mudanças em planos grátis", topic_price:"Quedas de preço", topic_tools:"Ferramentas grátis novas",
+  bell_t:"Alertas deste motor", bell_on:"Avisando", bell_off:"Me avise",
+},
+};
+for (const L of Object.keys(I18N_T14)) { if (I18N[L]) Object.assign(I18N[L], I18N_T14[L]); }
+const I18N_R2 = {
+en: {
+  cap_t:"Captions", cap_pack:"Captions pack", cap_lang:"Caption language", cap_on_locked:"Captions ON — always (locked)", cap_clean:"Clean", cap_pop:"Animated pop",
+  snd_t:"Sound", snd_amb:"Ambience", snd_mus:"Music", snd_sfx_ph:"e.g. door bell, scissors snip…",
+  consent_t:"Consent record", consent_line:"I agree — you can clone my voice and face in Easy Prompt.", consent_line_lbl:"The person reads this line out loud:", consent_rec:"Record their 'I agree'", consent_recording:"Recording their agreement…", consent_done:"Consent recorded — spoken 'I agree' on file", consent_self:"This is me — I attest", consent_self_q:"Your own voice/face? Attest once and it's on the record.", consent_self_done:"Owner attested — his own voice/face",
+  c2pa_note:"Exports carry C2PA provenance tags, and AI-made media is disclosed — the law (EU AI Act) asks for both.",
+  mu_title:"Music & SFX", mu_song_t:"Generate a song", mu_song_d:"Pick an engine, describe the song, and it lands on your Music & SFX shelf — ready to be any video's music pick.",
+  mu_eng_ace:"ACE Music — free, unlimited, on the free team.", mu_eng_suno:"Suno — the bridge app; its free tier is not for commercial use.", mu_eng_mini:"MiniMax Music 2.6 — 500 free creations a day in beta; not for commercial use on free.",
+  mu_idea_lbl:"Describe the song", mu_idea_ph:"e.g. warm acoustic jingle, 30 seconds, salon vibe", mu_gen:"Generate song", mu_working:"Composing…", mu_need:"Describe the song first.", mu_done:"Saved to your Music & SFX shelf.",
+  mu_sfx_t:"Find sound effects", mu_sfx_d:"The SFX shelf — every effect carries its licence badge, so you always know what you can sell with.", mu_search_ph:"Search effects…", mu_add:"Add", mu_none:"No effect matches — try another word.", mu_empty:"Nothing here yet — generate a song or add an effect above.", mu_pick_lbl:"Library pick",
+  lib_music_badge:"MUSIC", lib_sfx_badge:"SFX", shelf_music:"Music & SFX",
+},
+es: {
+  cap_t:"Subtítulos", cap_pack:"Pack de subtítulos", cap_lang:"Idioma de subtítulos", cap_on_locked:"Subtítulos SIEMPRE activos (bloqueado)", cap_clean:"Limpio", cap_pop:"Animado pop",
+  snd_t:"Sonido", snd_amb:"Ambiente", snd_mus:"Música", snd_sfx_ph:"ej. timbre, corte de tijera…",
+  consent_t:"Registro de consentimiento", consent_line:"Acepto — puedes clonar mi voz y mi rostro en Easy Prompt.", consent_line_lbl:"La persona lee esta línea en voz alta:", consent_rec:"Grabar su 'acepto'", consent_recording:"Grabando su acuerdo…", consent_done:"Consentimiento grabado — 'acepto' hablado en archivo", consent_self:"Soy yo — lo atestiguo", consent_self_q:"¿Tu propia voz/rostro? Atestígualo una vez y queda en el registro.", consent_self_done:"Dueño atestiguado — su propia voz/rostro",
+  c2pa_note:"Las exportaciones llevan etiquetas de procedencia C2PA, y el contenido hecho con IA se declara — la ley (EU AI Act) pide ambas cosas.",
+  mu_title:"Música y SFX", mu_song_t:"Generar una canción", mu_song_d:"Elige un motor, describe la canción, y llega a tu estante de Música y SFX — lista para ser la música de cualquier video.",
+  mu_eng_ace:"ACE Music — gratis, ilimitado, del equipo gratis.", mu_eng_suno:"Suno — la app puente; su plan gratis no es para uso comercial.", mu_eng_mini:"MiniMax Music 2.6 — 500 creaciones gratis al día en beta; sin uso comercial en gratis.",
+  mu_idea_lbl:"Describe la canción", mu_idea_ph:"ej. jingle acústico cálido, 30 segundos, ambiente de salón", mu_gen:"Generar canción", mu_working:"Componiendo…", mu_need:"Primero describe la canción.", mu_done:"Guardado en tu estante de Música y SFX.",
+  mu_sfx_t:"Buscar efectos de sonido", mu_sfx_d:"El estante SFX — cada efecto lleva su insignia de licencia, para que siempre sepas qué puedes vender.", mu_search_ph:"Buscar efectos…", mu_add:"Añadir", mu_none:"Ningún efecto coincide — prueba otra palabra.", mu_empty:"Nada aquí todavía — genera una canción o añade un efecto arriba.", mu_pick_lbl:"Elegido de la Biblioteca",
+  lib_music_badge:"MÚSICA", lib_sfx_badge:"SFX", shelf_music:"Música y SFX",
+},
+pt: {
+  cap_t:"Legendas", cap_pack:"Pacote de legendas", cap_lang:"Idioma das legendas", cap_on_locked:"Legendas SEMPRE ligadas (travado)", cap_clean:"Limpo", cap_pop:"Animado pop",
+  snd_t:"Som", snd_amb:"Ambiente", snd_mus:"Música", snd_sfx_ph:"ex. campainha, corte de tesoura…",
+  consent_t:"Registro de consentimento", consent_line:"Eu concordo — você pode clonar minha voz e meu rosto no Easy Prompt.", consent_line_lbl:"A pessoa lê esta linha em voz alta:", consent_rec:"Gravar o 'eu concordo' dela", consent_recording:"Gravando a concordância…", consent_done:"Consentimento gravado — 'eu concordo' falado em arquivo", consent_self:"Sou eu — eu atesto", consent_self_q:"Sua própria voz/rosto? Ative uma vez e fica no registro.", consent_self_done:"Dono atestou — sua própria voz/rosto",
+  c2pa_note:"As exportações levam etiquetas de procedência C2PA, e mídia feita por IA é declarada — a lei (EU AI Act) pede os dois.",
+  mu_title:"Música e SFX", mu_song_t:"Gerar uma música", mu_song_d:"Escolha um motor, descreva a música, e ela cai na sua prateleira de Música e SFX — pronta para ser a música de qualquer vídeo.",
+  mu_eng_ace:"ACE Music — grátis, ilimitado, do time grátis.", mu_eng_suno:"Suno — o app ponte; o plano grátis não é para uso comercial.", mu_eng_mini:"MiniMax Music 2.6 — 500 criações grátis por dia em beta; sem uso comercial no grátis.",
+  mu_idea_lbl:"Descreva a música", mu_idea_ph:"ex. jingle acústico quente, 30 segundos, clima de salão", mu_gen:"Gerar música", mu_working:"Compondo…", mu_need:"Primeiro descreva a música.", mu_done:"Salvo na sua prateleira de Música e SFX.",
+  mu_sfx_t:"Achar efeitos sonoros", mu_sfx_d:"A prateleira SFX — cada efeito leva seu selo de licença, para você sempre saber o que pode vender.", mu_search_ph:"Buscar efeitos…", mu_add:"Adicionar", mu_none:"Nenhum efeito combina — tente outra palavra.", mu_empty:"Nada aqui ainda — gere uma música ou adicione um efeito acima.", mu_pick_lbl:"Escolha da Biblioteca",
+  lib_music_badge:"MÚSICA", lib_sfx_badge:"SFX", shelf_music:"Música e SFX",
+},
+};
+for (const L of Object.keys(I18N_R2)) { if (I18N[L]) Object.assign(I18N[L], I18N_R2[L]); }
+const I18N_BRIEF = {
+en: {
+  brief_t:"The Director's Brief", brief_quick:"Just a quick idea instead", brief_reopen:"Director's Brief — guided form",
+  brief_f_what:"1 · WHAT — what are we making?", brief_f_who:"2 · WHO — who is in it?", brief_f_story:"3 · STORY — one line (the only required field)",
+  brief_f_look:"4 · LOOK", brief_f_lang:"5 · LANGUAGE", brief_f_money:"6 · MONEY", brief_subject:"SUBJECT — what is it about?",
+  brief_who_ai_b:"AI Pick", brief_who_lib_b:"Pick from Library", brief_who_desc_b:"Describe",
+  brief_who_ai:"Cast: AI Pick picks the faces and voices.", brief_who_lib:"Cast: use \"{n}\" from my Library.", brief_who_desc:"Cast: {x}.",
+  brief_who_ph:"e.g. a woman stylist, 30s, warm smile", brief_story_ph:"e.g. a rose that blooms in reverse while the city sleeps",
+  brief_st_cinematic:"Cinematic", brief_st_warm:"Warm light", brief_st_neon:"Neon night", brief_st_docu:"Documentary", brief_st_luxury:"Luxury gold", brief_st_clean:"Clean bright",
+  brief_len:"Length", brief_len_custom:"Custom", brief_size:"Size",
+  brief_money_free:"FREE", brief_money_hero:"SUPERPOWER", brief_money_both:"Show me both",
+  brief_m_free:"Route: FREE only.", brief_m_hero:"Route: SUPERPOWER — best quality, pay per second.", brief_m_both:"Route: show me both.",
+  brief_ai:"EZ picked this for you", brief_preview_t:"YOUR COMMAND — the sentence that runs (edit it if you want)", brief_reset:"Rebuild from the fields",
+  brief_badge:"BRIEF", brief_saved:"Submitting saves this Brief to your Prompts shelf.",
+},
+es: {
+  brief_t:"El Brief del Director", brief_quick:"Mejor una idea rápida", brief_reopen:"Brief del Director — formulario guiado",
+  brief_f_what:"1 · QUÉ — ¿qué vamos a hacer?", brief_f_who:"2 · QUIÉN — ¿quién aparece?", brief_f_story:"3 · HISTORIA — una línea (el único campo obligatorio)",
+  brief_f_look:"4 · LOOK", brief_f_lang:"5 · IDIOMA", brief_f_money:"6 · DINERO", brief_subject:"TEMA — ¿de qué trata?",
+  brief_who_ai_b:"AI Pick", brief_who_lib_b:"Elegir de la Biblioteca", brief_who_desc_b:"Describir",
+  brief_who_ai:"Reparto: AI Pick elige los rostros y las voces.", brief_who_lib:"Reparto: usa \"{n}\" de mi Biblioteca.", brief_who_desc:"Reparto: {x}.",
+  brief_who_ph:"ej. una estilista, 30 años, sonrisa cálida", brief_story_ph:"ej. una rosa que florece al revés mientras la ciudad duerme",
+  brief_st_cinematic:"Cinematográfico", brief_st_warm:"Luz cálida", brief_st_neon:"Noche neón", brief_st_docu:"Documental", brief_st_luxury:"Oro de lujo", brief_st_clean:"Limpio y brillante",
+  brief_len:"Duración", brief_len_custom:"Personalizado", brief_size:"Tamaño",
+  brief_money_free:"GRATIS", brief_money_hero:"SUPERPODER", brief_money_both:"Muéstrame ambos",
+  brief_m_free:"Ruta: solo GRATIS.", brief_m_hero:"Ruta: SUPERPODER — mejor calidad, pago por segundo.", brief_m_both:"Ruta: muéstrame ambas.",
+  brief_ai:"EZ lo eligió para ti", brief_preview_t:"TU COMANDO — la frase que se ejecuta (edítala si quieres)", brief_reset:"Reconstruir desde los campos",
+  brief_badge:"BRIEF", brief_saved:"Al enviar, este Brief se guarda en tu estante de Prompts.",
+},
+pt: {
+  brief_t:"O Brief do Diretor", brief_quick:"Melhor uma ideia rápida", brief_reopen:"Brief do Diretor — formulário guiado",
+  brief_f_what:"1 · O QUÊ — o que vamos fazer?", brief_f_who:"2 · QUEM — quem aparece?", brief_f_story:"3 · HISTÓRIA — uma linha (o único campo obrigatório)",
+  brief_f_look:"4 · VISUAL", brief_f_lang:"5 · IDIOMA", brief_f_money:"6 · DINHEIRO", brief_subject:"TEMA — sobre o quê?",
+  brief_who_ai_b:"AI Pick", brief_who_lib_b:"Escolher da Biblioteca", brief_who_desc_b:"Descrever",
+  brief_who_ai:"Elenco: o AI Pick escolhe os rostos e as vozes.", brief_who_lib:"Elenco: use \"{n}\" da minha Biblioteca.", brief_who_desc:"Elenco: {x}.",
+  brief_who_ph:"ex. uma cabeleireira, 30 anos, sorriso quente", brief_story_ph:"ex. uma rosa que floresce ao contrário enquanto a cidade dorme",
+  brief_st_cinematic:"Cinematográfico", brief_st_warm:"Luz quente", brief_st_neon:"Noite neon", brief_st_docu:"Documentário", brief_st_luxury:"Ouro de luxo", brief_st_clean:"Limpo e brilhante",
+  brief_len:"Duração", brief_len_custom:"Personalizado", brief_size:"Tamanho",
+  brief_money_free:"GRÁTIS", brief_money_hero:"SUPERPODER", brief_money_both:"Me mostre os dois",
+  brief_m_free:"Rota: só GRÁTIS.", brief_m_hero:"Rota: SUPERPODER — melhor qualidade, pago por segundo.", brief_m_both:"Rota: me mostre as duas.",
+  brief_ai:"EZ escolheu para você", brief_preview_t:"SEU COMANDO — a frase que roda (edite se quiser)", brief_reset:"Reconstruir dos campos",
+  brief_badge:"BRIEF", brief_saved:"Ao enviar, este Brief salva na sua prateleira de Prompts.",
+},
+};
+for (const L of Object.keys(I18N_BRIEF)) { if (I18N[L]) Object.assign(I18N[L], I18N_BRIEF[L]); }
+
+/* ----- Consent (theater14 upgrade): no lone checkbox. The owner
+   attests for himself; for someone else, the person records a
+   short spoken "I agree" line. The record rides the item's Recipe
+   as its consent record; exports carry C2PA provenance tags. --- */
+function consentText(rec) {
+  if (!rec || !rec.consent) return "—";
+  const d = new Date(rec.consent.ts || Date.now()).toLocaleDateString();
+  return rec.consent.type === "self" ? t("consent_self_done") + " · " + d : t("consent_done") + " · " + d;
+}
+function consentHTML(p, road) {
+  if (road.consentRec) return `<div class="consent-box done">${ic("check")} <strong>${road.consentRec.type === "self" ? t("consent_self_done") : t("consent_done")}</strong><p class="meta" style="margin:4px 0 0">${t("c2pa_note")}</p></div>`;
+  if (road.owner === "mine") return `<div class="consent-box"><p class="meta" style="margin:0 0 8px">${t("consent_self_q")}</p><button class="btn btn-ghost small" type="button" id="${p}-attest">${ic("check")} ${t("consent_self")}</button></div>`;
+  return `<div class="consent-box"><p class="meta" style="margin:0 0 6px">${t("consent_line_lbl")}</p><p class="consent-line">"${t("consent_line")}"</p>
+    <button class="btn ${road.consentBusy ? "btn-gold" : "btn-ghost"} small" type="button" id="${p}-consent-rec" ${road.consentBusy ? "disabled" : ""}>${ic("mic")} ${road.consentBusy ? t("consent_recording") : t("consent_rec")}</button>
+    <p class="meta" style="margin:6px 0 0">${t("c2pa_note")}</p></div>`;
+}
+function wireConsent(p, road, rerender) {
+  const att = document.getElementById(p + "-attest");
+  if (att) att.addEventListener("click", () => { road.consentRec = { type: "self", ts: Date.now() }; rerender(); });
+  const rec = document.getElementById(p + "-consent-rec");
+  if (rec) rec.addEventListener("click", () => {
+    road.consentBusy = true; rerender();
+    setTimeout(() => { road.consentBusy = false; road.consentRec = { type: "recorded", ts: Date.now() }; rerender(); }, 1600);
+  });
+}
+
+/* ----- VOICE CLONE road ----- */
+const voiceRoad = { secs: 0, timer: null, recording: false, ready: false, src: "", name: "", owner: "mine", consentRec: null, consentBusy: false, cloning: false, done: false };
+function renderVoiceRoad(prefill) {
+  const el = document.getElementById("voice-road");
+  if (!el) return;
+  if (prefill && prefill.title) voiceRoad.name = prefill.title;
+  const v = voiceRoad;
+  el.innerHTML = `
+    ${orderCardHTML("voice")}
+    <div class="card road-card">
+      <p class="hero-sub" style="margin-top:0">${t("vc_sub")}</p>
+      <div class="rec-box ${v.recording ? "live" : ""}">
+        <button class="btn ${v.recording ? "btn-gold" : "btn-ghost"} rec-btn" type="button" id="vc-rec">${ic("mic")} ${v.recording ? t("vc_stop") : v.ready ? t("vc_rerecord") : t("vc_record")}</button>
+        <span class="rec-timer" id="vc-timer">${v.recording ? t("vc_recording") : v.ready ? (v.src === "upload" ? t("vc_uploaded") : t("vc_recorded").replace("{s}", Math.round(v.secs))) : "0:00"}</span>
+        <span class="rec-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <label class="btn btn-ghost small" for="vc-file">${ic("arrowR")} ${t("vc_upload")}</label>
+      <input type="file" id="vc-file" accept="audio/*" class="hidden">
+      <label class="field-label" for="vc-name">${t("vc_name")}</label>
+      <input type="text" id="vc-name" value="${esc(v.name)}" placeholder="${t("vc_name_ph")}">
+      <label class="field-label">${t("vc_owner")}</label>
+      <div class="row gap">
+        <button class="btn small ${v.owner === "mine" ? "btn-gold" : "btn-ghost"}" type="button" id="vc-mine">${t("vc_mine")}</button>
+        <button class="btn small ${v.owner === "other" ? "btn-gold" : "btn-ghost"}" type="button" id="vc-other">${t("vc_other")}</button>
+      </div>
+      ${consentHTML("vc", v)}
+      <p class="hint" id="vc-status">${v.done ? t("vc_done") + " " + t("vc_use_hint") : ""}</p>
+      <div class="row gap">
+        <button class="btn btn-gold" type="button" id="vc-clone" ${v.cloning ? "disabled" : ""}>${ic("spark")} ${v.cloning ? t("vc_cloning") : t("vc_clone")}</button>
+        ${v.done ? `<button class="btn btn-ghost" type="button" id="vc-play">${ic("play")} ${t("vc_play")}</button>` : ""}
+      </div>
+      ${v.cloning ? `<div class="clone-bar"><i style="width:65%"></i></div>` : ""}
+    </div>`;
+  const status = (msg) => { const s = document.getElementById("vc-status"); if (s) s.textContent = msg; };
+  document.getElementById("vc-rec").addEventListener("click", () => {
+    if (v.recording) {
+      clearInterval(v.timer); v.recording = false; v.ready = v.secs >= 2; v.src = "rec";
+      renderVoiceRoad();
+    } else {
+      v.recording = true; v.secs = 0; v.done = false;
+      renderVoiceRoad();
+      v.timer = setInterval(() => { v.secs += 0.25; const tm = document.getElementById("vc-timer"); if (tm) tm.textContent = t("vc_recording") + " · " + v.secs.toFixed(0) + "s"; if (v.secs >= 30) document.getElementById("vc-rec").click(); }, 250);
+    }
+  });
+  document.getElementById("vc-file").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) { v.ready = true; v.src = "upload"; v.secs = 20; renderVoiceRoad(); }
+  });
+  document.getElementById("vc-name").addEventListener("input", (e) => { v.name = e.target.value; });
+  document.getElementById("vc-mine").addEventListener("click", () => { v.owner = "mine"; renderVoiceRoad(); });
+  document.getElementById("vc-other").addEventListener("click", () => { v.owner = "other"; renderVoiceRoad(); });
+  wireConsent("vc", v, renderVoiceRoad);
+  document.getElementById("vc-clone").addEventListener("click", () => {
+    v.name = (document.getElementById("vc-name").value || "").trim();
+    if (!v.ready || !v.name) { status(t("vc_need")); return; }
+    if (!v.consentRec) { status(t("vc_consent_need")); return; }
+    v.cloning = true; renderVoiceRoad();
+    setTimeout(() => {
+      v.cloning = false; v.done = true;
+      freeUse("murf", 1);
+      saveLibraryItem({ kind: "voice", id: "voice" + hashId(v.name + "|" + Date.now()), title: v.name,
+        owner: v.owner === "mine" ? t("vc_mine") : t("vc_other"), dur: Math.round(v.secs), idea: v.name, consent: v.consentRec, ts: Date.now() });
+      renderVoiceRoad();
+    }, 2200);
+  });
+  const play = document.getElementById("vc-play");
+  if (play) play.addEventListener("click", playTone);
+}
+
+/* ----- FACE AVATAR road ----- */
+const avRoad = { captured: false, thumb: "", name: "", owner: "mine", consentRec: null, consentBusy: false, recording: false, done: false };
+function renderAvatarRoad(prefill) {
+  const el = document.getElementById("avatar-road");
+  if (!el) return;
+  if (prefill && prefill.title) avRoad.name = prefill.title;
+  const v = avRoad;
+  el.innerHTML = `
+    <div class="card road-card">
+      <p class="hero-sub" style="margin-top:0">${t("av_sub")}</p>
+      <div class="viewfinder ${v.recording ? "live" : ""}">
+        ${v.captured && v.thumb ? `<img src="${v.thumb}" alt="">` : `<span class="vf-sil">${ic("user")}</span>`}
+        <span class="vf-frame"></span>
+      </div>
+      <p class="hint">${t("av_guide")}</p>
+      <div class="row gap">
+        <button class="btn ${v.recording ? "btn-gold" : "btn-ghost"}" type="button" id="av-rec">${ic("camera")} ${v.recording ? t("av_recording") : t("av_record")}</button>
+        <label class="btn btn-ghost" for="av-file">${ic("arrowR")} ${t("av_upload")}</label>
+        <input type="file" id="av-file" accept="image/*,video/*" class="hidden">
+      </div>
+      <p class="hint" id="av-status">${v.captured ? t("av_captured") : ""}${v.done ? " " + t("av_done") : ""}</p>
+      <label class="field-label" for="av-name">${t("av_name")}</label>
+      <input type="text" id="av-name" value="${esc(v.name)}" placeholder="e.g. Rodrigo — presenter">
+      <label class="field-label">${t("vc_owner")}</label>
+      <div class="row gap">
+        <button class="btn small ${v.owner === "mine" ? "btn-gold" : "btn-ghost"}" type="button" id="av-mine">${t("vc_mine")}</button>
+        <button class="btn small ${v.owner === "other" ? "btn-gold" : "btn-ghost"}" type="button" id="av-other">${t("vc_other")}</button>
+      </div>
+      ${consentHTML("av", v)}
+      <div class="row gap"><button class="btn btn-gold" type="button" id="av-save">${ic("check")} ${t("av_save")}</button></div>
+    </div>`;
+  const status = (msg) => { const s = document.getElementById("av-status"); if (s) s.textContent = msg; };
+  document.getElementById("av-rec").addEventListener("click", () => {
+    if (v.recording) return;
+    v.recording = true; renderAvatarRoad();
+    setTimeout(() => {
+      v.recording = false; v.captured = true; v.thumb = faceThumb(205);
+      renderAvatarRoad();
+    }, 1800);
+  });
+  document.getElementById("av-file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.type.startsWith("image/")) {
+      const r = new FileReader();
+      r.onload = () => { v.thumb = String(r.result); v.captured = true; renderAvatarRoad(); };
+      r.readAsDataURL(f);
+    } else { v.captured = true; v.thumb = faceThumb(160); renderAvatarRoad(); }
+  });
+  document.getElementById("av-name").addEventListener("input", (e) => { v.name = e.target.value; });
+  document.getElementById("av-mine").addEventListener("click", () => { v.owner = "mine"; renderAvatarRoad(); });
+  document.getElementById("av-other").addEventListener("click", () => { v.owner = "other"; renderAvatarRoad(); });
+  wireConsent("av", v, renderAvatarRoad);
+  document.getElementById("av-save").addEventListener("click", () => {
+    v.name = (document.getElementById("av-name").value || "").trim();
+    if (!v.captured || !v.name) { status(t("av_need")); return; }
+    if (!v.consentRec) { status(t("vc_consent_need")); return; }
+    v.done = true;
+    saveLibraryItem({ kind: "face", id: "face" + hashId(v.name + "|" + Date.now()), title: v.name,
+      owner: v.owner === "mine" ? t("vc_mine") : t("vc_other"), thumb: v.thumb, idea: v.name, consent: v.consentRec, ts: Date.now() });
+    renderAvatarRoad();
+  });
+}
+
+/* ----- MUSIC & SFX door road ----- */
+const SFX_CATALOG = [
+  { name: "Door creak", engineId: "sfxmint", engine: "SFXMint" },
+  { name: "Rain loop", engineId: "freesfx", engine: "Free Sound Effects API" },
+  { name: "Cash register", engineId: "soundza", engine: "Soundza" },
+  { name: "Scissors snip", engineId: "tunetank", engine: "TuneTank MCP" },
+  { name: "Crowd cheer", engineId: "sfxmint", engine: "SFXMint" },
+  { name: "Soft whoosh", engineId: "soundza", engine: "Soundza" },
+  { name: "Camera shutter", engineId: "freesfx", engine: "Free Sound Effects API" },
+  { name: "Piano sting", engineId: "tunetank", engine: "TuneTank MCP" },
+];
+const MUSIC_ENGINES = [
+  { id: "acemusic", name: "ACE Music", note: "mu_eng_ace" },
+  { id: "suno", name: "Suno", note: "mu_eng_suno" },
+  { id: "minimaxmusic", name: "MiniMax Music 2.6", note: "mu_eng_mini" },
+];
+const musicRoad = { engine: "acemusic", busy: false, q: "" };
+function renderMusicRoad() {
+  const el = document.getElementById("music-road");
+  if (!el) return;
+  const m = musicRoad;
+  const mine = libraryItems().filter(r => r.kind === "music" || r.kind === "sfx");
+  const cat = SFX_CATALOG.filter(s => !m.q || s.name.toLowerCase().includes(m.q.toLowerCase()));
+  el.innerHTML = `
+    <div class="card road-card">
+      <h3>${ic("music")} ${t("mu_song_t")}</h3>
+      <p class="meta">${t("mu_song_d")}</p>
+      <div class="row gap wrap">${MUSIC_ENGINES.map(e => `<button class="btn small ${m.engine === e.id ? "btn-gold" : "btn-ghost"}" type="button" data-mu-eng="${e.id}">${esc(e.name)}</button> ${licBadge(e.id)}`).join("")}</div>
+      <p class="meta">${t(MUSIC_ENGINES.find(e => e.id === m.engine).note)}</p>
+      <label class="field-label" for="mu-idea">${t("mu_idea_lbl")}</label>
+      <input type="text" id="mu-idea" placeholder="${t("mu_idea_ph")}">
+      <div class="row gap" style="margin-top:10px"><button class="btn btn-gold" type="button" id="mu-gen" ${m.busy ? "disabled" : ""}>${ic("spark")} ${m.busy ? t("mu_working") : t("mu_gen")}</button></div>
+      <p class="hint" id="mu-status"></p>
+    </div>
+    <div class="card road-card">
+      <h3>${ic("wand")} ${t("mu_sfx_t")}</h3>
+      <p class="meta">${t("mu_sfx_d")}</p>
+      <input type="text" id="mu-q" placeholder="${t("mu_search_ph")}" value="${esc(m.q)}">
+      <div style="margin-top:8px">${cat.map(s => `<div class="src-row"><span class="src-name">${esc(s.name)} <span class="meta">· ${esc(s.engine)}</span></span>${licBadge(s.engineId)}<button class="btn btn-ghost small" type="button" data-sfx-add="${esc(s.name)}">${ic("check")} ${t("mu_add")}</button></div>`).join("") || `<p class="hint">${t("mu_none")}</p>`}</div>
+    </div>
+    <div class="card road-card">
+      <h3>${ic("archive")} ${t("shelf_music")}</h3>
+      ${mine.length ? mine.map(r => `<div class="src-row"><span class="src-name">${ic(r.kind === "music" ? "music" : "wand")} ${esc(r.title || "")} <span class="meta">· ${esc(r.engine || "")}</span></span><button class="btn btn-ghost small" type="button" data-mu-play="${r.id}">${ic("play")} ${t("lib_hear")}</button></div>`).join("") : `<p class="hint">${t("mu_empty")}</p>`}
+    </div>`;
+  el.querySelectorAll("[data-mu-eng]").forEach(b => b.addEventListener("click", () => { m.engine = b.dataset.muEng; renderMusicRoad(); }));
+  document.getElementById("mu-q").addEventListener("input", (e) => { m.q = e.target.value; clearTimeout(m._qt); m._qt = setTimeout(renderMusicRoad, 350); });
+  document.getElementById("mu-gen").addEventListener("click", () => {
+    const idea = (document.getElementById("mu-idea").value || "").trim();
+    const st = document.getElementById("mu-status");
+    if (!idea) { st.textContent = t("mu_need"); return; }
+    m.busy = true; renderMusicRoad();
+    setTimeout(() => {
+      m.busy = false;
+      const eng = MUSIC_ENGINES.find(e => e.id === m.engine);
+      if (m.engine === "acemusic") freeUse("acemusic", 0);
+      saveLibraryItem({ kind: "music", id: "mus" + hashId(idea + "|" + Date.now()), title: idea.slice(0, 60),
+        engine: eng.name, engineId: eng.id, idea, ts: Date.now() });
+      renderMusicRoad();
+      const st2 = document.getElementById("mu-status");
+      if (st2) st2.textContent = t("mu_done");
+    }, 1800);
+  });
+  el.querySelectorAll("[data-sfx-add]").forEach(b => b.addEventListener("click", () => {
+    const s = SFX_CATALOG.find(x => x.name === b.dataset.sfxAdd);
+    if (!s) return;
+    saveLibraryItem({ kind: "sfx", id: "sfx" + hashId(s.name + "|" + Date.now()), title: s.name, engine: s.engine, engineId: s.engineId, idea: s.name, ts: Date.now() });
+    renderMusicRoad();
+  }));
+  el.querySelectorAll("[data-mu-play]").forEach(b => b.addEventListener("click", playTone));
+}
+
+/* ----- PDF door road ----- */
+function renderPdfRoad(prefill) {
+  const el = document.getElementById("pdf-road");
+  if (!el) return;
+  const libOpts = libraryItems().filter(r => r.kind === "script" || r.kind === "deck")
+    .map(r => `<option value="${r.id}">${esc(r.title || "")}</option>`).join("");
+  el.innerHTML = `
+    <div class="card road-card">
+      <p class="hero-sub" style="margin-top:0">${t("pdf_sub")}</p>
+      <label class="field-label" for="pdf-from-lib">${t("pdf_from_lib")}</label>
+      <select id="pdf-from-lib"><option value="">${t("pdf_pick")}</option>${libOpts}</select>
+      <label class="field-label" for="pdf-title">${t("recipe_t") === "Recipe" ? "Title" : t("recipe_t")}</label>
+      <input type="text" id="pdf-title" value="${esc(prefill ? (prefill.title || "") : "")}" placeholder="Title">
+      <label class="field-label" for="pdf-text">${t("pdf_text_lbl")}</label>
+      <textarea id="pdf-text" rows="9" placeholder="...">${esc(prefill ? (prefill.text || prefill.idea || "") : "")}</textarea>
+      <p class="hint" id="pdf-status"></p>
+      <div class="row gap"><button class="btn btn-gold" type="button" id="pdf-make">${ic("save")} ${t("pdf_make")}</button></div>
+    </div>`;
+  document.getElementById("pdf-from-lib").addEventListener("change", (e) => {
+    const rec = libraryItems().find(r => r.id === e.target.value);
+    if (!rec) return;
+    const txt = rec.kind === "deck" ? deckText(rec.deck || {}) : scriptText(rec.pkg || {});
+    document.getElementById("pdf-text").value = txt;
+    document.getElementById("pdf-title").value = rec.title || "";
+  });
+  document.getElementById("pdf-make").addEventListener("click", () => {
+    const title = (document.getElementById("pdf-title").value || "").trim() || "Easy Prompt";
+    const text = document.getElementById("pdf-text").value.trim();
+    const st = document.getElementById("pdf-status");
+    if (!text) { st.textContent = t("pdf_need"); return; }
+    const lines = [{ t: title, s: 20, b: true, g: 10 }];
+    for (const para of text.split(/\n{2,}/)) for (const ln of wrapText(para, 86)) lines.push({ t: ln, s: 11.5 });
+    downloadBlob(buildPDF(paginate(lines, 792), 612, 792), slug(title) + ".pdf");
+    saveLibraryItem({ kind: "pdf", id: "pdf" + hashId(title + "|" + text.length + "|" + Date.now()), title, text, idea: text.slice(0, 120), ts: Date.now() });
+    st.textContent = t("pdf_done");
+  });
+}
+
+/* ----- SOCIAL TOP BAR + RADAR ----- */
+const ARMY = [
+  { name: "Runway" }, { name: "Kling" }, { name: "Luma" }, { name: "HeyGen" },
+  { name: "ElevenLabs", ig: "elevenlabsio", tt: "elevenlabs" },
+  { name: "MiniMax / Hailuo" }, { name: "Leonardo" }, { name: "Suno" },
+  { name: "Dreamina / CapCut" }, { name: "Google Flow" },
+];
+const IG_SVG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg>';
+const TT_SVG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4v10.8a3.9 3.9 0 1 1-3.1-3.8"/><path d="M14.5 4c.4 2.8 2.3 4.9 5.2 5.3"/></svg>';
+function renderSocialBar() {
+  const el = document.getElementById("social-bar");
+  if (!el) return;
+  /* theater31 (Rodrigo's order): RADAR sits at the FRONT of the row. */
+  el.innerHTML = `<div class="social-row"><button class="btn btn-gold small radar-btn" type="button" id="social-radar">${ic("gauge")} ${t("social_radar")}</button>${ARMY.map(c => {
+    const ig = c.ig ? `https://www.instagram.com/${c.ig}` : `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(c.name)}`;
+    const tt = c.tt ? `https://www.tiktok.com/@${c.tt}` : `https://www.tiktok.com/search?q=${encodeURIComponent(c.name)}`;
+    return `<span class="social-chip"><a class="social-name" href="${ig}" target="_blank" rel="noopener">${esc(c.name)}</a><a href="${ig}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on Instagram">${IG_SVG}</a><a href="${tt}" target="_blank" rel="noopener" aria-label="${esc(c.name)} on TikTok">${TT_SVG}</a></span>`;
+  }).join("")}</div>`;
+  document.getElementById("social-radar").addEventListener("click", () => { renderRadar(); go("radar"); });
+}
+const RADAR_FEED = [
+  { co: "Kling", date: "2026-12-14", tag: "radar_add", pri: "breaking", tk: "rf1_t", wk: "rf1_w", url: "https://kling.ai/" },
+  { co: "Google Flow", date: "2026-12-14", tag: "radar_watch", pri: "daily", tk: "rf2_t", wk: "rf2_w", url: "https://labs.google/flow" },
+  { co: "Luma", date: "2026-12-14", tag: "radar_watch", pri: "monday", tk: "rf3_t", wk: "rf3_w", url: "https://lumalabs.ai/" },
+];
+const RADAR_PRESS = ["TechCrunch AI", "The Verge AI", "Product Hunt"];
+const RADAR_NEWS = ["The Rundown AI", "Ben's Bites", "TLDR AI"];
+const RADAR_TOPICS = [["models", "topic_models"], ["free", "topic_free"], ["price", "topic_price"], ["tools", "topic_tools"]];
+function pushState() {
+  if (!("Notification" in window)) return "no";
+  return Notification.permission === "granted" ? "on" : Notification.permission === "denied" ? "denied" : "off";
+}
+function renderRadar() {
+  const el = document.getElementById("radar-body");
+  if (!el) return;
+  const ps = pushState();
+  const tog = (key, on) => `<button type="button" class="mini-tog ${on ? "on" : ""}" data-rtog="${key}">${on ? "ON" : "OFF"}</button>`;
+  el.innerHTML = `
+    <p class="hero-sub" style="margin-top:0">${t("radar_sub")}</p>
+    ${accHTML("radar-alerts", t("acc_radar_alerts"), t("acc_radar_alerts_d"), `<div class="card alerts-card">
+      <h3>${ic("bell")} ${t("alerts_t")}</h3>
+      <p class="meta">${t("alerts_d")}</p>
+      <p class="meta"><strong>${ps === "on" ? t("alerts_state_on") : ps === "denied" ? t("alerts_state_denied") : ps === "no" ? t("alerts_state_no") : t("alerts_state_off")}</strong></p>
+      <div class="row gap">
+        <button class="btn btn-gold small" type="button" id="push-enable">${ic("bell")} ${t("alerts_enable")}</button>
+        <button class="btn btn-ghost small" type="button" id="push-test">${ic("spark")} ${t("alerts_test")}</button>
+      </div>
+      <p class="meta">${t("alerts_breaking_note")}</p>
+    </div>`, true)}
+    <div class="pri-rules">
+      <p><span class="badge pri-b">${t("pri_breaking")}</span> ${t("pri_breaking_d")}</p>
+      <p><span class="badge pri-d">${t("pri_daily")}</span> ${t("pri_daily_d")}</p>
+      <p><span class="badge pri-m">${t("pri_monday")}</span> ${t("pri_monday_d")}</p>
+    </div>
+    ${accHTML("radar-feed", t("acc_radar_feed"), t("acc_radar_feed_d"), RADAR_FEED.map(f => `<a class="card radar-card" href="${f.url}" target="_blank" rel="noopener">
+      <p class="meta">${esc(f.co)} · ${esc(f.date)} · <span class="badge gold">${t("radar_example")}</span> <span class="badge ${f.pri === "breaking" ? "pri-b" : f.pri === "daily" ? "pri-d" : "pri-m"}">${t("pri_" + f.pri)}</span></p>
+      <h3>${t(f.tk)}</h3><p class="meta">${t(f.wk)}</p>
+      <p style="margin:6px 0 0"><span class="ft-badge ${f.tag === "radar_add" ? "" : "alt"}">${t(f.tag)}</span></p>
+    </a>`).join(""), true)}
+    <p class="hint">${t("radar_refreshed")}</p>
+    ${accHTML("radar-src", t("acc_radar_src"), t("acc_radar_src_d"), `<div class="card src-card">
+      <h3>${ic("globe")} ${t("src_t")}</h3>
+      <p class="ba-lbl">${t("src_official")}</p>
+      ${ARMY.map((c, i) => `<div class="src-row"><span class="src-name">${esc(c.name)}</span>${["blog", "ig", "tt", "yt"].map(k => `<span class="src-tog"><span>${k === "blog" ? t("src_blog") : k === "ig" ? "IG" : k === "tt" ? "TikTok" : "YouTube"}</span>${tog(`src_${i}_${k}`, radarPref(`ad_src_${i}_${k}`, true))}</span>`).join("")}</div>`).join("")}
+      <p class="ba-lbl">${t("src_press")}</p>
+      ${RADAR_PRESS.map((n, i) => `<div class="src-row"><span class="src-name">${esc(n)}</span>${tog(`press_${i}`, radarPref(`ad_press_${i}`, true))}</div>`).join("")}
+      <p class="ba-lbl">${t("src_news")}</p>
+      ${RADAR_NEWS.map((n, i) => `<div class="src-row"><span class="src-name">${esc(n)}</span>${tog(`news_${i}`, radarPref(`ad_news_${i}`, true))}</div>`).join("")}
+      <p class="ba-lbl">${t("topics_t")}</p>
+      ${RADAR_TOPICS.map(([id, k]) => `<div class="src-row"><span class="src-name">${t(k)}</span>${tog(`topic_${id}`, radarPref(`ad_topic_${id}`, true))}</div>`).join("")}
+    </div>`, false)}`;
+  el.querySelectorAll("[data-rtog]").forEach(b => b.addEventListener("click", () => {
+    const key = b.dataset.rtog;
+    const storeKey = key.startsWith("src_") ? "ad_" + key : key.startsWith("press_") ? "ad_" + key : key.startsWith("news_") ? "ad_" + key : "ad_" + key;
+    setRadarPref(storeKey, !radarPref(storeKey, true));
+    renderRadar();
+  }));
+  document.getElementById("push-enable").addEventListener("click", async () => {
+    if (!("Notification" in window)) { renderRadar(); return; }
+    try { await Notification.requestPermission(); } catch { /* denied or dismissed */ }
+    renderRadar();
+  });
+  document.getElementById("push-test").addEventListener("click", async () => {
+    try {
+      if (pushState() === "on") {
+        const reg = (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()) || null;
+        if (reg && reg.showNotification) await reg.showNotification(t("alerts_test_title"), { body: t("alerts_test_body") });
+        else new Notification(t("alerts_test_title"), { body: t("alerts_test_body") });
+      }
+    } catch { /* the state line above tells the truth either way */ }
+    renderRadar();
+  });
+}
+
+/* ----- THE ORDER card: best / tests / backup, in easy words ----- */
+const ORDER = {
+  video: { best: "Seedance 2.0", test: "PixVerse", backup: "SkyReels" },
+  photo: { best: "Leonardo HD", test: "Dreamina", backup: "Pollinations" },
+  deck:  { best: "2Slides", test: "Deckrun", backup: "Canva" },
+  voice: { best: "ElevenLabs", test: "Edge TTS", backup: "Qwen Voice Cloning" },
+};
+function orderCardHTML(job) {
+  const o = ORDER[job] || ORDER.video;
+  const row = (k, v, free) => `<div class="route-line"><span>${t(k)}</span><strong>${esc(v)}${free ? " · " + t("order_free") : ""}</strong></div>`;
+  return `<div class="card order-card"><h3>${ic("gauge")} ${t("order_t")}</h3>
+    ${row("order_best", o.best, false)}${row("order_test", o.test, true)}${row("order_backup", o.backup, true)}</div>`;
+}
+
+/* ----- Cast File v2: identity blocks (@C01 style) + one seed ----- */
+function projectSeed(pkg) {
+  const s = String((pkg && pkg.title) || "easy-prompt");
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 10000 + (h % 89999);
+}
+function identityBlock(c, i) {
+  const code = "@C" + String(i + 1).padStart(2, "0");
+  return `${code} — ${c.name || ""}: ${c.desc || ""}. Same face, same hair, same outfit colors in every shot. This exact block goes word for word into every prompt for this character.`;
+}
+function castFile(pkg) {
+  if (!pkg) return null;
+  return { seed: projectSeed(pkg), chars: (pkg.characters || []).map((c, i) => ({ code: "@C" + String(i + 1).padStart(2, "0"), name: c.name || "", identity: identityBlock(c, i), voice: c.voice || "" })) };
+}
+function castCardHTML(pkg) {
+  const cf = castFile(pkg);
+  if (!cf || !cf.chars.length) return "";
+  return `<div class="card cast-card"><h3>${ic("user")} ${t("cast_card_t")}</h3>
+    <p class="meta">${t("recipe_seed")}: <strong>${cf.seed}</strong></p>
+    ${cf.chars.map(c => `<p class="meta"><strong>${esc(c.code)} ${esc(c.name)}</strong>${c.voice ? " · " + esc(c.voice) : ""}<br>${esc(c.identity)}</p>`).join("")}</div>`;
+}
+
+/* ----- Library: shelves state, recipe sheet, redo ----- */
+let libShelf = "all";
+const SHELVES = ["all", "videos", "photos", "decks", "pdfs", "voices", "faces", "music", "scripts", "prompts"];
+const SHELF_OF_KIND = { video: "videos", image: "photos", deck: "decks", pdf: "pdfs", voice: "voices", face: "faces", script: "scripts", music: "music", sfx: "music" };
+function renderShelves(items) {
+  const el = document.getElementById("library-shelves");
+  if (!el) return;
+  const counts = { all: items.length + savedPrompts().length, prompts: savedPrompts().length };
+  for (const r of items) { const s = SHELF_OF_KIND[r.kind] || "scripts"; counts[s] = (counts[s] || 0) + 1; }
+  el.innerHTML = SHELVES.map(s => `<button type="button" class="shelf-tab ${libShelf === s ? "sel" : ""}" data-shelf="${s}">${t("shelf_" + s)} <span class="shelf-n">${counts[s] || 0}</span></button>`).join("");
+  el.querySelectorAll("[data-shelf]").forEach(b => b.addEventListener("click", () => { libShelf = b.dataset.shelf; renderLibrary(); }));
+}
+function libCardHTML(rec) {
+  const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+  if (rec.kind === "video") return `<div class="vault-item">${rec.thumb ? `<img class="thumb sm" src="${rec.thumb}" alt="">` : `<span class="thumb-ph">${ic("clapper")}</span>`}<div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_video_badge")}</span><p class="meta">${date} · ${rec.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")}</p></div></div>
+    <p class="meta" style="margin-top:8px">${ic("chat")} ${t("cap_pack")} · ${esc((rec.captions && rec.captions.style) || "clean")} · ${esc((rec.captions && rec.captions.lang) || "")}</p>
+    <div class="row gap"><button class="btn btn-ghost small" type="button" data-lib-srt="${rec.id}">${ic("save")} SRT</button><button class="btn btn-ghost small" type="button" data-lib-vtt="${rec.id}">${ic("save")} VTT</button></div>
+    ${distHTML(rec)}`;
+  if (rec.kind === "music" || rec.kind === "sfx") return `<div class="vault-item"><span class="thumb-ph">${ic("music")}</span><div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${rec.kind === "music" ? t("lib_music_badge") : t("lib_sfx_badge")}</span> ${licBadge(rec.engineId || "")}<p class="meta">${esc(rec.engine || "")} · ${date}</p></div></div><div class="row gap"><button class="btn btn-gold small" type="button" data-lib-play="${rec.id}">${ic("play")} ${t("lib_hear")}</button></div>`;
+  if (rec.kind === "pdf") return `<h3>${esc(rec.title || "")}</h3><p class="meta"><span class="badge gold">${t("lib_pdf_badge")}</span> ${date} · ${((rec.text || "").length)} chars</p>`;
+  if (rec.kind === "voice") return `<div class="vault-item"><span class="thumb-ph">${ic("mic")}</span><div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_voice_badge")}</span><p class="meta">${t("lib_owner")}: ${esc(rec.owner || "")} · ${date}</p></div></div><div class="row gap"><button class="btn btn-gold small" type="button" data-lib-play="${rec.id}">${ic("play")} ${t("lib_hear")}</button></div>`;
+  if (rec.kind === "face") return `<div class="vault-item">${rec.thumb ? `<img class="thumb sm" src="${rec.thumb}" alt="">` : `<span class="thumb-ph">${ic("user")}</span>`}<div class="vmeta"><strong>${esc(rec.title || "")}</strong> <span class="badge ai">${t("lib_face_badge")}</span><p class="meta">${t("lib_owner")}: ${esc(rec.owner || "")} · ${date}</p></div></div>`;
+  return "";
+}
+function recipeRows(rec) {
+  const rows = [];
+  const pkg = rec.pkg || null;
+  rows.push([t("recipe_idea"), rec.idea || (pkg && pkg.logline) || "—"]);
+  if (pkg) {
+    rows.push([t("recipe_script"), (pkg.title || "") + " — " + ((pkg.beats || []).length) + " beats · " + ((pkg.scenes || []).length) + " scenes"]);
+    const cf = castFile(pkg);
+    if (cf) {
+      rows.push([t("recipe_seed"), String(cf.seed)]);
+      for (const c of cf.chars) rows.push([`${t("recipe_cast")} · ${c.code} ${c.name}`, c.identity + (c.voice ? " · Voice: " + c.voice : "")]);
+    }
+    rows.push([t("recipe_engines"), (rec.route === "paid" ? "ZZAI · MiniMax · Claude" : "Pollinations · PixVerse · Edge TTS · DeepSeek")]);
+    rows.push([t("recipe_settings"), `${pkg.category || journey.category || ""} · ${movieSeconds()}s · ${renderTier()}`]);
+    rows.push([t("recipe_costs"), rec.route === "paid" ? money(paidEstimate()) : "$0.00"]);
+    rows.push([t("recipe_rules"), t("rules_chip").replace("{x}", rulesOnCount())]);
+    if (rec.kind === "video") {
+      const qs = qcSummary(pkg);
+      rows.push([t("qc_t"), t("qc_summary").replace("{a}", qs.pass).replace("{b}", qs.total)]);
+      rows.push([t("lad_t"), ladderSummary(pkg)]);
+      rows.push([t("cap_pack"), `${(rec.captions && rec.captions.style) || capStyle()} · ${(rec.captions && rec.captions.lang) || LANG} · SRT + VTT`]);
+      const snd = flatShots(pkg).slice(0, 4).map((sh, i) => `${t("step_shot").replace("{n}", i + 1)}: ${soundSummary(sh)}`).join(" | ");
+      if (snd) rows.push([t("snd_t"), snd]);
+      /* theater25: every scene's fill source rides the Recipe —
+         a motion reference is named as the movement to follow. */
+      if (Array.isArray(rec.sceneSrc) && rec.sceneSrc.length) {
+        rows.push([t("t25_scenes_t"), rec.sceneSrc.map(s => `${t("step_shot").replace("{n}", s.shot + 1)}: ${s.src === "motion" ? `${t("t25_src_motion")} — ${s.motion || ""}` : s.src === "photo" ? t("t25_src_photo") : t("t25_src_ai")}`).join(" | ")]);
+      }
+    }
+  } else if (rec.kind === "music" || rec.kind === "sfx") {
+    rows.push([t("recipe_engines"), rec.engine || ""]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+  } else if (rec.kind === "voice") {
+    rows.push([t("recipe_engines"), "Voice Clone road (Murf / Qwen at wiring)"]);
+    rows.push([t("recipe_settings"), `${t("lib_owner")}: ${rec.owner || ""} · ${rec.dur || 0}s`]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+    rows.push([t("consent_t"), consentText(rec)]);
+    rows.push(["C2PA", t("c2pa_note")]);
+  } else if (rec.kind === "face") {
+    rows.push([t("recipe_engines"), "Face Avatar road (HeyGen at wiring)"]);
+    rows.push([t("recipe_settings"), `${t("lib_owner")}: ${rec.owner || ""}`]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+    rows.push([t("consent_t"), consentText(rec)]);
+    rows.push(["C2PA", t("c2pa_note")]);
+  } else if (rec.kind === "pdf") {
+    rows.push([t("recipe_script"), (rec.text || "").slice(0, 220)]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+  } else if (rec.kind === "image") {
+    rows.push([t("recipe_engines"), rec.route === "paid" ? "Leonardo HD" : "Dreamina / Pollinations"]);
+    rows.push([t("recipe_costs"), rec.route === "paid" ? money(IMG_PAID_COST) : "$0.00"]);
+  } else if (rec.kind === "deck" && rec.deck) {
+    rows.push([t("recipe_script"), (rec.deck.slides || []).length + " " + t("deck_slide")]);
+    rows.push([t("recipe_costs"), "$0.00"]);
+  }
+  return rows;
+}
+function openRecipe(rec) {
+  openSheet(`<h3>${ic("film")} ${t("recipe_t")} — ${esc(rec.title || "")}</h3>
+    ${recipeRows(rec).map(([k, v]) => `<div class="route-line"><span>${esc(k)}</span></div><p class="lib-text">${esc(v)}</p>`).join("")}
+    <div class="row gap"><button class="btn btn-ghost small" type="button" id="recipe-copy">${ic("copy")} ${t("copy")} ${t("recipe_t")}</button></div>
+    ${reviewHTML(rec)}
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-close>${t("studio_cancel") === "Cancel" ? "Close" : t("studio_cancel")}</button></div>`);
+  wireReview(rec);
+  const rc = document.getElementById("recipe-copy");
+  if (rc) rc.addEventListener("click", () => copyTextOK(
+    `${t("recipe_t")} — ${rec.title || ""}\n` + recipeRows(rec).map(([k, v]) => `${k}: ${v}`).join("\n"), rc));
+}
+function redoItem(rec) {
+  if (!rec) return;
+  /* theater15: every REDO is a new version in the item's history. */
+  const vs = rec.versions && rec.versions.length ? rec.versions : [{ v: 1, ts: rec.ts || Date.now() }];
+  rec.versions = [...vs, { v: vs.length + 1, ts: Date.now(), note: t("rev_redo_note") }];
+  saveLibraryItem(JSON.parse(JSON.stringify(rec)));
+  if (rec.kind === "script" && rec.pkg) {
+    journey.step = "script"; saveJourney();
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("script");
+  } else if (rec.kind === "deck" && rec.deck) {
+    deckState = JSON.parse(JSON.stringify(rec.deck)); renderDeck(); go("deck");
+  } else if (rec.kind === "image") {
+    currentImage = { id: rec.id, prompt: rec.prompt || rec.title || "", route: rec.route || "free", dataUrl: rec.thumb, thumb: rec.thumb, ts: rec.ts };
+    renderImageResult(); go("image");
+  } else if (rec.kind === "video" && rec.pkg) {
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("prep");
+  } else if (rec.kind === "pdf") { renderPdfRoad(rec); go("pdf"); }
+  else if (rec.kind === "voice") { renderVoiceRoad(rec); go("voice"); }
+  else if (rec.kind === "face") { renderAvatarRoad(rec); go("avatar"); }
+}
+function deleteLibItem(id) {
+  try { localStorage.setItem("ad_library", JSON.stringify(libraryItems().filter(r => r.id !== id))); } catch { /* ignore */ }
+  renderLibrary();
+}
+/* A finished production lands on the Videos shelf, once per package. */
+let videoSavedFor = "";
+function saveVideoItem() {
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) return;
+  const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  if (videoSavedFor === key) return;
+  videoSavedFor = key;
+  const sc = (pkg.scenes || [])[0] || {};
+  saveLibraryItem({ kind: "video", id: "vid" + key, title: pkg.title || "", logline: pkg.logline || "",
+    idea: lastIdeaText, pkg: JSON.parse(JSON.stringify(pkg)), route: journey.route,
+    captions: { style: capStyle(), lang: LANG }, category: pkg.category || journey.category, thumb: sc.img || "", ts: Date.now() });
+}
+
+/* ----- Chain Frames toggle ----- */
+function chainOn() { try { return localStorage.getItem("ad_chain") === "1"; } catch { return false; } }
+function wireChain() {
+  const el = document.getElementById("chain-toggle");
+  if (!el) return;
+  el.checked = chainOn();
+  el.addEventListener("change", () => { try { localStorage.setItem("ad_chain", el.checked ? "1" : "0"); } catch { /* ignore */ } });
+}
+
+/* ----- Bell alerts (per engine) + Radar topics/sources ----- */
+function bellSet() { try { return JSON.parse(localStorage.getItem("ad_bells") || "[]"); } catch { return []; } }
+function bellOn(id) { return bellSet().includes(id); }
+function toggleBell(id) {
+  const s = bellSet();
+  const next = s.includes(id) ? s.filter(x => x !== id) : [...s, id];
+  try { localStorage.setItem("ad_bells", JSON.stringify(next)); } catch { /* ignore */ }
+}
+function radarPref(key, dflt) { try { const v = localStorage.getItem(key); return v === null ? dflt : v === "1"; } catch { return dflt; } }
+function setRadarPref(key, on) { try { localStorage.setItem(key, on ? "1" : "0"); } catch { /* ignore */ } }
+
+/* ----- tiny preview tone for voice items ----- */
+let audioCtx = null;
+function playTone() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(320, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(170, audioCtx.currentTime + 0.55);
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.62);
+  } catch { /* no audio in this browser — the button still proves the shelf works */ }
+}
+/* A drawn stand-in face (used as the avatar's captured frame). */
+function faceThumb(hue) {
+  const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 240, 240);
+  g.addColorStop(0, `hsl(${hue},45%,26%)`); g.addColorStop(1, `hsl(${(hue + 40) % 360},55%,12%)`);
+  x.fillStyle = g; x.fillRect(0, 0, 240, 240);
+  x.fillStyle = "rgba(240,244,255,.92)";
+  x.beginPath(); x.arc(120, 96, 42, 0, 7); x.fill();
+  x.beginPath(); x.ellipse(120, 208, 74, 52, 0, 0, 7); x.fill();
+  x.strokeStyle = "rgba(53,196,255,.9)"; x.lineWidth = 5; x.strokeRect(10, 10, 220, 220);
+  return cv.toDataURL("image/png");
+}
+
+/* ----- theater15 E) UPLOAD-AND-FIX (Video door, Home) ----- */
+const FIXES = ["transcript", "cleanup", "relight", "remove", "eye"];
+const fixState = { name: "", picked: new Set(["cleanup"]), busy: false, done: false };
+function renderFixSection() {
+  const el = document.getElementById("fix-mount");
+  if (!el) return;
+  if (door() !== "video") { el.innerHTML = ""; return; }
+  const f = fixState;
+  el.innerHTML = `<div class="card fix-card"><h3>${ic("wand")} ${t("fix_t")}</h3>
+    <p class="meta">${t("fix_d")}</p>
+    <label class="btn btn-ghost small" for="fix-file">${ic("arrowR")} ${t("fix_pick")}</label>
+    <input type="file" id="fix-file" accept="video/*" class="hidden">
+    ${f.name ? `<p class="meta">${t("fix_loaded").replace("{n}", esc(f.name))}</p>
+    <div class="fix-list">${FIXES.map(x => `<label class="toggle-row"><input type="checkbox" data-fix="${x}" ${f.picked.has(x) ? "checked" : ""}><span>${t("fix_" + x)}</span></label>`).join("")}</div>
+    <div class="row gap"><button class="btn btn-gold" type="button" id="fix-go" ${f.busy ? "disabled" : ""}>${f.busy ? t("fix_working") : t("fix_go")}</button></div>` : ""}
+    <p class="hint">${f.done ? t("fix_done") + " " : ""}${t("fix_sim")}</p></div>`;
+  const inp = document.getElementById("fix-file");
+  if (inp) inp.addEventListener("change", () => { if (inp.files && inp.files[0]) { f.name = inp.files[0].name; f.done = false; renderFixSection(); } });
+  el.querySelectorAll("[data-fix]").forEach(cb => cb.addEventListener("change", () => { cb.checked ? f.picked.add(cb.dataset.fix) : f.picked.delete(cb.dataset.fix); }));
+  const go2 = document.getElementById("fix-go");
+  if (go2) go2.addEventListener("click", () => {
+    f.busy = true; renderFixSection();
+    setTimeout(() => {
+      f.busy = false; f.done = true;
+      saveLibraryItem({ kind: "video", id: "fix" + hashId(f.name + "|" + Date.now()), title: "Fixed — " + f.name.replace(/\.[a-z0-9]+$/i, ""),
+        idea: f.name, fixes: [...f.picked].map(x => t("fix_" + x)), route: "free", captions: { style: capStyle(), lang: LANG }, ts: Date.now() });
+      renderFixSection();
+    }, 2000);
+  });
+}
+
+/* ----- theater15 F) DISTRIBUTION PACK (on video items) ----- */
+function distReframe(rec, aspect) {
+  const [w, h] = aspect === "9:16" ? [540, 960] : aspect === "1:1" ? [720, 720] : [960, 540];
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const x = cv.getContext("2d");
+  const finish = () => { cv.toBlob(b => downloadBlob(b, slug(rec.title) + "-" + aspect.replace(":", "x") + ".png")); };
+  if (rec.thumb) {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.max(w / img.width, h / img.height);
+      x.drawImage(img, (w - img.width * scale) / 2, (h - img.height * scale) / 2, img.width * scale, img.height * scale);
+      finish();
+    };
+    img.onerror = finish;
+    img.src = rec.thumb;
+  } else {
+    const g = x.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#1b2a52"); g.addColorStop(1, "#241019");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = "#eef2ff"; x.font = "bold 28px sans-serif"; x.textAlign = "center";
+    x.fillText((rec.title || "Easy Prompt").slice(0, 26), w / 2, h / 2);
+    finish();
+  }
+}
+function distHTML(rec) {
+  return `<details class="dist-box"><summary>${ic("share")} ${t("dist_t")}</summary>
+    <p class="ba-lbl">${t("dist_sizes")}</p>
+    <div class="row gap">${["9:16", "16:9", "1:1"].map(a => `<button class="btn btn-ghost small" type="button" data-dist="${rec.id}:${a}">${a}</button>`).join("")}</div>
+    <p class="ba-lbl">${t("dist_pub")}</p>
+    <div class="row gap">
+      <a class="btn btn-ghost small" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">TikTok</a>
+      <a class="btn btn-ghost small" href="https://www.instagram.com" target="_blank" rel="noopener">Instagram</a>
+      <a class="btn btn-ghost small" href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube</a>
+    </div>
+    <p class="ba-lbl">${t("dist_analytics")}</p>
+    <p class="meta">${t("dist_analytics_d")}</p>
+  </details>`;
+}
+
+/* ----- theater15 G) CLIENT REVIEW ----- */
+function commentsFor(id) { try { return JSON.parse(localStorage.getItem("ad_comments_" + id) || "[]"); } catch { return []; } }
+function reviewHTML(rec) {
+  const comments = commentsFor(rec.id);
+  const versions = rec.versions && rec.versions.length ? rec.versions : [{ v: 1, ts: rec.ts || Date.now() }];
+  return `<div class="rev-box"><h3>${ic("chat")} ${t("rev_comments")} · ${t("rev_versions")}</h3>
+    <div class="row gap">
+      <button class="btn btn-ghost small" type="button" id="rev-share">${ic("share")} ${t("rev_share")}</button>
+      <button class="btn ${rec.approved ? "btn-gold" : "btn-ghost"} small" type="button" id="rev-approve">${ic("check")} ${rec.approved ? t("rev_approved") : t("rev_approve")}</button>
+      <span class="hint" id="rev-status"></span>
+    </div>
+    <p class="ba-lbl">${t("rev_versions")}</p>
+    ${versions.map(v => `<p class="meta">v${v.v} · ${new Date(v.ts || Date.now()).toLocaleDateString()}${v.note ? " · " + esc(v.note) : ""}</p>`).join("")}
+    <p class="ba-lbl">${t("rev_comments")}</p>
+    <div id="rev-list">${comments.length ? comments.map(c => `<p class="meta"><strong>${esc(c.who)}</strong> · ${new Date(c.ts).toLocaleDateString()}<br>${esc(c.text)}</p>`).join("") : `<p class="hint">—</p>`}</div>
+    <div class="row gap"><input type="text" id="rev-input" style="flex:1" placeholder="${t("rev_ph")}"><button class="btn btn-gold small" type="button" id="rev-post">${t("rev_post")}</button></div>
+  </div>`;
+}
+function wireReview(rec) {
+  const st = document.getElementById("rev-status");
+  const share = document.getElementById("rev-share");
+  if (share) share.addEventListener("click", async () => {
+    const url = location.href.split("#")[0] + "#item-" + rec.id;
+    try { await navigator.clipboard.writeText(url); } catch { /* denied */ }
+    if (st) st.textContent = t("rev_copied");
+  });
+  const ap = document.getElementById("rev-approve");
+  if (ap) ap.addEventListener("click", () => {
+    rec.approved = !rec.approved;
+    saveLibraryItem(rec);
+    ap.textContent = rec.approved ? t("rev_approved") : t("rev_approve");
+    ap.className = "btn " + (rec.approved ? "btn-gold" : "btn-ghost") + " small";
+  });
+  const post = document.getElementById("rev-post");
+  if (post) post.addEventListener("click", () => {
+    const inp = document.getElementById("rev-input");
+    const text = (inp.value || "").trim();
+    if (!text) return;
+    const list = commentsFor(rec.id);
+    list.push({ who: t("rev_client"), text, ts: Date.now() });
+    try { localStorage.setItem("ad_comments_" + rec.id, JSON.stringify(list)); } catch { /* ignore */ }
+    openRecipe(rec);
+  });
+}
+
+/* ----- theater15 H) BATCH VARIANTS ----- */
+function hookVariants(story) {
+  const s = (story || "your idea").trim().replace(/\.$/, "");
+  const T = [
+    `Nobody believes it — until ${s}`, `Stop scrolling: ${s}`, `He tried ${s} for 7 days. Day 7 broke him.`,
+    `POV: ${s}`, `The mistake everyone makes before ${s}`, `${s} — but make it cinematic`,
+    `What if ${s}? Watch till the end.`, `3 seconds in, you'll get why ${s} matters`,
+    `She said no. Then ${s}.`, `The before/after nobody expected: ${s}`,
+  ];
+  return T.map((text, i) => {
+    let score = 5.8 + (((text.length * 7 + i * 29) % 38) / 10);
+    score = Math.min(9.6, Math.round(score * 10) / 10);
+    return { text, score, weak: score < 8 };
+  });
+}
+function openVariants() {
+  const b = briefFor(door());
+  const vars = hookVariants(b.story || (document.getElementById("idea-input") || {}).value || "");
+  openSheet(`<h3>${ic("spark")} ${t("var_t")}</h3><p class="meta">${t("var_d")}</p>
+    ${vars.map((v, i) => `<label class="toggle-row"><input type="checkbox" data-var="${i}" ${i === 0 ? "checked" : ""}><span><strong>${v.score.toFixed(1)}</strong> ${esc(v.text)}${v.weak ? ` <span class="badge bad">${t("var_weak")}</span>` : ""}</span></label>`).join("")}
+    <div class="row gap"><button class="btn btn-gold small" type="button" id="var-go">${ic("check")} ${t("var_pick")}</button>
+    <button class="btn btn-ghost small" type="button" data-close>${t("studio_cancel")}</button></div>`);
+  const boxes = () => [...document.querySelectorAll("[data-var]")];
+  boxes().forEach(cb => cb.addEventListener("change", () => {
+    if (boxes().filter(x => x.checked).length > 3) cb.checked = false;
+  }));
+  document.getElementById("var-go").addEventListener("click", () => {
+    const picked = boxes().filter(x => x.checked).map(x => vars[Number(x.dataset.var)]);
+    if (!picked.length) { closeSheet(); return; }
+    const list = savedPrompts();
+    list.unshift({ id: hashId("vars" + Date.now()), text: vars.map(v => `${v.score.toFixed(1)} — ${v.text}`).join("\n"), source: "variants", ts: Date.now() });
+    try { localStorage.setItem("ad_saved_prompts", JSON.stringify(list.slice(0, 60))); } catch { /* quota */ }
+    const box = document.getElementById("idea-input");
+    if (box) box.value = picked[0].text;
+    closeSheet();
+    const st = document.getElementById("generate-status");
+    if (st) st.textContent = t("var_saved");
+  });
+}
+
+/* ----- theater15 I) LIGHT TIMELINE (Cut Room) ----- */
+function timelineHTML() {
+  const pkg = currentPackage;
+  if (!pkg) return "";
+  const shots = flatShots(pkg);
+  const track = (lbl, cell) => `<div class="tl-row"><span class="tl-lbl">${lbl}</span><span class="tl-cells">${shots.map((sh, i) => `<span class="tl-cell">${cell(sh, i)}</span>`).join("")}</span></div>`;
+  return `<div class="card tl-card"><h3>${ic("film")} ${t("tl_t")}</h3>
+    ${track(t("tl_video"), (sh, i) => `${t("step_shot").replace("{n}", i + 1)} · ${sh.duration || 4}s`)}
+    ${track(t("tl_voice"), sh => esc((sh.dialogue || "—").slice(0, 18)))}
+    ${track(t("tl_music"), () => t("snd_mus"))}
+    <label class="toggle-row"><input type="checkbox" id="tl-loud" ${tlPref("ad_cr_loud") ? "checked" : ""}><span>${t("tl_loud")}</span></label>
+    <label class="toggle-row"><input type="checkbox" id="tl-up" ${tlPref("ad_cr_up") ? "checked" : ""}><span>${t("tl_up")}</span></label>
+    <p class="ba-lbl">${t("tl_export")}</p>
+    <div class="row gap wrap">
+      <button class="btn btn-ghost small" type="button" id="tl-srt">${ic("save")} SRT</button>
+      <button class="btn btn-ghost small" type="button" id="tl-vtt">${ic("save")} VTT</button>
+      <button class="btn btn-ghost small" type="button" id="tl-xml">${ic("save")} ${t("exp_xml")}</button>
+      <button class="btn btn-ghost small" type="button" id="tl-pptx">${ic("save")} ${t("exp_pptx")}</button>
+    </div>
+    <p class="hint">${t("tl_wire")} ${t("exp_pptx_note")}</p></div>`;
+}
+function tlPref(k) { try { return localStorage.getItem(k) === "1"; } catch { return false; } }
+function buildXML(pkg) {
+  const shots = flatShots(pkg);
+  const rows = shots.map((sh, i) => `  <shot n="${i + 1}" dur="${sh.duration || 4}"><action>${(sh.action || "").replace(/&/g, "&amp;")}</action><dialogue>${(sh.dialogue || "").replace(/&/g, "&amp;")}</dialogue></shot>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<easy-prompt-project title="${(pkg.title || "").replace(/"/g, "")}">\n${rows}\n</easy-prompt-project>`;
+}
+function wireTimeline() {
+  const loud = document.getElementById("tl-loud"), up = document.getElementById("tl-up");
+  if (loud) loud.addEventListener("change", () => { try { localStorage.setItem("ad_cr_loud", loud.checked ? "1" : "0"); } catch { /* ignore */ } });
+  if (up) up.addEventListener("change", () => { try { localStorage.setItem("ad_cr_up", up.checked ? "1" : "0"); } catch { /* ignore */ } });
+  const pkg = currentPackage;
+  const srt = document.getElementById("tl-srt"), vtt = document.getElementById("tl-vtt"), xml = document.getElementById("tl-xml"), pptx = document.getElementById("tl-pptx");
+  if (srt && pkg) srt.addEventListener("click", () => downloadBlob(new Blob([buildSRT(pkg)], { type: "text/plain" }), slug(pkg.title) + ".srt"));
+  if (vtt && pkg) vtt.addEventListener("click", () => downloadBlob(new Blob([buildVTT(pkg)], { type: "text/vtt" }), slug(pkg.title) + ".vtt"));
+  if (xml && pkg) xml.addEventListener("click", () => downloadBlob(new Blob([buildXML(pkg)], { type: "text/xml" }), slug(pkg.title) + ".xml"));
+  if (pptx) pptx.addEventListener("click", () => {
+    const src = deckState && deckState.slides ? deckText(deckState) : pkg ? scriptText(pkg) : "";
+    downloadBlob(new Blob([src], { type: "text/plain" }), slug((deckState && deckState.title) || (pkg && pkg.title) || "deck") + ".pptx.txt");
+  });
+}
+
+/* ================= THEATER18/19 — ACCORDIONS, PROJECT CONTROLS, STUDIO BOARD =================
+   Layout discipline: every major section is an accordion (closed =
+   name + one-line description only; state persists per section in
+   localStorage ad_acc_<id>). Project controls: Save to Library with a
+   proof line, two-tap Delete, New prompt — on Package + Script.
+   THEATER19 Studio Board: many projects at once. Each project keeps
+   its own package, road position and production state; background
+   production below is a PREVIEW SIMULATION (per-project timers
+   persisted in localStorage ad_proj_sim) — real background rendering
+   arrives with the server runner, and every project's Recipe says
+   so through its saved record. Parallel Enhance works because the
+   brief/ enhance flow always applies to the ACTIVE project only:
+   switch projects and the other one's production keeps running. */
+ICONS.trash = '<path d="M4.5 6.2h15"/><path d="M9.5 6V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4A1.3 1.3 0 0 1 14.5 4.8V6"/><path d="M6.5 6.2 7.4 19a1.6 1.6 0 0 0 1.6 1.5h6A1.6 1.6 0 0 0 16.6 19l.9-12.8"/><path d="M10 10.5v6M14 10.5v6"/>';
+const I18N_T18B = {
+en: { acc_scripts_d: "Scripts and projects you saved.", acc_prompts_d: "Prompts and briefs you saved.", board_active: "ACTIVE", style_acc_t: "My Style & Brand" },
+es: { acc_scripts_d: "Guiones y proyectos que guardaste.", acc_prompts_d: "Prompts y briefs que guardaste.", board_active: "ACTIVO", style_acc_t: "Mi estilo y marca" },
+pt: { acc_scripts_d: "Roteiros e projetos que você salvou.", acc_prompts_d: "Prompts e briefs que você salvou.", board_active: "ATIVO", style_acc_t: "Meu estilo e marca" } };
+for (const L of Object.keys(I18N_T18B)) { if (I18N[L]) Object.assign(I18N[L], I18N_T18B[L]); }
+
+function accState(id, dflt) { try { const v = localStorage.getItem("ad_acc_" + id); return v === null ? !!dflt : v === "1"; } catch { return !!dflt; } }
+function accHTML(id, title, desc, bodyHTML, openDefault) {
+  const open = accState(id, openDefault);
+  return `<div class="acc ${open ? "open" : ""}" data-accwrap="${id}">
+    <button type="button" class="acc-head" data-acc="${id}" aria-expanded="${open}"><span class="acc-hd"><span class="acc-t">${title}</span>${desc ? `<span class="acc-d">${desc}</span>` : ""}</span><span class="acc-chev">${ic("down")}</span></button>
+    <div class="acc-body" ${open ? "" : "hidden"}>${bodyHTML}</div>
+  </div>`;
+}
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-acc]");
+  if (!h) return;
+  const wrap = h.closest("[data-accwrap]");
+  if (!wrap) return;
+  const body = wrap.querySelector(".acc-body");
+  const open = wrap.classList.toggle("open");
+  if (body) body.hidden = !open;
+  h.setAttribute("aria-expanded", String(open));
+  try { localStorage.setItem("ad_acc_" + h.dataset.acc, open ? "1" : "0"); } catch { /* private mode */ }
+});
+function initAccordions() {
+  /* Static shells only (they carry data-accdefault in index.html);
+     dynamic accordions set their own state inside accHTML. */
+  document.querySelectorAll("[data-accwrap][data-accdefault]").forEach(w => {
+    const h = w.querySelector("[data-acc]");
+    if (!h || w.querySelector(".acc-body") === null) return;
+    const open = accState(h.dataset.acc, w.dataset.accdefault !== "closed");
+    w.classList.toggle("open", open);
+    const body = w.querySelector(".acc-body");
+    if (body) body.hidden = !open;
+    h.setAttribute("aria-expanded", String(open));
+  });
+}
+
+/* ----- Project controls (Package + Script) ----- */
+function sampleGone() { try { return localStorage.getItem("ad_sample_gone") === "1"; } catch { return false; } }
+function pkgId() { return currentPackage ? hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")) : ""; }
+function pkgIsSaved() { const id = pkgId(); return !!id && libraryItems().some(r => r.id === id); }
+function pkgControlsHTML(where) {
+  if (!currentPackage) return "";
+  const saved = pkgIsSaved();
+  return `<div class="pkg-controls" data-pkgctl="${where}">
+    <div class="row gap wrap">
+      <button type="button" class="btn btn-gold small pkg-save">${ic("save")} ${saved ? t("pkg_saved_btn") : t("pkg_save")}</button>
+      <button type="button" class="btn btn-danger small pkg-del">${ic("trash")} ${t("pkg_del")}</button>
+      ${where === "pkg" ? `<button type="button" class="btn btn-ghost small pkg-new">${ic("spark")} ${t("pkg_new")}</button>` : ""}
+    </div>
+    <p class="pkg-note meta" role="status"></p>
+    <div class="pkg-choice hidden">
+      <p class="meta">${t("pkg_new_q")}</p>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-gold small pkg-choice-save">${t("pkg_choice_save")}</button>
+        <button type="button" class="btn btn-danger small pkg-choice-del">${t("pkg_choice_del")}</button>
+        <button type="button" class="btn btn-ghost small pkg-choice-cancel">${t("pkg_choice_cancel")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function wirePkgControls(root) {
+  if (!root) return;
+  root.querySelectorAll(".pkg-controls").forEach(ctl => {
+    const note = ctl.querySelector(".pkg-note");
+    const saveBtn = ctl.querySelector(".pkg-save");
+    if (saveBtn) saveBtn.addEventListener("click", () => {
+      if (!currentPackage) return;
+      saveScriptRecord(currentPackage);
+      document.querySelectorAll(".pkg-save").forEach(b => { b.innerHTML = ic("save") + " " + t("pkg_saved_btn"); });
+      if (note) note.textContent = t("pkg_saved_to").replace("{shelf}", t("shelf_scripts"));
+      upsertProject();
+    });
+    const delBtn = ctl.querySelector(".pkg-del");
+    if (delBtn) delBtn.addEventListener("click", () => {
+      if (!currentPackage) return;
+      if (!delBtn.dataset.armed) {
+        delBtn.dataset.armed = "1";
+        delBtn.innerHTML = ic("trash") + " " + t("pkg_del_q").replace("{title}", esc(currentPackage.title || ""));
+        setTimeout(() => { if (delBtn.isConnected) { delete delBtn.dataset.armed; delBtn.innerHTML = ic("trash") + " " + t("pkg_del"); } }, 5000);
+        return;
+      }
+      deleteProject();
+    });
+    const newBtn = ctl.querySelector(".pkg-new");
+    if (newBtn) newBtn.addEventListener("click", () => {
+      if (currentPackage && hasUserPkg() && !pkgIsSaved()) {
+        const ch = ctl.querySelector(".pkg-choice");
+        if (ch) ch.classList.remove("hidden");
+        return;
+      }
+      doNewPrompt();
+    });
+    const cs = ctl.querySelector(".pkg-choice-save");
+    if (cs) cs.addEventListener("click", () => { if (currentPackage) { saveScriptRecord(currentPackage); } doNewPrompt(); });
+    const cd = ctl.querySelector(".pkg-choice-del");
+    if (cd) cd.addEventListener("click", () => deleteProject());
+    const cc = ctl.querySelector(".pkg-choice-cancel");
+    if (cc) cc.addEventListener("click", () => { const ch = ctl.querySelector(".pkg-choice"); if (ch) ch.classList.add("hidden"); });
+  });
+}
+function deleteProject() {
+  const pkg = currentPackage;
+  if (!pkg) return;
+  const id = pkgId();
+  const vid = "vid" + projectKey();
+  try {
+    const list = libraryItems().filter(r => r.id !== id && r.id !== vid && !(r.pkg && hashId((r.pkg.title || "") + "|" + (r.pkg.logline || "")) === id));
+    localStorage.setItem("ad_library", JSON.stringify(list));
+  } catch { /* quota */ }
+  removeProject(id);
+  if (pkg === SAMPLE_PACKAGE) { try { localStorage.setItem("ad_sample_gone", "1"); } catch { /* ignore */ } }
+  currentPackage = null;
+  try { localStorage.removeItem("ad_current_pkg"); } catch { /* ignore */ }
+  journey.step = "prompt"; journey.route = null; saveJourney();
+  studio.mode = "idle"; studio.finished = 0; studio.steps = []; studio.idx = 0; studio.spent = 0;
+  const rb = document.getElementById("result-body");
+  if (rb) rb.innerHTML = `<p class="hint">${t("result_empty")}</p>`;
+  const sb = document.getElementById("script-body");
+  if (sb) sb.innerHTML = `<p class="hint">${t("script_empty")}</p>`;
+  renderLibrary(); renderContinue(); renderRoad(); renderStudioBoard();
+  try { paintTheater(); } catch { /* theater guards itself */ }
+  go("home");
+}
+function doNewPrompt() {
+  journey.step = "prompt"; saveJourney();
+  renderRoad(); renderContinue();
+  go("home");
+  const inp = document.getElementById("idea-input");
+  if (inp) { inp.value = ""; try { inp.focus({ preventScroll: true }); } catch { /* no keyboard */ } }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ----- THEATER19: Studio Board — simultaneous projects ----- */
+function projectsList() { try { return JSON.parse(localStorage.getItem("ad_projects") || "[]"); } catch { return []; } }
+function saveProjectsList(list) { try { localStorage.setItem("ad_projects", JSON.stringify(list.slice(0, 24))); } catch { /* quota */ } }
+function projSims() { try { return JSON.parse(localStorage.getItem("ad_proj_sim") || "{}"); } catch { return {}; } }
+function saveProjSims(s) { try { localStorage.setItem("ad_proj_sim", JSON.stringify(s)); } catch { /* quota */ } }
+function projTotal(pkg) { try { return flatShots(pkg || {}).length; } catch { return 0; } }
+const projTimers = {};
+function projStage(rec) {
+  const sim = projSims()[rec.id];
+  if (sim && sim.status === "done") return { key: "st_done", cls: "ok" };
+  if (sim && sim.status === "producing") return { key: "st_producing", cls: "gold", n: Math.min((sim.done || 0) + 1, sim.total || 1), m: sim.total || 1 };
+  if (sim && sim.status === "qc") return { key: "st_qc", cls: "gold" };
+  const step = (rec.journey && rec.journey.step) || "prompt";
+  if (step === "prompt") return { key: "st_drafting", cls: "" };
+  if (step === "script") return { key: "st_script", cls: "" };
+  if (step === "cast") return { key: "st_casting", cls: "" };
+  if (step === "produce") return { key: "st_ready", cls: "" };
+  if (step === "watch") return { key: "st_done", cls: "ok" };
+  return { key: "st_enhancing", cls: "" };
+}
+function upsertProject() {
+  if (!currentPackage || !hasUserPkg()) return;
+  const id = pkgId(); if (!id) return;
+  const list = projectsList();
+  const sims = projSims();
+  const total = projTotal(currentPackage);
+  let done = sims[id] ? (sims[id].done || 0) : 0;
+  if (studio.mode === "done") done = total;
+  const rec = { id, title: currentPackage.title || "", cat: currentPackage.category || journey.category || "movie",
+    pkg: JSON.parse(JSON.stringify(currentPackage)),
+    journey: { step: journey.step, route: journey.route, category: journey.category },
+    screen: currentScreen, done, total, ts: Date.now() };
+  const i = list.findIndex(r => r.id === id);
+  if (i >= 0) list[i] = rec; else list.unshift(rec);
+  saveProjectsList(list);
+  renderStudioBoard();
+}
+function removeProject(id) {
+  saveProjectsList(projectsList().filter(r => r.id !== id));
+  const sims = projSims(); delete sims[id]; saveProjSims(sims);
+  if (projTimers[id]) { clearInterval(projTimers[id]); delete projTimers[id]; }
+}
+function projSimStart(id) {
+  const rec = projectsList().find(r => r.id === id);
+  if (!rec) return;
+  const sims = projSims();
+  const total = rec.total || projTotal(rec.pkg) || 1;
+  const sim = sims[id] || { done: 0, total, status: "idle" };
+  sim.total = total;
+  if (sim.status === "done") sim.done = 0;
+  sim.status = "producing";
+  sims[id] = sim; saveProjSims(sims);
+  if (projTimers[id]) clearInterval(projTimers[id]);
+  projTimers[id] = setInterval(() => {
+    const s2 = projSims(); const sm = s2[id];
+    if (!sm || sm.status !== "producing") { clearInterval(projTimers[id]); delete projTimers[id]; return; }
+    sm.done = Math.min(sm.total, (sm.done || 0) + 1);
+    if (sm.done >= sm.total) {
+      sm.status = "qc"; s2[id] = sm; saveProjSims(s2); renderStudioBoard();
+      clearInterval(projTimers[id]); delete projTimers[id];
+      setTimeout(() => { const s3 = projSims(); if (s3[id] && s3[id].status === "qc") { s3[id].status = "done"; saveProjSims(s3); renderStudioBoard(); } }, 1600);
+      return;
+    }
+    s2[id] = sm; saveProjSims(s2); renderStudioBoard();
+  }, 1400);
+  renderStudioBoard();
+}
+function projSimPause(id) {
+  const sims = projSims();
+  if (sims[id]) { sims[id].status = "paused"; saveProjSims(sims); }
+  if (projTimers[id]) { clearInterval(projTimers[id]); delete projTimers[id]; }
+  renderStudioBoard();
+}
+function projSimResumeAll() {
+  const sims = projSims();
+  for (const id of Object.keys(sims)) if (sims[id].status === "producing") projSimStart(id);
+}
+function boardCardHTML(rec) {
+  const sim = projSims()[rec.id];
+  const isActive = !!(currentPackage && hasUserPkg() && pkgId() === rec.id);
+  const total = rec.total || projTotal(rec.pkg);
+  let done = sim ? (sim.done || 0) : (rec.done || 0);
+  if (isActive && studio.mode === "done") done = total;
+  const st = projStage(rec);
+  const stTxt = st.key === "st_producing" ? t("st_producing").replace("{n}", st.n).replace("{m}", st.m) : t(st.key);
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const producing = !!(sim && sim.status === "producing");
+  const catKey = "cat_" + (rec.cat || "trailer");
+  const catTxt = t(catKey) === catKey ? "" : t(catKey);
+  return `<div class="card board-card" data-board="${rec.id}">
+    <div class="board-top">
+      <span class="thumb-ph">${ic("clapper")}</span>
+      <div class="board-meta">
+        <p class="board-title">${esc(rec.title || "")}${isActive ? ` <span class="badge ok">${t("board_active")}</span>` : ""}</p>
+        <p class="board-sub">${catTxt ? esc(catTxt) + " · " : ""}${t("board_shots").replace("{n}", done).replace("{m}", total)} · <span class="badge ${st.cls}">${stTxt}</span></p>
+        <div class="board-bar"><i style="width:${pct}%"></i></div>
+      </div>
+    </div>
+    <div class="board-actions">
+      <button class="btn btn-gold small" type="button" data-board-open="${rec.id}">${ic("arrowR")} ${t("board_open")}</button>
+      ${producing
+        ? `<button class="btn btn-ghost small" type="button" data-board-pause="${rec.id}">${ic("pause")} ${t("board_pause")}</button>`
+        : (sim && sim.status === "done" ? "" : `<button class="btn btn-ghost small" type="button" data-board-produce="${rec.id}">${ic("play")} ${t("board_produce")}</button>`)}
+    </div>
+  </div>`;
+}
+function renderStudioBoard() {
+  const list = projectsList();
+  const html = `<h2 class="section-title">${ic("clapper")} ${t("board_t")}</h2>` +
+    (list.length ? `<p class="hero-sub">${t("board_d")}</p>` + list.map(boardCardHTML).join("") : `<p class="hint">${t("board_empty")}</p>`);
+  for (const id of ["studio-board", "studio-board-lib"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.innerHTML = html;
+    el.querySelectorAll("[data-board-open]").forEach(b => b.addEventListener("click", () => openProject(b.dataset.boardOpen)));
+    el.querySelectorAll("[data-board-produce]").forEach(b => b.addEventListener("click", () => projSimStart(b.dataset.boardProduce)));
+    el.querySelectorAll("[data-board-pause]").forEach(b => b.addEventListener("click", () => projSimPause(b.dataset.boardPause)));
+  }
+}
+function openProject(id) {
+  const rec = projectsList().find(r => r.id === id);
+  if (!rec || !rec.pkg) return;
+  upsertProject();
+  const pkg = JSON.parse(JSON.stringify(rec.pkg));
+  if (rec.journey) {
+    journey.step = rec.journey.step || "script";
+    journey.route = rec.journey.route;
+    if (rec.journey.category) journey.category = rec.journey.category;
+  }
+  renderPackage(pkg, { navigate: false, library: false });
+  saveJourney();
+  stepGo(journey.step || "script");
+  renderStudioBoard();
+}
+
+/* ----- theater18: EZ — PURE VOICE, IN PLACE -----
+   No sheet, no panel, no chat. Tap EZ -> he wakes IN PLACE: greets
+   Rod by name in the app language (the recorded greeting file
+   ez-greet-<lang>.mp3 when it exists in the repo root, device speech
+   otherwise), adds one line if an unfinished project is waiting,
+   then LISTENS — his face states plus a soft ring and waveform
+   around the floating EZ are the only UI. Stop words ("stop",
+   "shut off", "quiet", "para", "cállate", "silencio", "quieto")
+   put him back to sleep. While the app is open and the mic is
+   allowed, a wake-word listener watches for "EZ" / "Hey EZ" /
+   "Easy" / "Ei, EZ"; where SpeechRecognition does not exist (iOS
+   in-app browser), the tap IS the wake and Settings carries the
+   one honest line. A long-press opens the only menu: move help +
+   "type instead". The Brief interview runs the same voice loop
+   and writes into the same brief state the form uses. */
+const ez = { awake: false, walk: null, recog: null, pendingText: null, greetAudio: null, walkOpts: [], micDenied: false, listening: false, listenTimer: null };
+/* theater22: EZ FOLLOWS RODRIGO'S MOUTH, NOT THE LANGUAGE BUTTON.
+   He never picks a language for EZ: the language of what he SAYS
+   is the language EZ answers in, and the app UI follows with it.
+   Detection is keyword scoring over PT/ES/EN (wake verbs weigh
+   most, PT/ES diacritics are decisive). A tie or no signal keeps
+   the current language — never a coin flip. The recognizer can
+   only listen in ONE language at a time, so it listens in the
+   last language Rodrigo actually spoke (persisted); when he
+   switches mid-conversation, the first sentence re-teaches EZ
+   and the ear switches for the next turn. */
+function ezDetectLang(txt) {
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  if (s.trim().length < 2) return null;
+  const score = { pt: 0, es: 0, en: 0 };
+  const hit = (lang, words, w) => { for (const word of words) if (s.includes(" " + word + " ")) score[lang] += w; };
+  hit("pt", ["acorda", "desperta", "português", "portugues"], 4);
+  hit("pt", ["quero", "você", "voce", "obrigado", "obrigada", "comigo", "fala", "qual", "boa", "isso", "agora", "não", "nao", "bom", "dia", "faz", "pra", "meu", "minha"], 1);
+  hit("es", ["despierta", "español", "espanol"], 4);
+  hit("es", ["quiero", "gracias", "hola", "conmigo", "habla", "esto", "ahora", "buenos", "días", "dias", "haz", "para", "mi", "qué", "que"], 1);
+  hit("en", ["wake", "english"], 4);
+  hit("en", ["hello", "please", "thanks", "thank", "what", "make", "movie", "talk", "with", "now", "good", "morning", "my", "the", "you"], 1);
+  if (/[ãõç]/.test(s)) score.pt += 3;
+  if (/ñ/.test(s)) score.es += 3;
+  const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  if (!ranked[0][1] || ranked[0][1] === ranked[1][1]) return null;
+  return ranked[0][0];
+}
+function ezFollowSpeechLang(txt) {
+  const detected = ezDetectLang(txt);
+  if (!detected) return LANG;
+  try { localStorage.setItem("ad_ez_lang", detected); } catch { /* private mode */ }
+  if (detected !== LANG) {
+    LANG = detected;
+    try { localStorage.setItem("ad_lang", LANG); } catch { /* private mode */ }
+    /* Route through the real language button so every dynamic
+       panel re-renders in the new language, not just static
+       labels. Fall back to applyLang if the button is absent. */
+    const btn = document.querySelector('.lang-btn[data-lang="' + detected + '"]');
+    if (btn) btn.click(); else applyLang();
+    ezProbeGreet();
+  }
+  return LANG;
+}
+function ezEarLang() {
+  let saved = null;
+  try { saved = localStorage.getItem("ad_ez_lang"); } catch { /* private mode */ }
+  const l = ["en", "es", "pt"].includes(saved) ? saved : LANG;
+  return l === "es" ? "es-US" : l === "pt" ? "pt-BR" : "en-US";
+}
+/* theater18: TRANSPARENT portraits (ez-*-clear.png) — the black
+   square is gone; CSS drop-shadows ground him on any background. */
+const EZ_FACES = {
+  idle: "ez-sleepy-clear.png?v=ezfix1",
+  listening: "ez-hero-clear.png?v=ezfix1",
+  thinking: "ez-thinking-clear.png?v=ezfix1",
+  speaking: "ez-happy-clear.png?v=ezfix1",
+  happy: "ez-celebrating-clear.png?v=ezfix1",
+  pointing: "ez-hero-clear.png?v=ezfix1"
+};
+for (const f of new Set(Object.values(EZ_FACES))) { const im = new Image(); im.src = f; }
+function ezOrb(state) {
+  const s = state || "idle";
+  const face = EZ_FACES[s] || EZ_FACES.idle;
+  const o = document.getElementById("ez-orb-fab");
+  if (o) { o.dataset.state = s; if (o.getAttribute("src") !== face) o.src = face; }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.toggle("listening", s === "listening");
+}
+/* theater23 (Rodrigo's rule, 2026-12-15): any device speech still
+   used in the app (EZ's spoken answers, the Listen player) must be
+   a MALE voice for the active language when one exists — never the
+   first, usually female, voice the browser happens to offer. */
+const MALE_VOICE_HINTS = ["male", "david", "daniel", "alex", "fred", "tom", "aaron", "arthur", "albert", "bruce", "junior", "ralph", "reed", "lee", "martin", "gordon", "george", "roger", "ryan", "brian", "guy", "christopher", "mark", "james", "jorge", "diego", "carlos", "juan", "enrique", "fernando", "manuel", "pedro", "luis", "oscar", "nicolas", "andres", "felipe", "rafael", "antonio", "joao", "ricardo", "paulo", "hugo"];
+const FEMALE_VOICE_HINTS = ["female", "zira", "samantha", "victoria", "karen", "moira", "fiona", "tessa", "catherine", "aria", "jenny", "joana", "francisca", "luciana", "maria", "camila", "paulina", "paula", "elena", "laura", "sofia", "ana", "alice", "amy", "emma", "ivy", "joanna", "kimberly", "salli", "nicole", "susan", "heather", "julie", "veena", "amelie", "audrey", "aurelie", "chantal", "celine", "virginie", "clara", "vitoria", "monica", "alexandra"];
+function pickMaleVoice(langCode) {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const want = (langCode || "en-US").toLowerCase().replace("_", "-");
+  const pfx = want.slice(0, 2);
+  const vs = (speechSynthesis.getVoices() || []).filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx));
+  if (!vs.length) return null;
+  const nm = v => (v.name || "").toLowerCase();
+  const knownFemale = v => FEMALE_VOICE_HINTS.some(h => nm(v).includes(h));
+  const male = v => MALE_VOICE_HINTS.some(h => nm(v).includes(h)) && !knownFemale(v);
+  return vs.find(v => (v.lang || "").toLowerCase().replace("_", "-") === want && male(v))
+      || vs.find(male)
+      || vs.find(v => !knownFemale(v))
+      || null;
+}
+function ezSpeak(text, after) {
+  ezOrb("speaking");
+  let done = false;
+  const finish = () => { if (done) return; done = true; ezOrb("idle"); if (after) after(); };
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+    const mv = pickMaleVoice(u.lang);
+    if (mv) u.voice = mv;
+    u.rate = 1.02;
+    u.onend = finish; u.onerror = finish;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    /* theater22: no 14s cap — the cap started the ear while EZ was
+       still talking on long lines. ~10 chars/sec + slack. */
+    setTimeout(finish, 1800 + text.length * 110);
+  } catch { setTimeout(finish, 900); }
+}
+/* Greeting audio: Rodrigo's cloned-voice files
+   (ez-greet-en/es/pt.mp3) live in the repo root. Probe once per
+   language; file present -> play it. THEATER31 — Rodrigo's new
+   order ("the bot not talking") supersedes theater23's silence:
+   the file plays through ONE persistent Audio element inside the
+   wake tap; if the file is absent or unplayable, the greeting is
+   spoken by speechSynthesis with the MALE voice picker — never a
+   woman's voice, and silent only when no male voice exists. */
+const EZ_GREET_FILES = { en: "ez-greet-en.mp3", es: "ez-greet-es.mp3", pt: "ez-greet-pt.mp3" };
+const ezGreetFile = {};
+const ezGreetProbed = {};
+function ezProbeGreet() {
+  ezUpdateVoiceLine();
+  const f = EZ_GREET_FILES[LANG];
+  if (!f || ezGreetFile[LANG] !== undefined) return;
+  ezGreetFile[LANG] = false;
+  try {
+    fetch(f, { method: "HEAD" })
+      .then(r => { ezGreetFile[LANG] = !!r.ok; ezGreetProbed[LANG] = true; ezUpdateVoiceLine(); })
+      .catch(() => { ezGreetFile[LANG] = false; ezGreetProbed[LANG] = true; ezUpdateVoiceLine(); });
+  } catch { ezGreetFile[LANG] = false; ezGreetProbed[LANG] = true; }
+}
+function ezUpdateVoiceLine() {
+  const el = document.getElementById("ez-voice-line");
+  if (el) el.textContent = ezGreetFile[LANG] ? t("ez_voice_clone_note") : t("ez_voice_note");
+}
+function ezGreetSilent(after) {
+  /* Last resort only (theater31): no clone file AND no male device
+     voice exists on this device — EZ wakes with face + ring only.
+     A woman's voice is never used, and silence is never chosen
+     while a male voice exists (see ezGreetSpeak's fallback). */
+  ezOrb("speaking");
+  setTimeout(() => { ezOrb("idle"); if (after) after(); }, 900);
+}
+/* theater31 (Rodrigo: "the bot not talking"): ONE persistent Audio
+   element for the greeting, created once and re-used, so play()
+   lands inside the wake tap's user gesture (iOS unlocks a played
+   element, not a fresh one). ezGreetEl is that element. */
+let ezGreetAudioEl = null;
+function ezGreetEl() {
+  if (!ezGreetAudioEl) {
+    try { ezGreetAudioEl = new Audio(); ezGreetAudioEl.preload = "auto"; } catch { ezGreetAudioEl = null; }
+  }
+  return ezGreetAudioEl;
+}
+/* The fallback voice: speechSynthesis with the MALE picker saying
+   the greeting line (ez_name_hi). Only when no male voice exists
+   does EZ stay silent. */
+function ezGreetDeviceVoice(after) {
+  const langCode = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+  const mv = pickMaleVoice(langCode);
+  if (!mv) { ezGreetSilent(after); return; }
+  ezSpeak(t("ez_name_hi"), after);
+}
+function ezGreetSpeak(after) {
+  /* Probe still in flight? Wait for it (max ~3s) instead of
+     guessing — guessing wrong is how the device voice slipped in. */
+  if (!ezGreetProbed[LANG]) {
+    ezProbeGreet();
+    let tries = 0;
+    const waitProbe = setInterval(() => {
+      tries++;
+      if (ezGreetProbed[LANG] || tries >= 12) { clearInterval(waitProbe); ezGreetSpeak(after); }
+    }, 250);
+    return;
+  }
+  if (ezGreetFile[LANG]) {
+    ezOrb("speaking");
+    let settled = false;
+    /* theater31: a failed file no longer means silence — the male
+       device voice says the greeting instead (never a woman's). */
+    const viaVoice = () => { if (settled) return; settled = true; ez.greetAudio = null; ezGreetDeviceVoice(after); };
+    try {
+      const au = ezGreetEl();
+      if (!au) { viaVoice(); return; }
+      if (au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
+      ez.greetAudio = au;
+      au.onended = () => { if (settled) return; settled = true; ez.greetAudio = null; ezOrb("idle"); if (after) after(); };
+      au.onerror = viaVoice;
+      const pr = au.play();
+      if (pr && pr.catch) pr.catch(viaVoice);
+      /* theater22: Rodrigo's chosen PT greeting is ~44s long — the
+         old fixed 15s safety timer settled early and opened the
+         ear over his own voice. Safety now follows the file's
+         real duration (60s until metadata says otherwise). */
+      let safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, 60000);
+      au.onloadedmetadata = () => {
+        if (!isFinite(au.duration) || au.duration <= 0) return;
+        clearTimeout(safety);
+        safety = setTimeout(() => { if (!settled) { settled = true; ezOrb("idle"); if (after) after(); } }, au.duration * 1000 + 2500);
+      };
+      return;
+    } catch { viaVoice(); return; }
+  }
+  /* theater31: no clone file for this language — the male device
+     voice greets instead of silence (silent only if no male voice
+     exists on the device at all). */
+  ezGreetDeviceVoice(after);
+}
+function ezListen(onHeard) {
+  if (!ez.awake) return;
+  ezOrb("listening");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    try {
+      const r = new SR();
+      ez.recog = r;
+      ez.listening = true;
+      r.lang = ezEarLang();
+      r.interimResults = false;
+      let got = false;
+      r.onresult = (e) => { got = true; ez.listening = false; const txt = (e.results[0] && e.results[0][0].transcript) || ""; ezOrb("thinking"); onHeard(txt); };
+      r.onend = () => { ez.listening = false; if (!got) { ezOrb("idle"); onHeard(null); } };
+      r.onerror = (e) => {
+        ez.listening = false;
+        if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) ez.micDenied = true;
+        if (!got) { got = true; ezOrb("idle"); onHeard(null); }
+      };
+      r.start();
+      return;
+    } catch { /* fall through to the honest ear */ }
+  }
+  /* No recognition in this browser: he "listens" briefly, hears
+     nothing, and stays awake — the long-press "type instead" is
+     the honest path in. Never fake-heard. */
+  setTimeout(() => { if (ez.awake) { ezOrb("idle"); onHeard(null); } }, 1800);
+}
+const EZ_STOP_WORDS = ["stop", "shut off", "quiet", "para", "cállate", "callate", "silencio", "quieto"];
+function ezIsStop(txt) {
+  const s = String(txt || "").toLowerCase().trim().replace(/\s+/g, " ");
+  if (!s || s.split(" ").length > 4) return false;
+  return EZ_STOP_WORDS.some(w => s === w || s.startsWith(w + " ") || s.endsWith(" " + w) || s.includes(" " + w + " "));
+}
+function ezAnswer(text) {
+  const s = (text || "").toLowerCase();
+  ezOrb("thinking");
+  setTimeout(() => {
+    if (!ez.awake) return;
+    if (/qc|check|quality|calidad|qualidade/.test(s)) { ezOrb("happy"); ezSpeak(t("ez_a_qc"), () => ezListen(ezHeard)); }
+    else if (/free|fuel|credit|gratis|grátis|combust/.test(s)) ezSpeak(t("ez_a_free"), () => ezListen(ezHeard));
+    else if (/next|step|siguiente|próximo|proximo/.test(s)) { ezOrb("pointing"); ezSpeak(t("ez_a_next"), () => ezListen(ezHeard)); }
+    else ezSpeak(t("ez_a_def"), () => ezListen(ezHeard));
+  }, 450);
+}
+function ezHeard(txt) {
+  if (!ez.awake) return;
+  if (txt) ezFollowSpeechLang(txt);
+  if (txt && ezIsStop(txt)) { ezSleep(); return; }
+  if (ez.walk) { ezWalkHeard(txt); return; }
+  if (!txt) {
+    /* theater22: "he always stays alive." Silence used to kill
+       the ear — EZ stayed awake on screen but stopped listening.
+       Now, while the app is open, silence just reopens the ear.
+       Two honest stops: no SpeechRecognition in this browser
+       (tap/type is the path), or the mic was denied (never
+       hammer a denied permission). */
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR && !ez.micDenied && !document.hidden) {
+      clearTimeout(ez.listenTimer);
+      ez.listenTimer = setTimeout(() => { if (ez.awake && !ez.walk) ezListen(ezHeard); }, 700);
+    }
+    return;
+  }
+  const s = String(txt).toLowerCase();
+  if (/(brief|create|crear|criar|make a|start a|new movie|nueva|novo)/.test(s)) { ezStartWalk(); return; }
+  ezAnswer(txt);
+}
+function ezContinueTitle() {
+  try {
+    const mode = journeyMode();
+    if (mode === "deck" && deckState && deckState.title) return String(deckState.title);
+    if (mode === "photo" && currentImage && currentImage.prompt) return String(currentImage.prompt);
+    if (currentPackage && hasUserPkg()) return String(currentPackage.title || "");
+  } catch { /* no continue data */ }
+  return "";
+}
+function ezWakeCount() {
+  try { const n = Number(localStorage.getItem("ad_ez_wakes") || 0) + 1; localStorage.setItem("ad_ez_wakes", String(n)); return n; }
+  catch { return 1; }
+}
+function ezWake() {
+  if (ez.awake) return;
+  ez.awake = true;
+  ezWakeStop();
+  ezHideMenu(); ezHideTypebar();
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("awake");
+  ezOrb("pointing");
+  const n = ezWakeCount();
+  ezGreetSpeak(() => {
+    if (!ez.awake) return;
+    const chain = () => {
+      if (!ez.awake) return;
+      if (ez.pendingText) { const tx = ez.pendingText; ez.pendingText = null; ezHeard(tx); }
+      else ezListen(ezHeard);
+    };
+    const title = ezContinueTitle();
+    if (title) ezSpeak(t(n % 2 ? "ez_remind_1" : "ez_remind_2").replace("{project}", title.slice(0, 60)), chain);
+    else chain();
+  });
+}
+function ezSleep() {
+  ez.awake = false; ez.walk = null; ez.walkOpts = []; ez.pendingText = null; ez.listening = false;
+  clearTimeout(ez.listenTimer);
+  try { speechSynthesis.cancel(); } catch { /* no speech here */ }
+  if (ez.greetAudio) { try { ez.greetAudio.pause(); } catch { /* done */ } ez.greetAudio = null; }
+  try { if (ez.recog) ez.recog.stop(); } catch { /* already stopped */ }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("awake", "listening");
+  ezOrb("idle"); ezHideMenu(); ezHideTypebar();
+  ezWakeStart();
+}
+/* Wake word: continuous recognition while the app is open and the
+   mic is allowed. Armed on the first touch (browsers want a user
+   gesture first). Any "not-allowed" disarms it for the session. */
+let ezWakeRecog = null, ezWakeArmed = false;
+function ezWakeMatch(txt) {
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  /* theater22: his exact calls — "Easy, acorda", "Easy, wake up",
+     "Easy, desperta" (+ ES "despierta") — and plain "Easy"/"EZ"
+     still wakes him, as before. */
+  if (/ (ez|easy) (acorda|desperta|despierta|levanta|wake up) /.test(s)) return true;
+  return / ez /.test(s) || s.includes(" hey ez ") || / easy /.test(s) || s.includes(" ei ez ") || s.includes(" hey easy ");
+}
+function ezWakeStart() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !ezWakeArmed || ez.awake || ezWakeRecog || document.hidden) return;
+  try {
+    const r = new SR();
+    ezWakeRecog = r;
+    r.continuous = true; r.interimResults = true;
+    r.lang = ezEarLang();
+    r.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const tx = (e.results[i][0] && e.results[i][0].transcript) || "";
+        if (ezWakeMatch(tx)) { ezFollowSpeechLang(tx); ezWakeStop(); ezWake(); return; }
+      }
+    };
+    r.onend = () => { ezWakeRecog = null; if (ezWakeArmed && !ez.awake && !document.hidden) setTimeout(ezWakeStart, 600); };
+    r.onerror = (e) => {
+      ezWakeRecog = null;
+      if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { ezWakeArmed = false; return; }
+      if (ezWakeArmed && !ez.awake) setTimeout(ezWakeStart, 1200);
+    };
+    r.start();
+  } catch { ezWakeRecog = null; }
+}
+function ezWakeStop() {
+  if (!ezWakeRecog) return;
+  try { ezWakeRecog.onend = null; ezWakeRecog.onerror = null; ezWakeRecog.stop(); } catch { /* stopped */ }
+  ezWakeRecog = null;
+}
+/* Long-press menu + type-instead (accessibility) */
+function ezShowMenu() {
+  const m = document.getElementById("ez-menu"), fab = document.getElementById("ez-fab");
+  if (!m || !fab) return;
+  const r = fab.getBoundingClientRect();
+  m.classList.remove("hidden");
+  m.style.left = Math.max(8, Math.min(window.innerWidth - 196, r.left - 30)) + "px";
+  m.style.top = Math.max(8, r.top - 104) + "px";
+}
+function ezHideMenu() { const m = document.getElementById("ez-menu"); if (m) m.classList.add("hidden"); }
+function ezShowTypebar() {
+  const b = document.getElementById("ez-typebar");
+  if (!b) return;
+  b.classList.remove("hidden");
+  const inp = document.getElementById("ez-type-input");
+  if (inp) { inp.placeholder = t("ez_type_ph"); setTimeout(() => { try { inp.focus(); } catch { /* keyboard optional */ } }, 60); }
+}
+function ezHideTypebar() { const b = document.getElementById("ez-typebar"); if (b) b.classList.add("hidden"); }
+/* The Brief interview, by voice. One road, two entrances: the
+   answers write into the same brief state the form uses. Spoken
+   answers keyword-match the step's options (kept in memory —
+   there is no chip panel anymore). */
+const EZ_STEPS = ["what", "who", "story", "look", "lang", "money"];
+function ezStartWalk() {
+  switchDoor("video");
+  ez.walk = { step: 0, b: briefFor("video"), nulls: 0 };
+  ezWalkAsk();
+}
+function ezWalkAsk() {
+  const w = ez.walk; if (!w) return;
+  const step = EZ_STEPS[w.step];
+  const q = t("ez_q_" + step);
+  if (step === "what") {
+    ez.walkOpts = CATEGORIES.map(c => ({ label: t("cat_" + c.id), fn: () => { w.b.what = c.id; w.b.ai.what = false; ezWalkNext(); } }));
+  } else if (step === "who") {
+    ez.walkOpts = [
+      { label: t("brief_who_ai_b"), fn: () => { w.b.whoMode = "aipick"; w.b.ai.who = false; ezWalkNext(); } },
+      { label: t("brief_who_lib_b"), fn: () => { w.b.whoMode = "library"; w.b.ai.who = false; ezWalkNext(); } },
+      { label: t("brief_who_desc_b"), fn: () => { w.b.whoMode = "describe"; w.b.ai.who = false; ezWalkNext(); } },
+    ];
+  } else if (step === "story") {
+    ez.walkOpts = [];
+  } else if (step === "look") {
+    ez.walkOpts = BRIEF_STYLES.map(s => ({ label: t("brief_st_" + s), fn: () => { w.b.style = s; w.b.ai.style = false; ezWalkNext(); } }));
+  } else if (step === "lang") {
+    ez.walkOpts = ["en", "es", "pt"].map(l => ({ label: l.toUpperCase(), fn: () => { w.b.lang = l; w.b.ai.lang = false; ezWalkNext(); } }));
+  } else if (step === "money") {
+    ez.walkOpts = [
+      { label: t("brief_money_free"), fn: () => { w.b.money = "free"; w.b.ai.money = false; ezWalkNext(); } },
+      { label: t("brief_money_hero"), fn: () => { w.b.money = "hero"; w.b.ai.money = false; ezWalkNext(); } },
+      { label: t("brief_money_both"), fn: () => { w.b.money = "both"; w.b.ai.money = false; ezWalkNext(); } },
+    ];
+  }
+  ezSpeak(q, () => ezListen(ezHeard));
+}
+function ezWalkHeard(txt) {
+  const w = ez.walk; if (!w) return;
+  const step = EZ_STEPS[w.step];
+  if (!txt) {
+    w.nulls = (w.nulls || 0) + 1;
+    if (w.nulls >= 2) { ez.walk = null; ez.walkOpts = []; ezSpeak(t("ez_walk_type")); return; }
+    ezWalkAsk();
+    return;
+  }
+  w.nulls = 0;
+  if (step === "story") { w.b.story = txt; ezWalkNext(); return; }
+  const s = txt.toLowerCase();
+  const hit = (ez.walkOpts || []).find(o => o.label.toLowerCase().split(/[^a-záéíóúàâêôãõçñ]+/).filter(x => x.length > 2).some(word => s.includes(word)));
+  if (hit) { hit.fn(); return; }
+  ezWalkAsk();
+}
+function ezWalkNext() {
+  const w = ez.walk; if (!w) return;
+  w.step++;
+  if (w.step >= EZ_STEPS.length) {
+    const b = w.b;
+    b.previewEdited = false;
+    saveBriefState(b);
+    ez.walk = null; ez.walkOpts = [];
+    go("home"); renderBrief(); renderCategoryPicker();
+    ezOrb("happy");
+    ezSpeak(t("ez_done_brief"), () => ezListen(ezHeard));
+    return;
+  }
+  ezWalkAsk();
+}
+/* theater17 + 18: EZ is FULL BODY and MOVABLE. He can be dragged
+   anywhere. A tap on him wakes/sleeps his voice; a LONG-PRESS
+   opens the mini menu. His spot persists in localStorage
+   ad_ez_pos.
+   theater27 (owner order): NO edge snap — a drop away from the
+   edges stays EXACTLY where he was dropped, any spot on screen is
+   home. Only a drop within 28px of a side edge PARKS him, and
+   parking is display-only: ezFabPlace hugs that edge with a thin
+   ~20px peek while ezPos keeps the restore spot. A tap on the
+   peek (or dragging him off the edge) brings him back. */
+const ezPos = { x: null, y: null, side: "right", parked: false };
+function ezFabSave() { try { localStorage.setItem("ad_ez_pos", JSON.stringify(ezPos)); } catch { /* ignore */ } }
+function ezFabLoad() {
+  try { const p = JSON.parse(localStorage.getItem("ad_ez_pos") || "null"); if (p && typeof p.x === "number") Object.assign(ezPos, p); } catch { /* fresh */ }
+}
+function ezFabPlace() {
+  const fab = document.getElementById("ez-fab"); if (!fab) return;
+  const w = fab.offsetWidth || 115, h = fab.offsetHeight || 230;
+  if (ezPos.x === null) { ezPos.x = window.innerWidth - w - 14; ezPos.y = window.innerHeight - h - 118; }
+  ezPos.x = Math.max(0, Math.min(window.innerWidth - w, ezPos.x));
+  ezPos.y = Math.max(6, Math.min(window.innerHeight - h - 6, ezPos.y));
+  /* theater27: parked is a DISPLAY state only — the figure hugs the
+     parked edge (the CSS clip + shift shows the ~20px peek) while
+     ezPos.x/y keep the spot he returns to on tap. */
+  fab.style.left = (ezPos.parked ? (ezPos.side === "left" ? 0 : window.innerWidth - w) : ezPos.x) + "px";
+  fab.style.top = ezPos.y + "px";
+  fab.style.right = "auto"; fab.style.bottom = "auto";
+  fab.classList.toggle("parked-l", !!(ezPos.parked && ezPos.side === "left"));
+  fab.classList.toggle("parked-r", !!(ezPos.parked && ezPos.side !== "left"));
+}
+function ezFabInit() {
+  const fab = document.getElementById("ez-fab"); if (!fab) return;
+  ezFabLoad(); ezFabPlace();
+  let drag = null, lpTimer = null, lpFired = false;
+  fab.addEventListener("pointerdown", (e) => {
+    drag = { sx: e.clientX, sy: e.clientY, ox: ezPos.x, oy: ezPos.y, moved: false };
+    lpFired = false;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => { if (drag && !drag.moved) { lpFired = true; ezShowMenu(); } }, 550);
+    try { fab.setPointerCapture(e.pointerId); } catch { /* mouse fine without */ }
+  });
+  fab.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 9) return;
+    if (!drag.moved) { drag.moved = true; clearTimeout(lpTimer); fab.classList.add("dragging"); fab.classList.remove("parked-l", "parked-r"); }
+    const w = fab.offsetWidth, h = fab.offsetHeight;
+    ezPos.x = Math.max(-w * 0.4, Math.min(window.innerWidth - w * 0.6, drag.ox + dx));
+    ezPos.y = Math.max(4, Math.min(window.innerHeight - h - 4, drag.oy + dy));
+    fab.style.left = ezPos.x + "px"; fab.style.top = ezPos.y + "px";
+  });
+  fab.addEventListener("pointerup", (e) => {
+    clearTimeout(lpTimer);
+    if (!drag) return;
+    const wasDrag = drag.moved; drag = null;
+    fab.classList.remove("dragging");
+    if (lpFired) { lpFired = false; return; }
+    if (!wasDrag) {
+      if (ezPos.parked) { ezPos.parked = false; ezFabPlace(); ezFabSave(); }
+      else if (ez.awake) ezSleep(); else ezWake();
+      return;
+    }
+    const w = fab.offsetWidth;
+    const nearL = e.clientX <= 28, nearR = e.clientX >= window.innerWidth - 28;
+    ezPos.parked = nearL || nearR;
+    ezPos.side = nearL ? "left" : nearR ? "right" : ((ezPos.x + w / 2) < window.innerWidth / 2 ? "left" : "right");
+    /* theater27: no snap — ezPos.x/y stay exactly where he was dropped. */
+    ezFabPlace(); ezFabSave();
+  });
+  fab.addEventListener("pointercancel", () => { clearTimeout(lpTimer); drag = null; fab.classList.remove("dragging"); ezFabPlace(); });
+  window.addEventListener("resize", () => ezFabPlace());
+}
+function wireEZ() {
+  ezFabInit();
+  ezProbeGreet();
+  const help = document.getElementById("ez-menu-help");
+  if (help) help.addEventListener("click", () => { ezHideMenu(); if (!ez.awake) ez.pendingText = null; ezWake(); setTimeout(() => { if (ez.awake) ezSpeak(t("ez_help_move")); }, 350); });
+  const typeBtn = document.getElementById("ez-menu-type");
+  if (typeBtn) typeBtn.addEventListener("click", () => { ezHideMenu(); ezShowTypebar(); });
+  const send = document.getElementById("ez-type-send");
+  if (send) send.addEventListener("click", () => {
+    const inp = document.getElementById("ez-type-input");
+    const txt = (inp.value || "").trim();
+    if (!txt) return;
+    inp.value = "";
+    ezHideTypebar();
+    if (!ez.awake) { ez.pendingText = txt; ezWake(); }
+    else ezHeard(txt);
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!ezWakeArmed) { ezWakeArmed = true; ezWakeStart(); }
+    const m = document.getElementById("ez-menu");
+    if (m && !m.classList.contains("hidden") && !m.contains(e.target) && !document.getElementById("ez-fab").contains(e.target)) ezHideMenu();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) ezWakeStop();
+    else if (ez.awake) {
+      /* theater22: back in the app, EZ is still alive — if the
+         ear died while hidden, reopen it (never over his voice,
+         never after a mic denial). */
+      if (!ez.listening && !ez.greetAudio && !ez.micDenied && !ez.walk) ezListen(ezHeard);
+    } else ezWakeStart();
+  });
+  document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => setTimeout(() => { ezProbeGreet(); }, 0)));
+}
+
+/* ================= THEATER15 — THE DISCIPLINE SYSTEM =================
+   Director's Rules (standing orders as toggles), Auto-QC during
+   Produce, the Quality Ladder, Director Control, Upload-and-Fix,
+   Distribution Pack, Client Review, Batch Variants + URL-to-Ad,
+   the Light Timeline + Pro Export, and EZ the assistant. */
+const I18N_T15 = {
+en: {
+  ez_greet:"EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.",
+  rules_t:"Director's Rules — your standing orders", rules_chip:"Rules: {x}/8 applied", rules_all:"All 8 rules applied", rules_off_q:"This breaks a Director's Rule. Turn it off anyway?",
+  rule_captions:"Captions always on", rule_voicefirst:"Voice first, lips follow", rule_oneface:"One face per character", rule_hook3:"Hook in the first 3 seconds", rule_dlgfit:"Dialogue fits the shot", rule_freefirst:"Free first — price before spend", rule_noautosend:"No auto-send (tap-to-send)", rule_licence:"Show the licence badge",
+  recipe_rules:"Director's Rules",
+  qc_t:"Auto-QC", qc_face:"Face match", qc_lip:"Lip-sync", qc_dlg:"Dialogue fits", qc_hook:"Hook timing", qc_lic:"Licence safe", qc_pass:"PASS", qc_fail:"FAIL", qc_reroll_free:"Re-roll — FREE", qc_reroll_hero:"Re-roll — Superpower", qc_fixed:"Re-rolled with {e} — QC pass", qc_summary:"Auto-QC: {a}/{b} shots pass every check",
+  lad_t:"Quality plans", lad_draft:"PLAN 1 — Free Draft", lad_better:"PLAN 2 — Better", lad_hero:"PLAN 3 — SUPERPOWER", lad_cur:"current",
+  dir_t:"Director", dir_cam:"Camera", dir_lens:"Lens", dir_end:"End frame", dir_ai:"AI Pick",
+  cam_static:"Static", cam_push:"Slow push-in", cam_orbit:"Orbit", cam_whip:"Whip pan", cam_crane:"Crane up", cam_hand:"Handheld", cam_dolly:"Dolly zoom",
+  fix_t:"Upload-and-Fix", fix_d:"Bring real footage. Pick the fixes. A 'Fixed' copy lands in your Library with its Recipe.", fix_pick:"Choose a video file", fix_loaded:"Loaded: {n}", fix_go:"Fix it", fix_working:"Working — cleaning, relighting, repairing…", fix_done:"Fixed copy saved to your Library.", fix_sim:"Preview simulation — real processing arrives with wiring.",
+  fix_transcript:"Transcript edit", fix_cleanup:"Cleanup sound", fix_relight:"Relight", fix_remove:"Remove object", fix_eye:"Eye contact",
+  dist_t:"Distribution pack", dist_sizes:"Export sizes (re-framed stills, preview)", dist_pub:"Publish hand-off", dist_analytics:"Analytics", dist_analytics_d:"Views and likes land here when a platform is connected — no fake numbers until then.",
+  rev_share:"Share review link", rev_copied:"Review link copied", rev_comments:"Comments", rev_client:"Client", rev_post:"Post", rev_ph:"Write a comment…", rev_approve:"Approve", rev_approved:"Approved by Client", rev_versions:"Version history", rev_redo_note:"REDO — new version",
+  var_t:"Make variants", var_d:"10 hook variants of your story, scored. Pick up to 3 to produce.", var_pick:"Produce picked", var_weak:"weak — rewritten by EZ", var_saved:"Variants saved to your Prompts shelf.",
+  url_lbl:"Product link (Ad)", url_read:"Read link", url_note:"Preview reads the words inside the link itself — full page reading arrives with wiring.", url_done:"Brief filled from the link's words.",
+  tl_t:"Light Timeline", tl_video:"Video", tl_voice:"Voice", tl_music:"Music", tl_loud:"Loudness −14 LUFS (platform standard)", tl_up:"Upscale 720p → 1080p", tl_export:"Pro export", tl_wire:"Preview-grade — renders are simulated until wiring.",
+  exp_xml:"XML (shot list)", exp_pptx:"PPTX (editable slides)", exp_pptx_note:"Preview exports a slide outline — real PPTX arrives with wiring.",
+  ez_stop:"Stop", ez_type:"type instead", ez_listening:"Listening…", ez_speaking:"Speaking…", ez_heard_none:"No mic in this preview — tap a chip, or use 'type instead'.", ez_title:"EZ — your director's assistant", ez_ph:"Ask EZ…", ez_send:"Send", ez_start:"Start a creation with EZ", ez_voice_note:"EZ's free device voice — his studio voice (ElevenLabs) arrives with wiring.", ez_listen:"Listen", ez_thinking:"EZ is thinking…",
+  ez_hi_home:"You're on Home — the doors are all here. Want me to walk the Brief with you?", ez_hi_script:"You're in the Script — I can check your shots, sound and captions.", ez_hi_prep:"You're in the Cast step — faces and voices lock here. Want a QC pass before Produce?", ez_hi_console:"You're in Produce — I'm watching every shot's QC as it lands.", ez_hi_cut:"You're in the Cut Room — want me to check your shots?", ez_hi_lib:"You're in the Library — everything you made, with Recipes. Want to REDO one?", ez_hi_set:"You're in Settings — your rules, keys and free fuel live here.", ez_hi_gen:"Tell me the screen or the job — I'll point you at the next step.",
+  ez_sug_brief:"Walk the Brief with me", ez_sug_qc:"Check my shots", ez_sug_free:"What's free today?", ez_sug_next:"What's my next step?",
+  ez_a_qc:"QC law: face match, lip-sync, dialogue fits (seconds x 2.5), hook by second 3, licence safe. Failures re-roll FREE first — always.", ez_a_free:"Your free fuel is on the Settings board — Dreamina, PixVerse, Pollinations and the whole Free Team, counted by the app, refilled daily.", ez_a_next:"Next step: finish the Brief, approve the script, pick the FREE route, and let Auto-QC watch the shots. Plan 3 money only touches the approved final.", ez_a_def:"Good call. Say it in one line — what are we making, who's in it, and free or superpower money? Or tap 'Start a creation with EZ' and I'll ask you step by step.",
+  ez_q_what:"First — WHAT are we making?", ez_q_who:"WHO is in it?", ez_q_story:"The STORY — one line. This is the only one you must answer.", ez_q_look:"The LOOK — pick a style.", ez_q_lang:"LANGUAGE for the voices and captions?", ez_q_money:"MONEY — how do we pay for this one?", ez_done_brief:"Done — your command is assembled below, in the Brief. Review it, then hit Generate.",
+},
+es: {
+  ez_greet:"Soy EZ — dime la idea, y yo alineo los motores, los rostros y el combustible gratis.",
+  rules_t:"Reglas del Director — tus órdenes permanentes", rules_chip:"Reglas: {x}/8 aplicadas", rules_all:"Las 8 reglas aplicadas", rules_off_q:"Esto rompe una Regla del Director. ¿Apagarla igual?",
+  rule_captions:"Subtítulos siempre activos", rule_voicefirst:"Voz primero, labios después", rule_oneface:"Un rostro por personaje", rule_hook3:"Gancho en los primeros 3 segundos", rule_dlgfit:"El diálogo cabe en la toma", rule_freefirst:"Gratis primero — precio antes de gastar", rule_noautosend:"Sin envío automático (tocar para enviar)", rule_licence:"Mostrar la insignia de licencia",
+  recipe_rules:"Reglas del Director",
+  qc_t:"Auto-QC", qc_face:"Rostro coincide", qc_lip:"Lip-sync", qc_dlg:"Diálogo cabe", qc_hook:"Tiempo del gancho", qc_lic:"Licencia segura", qc_pass:"PASA", qc_fail:"FALLA", qc_reroll_free:"Rehacer — GRATIS", qc_reroll_hero:"Rehacer — Superpoder", qc_fixed:"Rehecho con {e} — QC pasa", qc_summary:"Auto-QC: {a}/{b} tomas pasan todo",
+  lad_t:"Planes de calidad", lad_draft:"PLAN 1 — Borrador gratis", lad_better:"PLAN 2 — Mejor", lad_hero:"PLAN 3 — SUPERPODER", lad_cur:"actual",
+  dir_t:"Director", dir_cam:"Cámara", dir_lens:"Lente", dir_end:"Frame final", dir_ai:"AI Pick",
+  cam_static:"Estática", cam_push:"Push-in lento", cam_orbit:"Órbita", cam_whip:"Whip pan", cam_crane:"Grúa arriba", cam_hand:"Cámara en mano", cam_dolly:"Dolly zoom",
+  fix_t:"Subir y Arreglar", fix_d:"Trae footage real. Elige los arreglos. Una copia 'Arreglada' llega a tu Biblioteca con su Receta.", fix_pick:"Elige un archivo de video", fix_loaded:"Cargado: {n}", fix_go:"Arreglarlo", fix_working:"Trabajando — limpiando, reiluminando, reparando…", fix_done:"Copia arreglada guardada en tu Biblioteca.", fix_sim:"Simulación de preview — el procesamiento real llega con el cableado.",
+  fix_transcript:"Editar transcripción", fix_cleanup:"Limpiar sonido", fix_relight:"Reiluminar", fix_remove:"Quitar objeto", fix_eye:"Contacto visual",
+  dist_t:"Pack de distribución", dist_sizes:"Tamaños de exportación (stills reencuadrados, preview)", dist_pub:"Entrega para publicar", dist_analytics:"Analíticas", dist_analytics_d:"Las vistas y likes llegan aquí cuando una plataforma se conecta — nada de números falsos hasta entonces.",
+  rev_share:"Compartir link de revisión", rev_copied:"Link de revisión copiado", rev_comments:"Comentarios", rev_client:"Cliente", rev_post:"Publicar", rev_ph:"Escribe un comentario…", rev_approve:"Aprobar", rev_approved:"Aprobado por el Cliente", rev_versions:"Historial de versiones", rev_redo_note:"REHACER — nueva versión",
+  var_t:"Crear variantes", var_d:"10 variantes de gancho de tu historia, puntuadas. Elige hasta 3 para producir.", var_pick:"Producir elegidas", var_weak:"débil — reescrito por EZ", var_saved:"Variantes guardadas en tu estante de Prompts.",
+  url_lbl:"Link del producto (Anuncio)", url_read:"Leer link", url_note:"El preview lee las palabras dentro del propio link — la lectura completa de la página llega con el cableado.", url_done:"Brief completado desde las palabras del link.",
+  tl_t:"Línea de tiempo ligera", tl_video:"Video", tl_voice:"Voz", tl_music:"Música", tl_loud:"Volumen −14 LUFS (estándar de plataformas)", tl_up:"Escalar 720p → 1080p", tl_export:"Exportación pro", tl_wire:"Grado preview — los renders se simulan hasta el cableado.",
+  exp_xml:"XML (lista de tomas)", exp_pptx:"PPTX (diapositivas editables)", exp_pptx_note:"El preview exporta un esquema de diapositivas — el PPTX real llega con el cableado.",
+  ez_stop:"Parar", ez_type:"escribir en vez", ez_listening:"Escuchando…", ez_speaking:"Hablando…", ez_heard_none:"Sin micrófono en este preview — toca un chip, o usa 'escribir en vez'.", ez_title:"EZ — tu asistente de director", ez_ph:"Pregunta a EZ…", ez_send:"Enviar", ez_start:"Crear con EZ", ez_voice_note:"La voz gratis de dispositivo de EZ — su voz de estudio (ElevenLabs) llega con el cableado.", ez_listen:"Escuchar", ez_thinking:"EZ está pensando…",
+  ez_hi_home:"Estás en Inicio — todas las puertas están aquí. ¿Recorremos el Brief juntos?", ez_hi_script:"Estás en el Guión — puedo revisar tus tomas, sonido y subtítulos.", ez_hi_prep:"Estás en el paso de Reparto — rostros y voces se fijan aquí. ¿Un pase QC antes de Producir?", ez_hi_console:"Estás en Producir — vigilo el QC de cada toma cuando llega.", ez_hi_cut:"Estás en el Cut Room — ¿reviso tus tomas?", ez_hi_lib:"Estás en la Biblioteca — todo lo que hiciste, con Recetas. ¿REHACEMOS uno?", ez_hi_set:"Estás en Ajustes — tus reglas, claves y combustible gratis viven aquí.", ez_hi_gen:"Dime la pantalla o el trabajo — te apunto al siguiente paso.",
+  ez_sug_brief:"Recorrer el Brief conmigo", ez_sug_qc:"Revisa mis tomas", ez_sug_free:"¿Qué hay gratis hoy?", ez_sug_next:"¿Cuál es mi siguiente paso?",
+  ez_a_qc:"Ley QC: rostro coincide, lip-sync, diálogo que cabe (segundos x 2.5), gancho al segundo 3, licencia segura. Los fallos se rehacen GRATIS primero — siempre.", ez_a_free:"Tu combustible gratis está en el tablero de Ajustes — Dreamina, PixVerse, Pollinations y todo el Equipo Gratis, contado por la app, recargado a diario.", ez_a_next:"Siguiente paso: termina el Brief, aprueba el guión, elige la ruta GRATIS, y deja que Auto-QC vigile las tomas. El dinero Plan 3 solo toca el final aprobado.", ez_a_def:"Buena decisión. Dilo en una línea — ¿qué hacemos, quién aparece, y dinero gratis o superpoder? O toca 'Crear con EZ' y te pregunto paso a paso.",
+  ez_q_what:"Primero — ¿QUÉ vamos a hacer?", ez_q_who:"¿QUIÉN aparece?", ez_q_story:"La HISTORIA — una línea. Es la única obligatoria.", ez_q_look:"El LOOK — elige un estilo.", ez_q_lang:"¿IDIOMA para voces y subtítulos?", ez_q_money:"DINERO — ¿cómo pagamos esta?",
+  ez_done_brief:"Listo — tu comando está armado abajo, en el Brief. Revísalo y toca Generar.",
+},
+pt: {
+  ez_greet:"Sou o EZ — me diga a ideia, e eu alinho os motores, os rostos e o combustível grátis.",
+  rules_t:"Regras do Diretor — suas ordens permanentes", rules_chip:"Regras: {x}/8 aplicadas", rules_all:"As 8 regras aplicadas", rules_off_q:"Isso quebra uma Regra do Diretor. Desligar mesmo assim?",
+  rule_captions:"Legendas sempre ligadas", rule_voicefirst:"Voz primeiro, lábios depois", rule_oneface:"Um rosto por personagem", rule_hook3:"Gancho nos primeiros 3 segundos", rule_dlgfit:"A fala cabe na cena", rule_freefirst:"Grátis primeiro — preço antes de gastar", rule_noautosend:"Sem envio automático (tocar para enviar)", rule_licence:"Mostrar o selo de licença",
+  recipe_rules:"Regras do Diretor",
+  qc_t:"Auto-QC", qc_face:"Rosto confere", qc_lip:"Lip-sync", qc_dlg:"Fala cabe", qc_hook:"Tempo do gancho", qc_lic:"Licença segura", qc_pass:"PASSA", qc_fail:"FALHA", qc_reroll_free:"Refazer — GRÁTIS", qc_reroll_hero:"Refazer — Superpoder", qc_fixed:"Refeito com {e} — QC passa", qc_summary:"Auto-QC: {a}/{b} cenas passam em tudo",
+  lad_t:"Planos de qualidade", lad_draft:"PLANO 1 — Rascunho grátis", lad_better:"PLANO 2 — Melhor", lad_hero:"PLANO 3 — SUPERPODER", lad_cur:"atual",
+  dir_t:"Diretor", dir_cam:"Câmera", dir_lens:"Lente", dir_end:"Frame final", dir_ai:"AI Pick",
+  cam_static:"Estática", cam_push:"Push-in lento", cam_orbit:"Órbita", cam_whip:"Whip pan", cam_crane:"Grua para cima", cam_hand:"Câmera na mão", cam_dolly:"Dolly zoom",
+  fix_t:"Enviar e Corrigir", fix_d:"Traga footage real. Escolha as correções. Uma cópia 'Corrigida' cai na sua Biblioteca com a Receita.", fix_pick:"Escolha um arquivo de vídeo", fix_loaded:"Carregado: {n}", fix_go:"Corrigir", fix_working:"Trabalhando — limpando, reiluminando, reparando…", fix_done:"Cópia corrigida salva na sua Biblioteca.", fix_sim:"Simulação de preview — o processamento real chega com a fiação.",
+  fix_transcript:"Editar transcrição", fix_cleanup:"Limpar som", fix_relight:"Reiluminar", fix_remove:"Remover objeto", fix_eye:"Contato visual",
+  dist_t:"Pacote de distribuição", dist_sizes:"Tamanhos de exportação (stills reenquadrados, preview)", dist_pub:"Entrega para publicar", dist_analytics:"Análises", dist_analytics_d:"Views e likes caem aqui quando uma plataforma conectar — nada de números falsos até lá.",
+  rev_share:"Compartilhar link de revisão", rev_copied:"Link de revisão copiado", rev_comments:"Comentários", rev_client:"Cliente", rev_post:"Postar", rev_ph:"Escreva um comentário…", rev_approve:"Aprovar", rev_approved:"Aprovado pelo Cliente", rev_versions:"Histórico de versões", rev_redo_note:"REFAZER — nova versão",
+  var_t:"Criar variantes", var_d:"10 variantes de gancho da sua história, pontuadas. Escolha até 3 para produzir.", var_pick:"Produzir escolhidas", var_weak:"fraco — reescrito pelo EZ", var_saved:"Variantes salvas na sua prateleira de Prompts.",
+  url_lbl:"Link do produto (Anúncio)", url_read:"Ler link", url_note:"O preview lê as palavras dentro do próprio link — a leitura completa da página chega com a fiação.", url_done:"Brief preenchido com as palavras do link.",
+  tl_t:"Linha do tempo leve", tl_video:"Vídeo", tl_voice:"Voz", tl_music:"Música", tl_loud:"Volume −14 LUFS (padrão das plataformas)", tl_up:"Upscale 720p → 1080p", tl_export:"Exportação pro", tl_wire:"Grau preview — os renders são simulados até a fiação.",
+  exp_xml:"XML (lista de cenas)", exp_pptx:"PPTX (slides editáveis)", exp_pptx_note:"O preview exporta um esboço de slides — o PPTX real chega com a fiação.",
+  ez_stop:"Parar", ez_type:"digitar em vez", ez_listening:"Ouvindo…", ez_speaking:"Falando…", ez_heard_none:"Sem microfone neste preview — toque num chip, ou use 'digitar em vez'.", ez_title:"EZ — seu assistente de diretor", ez_ph:"Pergunte ao EZ…", ez_send:"Enviar", ez_start:"Criar com o EZ", ez_voice_note:"A voz grátis de dispositivo do EZ — a voz de estúdio dele (ElevenLabs) chega com a fiação.", ez_listen:"Ouvir", ez_thinking:"EZ está pensando…",
+  ez_hi_home:"Você está no Início — todas as portas estão aqui. Quer percorrer o Brief comigo?", ez_hi_script:"Você está no Roteiro — posso checar suas cenas, som e legendas.", ez_hi_prep:"Você está no passo de Elenco — rostos e vozes travam aqui. Um passe de QC antes de Produzir?", ez_hi_console:"Você está em Produzir — eu vigio o QC de cada cena quando ela chega.", ez_hi_cut:"Você está no Cut Room — quer que eu cheque suas cenas?", ez_hi_lib:"Você está na Biblioteca — tudo que você fez, com Receitas. Quer REFAZER um?", ez_hi_set:"Você está em Ajustes — suas regras, chaves e combustível grátis moram aqui.", ez_hi_gen:"Me diga a tela ou o trabalho — eu aponto o próximo passo.",
+  ez_sug_brief:"Percorrer o Brief comigo", ez_sug_qc:"Cheque minhas cenas", ez_sug_free:"O que tem grátis hoje?", ez_sug_next:"Qual é meu próximo passo?",
+  ez_a_qc:"Lei do QC: rosto confere, lip-sync, fala que cabe (segundos x 2.5), gancho no segundo 3, licença segura. Falhas refazem GRÁTIS primeiro — sempre.", ez_a_free:"Seu combustível grátis está no painel de Ajustes — Dreamina, PixVerse, Pollinations e todo o Time Grátis, contado pelo app, recarregado todo dia.", ez_a_next:"Próximo passo: termine o Brief, aprove o roteiro, escolha a rota GRÁTIS, e deixe o Auto-QC vigiar as cenas. O dinheiro Plano 3 só toca o final aprovado.", ez_a_def:"Boa decisão. Diga em uma linha — o que vamos fazer, quem aparece, e dinheiro grátis ou superpoder? Ou toque 'Criar com o EZ' e eu pergunto passo a passo.",
+  ez_q_what:"Primeiro — O QUÊ vamos fazer?", ez_q_who:"QUEM aparece?", ez_q_story:"A HISTÓRIA — uma linha. É a única obrigatória.", ez_q_look:"O VISUAL — escolha um estilo.", ez_q_lang:"IDIOMA para as vozes e legendas?", ez_q_money:"DINHEIRO — como pagamos esta?",
+  ez_done_brief:"Pronto — seu comando está montado abaixo, no Brief. Revise e toque Gerar.",
+},
+};
+for (const L of Object.keys(I18N_T15)) { if (I18N[L]) Object.assign(I18N[L], I18N_T15[L]); }
+
+const I18N_T18 = {
+en: {
+  ez_name_hi: "Hey Rod, what's up?",
+  ez_remind_1: "Rod — your {project} is waiting. Want to finish it?",
+  ez_remind_2: "Rod — your {project} is still there. Shall we finish it?",
+  ez_voice_note: "No device voice, ever — EZ greets you silently until your own cloned voice lands here.",
+  ez_voice_clone_note: "That's your own cloned voice greeting you.",
+  ez_wake_note: "On some browsers EZ wakes by tap, not by voice — yet.",
+  ez_menu_help: "How to move EZ",
+  ez_menu_type: "Type instead",
+  ez_send: "Send",
+  ez_type_ph: "Type what you'd say to EZ…",
+  ez_help_move: "Drag me anywhere. Push me to an edge and I park there — tap my edge to bring me back. Tap me to talk, tap again to stop.",
+  ez_walk_type: "I can't hear well in this browser. Long-press me and tap Type instead — same road.",
+  acc_story: "The story", acc_story_d: "Title, logline and the beats of this package.",
+  acc_cast: "Cast", acc_cast_d: "The characters in this package.",
+  acc_shots: "Shots", acc_shots_d: "Every shot with its prompts, dialogue and sound.",
+  acc_route: "Route & free fuel", acc_route_d: "The engines on this run and the free fuel left.",
+  acc_prep: "Prep Room", acc_prep_d: "Cast, places and props for this package.",
+  acc_ft_d: "Free tools in this group — tap one to open it.",
+  acc_rules_d: "Your standing orders — EZ and the studio obey them.",
+  acc_style_d: "Your colors and the picks EZ learned from you.",
+  acc_radar_alerts: "Alerts", acc_radar_alerts_d: "Push alerts for the tools you follow.",
+  acc_radar_feed: "Latest signals", acc_radar_feed_d: "What changed out there — tap a card to open the source.",
+  acc_radar_src: "Sources", acc_radar_src_d: "The blogs, press and newsletters the Radar watches.",
+  acc_cut_d: "Trim, captions and export for this cut.",
+  acc_lib_d: "{n} saved here.",
+  pkg_save: "Save to Library", pkg_saved_btn: "Saved ✓ in Library",
+  pkg_saved_to: "Saved → Library · {shelf}",
+  pkg_del: "Delete project", pkg_del_q: "Delete {title}? This removes it from Package, Continue and its Library entries — tap again to confirm.",
+  pkg_new: "New prompt", pkg_new_q: "This project has unsaved changes. Save it first, delete it, or cancel?",
+  pkg_choice_save: "Save & new", pkg_choice_del: "Delete & new", pkg_choice_cancel: "Cancel",
+  sample_tag: "SAMPLE", sample_note: "Sample project — here so you can see a finished package. Delete it anytime.",
+  board_t: "My Studio", board_d: "Every project, live — tap one to open it where you left it.",
+  board_empty: "No projects yet — your first movie lands here.",
+  board_open: "Open", board_produce: "Produce", board_pause: "Pause",
+  st_drafting: "Drafting", st_enhancing: "Enhancing", st_script: "Script ready", st_casting: "Casting",
+  st_ready: "Ready to produce", st_producing: "Producing — Shot {n} of {m}", st_qc: "QC check", st_done: "Done",
+  board_shots: "{n}/{m} shots",
+},
+es: {
+  ez_name_hi: "¿Qué pasa, Rod?",
+  ez_remind_1: "Rod — tu {proyecto} te espera. ¿Lo terminamos?",
+  ez_remind_2: "Rod — tu {proyecto} sigue ahí. ¿Lo terminamos?",
+  ez_voice_note: "Nunca la voz del dispositivo — EZ te saluda en silencio hasta que llegue tu voz clonada.",
+  ez_voice_clone_note: "Esa es tu propia voz clonada saludándote.",
+  ez_wake_note: "En algunos navegadores EZ despierta con un toque, no con la voz — todavía.",
+  ez_menu_help: "Cómo mover a EZ",
+  ez_menu_type: "Escribir en su lugar",
+  ez_send: "Enviar",
+  ez_type_ph: "Escribe lo que le dirías a EZ…",
+  ez_help_move: "Arrástrame a donde quieras. Empújame a un borde y me quedo ahí — toca mi borde para traerme de vuelta. Tócame para hablar, tócame otra vez para parar.",
+  ez_walk_type: "No escucho bien en este navegador. Mantenme presionado y toca Escribir — es el mismo camino.",
+  acc_story: "La historia", acc_story_d: "Título, logline y los beats de este paquete.",
+  acc_cast: "Reparto", acc_cast_d: "Los personajes de este paquete.",
+  acc_shots: "Tomas", acc_shots_d: "Cada toma con sus prompts, diálogo y sonido.",
+  acc_route: "Ruta y combustible gratis", acc_route_d: "Los motores de esta corrida y el combustible gratis que queda.",
+  acc_prep: "Sala de preparación", acc_prep_d: "Reparto, lugares y props de este paquete.",
+  acc_ft_d: "Herramientas gratis de este grupo — toca una para abrirla.",
+  acc_rules_d: "Tus órdenes permanentes — EZ y el estudio las obedecen.",
+  acc_style_d: "Tus colores y lo que EZ aprendió de tus elecciones.",
+  acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push de las herramientas que sigues.",
+  acc_radar_feed: "Señales recientes", acc_radar_feed_d: "Lo que cambió allá afuera — toca una tarjeta para abrir la fuente.",
+  acc_radar_src: "Fuentes", acc_radar_src_d: "Los blogs, prensa y newsletters que el Radar vigila.",
+  acc_cut_d: "Recorte, subtítulos y exportar de este corte.",
+  acc_lib_d: "{n} guardados aquí.",
+  pkg_save: "Guardar en la Biblioteca", pkg_saved_btn: "Guardado ✓ en la Biblioteca",
+  pkg_saved_to: "Guardado → Biblioteca · {shelf}",
+  pkg_del: "Borrar proyecto", pkg_del_q: "¿Borrar {title}? Sale del Paquete, de Continuar y de su Biblioteca — toca otra vez para confirmar.",
+  pkg_new: "Nuevo prompt", pkg_new_q: "Este proyecto tiene cambios sin guardar. ¿Guardarlo, borrarlo o cancelar?",
+  pkg_choice_save: "Guardar y nuevo", pkg_choice_del: "Borrar y nuevo", pkg_choice_cancel: "Cancelar",
+  sample_tag: "MUESTRA", sample_note: "Proyecto de muestra — está aquí para que veas un paquete terminado. Bórralo cuando quieras.",
+  board_t: "Mi Estudio", board_d: "Cada proyecto, en vivo — toca uno para abrirlo donde lo dejaste.",
+  board_empty: "Todavía no hay proyectos — tu primera película llega aquí.",
+  board_open: "Abrir", board_produce: "Producir", board_pause: "Pausar",
+  st_drafting: "Borrador", st_enhancing: "Mejorando", st_script: "Guion listo", st_casting: "Reparto",
+  st_ready: "Listo para producir", st_producing: "Produciendo — Toma {n} de {m}", st_qc: "Control de calidad", st_done: "Listo",
+  board_shots: "{n}/{m} tomas",
+},
+pt: {
+  ez_name_hi: "Qual é a boa, Rod?",
+  ez_remind_1: "Rod — seu {projeto} está te esperando. Vamos terminar?",
+  ez_remind_2: "Rod — seu {projeto} ainda está lá. Vamos terminar?",
+  ez_voice_note: "Nunca a voz do aparelho — o EZ te saúda em silêncio até sua voz clonada chegar.",
+  ez_voice_clone_note: "Essa é a sua própria voz clonada te cumprimentando.",
+  ez_wake_note: "Em alguns navegadores o EZ acorda com um toque, não com a voz — ainda.",
+  ez_menu_help: "Como mover o EZ",
+  ez_menu_type: "Digitar em vez de falar",
+  ez_send: "Enviar",
+  ez_type_ph: "Digite o que você diria ao EZ…",
+  ez_help_move: "Me arraste para onde quiser. Me empurre para uma borda e eu fico lá — toque na minha borda para me trazer de volta. Toque em mim para falar, toque de novo para parar.",
+  ez_walk_type: "Não escuto bem neste navegador. Me segure e toque em Digitar — é o mesmo caminho.",
+  acc_story: "A história", acc_story_d: "Título, logline e os beats deste pacote.",
+  acc_cast: "Elenco", acc_cast_d: "Os personagens deste pacote.",
+  acc_shots: "Planos", acc_shots_d: "Cada plano com seus prompts, diálogo e som.",
+  acc_route: "Rota e combustível grátis", acc_route_d: "Os motores desta rodada e o combustível grátis restante.",
+  acc_prep: "Sala de preparação", acc_prep_d: "Elenco, lugares e props deste pacote.",
+  acc_ft_d: "Ferramentas grátis deste grupo — toque em uma para abrir.",
+  acc_rules_d: "Suas ordens permanentes — o EZ e o estúdio obedecem.",
+  acc_style_d: "Suas cores e o que o EZ aprendeu das suas escolhas.",
+  acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push das ferramentas que você segue.",
+  acc_radar_feed: "Sinais recentes", acc_radar_feed_d: "O que mudou lá fora — toque em um card para abrir a fonte.",
+  acc_radar_src: "Fontes", acc_radar_src_d: "Os blogs, imprensa e newsletters que o Radar vigia.",
+  acc_cut_d: "Corte, legendas e exportação deste corte.",
+  acc_lib_d: "{n} salvos aqui.",
+  pkg_save: "Salvar na Biblioteca", pkg_saved_btn: "Salvo ✓ na Biblioteca",
+  pkg_saved_to: "Salvo → Biblioteca · {shelf}",
+  pkg_del: "Apagar projeto", pkg_del_q: "Apagar {title}? Sai do Pacote, do Continuar e da sua Biblioteca — toque de novo para confirmar.",
+  pkg_new: "Novo prompt", pkg_new_q: "Este projeto tem mudanças não salvas. Salvar, apagar ou cancelar?",
+  pkg_choice_save: "Salvar e novo", pkg_choice_del: "Apagar e novo", pkg_choice_cancel: "Cancelar",
+  sample_tag: "AMOSTRA", sample_note: "Projeto de amostra — está aqui para você ver um pacote pronto. Apague quando quiser.",
+  board_t: "Meu Estúdio", board_d: "Cada projeto, ao vivo — toque em um para abrir onde você parou.",
+  board_empty: "Nenhum projeto ainda — seu primeiro filme chega aqui.",
+  board_open: "Abrir", board_produce: "Produzir", board_pause: "Pausar",
+  st_drafting: "Rascunho", st_enhancing: "Melhorando", st_script: "Roteiro pronto", st_casting: "Elenco",
+  st_ready: "Pronto para produzir", st_producing: "Produzindo — Plano {n} de {m}", st_qc: "Checagem de qualidade", st_done: "Pronto",
+  board_shots: "{n}/{m} planos",
+} };
+for (const L of Object.keys(I18N_T18)) { if (I18N[L]) Object.assign(I18N[L], I18N_T18[L]); }
+
+/* ================= THEATER17 — INSIGHT LINES + THERMOMETER LAW =================
+   Rodrigo's order from his Fuel Gauge screenshot: every choice in
+   the app explains itself in one plain line — what it is, what it
+   is for, and which one EZ recommends. And every FREE engine's
+   thermometer shows three things wherever the engine appears:
+   the bar, "X left" in the engine's own units, and the RENEWAL in
+   plain words, computed from the engine's real cycle. */
+const I18N_T17 = {
+en: {
+  ez_rec:"EZ recommends",
+  catd_trailer:"30–90s · Sells a movie — finished or not",
+  catd_short:"1–10 min · A complete little story",
+  catd_scene:"1–5 min · One scene, acted fully",
+  catd_animation:"Any length · Drawn worlds, any style",
+  catd_social:"15–60s · Vertical, for TikTok/Reels/Shorts",
+  catd_ad:"15–60s · Sells a product or business",
+  catd_music:"1–4 min · A song, visualized",
+  catd_explainer:"30s–3 min · Teaches one idea, clearly",
+  lend_15:"≈3 shots · one idea, one punch · easy free",
+  lend_30:"≈6 shots · the classic ad/trailer · easy free",
+  lend_60:"≈12 shots · a full story beat · free with the relay",
+  lend_120:"≈24 shots · short film territory · free across engines",
+  lend_300:"≈60 shots · plan it in scenes · free = patience, Plan 3 = budget",
+  qd_draft:"Fast and free — check the idea",
+  qd_better:"Clean for social — free engines reach here",
+  qd_hero:"Final Render, per-second — only for shots that earn it",
+  fueld_deepseek:"Research + first drafts — cheapest brain",
+  fueld_anthropic:"The director — judges, merges, final prompts",
+  fueld_xai:"Angles and hooks — the wild ideas",
+  fueld_elevenlabs:"Studio voices",
+  fueld_minimax:"Voices + music",
+  fueld_heygen:"Faces that talk",
+  fueld_zzai:"Video engine — workhorse clips",
+  fueld_magnific:"Image polish (login, no key)",
+  ff_renews_day:"Renews tomorrow · 12:00 AM",
+  ff_renews_month:"Renews {date}",
+  ff_renews_d30:"Renews in {n} days",
+  ff_renews_d30_1:"Renews in 1 day",
+  ff_renews_pool:"Pool renews {date}",
+  ff_renews_starter:"Starter credits — do not renew",
+  ff_renews_nocap:"No cap — always full",
+},
+es: {
+  ez_rec:"EZ recomienda",
+  catd_trailer:"30–90s · Vende una película — terminada o no",
+  catd_short:"1–10 min · Una historia pequeña y completa",
+  catd_scene:"1–5 min · Una escena, actuada entera",
+  catd_animation:"Cualquier duración · Mundos dibujados, cualquier estilo",
+  catd_social:"15–60s · Vertical, para TikTok/Reels/Shorts",
+  catd_ad:"15–60s · Vende un producto o negocio",
+  catd_music:"1–4 min · Una canción, visualizada",
+  catd_explainer:"30s–3 min · Enseña una idea, con claridad",
+  lend_15:"≈3 tomas · una idea, un golpe · gratis fácil",
+  lend_30:"≈6 tomas · el anuncio/tráiler clásico · gratis fácil",
+  lend_60:"≈12 tomas · un arco completo · gratis con el relevo",
+  lend_120:"≈24 tomas · territorio de cortometraje · gratis entre motores",
+  lend_300:"≈60 tomas · planifícalo en escenas · gratis = paciencia, Plan 3 = presupuesto",
+  qd_draft:"Rápido y gratis — prueba la idea",
+  qd_better:"Limpio para redes — los motores gratis llegan aquí",
+  qd_hero:"Render final, por segundo — solo para tomas que lo merecen",
+  fueld_deepseek:"Investigación + primeros borradores — el cerebro más barato",
+  fueld_anthropic:"El director — juzga, fusiona, prompts finales",
+  fueld_xai:"Ángulos y ganchos — las ideas locas",
+  fueld_elevenlabs:"Voces de estudio",
+  fueld_minimax:"Voces + música",
+  fueld_heygen:"Rostros que hablan",
+  fueld_zzai:"Motor de video — clips de trabajo",
+  fueld_magnific:"Pulido de imagen (login, sin clave)",
+  ff_renews_day:"Se renueva mañana · 12:00 AM",
+  ff_renews_month:"Se renueva el {date}",
+  ff_renews_d30:"Se renueva en {n} días",
+  ff_renews_d30_1:"Se renueva en 1 día",
+  ff_renews_pool:"El fondo se renueva el {date}",
+  ff_renews_starter:"Créditos de bienvenida — no se renuevan",
+  ff_renews_nocap:"Sin límite — siempre lleno",
+},
+pt: {
+  ez_rec:"EZ recomenda",
+  catd_trailer:"30–90s · Vende um filme — pronto ou não",
+  catd_short:"1–10 min · Uma historinha completa",
+  catd_scene:"1–5 min · Uma cena, atuada por inteiro",
+  catd_animation:"Qualquer duração · Mundos desenhados, qualquer estilo",
+  catd_social:"15–60s · Vertical, para TikTok/Reels/Shorts",
+  catd_ad:"15–60s · Vende um produto ou negócio",
+  catd_music:"1–4 min · Uma música, visualizada",
+  catd_explainer:"30s–3 min · Ensina uma ideia, com clareza",
+  lend_15:"≈3 cenas · uma ideia, um golpe · grátis fácil",
+  lend_30:"≈6 cenas · o anúncio/trailer clássico · grátis fácil",
+  lend_60:"≈12 cenas · um arco completo · grátis com o revezamento",
+  lend_120:"≈24 cenas · território de curta · grátis entre motores",
+  lend_300:"≈60 cenas · planeje em cenas · grátis = paciência, Plano 3 = orçamento",
+  qd_draft:"Rápido e grátis — teste a ideia",
+  qd_better:"Limpo para redes — os motores grátis chegam aqui",
+  qd_hero:"Render final, por segundo — só para cenas que merecem",
+  fueld_deepseek:"Pesquisa + primeiros rascunhos — o cérebro mais barato",
+  fueld_anthropic:"O diretor — julga, funde, prompts finais",
+  fueld_xai:"Ângulos e ganchos — as ideias malucas",
+  fueld_elevenlabs:"Vozes de estúdio",
+  fueld_minimax:"Vozes + música",
+  fueld_heygen:"Rostos que falam",
+  fueld_zzai:"Motor de vídeo — clipes de trabalho",
+  fueld_magnific:"Polimento de imagem (login, sem chave)",
+  ff_renews_day:"Renova amanhã · 12:00 AM",
+  ff_renews_month:"Renova em {date}",
+  ff_renews_d30:"Renova em {n} dias",
+  ff_renews_d30_1:"Renova em 1 dia",
+  ff_renews_pool:"O fundo renova em {date}",
+  ff_renews_starter:"Créditos iniciais — não renovam",
+  ff_renews_nocap:"Sem limite — sempre cheio",
+},
+};
+for (const L of Object.keys(I18N_T17)) { if (I18N[L]) Object.assign(I18N[L], I18N_T17[L]); }
+
+/* theater17: picker helpers — the length menu, EZ's recommended
+   length per type, and his recommended type read from the idea's
+   own words (simple keyword logic, always visible as a tag). */
+const LEN_OPTIONS = [15, 30, 60, 120, 300];
+const EZ_REC_LEN = { trailer: 30, ad: 30, social: 30, short: 120, scene: 120, animation: 30, music: 60, explainer: 60 };
+const ezRecLen = (catId) => EZ_REC_LEN[catId] || 30;
+const lenLabel = (n) => n >= 120 ? (n / 60) + " min" : n + "s";
+const ezRecTag = () => `<span class="ez-rec">${t("ez_rec")}</span>`;
+function ezRecType() {
+  let txt = "";
+  try { txt = ((document.getElementById("idea-input") || {}).value || "") + " " + (briefFor(door()).story || ""); } catch { /* fresh */ }
+  const s = txt.toLowerCase();
+  if (/song|music|canción|música|musica|canção/.test(s)) return "music";
+  if (/tiktok|reel|shorts|vertical/.test(s)) return "social";
+  if (/cartoon|animation|animación|animação|desenho|anime/.test(s)) return "animation";
+  if (/teach|how to|how-to|tutorial|enseña|ensina|explica/.test(s)) return "explainer";
+  if (/ad|advert|product|salon|business|sell|producto|negocio|produto|negócio|vende|loja|store/.test(s)) return "ad";
+  return "trailer";
+}
+function renderDurInsight() {
+  const el = document.getElementById("dur-insight");
+  const sel = document.getElementById("dur-select");
+  if (!el || !sel) return;
+  const n = Number(sel.value);
+  if (!LEN_OPTIONS.includes(n)) { el.innerHTML = ""; return; }
+  el.innerHTML = `${n === ezRecLen(journey.category) ? ezRecTag() + " " : ""}${esc(t("lend_" + n))}`;
+}
+
+/* ----- A) Director's Rules ----- */
+const RULES = ["captions", "voicefirst", "oneface", "hook3", "dlgfit", "freefirst", "noautosend", "licence"];
+function rulesState() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem("ad_rules") || "{}"); } catch { /* fresh */ }
+  const out = {}; for (const r of RULES) out[r] = s[r] !== false;
+  return out;
+}
+function rulesOnCount() { const s = rulesState(); return RULES.filter(r => s[r]).length; }
+function rulesChipHTML() { return `<span class="rules-chip">${ic("check")} ${t("rules_chip").replace("{x}", rulesOnCount())}</span>`; }
+function paintRulesChips() { document.querySelectorAll(".rules-chip-mount").forEach(el => { el.innerHTML = rulesChipHTML(); }); }
+function renderRules() {
+  const el = document.getElementById("rules-mount");
+  if (!el) return;
+  const s = rulesState();
+  el.innerHTML = accHTML("rules", t("rules_t"), t("acc_rules_d"), `<div class="card rules-card"><p class="meta">${rulesOnCount()}/8</p>
+    ${RULES.map(r => `<label class="toggle-row"><input type="checkbox" data-rule="${r}" ${s[r] ? "checked" : ""}><span>${t("rule_" + r)}</span></label>`).join("")}
+  </div>`, true);
+  el.querySelectorAll("[data-rule]").forEach(cb => cb.addEventListener("change", () => {
+    const st = rulesState();
+    if (!cb.checked && !window.confirm(t("rules_off_q"))) { cb.checked = true; return; }
+    st[cb.dataset.rule] = cb.checked;
+    try { localStorage.setItem("ad_rules", JSON.stringify(st)); } catch { /* ignore */ }
+    renderRules(); paintRulesChips();
+  }));
+  paintRulesChips();
+}
+
+/* ----- B) Auto-QC ----- */
+function qcFor(sh, idx) {
+  const words = (sh.dialogue || "").trim().split(/\s+/).filter(Boolean).length;
+  const dlgOk = words <= Math.max(1, Math.floor((Number(sh.duration) || 4) * 2.5));
+  const seedN = ((sh.action || "").length * 7 + idx * 13) % 6;
+  return [
+    { id: "face", ok: seedN !== 0 },
+    { id: "lip", ok: seedN !== 2 },
+    { id: "dlg", ok: dlgOk },
+    { id: "hook", ok: idx > 0 || (sh.action || "").length > 10 },
+    { id: "lic", ok: true },
+  ];
+}
+function qcAllPass(sh, idx) { return qcFor(sh, idx).every(c => c.ok); }
+function qcLineHTML(sh, idx) {
+  const res = qcFor(sh, idx);
+  const fails = res.filter(c => !c.ok);
+  return `<span class="qc-line"><strong>${t("qc_t")} · ${t("step_shot").replace("{n}", idx + 1)}</strong>
+    ${res.map(c => `<span class="badge ${c.ok ? "ok" : "bad"}">${t("qc_" + c.id)} ${c.ok ? t("qc_pass") : t("qc_fail")}</span>`).join(" ")}
+    ${fails.length ? `<span class="qc-btns"><button class="btn btn-gold small" type="button" data-qc-free="${idx}">${t("qc_reroll_free")}</button> <button class="btn btn-ghost small" type="button" data-qc-hero="${idx}">${t("qc_reroll_hero")} $0.09</button></span>` : ""}</span>`;
+}
+function qcSummary(pkg) {
+  const shots = flatShots(pkg);
+  return { pass: shots.filter((sh, i) => qcAllPass(sh, i)).length, total: shots.length };
+}
+
+/* ----- C) Quality Ladder ----- */
+function ladderState() { try { return JSON.parse(localStorage.getItem("ad_ladder") || "{}"); } catch { return {}; } }
+function ladderGet(pkgKey, idx) { return ladderState()[pkgKey + ":" + idx] || 0; }
+function ladderSet(pkgKey, idx, rung) {
+  const s = ladderState(); s[pkgKey + ":" + idx] = rung;
+  try { localStorage.setItem("ad_ladder", JSON.stringify(s)); } catch { /* ignore */ }
+}
+const LADDER = [
+  { id: "draft", engine: "PixVerse", free: true },
+  { id: "better", engine: "SkyReels", free: true },
+  { id: "hero", engine: "Seedance 2.0", free: false },
+];
+const LAD_RES = ["480p", "720p", "1080p–4K"];
+function ladderHTML(pkg, sh, idx) {
+  const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const cur = ladderGet(key, idx);
+  const heroCost = "$" + (0.084 * (Number(sh.duration) || 4)).toFixed(2);
+  /* theater17: EZ's recommended rung — Plan 1 on the FREE route,
+     Plan 2 on the paid route — tagged, with a plain insight line
+     under every rung. */
+  const rec = journeyRoute() === "paid" ? 1 : 0;
+  return `<div class="lad-row"><span class="snd-lbl">${t("lad_t")}</span>
+    ${LADDER.map((r, ri) => `<button type="button" class="brief-chip ${cur === ri ? "sel" : ""}" data-lad="${idx}:${ri}">${t("lad_" + r.id)} · ${r.engine}${r.free ? " · $0" : " · " + heroCost}${cur === ri ? " · " + t("lad_cur") : ""}${ri === rec ? " · " + t("ez_rec") : ""}</button>`).join("")}
+    <div class="lad-insights">${LADDER.map((r, ri) => `<div class="lad-ins ${cur === ri ? "on" : ""}">${t("lad_" + r.id)} · ${LAD_RES[ri]} — ${t("qd_" + r.id)}</div>`).join("")}</div>
+  </div>`;
+}
+function ladderSummary(pkg) {
+  const key = hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const counts = [0, 0, 0];
+  flatShots(pkg).forEach((sh, i) => counts[ladderGet(key, i)]++);
+  return `${counts[0]} ${t("lad_draft")} · ${counts[1]} ${t("lad_better")} · ${counts[2]} ${t("lad_hero")}`;
+}
+
+/* ==================== THEATER25 — THE 5-STEP ROAD ====================
+   Rodrigo's architecture order (2026-12-15 08:17 EST) + the 08:21
+   refinements + EBai's approved improvements. The video road is
+   exactly five stops: IDEA → SCRIPT → SCENES → PREVIEW → SAVED.
+   PROMPT = the idea he types or dictates. SCRIPT = the
+   second-by-second, shot-by-shot movie script built from the
+   CHOSEN idea. Two different things; the road teaches it by shape.
+   Laws held: the TWO-IDEAS RULE (exactly two AI options + the
+   standing "Use my own" door — Step 1 ideas, Step 3 scenes,
+   character builds), scenes PRE-APPROVED by AI Pick + Auto-QC
+   (touch exceptions only), FREE DRAFT FIRST in Preview, a version
+   snapshot on every Preview change, Copy + Save everywhere, and
+   Step 5 ends with SEND. FREE MODE default, EZ, naming and the
+   EN/ES/PT parity are untouched. */
+
+ICONS.copy = '<rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15H5A1.8 1.8 0 0 1 3.2 13.2V5A1.8 1.8 0 0 1 5 3.2h7.8A1.8 1.8 0 0 1 14.6 5v.5"/>';
+
+const I18N_T25 = {
+en: {
+  road_idea: "Idea", road_scenes: "Scenes", road_preview: "Preview", road_saved: "Saved",
+  step1_t: "Idea", step1_d: "Type or dictate the idea. EZ offers two angles — or use your own.",
+  step2_t: "Script", step2_d: "The second-by-second script, shot by shot. Edit any line; it auto-saves.",
+  step3_t: "Scenes", step3_d: "One photo per shot — already approved. Change only what you don't like.",
+  step4_t: "Preview", step4_d: "Watch the free draft first. Approve it, then upgrade only the shots you love.",
+  step5_t: "Saved", step5_d: "Everything lands in your Library with its Recipe — ready to send.",
+  copied_ok: "Copied ✓",
+  t25_make_ideas: "Make ideas",
+  t25_vars_need: "Write your idea first — then EZ makes the two options.",
+  t25_var_hook: "The Hook Cut",
+  t25_var_hook_p: "{x} — told backwards from its most shocking moment, so the first 3 seconds grab and never let go.",
+  t25_var_heart: "The Heart Cut",
+  t25_var_heart_p: "{x} — told through the feeling underneath: one person, one change, and an ending that stays with you.",
+  t25_own: "Use my own",
+  t25_own_d: "Build exactly what I wrote — no EZ angle.",
+  t25_choose: "Choose", t25_chosen: "Chosen",
+  t25_vai: "Vai, EZ",
+  t25_vai_d: "Take EZ's pick and build the script now",
+  t25_copy_script: "Copy full script",
+  t25_listen: "Listen — table read",
+  t25_autosaved: "Autosaved",
+  t25_col_time: "Time", t25_col_shot: "Shot", t25_col_dialogue: "Dialogue", t25_col_camera: "Camera", t25_col_sound: "Sound",
+  t25_more: "More — lens, sound, quality, prompts",
+  t25_dlg_flag: "Too long for the voice — {w} words in {s}s (max {m})",
+  t25_scenes_t: "Step 3 — Scenes",
+  t25_scenes_d: "AI Pick already filled every scene and Auto-QC approved it. Touch only what you want to change.",
+  t25_approved: "Approved", t25_not_approved: "Not approved yet", t25_qc_pass: "Auto-QC pass",
+  t25_change: "Change",
+  t25_src_ai: "AI Pick", t25_src_photo: "My photo", t25_src_motion: "Motion video",
+  t25_fill_t: "Fill this scene",
+  t25_pick_lib: "Pick from Library", t25_upload_photo: "Upload photo",
+  t25_motion_d: "Attach a short video — its movement is what this scene will follow.",
+  t25_motion_attach: "Attach video",
+  t25_motion_set: "Shot {n} will follow the movement in {name}",
+  t25_ai_ideas: "AI ideas", t25_opt: "Option",
+  t25_continue_preview: "Continue — Preview",
+  t25_warn_unapproved: "{n} scene(s) not approved yet — you can still produce.",
+  t25_char_opts: "EZ options",
+  t25_preview_t: "Step 4 — Preview",
+  t25_draft_card: "PLAN 1 — Free Draft",
+  t25_draft_d: "The first preview is always the free draft — $0 — even on a paid project. Approve the content first; pay only to upgrade shots you love.",
+  t25_draft_first_btn: "Produce — FREE draft first (PLAN 1)",
+  t25_need_run: "Run the production to see the preview here.",
+  t25_approve_draft: "Approve the draft", t25_draft_approved: "Draft approved",
+  t25_change_t: "Change something",
+  t25_change_free: "FREE first: change a scene photo, re-cut or re-caption — $0.",
+  t25_change_paid: "Changes inside this paid video: FREE first — re-edits don't re-charge",
+  t25_change_scene: "Change a scene photo",
+  t25_touchups: "Final touch-ups — Cut Room",
+  t25_versions: "Versions",
+  t25_versions_d: "Every change snapshots a version. Tap one to bring it back.",
+  t25_ver_production: "Production", t25_ver_change: "Change", t25_ver_before_restore: "Before restore",
+  t25_restored: "Restored V{v}",
+  t25_upg_t: "SUPERPOWER upgrades — PLAN 3",
+  t25_upg_shot: "Upgrade this shot — PLAN 3",
+  t25_upg_film: "Upgrade the whole film — PLAN 3",
+  t25_upgraded: "Upgraded",
+  t25_approve: "Approve — save everything",
+  t25_motion_ref: "Shot {n} follows the movement in {name}",
+  t25_saved_t: "Saved",
+  t25_saved_d: "Everything is in your Library, each piece with its Recipe.",
+  t25_went_video: "Finished movie", t25_went_script: "Script", t25_went_prompts: "Idea + prompt",
+  t25_went_photos: "{n} scene photos",
+  t25_open_lib: "Open Library",
+  t25_not_saved: "Not saved yet",
+  t25_not_saved_d: "Approve in Preview (Step 4) and the movie, script, prompt and scene photos land in your Library automatically.",
+  t25_go_preview: "Go to Preview",
+  t25_send: "Send",
+  t25_copy_all_prompts: "Copy all prompts",
+},
+es: {
+  road_idea: "Idea", road_scenes: "Escenas", road_preview: "Previa", road_saved: "Guardado",
+  step1_t: "Idea", step1_d: "Escribe o dicta la idea. EZ ofrece dos ángulos — o usa la tuya.",
+  step2_t: "Guion", step2_d: "El guion segundo a segundo, toma por toma. Edita cualquier línea; se guarda solo.",
+  step3_t: "Escenas", step3_d: "Una foto por toma — ya aprobada. Cambia solo lo que no te guste.",
+  step4_t: "Previa", step4_d: "Mira primero el borrador gratis. Apruébalo y mejora solo las tomas que amas.",
+  step5_t: "Guardado", step5_d: "Todo llega a tu Biblioteca con su Receta — listo para enviar.",
+  copied_ok: "Copiado ✓",
+  t25_make_ideas: "Crear ideas",
+  t25_vars_need: "Escribe tu idea primero — luego EZ crea las dos opciones.",
+  t25_var_hook: "El corte gancho",
+  t25_var_hook_p: "{x} — contado al revés desde su momento más fuerte, para que los primeros 3 segundos atrapen y no suelten.",
+  t25_var_heart: "El corte corazón",
+  t25_var_heart_p: "{x} — contado desde el sentimiento: una persona, un cambio, y un final que se queda contigo.",
+  t25_own: "Usar la mía",
+  t25_own_d: "Construir exactamente lo que escribí — sin ángulo de EZ.",
+  t25_choose: "Elegir", t25_chosen: "Elegida",
+  t25_vai: "Vamos, EZ",
+  t25_vai_d: "Toma la elección de EZ y crea el guion ahora",
+  t25_copy_script: "Copiar guion completo",
+  t25_listen: "Escuchar — lectura",
+  t25_autosaved: "Autoguardado",
+  t25_col_time: "Tiempo", t25_col_shot: "Toma", t25_col_dialogue: "Diálogo", t25_col_camera: "Cámara", t25_col_sound: "Sonido",
+  t25_more: "Más — lente, sonido, calidad, prompts",
+  t25_dlg_flag: "Muy largo para la voz — {w} palabras en {s}s (máx. {m})",
+  t25_scenes_t: "Paso 3 — Escenas",
+  t25_scenes_d: "AI Pick ya llenó cada escena y el Auto-QC la aprobó. Toca solo lo que quieras cambiar.",
+  t25_approved: "Aprobada", t25_not_approved: "Aún no aprobada", t25_qc_pass: "Auto-QC aprobado",
+  t25_change: "Cambiar",
+  t25_src_ai: "AI Pick", t25_src_photo: "Mi foto", t25_src_motion: "Video de movimiento",
+  t25_fill_t: "Llenar esta escena",
+  t25_pick_lib: "Elegir de la Biblioteca", t25_upload_photo: "Subir foto",
+  t25_motion_d: "Adjunta un video corto — su movimiento es lo que seguirá esta escena.",
+  t25_motion_attach: "Adjuntar video",
+  t25_motion_set: "La toma {n} seguirá el movimiento de {name}",
+  t25_ai_ideas: "Ideas de IA", t25_opt: "Opción",
+  t25_continue_preview: "Continuar — Previa",
+  t25_warn_unapproved: "{n} escena(s) aún no aprobada(s) — igual puedes producir.",
+  t25_char_opts: "Opciones de EZ",
+  t25_preview_t: "Paso 4 — Previa",
+  t25_draft_card: "PLAN 1 — Borrador gratis",
+  t25_draft_d: "La primera previa siempre es el borrador gratis — $0 — incluso en un proyecto pago. Aprueba el contenido primero; paga solo para mejorar las tomas que amas.",
+  t25_draft_first_btn: "Producir — borrador GRATIS primero (PLAN 1)",
+  t25_need_run: "Corre la producción para ver la previa aquí.",
+  t25_approve_draft: "Aprobar el borrador", t25_draft_approved: "Borrador aprobado",
+  t25_change_t: "Cambiar algo",
+  t25_change_free: "GRATIS primero: cambia la foto de una escena, re-edita o re-subtitula — $0.",
+  t25_change_paid: "Cambios dentro de este video pago: GRATIS primero — re-editar no vuelve a cobrar",
+  t25_change_scene: "Cambiar la foto de una escena",
+  t25_touchups: "Toques finales — Sala de corte",
+  t25_versions: "Versiones",
+  t25_versions_d: "Cada cambio guarda una versión. Toca una para volver a ella.",
+  t25_ver_production: "Producción", t25_ver_change: "Cambio", t25_ver_before_restore: "Antes de restaurar",
+  t25_restored: "Versión V{v} restaurada",
+  t25_upg_t: "Mejoras SUPERPODER — PLAN 3",
+  t25_upg_shot: "Mejorar esta toma — PLAN 3",
+  t25_upg_film: "Mejorar toda la película — PLAN 3",
+  t25_upgraded: "Mejorada",
+  t25_approve: "Aprobar — guardar todo",
+  t25_motion_ref: "La toma {n} sigue el movimiento de {name}",
+  t25_saved_t: "Guardado",
+  t25_saved_d: "Todo está en tu Biblioteca, cada pieza con su Receta.",
+  t25_went_video: "Película terminada", t25_went_script: "Guion", t25_went_prompts: "Idea + prompt",
+  t25_went_photos: "{n} fotos de escenas",
+  t25_open_lib: "Abrir Biblioteca",
+  t25_not_saved: "Aún no guardado",
+  t25_not_saved_d: "Aprueba en Previa (Paso 4) y la película, el guion, el prompt y las fotos de escenas llegan a tu Biblioteca automáticamente.",
+  t25_go_preview: "Ir a Previa",
+  t25_send: "Enviar",
+  t25_copy_all_prompts: "Copiar todos los prompts",
+},
+pt: {
+  road_idea: "Ideia", road_scenes: "Cenas", road_preview: "Prévia", road_saved: "Salvo",
+  step1_t: "Ideia", step1_d: "Digite ou dite a ideia. O EZ oferece dois ângulos — ou use a sua.",
+  step2_t: "Roteiro", step2_d: "O roteiro segundo a segundo, tomada por tomada. Edite qualquer linha; salva sozinho.",
+  step3_t: "Cenas", step3_d: "Uma foto por tomada — já aprovada. Mude só o que não gostar.",
+  step4_t: "Prévia", step4_d: "Veja primeiro o rascunho grátis. Aprove e melhore só as tomadas que amar.",
+  step5_t: "Salvo", step5_d: "Tudo vai pra sua Biblioteca com a Receita — pronto pra enviar.",
+  copied_ok: "Copiado ✓",
+  t25_make_ideas: "Criar ideias",
+  t25_vars_need: "Escreva sua ideia primeiro — depois o EZ cria as duas opções.",
+  t25_var_hook: "O corte gancho",
+  t25_var_hook_p: "{x} — contado de trás pra frente a partir do momento mais forte, pros primeiros 3 segundos prenderem e não soltarem.",
+  t25_var_heart: "O corte coração",
+  t25_var_heart_p: "{x} — contado pelo sentimento: uma pessoa, uma mudança, e um final que fica com você.",
+  t25_own: "Usar a minha",
+  t25_own_d: "Construir exatamente o que eu escrevi — sem ângulo do EZ.",
+  t25_choose: "Escolher", t25_chosen: "Escolhida",
+  t25_vai: "Vai, EZ",
+  t25_vai_d: "Pega a escolha do EZ e cria o roteiro agora",
+  t25_copy_script: "Copiar roteiro completo",
+  t25_listen: "Ouvir — leitura",
+  t25_autosaved: "Salvo automático",
+  t25_col_time: "Tempo", t25_col_shot: "Tomada", t25_col_dialogue: "Diálogo", t25_col_camera: "Câmera", t25_col_sound: "Som",
+  t25_more: "Mais — lente, som, qualidade, prompts",
+  t25_dlg_flag: "Longo demais pra voz — {w} palavras em {s}s (máx. {m})",
+  t25_scenes_t: "Passo 3 — Cenas",
+  t25_scenes_d: "O AI Pick já preencheu cada cena e o Auto-QC aprovou. Mexa só no que quiser mudar.",
+  t25_approved: "Aprovada", t25_not_approved: "Ainda não aprovada", t25_qc_pass: "Auto-QC aprovado",
+  t25_change: "Mudar",
+  t25_src_ai: "AI Pick", t25_src_photo: "Minha foto", t25_src_motion: "Vídeo de movimento",
+  t25_fill_t: "Preencher esta cena",
+  t25_pick_lib: "Escolher da Biblioteca", t25_upload_photo: "Enviar foto",
+  t25_motion_d: "Anexe um vídeo curto — o movimento dele é o que esta cena vai seguir.",
+  t25_motion_attach: "Anexar vídeo",
+  t25_motion_set: "A tomada {n} vai seguir o movimento de {name}",
+  t25_ai_ideas: "Ideias da IA", t25_opt: "Opção",
+  t25_continue_preview: "Continuar — Prévia",
+  t25_warn_unapproved: "{n} cena(s) ainda não aprovada(s) — você pode produzir mesmo assim.",
+  t25_char_opts: "Opções do EZ",
+  t25_preview_t: "Passo 4 — Prévia",
+  t25_draft_card: "PLANO 1 — Rascunho grátis",
+  t25_draft_d: "A primeira prévia é sempre o rascunho grátis — $0 — mesmo num projeto pago. Aprove o conteúdo primeiro; pague só pra melhorar as tomadas que você amar.",
+  t25_draft_first_btn: "Produzir — rascunho GRÁTIS primeiro (PLANO 1)",
+  t25_need_run: "Rode a produção pra ver a prévia aqui.",
+  t25_approve_draft: "Aprovar o rascunho", t25_draft_approved: "Rascunho aprovado",
+  t25_change_t: "Mudar alguma coisa",
+  t25_change_free: "GRÁTIS primeiro: mude a foto de uma cena, reedite ou relegende — $0.",
+  t25_change_paid: "Mudanças dentro deste vídeo pago: GRÁTIS primeiro — reeditar não cobra de novo",
+  t25_change_scene: "Mudar a foto de uma cena",
+  t25_touchups: "Toques finais — Sala de corte",
+  t25_versions: "Versões",
+  t25_versions_d: "Cada mudança salva uma versão. Toque numa pra voltar a ela.",
+  t25_ver_production: "Produção", t25_ver_change: "Mudança", t25_ver_before_restore: "Antes de restaurar",
+  t25_restored: "Versão V{v} restaurada",
+  t25_upg_t: "Upgrades SUPERPODER — PLANO 3",
+  t25_upg_shot: "Melhorar esta tomada — PLANO 3",
+  t25_upg_film: "Melhorar o filme todo — PLANO 3",
+  t25_upgraded: "Melhorada",
+  t25_approve: "Aprovar — salvar tudo",
+  t25_motion_ref: "A tomada {n} segue o movimento de {name}",
+  t25_saved_t: "Salvo",
+  t25_saved_d: "Tudo está na sua Biblioteca, cada peça com sua Receita.",
+  t25_went_video: "Filme pronto", t25_went_script: "Roteiro", t25_went_prompts: "Ideia + prompt",
+  t25_went_photos: "{n} fotos de cenas",
+  t25_open_lib: "Abrir Biblioteca",
+  t25_not_saved: "Ainda não salvo",
+  t25_not_saved_d: "Aprove na Prévia (Passo 4) e o filme, o roteiro, o prompt e as fotos das cenas vão pra sua Biblioteca automaticamente.",
+  t25_go_preview: "Ir pra Prévia",
+  t25_send: "Enviar",
+  t25_copy_all_prompts: "Copiar todos os prompts",
+},
+};
+for (const L of Object.keys(I18N_T25)) { if (I18N[L]) Object.assign(I18N[L], I18N_T25[L]); }
+
+/* ----- Copy + Save everywhere: one honest copy helper ----- */
+async function copyTextOK(text, el) {
+  try { await navigator.clipboard.writeText(text || ""); }
+  catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text || ""; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    } catch { /* clipboard denied — the feedback still shows the intent */ }
+  }
+  if (el) {
+    if (el.tagName === "BUTTON") {
+      const old = el.innerHTML;
+      el.innerHTML = ic("check") + " " + t("copied_ok");
+      setTimeout(() => { el.innerHTML = old; }, 1600);
+    } else { el.textContent = t("copied_ok"); }
+  }
+}
+function shotPromptsText(sh) {
+  return `Image: ${sh.image_prompt || ""}\nVideo: ${sh.video_prompt || ""}\nNegative: ${sh.negative_prompt || ""}`;
+}
+
+/* ----- STEP 1 — IDEA: the Two-Ideas rule -----
+   EZ offers exactly TWO angles on his prompt, each with a hook
+   score; one carries "EZ recommends". The third door is standing:
+   "Use my own". Only the chosen idea continues to the script.
+   "Vai, EZ" = accept the recommended idea and jump to the script. */
+function loadIdeaVars() {
+  try { return JSON.parse(localStorage.getItem("ad_idea_vars") || "null"); } catch { return null; }
+}
+let ideaVars = loadIdeaVars();
+function saveIdeaVars() { try { localStorage.setItem("ad_idea_vars", JSON.stringify(ideaVars)); } catch { /* quota */ } }
+function ideaRecIdx() {
+  if (!ideaVars || !ideaVars.vars) return 0;
+  return ideaVars.vars[1] && ideaVars.vars[1].score > ideaVars.vars[0].score ? 1 : 0;
+}
+function makeIdeaVariations() {
+  const box = document.getElementById("idea-input");
+  const raw = ((box && box.value) || "").trim();
+  const st = document.getElementById("vars-status");
+  if (!raw) { if (st) st.textContent = t("t25_vars_need"); return; }
+  const core = raw.split(/(?<=[.!?])\s/)[0].replace(/\s+/g, " ").slice(0, 110);
+  const mk = (key, titleKey, pitchKey) => ({
+    title: t(titleKey),
+    pitch: t(pitchKey).replace("{x}", core),
+    score: 76 + (h32(raw + "|" + key) % 22),
+  });
+  ideaVars = { own: raw, vars: [mk("hook", "t25_var_hook", "t25_var_hook_p"), mk("heart", "t25_var_heart", "t25_var_heart_p")] };
+  journey.ideaPick = null; journey.ideaOwn = false; saveJourney();
+  saveIdeaVars();
+  if (st) st.textContent = "";
+  renderIdeaVars();
+  renderRoad();
+}
+function renderIdeaVars() {
+  const mount = document.getElementById("idea-variants");
+  if (!mount) return;
+  if (!ideaVars || !ideaVars.vars) { mount.innerHTML = ""; return; }
+  const rec = ideaRecIdx();
+  const card = (v, i) => {
+    const sel = journey.ideaPick === i;
+    return `<div class="var-card ${sel ? "sel" : ""}">
+      <div class="row gap wrap"><strong>${esc(v.title)}</strong>
+        <span class="badge gold">${t("hook_score")} ${v.score}</span>
+        ${i === rec ? `<span class="badge rec">${ic("spark")} ${t("ez_rec")}</span>` : ""}
+        ${sel ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}
+      </div>
+      <p class="var-pitch">${esc(v.pitch)}</p>
+      <div class="row gap">
+        <button class="btn ${sel ? "btn-gold" : "btn-ghost"} small" type="button" data-var-choose="${i}">${ic("check")} ${t("t25_choose")}</button>
+        <button class="btn btn-ghost small" type="button" data-var-copy="${i}">${ic("copy")} ${t("copy")}</button>
+      </div>
+    </div>`;
+  };
+  const ownSel = journey.ideaOwn === true;
+  mount.innerHTML = `<div class="var-grid">
+      ${ideaVars.vars.map(card).join("")}
+      <div class="var-card own ${ownSel ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t25_own")}</strong>
+          ${ownSel ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <p class="var-pitch">${esc(ideaVars.own)}</p>
+        <p class="meta">${t("t25_own_d")}</p>
+        <div class="row gap">
+          <button class="btn ${ownSel ? "btn-gold" : "btn-ghost"} small" type="button" data-var-own>${ic("check")} ${t("t25_choose")}</button>
+          <button class="btn btn-ghost small" type="button" data-var-owncopy>${ic("copy")} ${t("copy")}</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-gold big" type="button" id="vai-ez" style="margin-top:10px">${ic("spark")} ${t("t25_vai")}</button>
+    <p class="hint">${t("t25_vai_d")}</p>`;
+  mount.querySelectorAll("[data-var-choose]").forEach(b => b.addEventListener("click", () => chooseVar(Number(b.dataset.varChoose))));
+  mount.querySelectorAll("[data-var-copy]").forEach(b => b.addEventListener("click", () => copyTextOK(ideaVars.vars[Number(b.dataset.varCopy)].pitch, b)));
+  const ownB = mount.querySelector("[data-var-own]");
+  if (ownB) ownB.addEventListener("click", chooseOwn);
+  const ownC = mount.querySelector("[data-var-owncopy]");
+  if (ownC) ownC.addEventListener("click", () => copyTextOK(ideaVars.own, ownC));
+  const vai = document.getElementById("vai-ez");
+  if (vai) vai.addEventListener("click", vaiEZ);
+}
+function setIdeaBox(text) {
+  const box = document.getElementById("idea-input");
+  if (box) { box.value = text; try { localStorage.setItem(draftKey(), text); } catch { /* ignore */ } }
+}
+function chooseVar(i) {
+  if (!ideaVars || !ideaVars.vars[i]) return;
+  journey.ideaPick = i; journey.ideaOwn = false; saveJourney();
+  setIdeaBox(ideaVars.vars[i].pitch);
+  renderIdeaVars(); renderRoad();
+}
+function chooseOwn() {
+  if (!ideaVars) return;
+  journey.ideaPick = -1; journey.ideaOwn = true; saveJourney();
+  setIdeaBox(ideaVars.own);
+  renderIdeaVars(); renderRoad();
+}
+function vaiEZ() {
+  if (!ideaVars || !ideaVars.vars) { makeIdeaVariations(); return; }
+  chooseVar(ideaRecIdx());
+  generateVideoScript("home");
+}
+
+/* ----- STEP 2 — SCRIPT: the second-by-second table -----
+   One row per shot: Time (cumulative, from the durations) · Shot ·
+   Dialogue (with the live voice-fit flag: words > seconds × 2.5)
+   · Camera · Sound. Every edit auto-saves the package. The full
+   sound/director/ladder/prompts machinery rides in each row's
+   "More" fold, unchanged. */
+function mmss(s) {
+  s = Math.max(0, Math.round(Number(s) || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function dlgWords(text) { const w = (text || "").trim(); return w ? w.split(/\s+/).length : 0; }
+function dlgOver(sh) { return dlgWords(sh.dialogue) > Math.floor((Number(sh.duration) || 0) * 2.5); }
+function dlgFlagText(sh) {
+  return t("t25_dlg_flag").replace("{w}", dlgWords(sh.dialogue)).replace("{s}", Number(sh.duration) || 0).replace("{m}", Math.floor((Number(sh.duration) || 0) * 2.5));
+}
+function paintDlgFlag(el, text, dur) {
+  const probe = { dialogue: text, duration: dur };
+  const over = dlgOver(probe);
+  el.textContent = over ? dlgFlagText(probe) : "";
+  el.classList.toggle("hidden", !over);
+}
+function lensEndHTML(sh, si, shi) {
+  const dr = sh.director || (sh.director = { cam: "push", lens: "35mm", end: "AI Pick" });
+  const photos = libraryItems().filter(r => r.kind === "image");
+  return `<div class="dir-box">
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_lens")}</span><span class="brief-chips">${LENSES.map(l => `<button type="button" class="brief-chip ${dr.lens === l ? "sel" : ""}" data-dir="lens:${si}:${shi}:${l}">${l}</button>`).join("")}</span></div>
+    <div class="dlg-row snd"><span class="snd-lbl">${t("dir_end")}</span><select data-dir-end="${si}:${shi}">
+      <option value="AI Pick" ${dr.end === "AI Pick" ? "selected" : ""}>${t("dir_ai")}</option>
+      ${photos.map(p => `<option value="${esc(p.title || "")}" ${dr.end === p.title ? "selected" : ""}>${esc(p.title || "")}</option>`).join("")}
+    </select></div>
+  </div>`;
+}
+function scriptTableHTML(pkg) {
+  let t0 = 0, n = 0;
+  const head = `<div class="st-head"><span>${t("t25_col_time")}</span><span>${t("t25_col_shot")}</span><span>${t("t25_col_dialogue")}</span><span>${t("t25_col_camera")}</span><span>${t("t25_col_sound")}</span></div>`;
+  const scenes = (pkg.scenes || []).map((sc, si) => {
+    const rows = (sc.shots || []).map((sh, shi) => {
+      n++;
+      const from = t0; t0 += Number(sh.duration) || 0;
+      const dr = sh.director || (sh.director = { cam: "push", lens: "35mm", end: "AI Pick" });
+      const snd = sh.sound || {};
+      const over = dlgOver(sh);
+      return `<div class="st-row" data-trow="${n - 1}">
+        <div class="st-time"><span class="st-range">${mmss(from)}–${mmss(t0)}</span><span class="st-dur"><input type="number" min="1" max="120" data-sdur="${si}:${shi}" value="${Number(sh.duration) || 0}">s</span></div>
+        <div class="st-shot"><p class="ss-lbl">${t("step_shot").replace("{n}", n)}</p><textarea data-sa="${si}:${shi}" rows="2">${esc(sh.action || "")}</textarea></div>
+        <div class="st-dlg"><div class="dlg-row">${ic("chat")}<input type="text" data-sd="${si}:${shi}" data-dur="${Number(sh.duration) || 0}" value="${esc(sh.dialogue || "")}" placeholder="${t("script_dialogue_ph")}"></div>
+          <span class="dlg-flag ${over ? "" : "hidden"}" data-dflag="${si}:${shi}">${over ? esc(dlgFlagText(sh)) : ""}</span>
+          <button class="btn btn-ghost small" type="button" data-copy-dlg="${si}:${shi}">${ic("copy")} ${t("copy")}</button></div>
+        <div class="st-cam"><select data-dircam="${si}:${shi}">${CAMS.map(c => `<option value="${c}" ${dr.cam === c ? "selected" : ""}>${t("cam_" + c)}</option>`).join("")}</select></div>
+        <div class="st-snd"><div class="dlg-row snd"><span class="snd-lbl">SFX</span><input type="text" data-snd="sfx:${si}:${shi}" value="${esc(snd.sfx || "")}" placeholder="${t("snd_sfx_ph")}"></div>
+          <p class="meta snd-sum">${esc(soundSummary(sh))}</p></div>
+        <details class="st-more"><summary>${t("t25_more")}</summary>
+          <div class="dlg-row snd"><span class="snd-lbl">${t("snd_amb")}</span><input type="text" data-snd="amb:${si}:${shi}" value="${esc(snd.amb || "")}" placeholder="${t("snd_amb_ph")}"></div>
+          <div class="dlg-row snd"><span class="snd-lbl">${t("snd_mus")}</span><input type="text" data-snd="mus:${si}:${shi}" value="${esc(snd.mus || "")}" placeholder="${t("snd_mus_ph")}"></div>
+          ${lensEndHTML(sh, si, shi)}
+          ${ladderHTML(pkg, sh, n - 1)}
+          <div class="row gap" style="margin-top:6px"><button class="btn btn-ghost small" type="button" data-cmpq="${n - 1}">${ic("eye")} ${t("t28_see_quality")}</button></div>
+          <details class="ss-prompts"><summary>${t("script_prompts")}</summary>
+            <p><span class="lbl">Image</span> ${esc(sh.image_prompt || "")}</p>
+            <p><span class="lbl">Video</span> ${esc(sh.video_prompt || "")}</p>
+            <p><span class="lbl">Negative</span> ${esc(sh.negative_prompt || "")}</p>
+            <p><span class="lbl">Sound</span> ${esc(soundSummary(sh))}</p>
+          </details>
+          <div class="row gap"><button class="btn btn-ghost small" type="button" data-copy-shotprompts="${si}:${shi}">${ic("copy")} ${t("copy")}</button></div>
+        </details>
+      </div>`;
+    }).join("");
+    return `<div class="st-scene">${esc(sc.name || "")}</div>${rows}`;
+  }).join("");
+  return `<div class="stable">${head}${scenes}</div>`;
+}
+
+/* ----- STEP 2 — LISTEN / TABLE READ -----
+   EZ reads the script aloud line by line with the cast voice (the
+   same male-voice picker as the Studio Listen), walking the table
+   rows in order and lighting the row being read. Lines that break
+   the voice-fit rule already carry their flag in the table. */
+const tread = { active: false, idx: 0, timer: null };
+function paintTreadBtn() {
+  const b = document.getElementById("script-listen");
+  if (!b) return;
+  const span = b.querySelector("span");
+  if (span) span.textContent = tread.active ? t("listen_stop") : t("t25_listen");
+}
+function hiTreadRow(i) {
+  document.querySelectorAll("[data-trow]").forEach(r => r.classList.toggle("reading", Number(r.dataset.trow) === i));
+  const row = document.querySelector(`[data-trow="${i}"]`);
+  if (row) row.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function stopTableRead() {
+  if (!tread.active) return;
+  tread.active = false;
+  clearTimeout(tread.timer); tread.timer = null;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.querySelectorAll("[data-trow]").forEach(r => r.classList.remove("reading"));
+  paintTreadBtn();
+}
+function toggleTableRead() {
+  if (tread.active) { stopTableRead(); return; }
+  if (!currentPackage || !hasUserPkg()) return;
+  if (!flatShots(currentPackage).length) return;
+  stopPlayback();
+  tread.active = true; tread.idx = 0;
+  paintTreadBtn();
+  treadStep();
+}
+function treadStep() {
+  if (!tread.active || !currentPackage) return;
+  const shots = flatShots(currentPackage);
+  if (tread.idx >= shots.length) { stopTableRead(); return; }
+  const i = tread.idx, sh = shots[i];
+  hiTreadRow(i);
+  let advanced = false;
+  const advance = () => {
+    if (advanced || !tread.active) return;
+    advanced = true; clearTimeout(tread.timer); tread.idx++; treadStep();
+  };
+  const dlg = (sh.dialogue || "").trim();
+  const holdMs = Math.max((Number(sh.duration) || 3) * 1000, 1200);
+  if (dlg && "speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(dlg);
+    u.lang = LISTEN_LANG[LANG] || "en-US";
+    const v = listenVoice();
+    if (v) u.voice = v;
+    u.rate = lRate(); /* theater31fix3: Listen speed pref, re-read every row */
+    u.onend = advance; u.onerror = advance;
+    speechSynthesis.speak(u);
+    tread.timer = setTimeout(advance, Math.max(holdMs, dlg.split(/\s+/).length * 450 + 1500));
+  } else {
+    tread.timer = setTimeout(advance, holdMs);
+  }
+}
+
+/* ----- STEP 3 — SCENES: one photo card per script shot -----
+   Scenes arrive PRE-APPROVED: AI Pick fills the still and Auto-QC
+   passes it, so the card shows a quiet Approved check and he only
+   touches exceptions. CHANGE re-opens the 3-source fill (the
+   08:21 law): (a) MY PHOTO — Library or upload; (b) MOTION VIDEO —
+   a short clip whose movement the scene will follow (thumb +
+   "motion" badge; the reference rides the scene's Recipe and the
+   production notes); (c) AI IDEAS — exactly two options (the
+   Two-Ideas rule). A scene never blocks the road: unapproved only
+   warns, here and again in Preview. */
+let sceneOpenFill = -1;
+function sceneStateAll() { try { return JSON.parse(localStorage.getItem("ad_scenes_" + projectKey()) || "{}"); } catch { return {}; } }
+function setSceneState(i, st) {
+  const all = sceneStateAll(); all[i] = st;
+  try { localStorage.setItem("ad_scenes_" + projectKey(), JSON.stringify(all)); } catch { /* quota */ }
+}
+function sceneRec(i) { return h32(projectKey() + "|rec|" + i) % 2; }
+function sceneGet(i) {
+  const all = sceneStateAll();
+  if (all[i]) return all[i];
+  return { seed: 0, approved: aiPickOn(), src: "ai", aiPick: sceneRec(i), picked: false, custom: null, motion: null };
+}
+function aiStillFor(i, st) {
+  const cv = aiArtCanvas({ kind: "place", seed: projectKey() + "|shot" + i + "|" + (st.seed || 0) + "|" + (st.aiPick || 0), w: 560, h: 340 });
+  return downscaleCanvas(cv, 560);
+}
+function sceneStillURL(i, st) {
+  st = st || sceneGet(i);
+  if (st.src === "photo" && st.custom) return st.custom;
+  if (st.src === "motion" && st.motion && st.motion.thumb) return st.motion.thumb;
+  return aiStillFor(i, st);
+}
+function sceneHasFill(i) {
+  const st = sceneGet(i);
+  if (st.src === "photo") return !!st.custom;
+  if (st.src === "motion") return !!(st.motion && st.motion.thumb);
+  return aiPickOn() || !!st.picked;
+}
+function sceneApproved(i) { return !!sceneGet(i).approved && sceneHasFill(i); }
+function unapprovedScenes() {
+  if (!currentPackage || !hasUserPkg()) return 0;
+  return flatShots(currentPackage).filter((_, i) => !sceneApproved(i)).length;
+}
+function scenesAllApproved() {
+  if (!currentPackage || !hasUserPkg()) return false;
+  return flatShots(currentPackage).length > 0 && unapprovedScenes() === 0;
+}
+function sceneFillHTML(i, st) {
+  return `<div class="fill-panel">
+    <p class="ba-lbl">${t("t25_fill_t")}</p>
+    <div class="fill-src"><p class="fill-src-t">${t("t25_src_photo")}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-ghost small" type="button" data-scene-lib="${i}">${ic("archive")} ${t("t25_pick_lib")}</button>
+        <label class="btn btn-ghost small file-btn">${ic("image")} ${t("t25_upload_photo")}<input type="file" accept="image/*" data-scene-upload="${i}" hidden></label>
+      </div></div>
+    <div class="fill-src"><p class="fill-src-t">${t("t25_src_motion")}</p>
+      <p class="meta">${t("t25_motion_d")}</p>
+      <div class="row gap wrap">
+        <label class="btn btn-ghost small file-btn">${ic("film")} ${t("t25_motion_attach")}<input type="file" accept="video/*" data-scene-motion="${i}" hidden></label>
+        ${st.motion ? `<span class="badge gold">${ic("film")} ${esc(st.motion.name)}</span>` : ""}
+      </div></div>
+    <div class="fill-src"><p class="fill-src-t">${t("t25_ai_ideas")}</p>
+      <div class="ai-opts">${[0, 1].map(o => `<button class="ai-opt ${st.src === "ai" && st.aiPick === o ? "sel" : ""}" type="button" data-scene-aiopt="${i}:${o}"><img src="${aiStillFor(i, { ...st, aiPick: o })}" alt=""><span>${t("t25_opt")} ${o + 1}${sceneRec(i) === o ? ` · ${t("ez_rec")}` : ""}</span></button>`).join("")}</div></div>
+  </div>`;
+}
+function renderScenes() {
+  const mount = document.getElementById("scenes-body");
+  if (!mount) return;
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) { mount.innerHTML = ""; return; }
+  const shots = flatShots(pkg);
+  let t0 = 0;
+  const cards = shots.map((sh, i) => {
+    const st = sceneGet(i);
+    const from = t0; t0 += Number(sh.duration) || 0;
+    const approved = sceneApproved(i);
+    return `<div class="scene-card">
+      <div class="scene-top"><span class="ss-lbl">${t("step_shot").replace("{n}", i + 1)} · ${esc(sh.scene || "")} · ${mmss(from)}–${mmss(t0)}</span>
+      ${approved ? `<span class="badge ok">${ic("check")} ${t("t25_approved")}</span>` : `<span class="badge warn">${t("t25_not_approved")}</span>`}</div>
+      <div class="scene-imgwrap"><img class="scene-img" src="${sceneStillURL(i, st)}" alt="">
+      ${st.src === "motion" ? `<span class="badge gold scene-motion-badge">${ic("film")} ${t("t25_src_motion")}</span>` : ""}</div>
+      <p class="meta scene-act">${esc((sh.action || "").slice(0, 110))}</p>
+      <p class="meta">${st.src === "photo" ? t("t25_src_photo") : st.src === "motion" ? `${t("t25_src_motion")} — ${esc(st.motion ? st.motion.name : "")}` : `${t("t25_src_ai")} · ${t("t25_qc_pass")}`}</p>
+      <div class="row gap">
+        <button class="btn btn-ghost small" type="button" data-scene-change="${i}">${ic("wand")} ${t("t25_change")}</button>
+        <button class="btn btn-ghost small" type="button" data-scene-copy="${i}">${ic("copy")} ${t("copy")}</button>
+      </div>
+      ${sceneOpenFill === i ? sceneFillHTML(i, st) : ""}
+    </div>`;
+  }).join("");
+  const un = unapprovedScenes();
+  mount.innerHTML = `<div class="scenes-head">
+      <h3>${t("t25_scenes_t")}</h3>
+      <p class="meta">${t("t25_scenes_d")}</p>
+      ${un ? `<p class="hint warn-line">${t("t25_warn_unapproved").replace("{n}", un)}</p>` : ""}
+    </div>
+    <div class="scene-grid">${cards}</div>
+    <div class="row gap wrap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="scenes-continue">${ic("arrowR")} ${t("t25_continue_preview")}</button>
+    </div>`;
+  mount.querySelectorAll("[data-scene-change]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.sceneChange);
+    sceneOpenFill = sceneOpenFill === i ? -1 : i;
+    renderScenes();
+  }));
+  mount.querySelectorAll("[data-scene-copy]").forEach(b => b.addEventListener("click", () => {
+    const sh = flatShots(currentPackage)[Number(b.dataset.sceneCopy)];
+    if (sh) copyTextOK(shotPromptsText(sh), b);
+  }));
+  mount.querySelectorAll("[data-scene-lib]").forEach(b => b.addEventListener("click", () => openSceneLibSheet(Number(b.dataset.sceneLib))));
+  mount.querySelectorAll("[data-scene-upload]").forEach(inp => inp.addEventListener("change", () => {
+    if (inp.files && inp.files[0]) handleScenePhoto(Number(inp.dataset.sceneUpload), inp.files[0]);
+  }));
+  mount.querySelectorAll("[data-scene-motion]").forEach(inp => inp.addEventListener("change", () => {
+    if (inp.files && inp.files[0]) handleSceneMotion(Number(inp.dataset.sceneMotion), inp.files[0]);
+  }));
+  mount.querySelectorAll("[data-scene-aiopt]").forEach(b => b.addEventListener("click", () => {
+    const [i, o] = b.dataset.sceneAiopt.split(":").map(Number);
+    pickSceneAI(i, o);
+  }));
+  const cont = document.getElementById("scenes-continue");
+  if (cont) cont.addEventListener("click", () => go("console"));
+}
+function pickSceneAI(i, o) {
+  setSceneState(i, { ...sceneGet(i), src: "ai", aiPick: o, picked: true, approved: true });
+  sceneOpenFill = -1;
+  snapshotVersion(t("t25_ver_change"));
+  renderScenes(); renderRoad();
+}
+function handleScenePhoto(i, file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 560 / (img.width || 560));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round((img.width || 560) * scale); cv.height = Math.round((img.height || 340) * scale);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    setSceneState(i, { ...sceneGet(i), src: "photo", custom: cv.toDataURL("image/jpeg", 0.82), approved: true });
+    sceneOpenFill = -1;
+    snapshotVersion(t("t25_ver_change"));
+    renderScenes(); renderRoad();
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+}
+function handleSceneMotion(i, file) {
+  const url = URL.createObjectURL(file);
+  const vid = document.createElement("video");
+  vid.muted = true; vid.playsInline = true; vid.preload = "auto";
+  const finish = (thumb) => {
+    URL.revokeObjectURL(url);
+    setSceneState(i, { ...sceneGet(i), src: "motion", motion: { name: file.name, thumb }, approved: true });
+    sceneOpenFill = -1;
+    snapshotVersion(t("t25_ver_change"));
+    renderScenes(); renderRoad();
+    const fl = document.getElementById("prep-flash");
+    if (fl) fl.innerHTML = `<div class="banner warn">${esc(t("t25_motion_set").replace("{n}", i + 1).replace("{name}", file.name))}</div>`;
+  };
+  vid.addEventListener("loadeddata", () => { try { vid.currentTime = Math.min(0.5, (vid.duration || 1) / 2); } catch { finish(""); } });
+  vid.addEventListener("seeked", () => {
+    try {
+      const cv = document.createElement("canvas"); cv.width = 560; cv.height = 340;
+      cv.getContext("2d").drawImage(vid, 0, 0, 560, 340);
+      finish(cv.toDataURL("image/jpeg", 0.8));
+    } catch { finish(""); }
+  });
+  vid.addEventListener("error", () => finish(""));
+  vid.src = url;
+}
+function openSceneLibSheet(i) {
+  const libImgs = libraryItems().filter(r => r.kind === "image" && r.thumb);
+  const vault = vaultAssets().filter(a => a.dataUrl);
+  const cell = (url, name, kind) => `<button class="ai-opt" type="button" data-scene-pick="${kind}"><img src="${url}" alt=""><span>${esc(name || "")}</span></button>`;
+  openSheet(`<h3>${ic("image")} ${t("t25_src_photo")} — ${t("step_shot").replace("{n}", i + 1)}</h3>
+    ${libImgs.length || vault.length ? `<div class="ai-opts">
+      ${libImgs.map(r => cell(r.thumb, r.title, "lib:" + r.id)).join("")}
+      ${vault.map(a => cell(a.dataUrl, a.name, "vault:" + a.id)).join("")}
+    </div>` : `<p class="hint">${t("lib_empty_p")}</p>`}
+    <div class="row gap"><button class="btn btn-ghost small" type="button" data-close>${t("studio_cancel")}</button></div>`);
+  document.querySelectorAll("[data-scene-pick]").forEach(b => b.addEventListener("click", () => {
+    const [src, id] = b.dataset.scenePick.split(/:(.+)/).filter(Boolean);
+    let url = "";
+    if (src === "lib") { const r = libraryItems().find(x => x.id === id); url = r ? r.thumb : ""; }
+    if (src === "vault") { const a = vaultAssets().find(x => x.id === id); url = a ? a.dataUrl : ""; }
+    if (url) {
+      setSceneState(i, { ...sceneGet(i), src: "photo", custom: url, approved: true });
+      sceneOpenFill = -1;
+      snapshotVersion(t("t25_ver_change"));
+      renderScenes(); renderRoad();
+    }
+    closeSheet();
+  }));
+}
+
+/* ----- CHARACTER builds: the same Two-Ideas pattern -----
+   Inside the Prep cast cards: two EZ portrait options per
+   character (one tagged as the recommendation); "Use my own" is
+   the standing upload / Library door the card already carries. */
+function charOptsHTML(slot) {
+  const a = downscaleCanvas(aiArtCanvas({ kind: "character", seed: slot.id + "|optA", w: 256, h: 320 }), 256);
+  const b = downscaleCanvas(aiArtCanvas({ kind: "character", seed: slot.id + "|optB", w: 256, h: 320 }), 256);
+  return `<div class="char-opts"><span class="snd-lbl">${t("t25_char_opts")}</span>
+    <button type="button" class="char-opt" data-char-opt="${slot.id}" data-opt="A"><img src="${a}" alt=""><span>${t("t25_opt")} 1 · ${t("ez_rec")}</span></button>
+    <button type="button" class="char-opt" data-char-opt="${slot.id}" data-opt="B"><img src="${b}" alt=""><span>${t("t25_opt")} 2</span></button>
+    <span class="hint">${t("t25_own")} — ${t("slot_upload")}</span></div>`;
+}
+function pickCharOption(slot, which) {
+  const cv = aiArtCanvas({ kind: "character", seed: slot.id + "|opt" + which, w: 512, h: 640 });
+  const asset = { id: "ai" + hashId(slot.id + "|opt" + which + "|" + Date.now()), name: slot.name, kind: "character",
+    seed: slot.id + "|opt" + which, dataUrl: downscaleCanvas(cv, 640), ai: true, quality: { verdict: "ready", warnings: [] } };
+  const vault = vaultAssets(); vault.unshift(asset); saveVaultAssets(vault);
+  const st = prepState(); st[slot.id] = { ...(st[slot.id] || {}), assetId: asset.id };
+  setPrepState(st);
+  refreshPrepUI();
+}
+
+/* ----- STEP 4 — PREVIEW: free draft first, versions, upgrades -----
+   The first production of a project is ALWAYS the PLAN 1 free
+   draft (draftRun makes the demo engine price it $0), even on a
+   paid route. He approves the draft's content first; only then
+   does the per-shot SUPERPOWER (PLAN 3) upgrade list appear —
+   per shot, price shown, never the default. Every change in this
+   step snapshots a version; one tap restores any earlier one. */
+let draftRun = false;
+function draftState() { try { return JSON.parse(localStorage.getItem("ad_draft_" + projectKey()) || "{}"); } catch { return {}; } }
+function setDraftState(patch) {
+  const d = { ...draftState(), ...patch };
+  try { localStorage.setItem("ad_draft_" + projectKey(), JSON.stringify(d)); } catch { /* quota */ }
+  return d;
+}
+function upgState() { try { return JSON.parse(localStorage.getItem("ad_upg_" + projectKey()) || "{}"); } catch { return {}; } }
+function setUpgState(u) { try { localStorage.setItem("ad_upg_" + projectKey(), JSON.stringify(u)); } catch { /* quota */ } }
+function versionsList() { try { return JSON.parse(localStorage.getItem("ad_versions_" + projectKey()) || "[]"); } catch { return []; } }
+function saveVersions(v) { try { localStorage.setItem("ad_versions_" + projectKey(), JSON.stringify(v.slice(-8))); } catch { /* quota */ } }
+function snapshotVersion(note, force) {
+  if (!currentPackage) return;
+  /* Versions begin at the DRAFT BOARD (theater25 refinement 3):
+     board edits pass force=true and start the chain; after the
+     first finished production, every Preview-step change adds one. */
+  if (!force && studio.mode !== "done" && !versionsList().length) return;
+  const v = versionsList();
+  v.push({ v: v.length ? v[v.length - 1].v + 1 : 1, ts: Date.now(), note: note || "", pkg: JSON.parse(JSON.stringify(currentPackage)) });
+  saveVersions(v);
+  renderPreviewPanel();
+}
+function restoreVersion(num) {
+  const v = versionsList().find(x => x.v === num);
+  if (!v || !v.pkg) return;
+  snapshotVersion(t("t25_ver_before_restore"));
+  currentPackage = JSON.parse(JSON.stringify(v.pkg));
+  persistCurrentPackage();
+  renderPackage(currentPackage, { navigate: false, library: false });
+  go("console");
+  feedLine(ic("check") + " " + t("t25_restored").replace("{v}", num), "job-done");
+}
+function t25OnStudioDone() {
+  if (draftRun) { draftRun = false; setDraftState({ done: true }); }
+  snapshotVersion(t("t25_ver_production"));
+  renderPreviewPanel();
+}
+function renderPreviewPanel() {
+  const mount = document.getElementById("preview-panel");
+  if (!mount) return;
+  const pkg = currentPackage;
+  /* theater28fix1: the featured sample gets its Step-4 panel too —
+     the ladder and the Compare doors are part of the sample show. */
+  if (!pkg || (!hasUserPkg() && !isFeaturedSample(pkg))) { mount.innerHTML = ""; return; }
+  animStop();
+  const shots = flatShots(pkg);
+  const draft = draftState();
+  const upg = upgState();
+  const paid = journeyRoute() === "paid";
+  const vers = versionsList();
+  const un = unapprovedScenes();
+  let html = `<div class="pv-panel"><h3>${t("t25_preview_t")}</h3>`;
+  /* theater28: the Reality Ladder + a Compare door on every shot,
+     reachable before any production runs — see the quality first. */
+  html += r28LadderHTML("video");
+  html += `<div class="r28-shotcmps"><span class="snd-lbl">${t("t28_cmp_shots")}</span>${shots.map((sh, i) => `<button type="button" class="brief-chip" data-pv-cmp="${i}">${t("step_shot").replace("{n}", i + 1)}</button>`).join("")}</div>`;
+  if (un) html += `<p class="hint warn-line">${t("t25_warn_unapproved").replace("{n}", un)} <button class="btn btn-ghost small" type="button" data-pv-scenes>${t("road_scenes")}</button></p>`;
+  shots.forEach((sh, i) => {
+    const st = sceneGet(i);
+    if (st.src === "motion" && st.motion) html += `<p class="meta">${ic("film")} ${t("t25_motion_ref").replace("{n}", i + 1).replace("{name}", esc(st.motion.name))}</p>`;
+  });
+  /* theater25 refinement 4: ANIMATIC — the draft skeleton. The cut
+     frames in sequence at their real durations, dialogue as
+     captions, honestly labeled: this is the previs, not the film. */
+  html += `<div class="pv-block anim-box"><p class="ba-lbl">${t("t25b_animatic")}</p><p class="meta">${t("t25b_animatic_d")}</p>
+    <div class="anim-stage">
+      <img data-anim-img src="${shots.length ? sceneStillURL(0) : ""}" alt="">
+      <span class="badge gold anim-count" data-anim-count></span>
+      <p class="anim-cap" data-anim-cap></p>
+    </div>
+    <div class="row gap">
+      <button class="btn btn-gold small" type="button" data-pv-anim>${ic("play")} ${t("t25b_animatic")}</button>
+      <button class="btn btn-ghost small" type="button" data-pv-animstop>${ic("stop")} ${t("listen_stop")}</button>
+    </div></div>`;
+  html += `<div class="pv-block"><p class="ba-lbl">${t("t25_draft_card")}</p><p class="meta">${t("t25_draft_d")}</p>
+    ${studio.mode !== "done" ? `<p class="hint">${t("t25_need_run")}</p>`
+      : draft.approved ? `<p class="meta ok-line">${ic("check")} ${t("t25_draft_approved")}</p>`
+      : `<button class="btn btn-gold" type="button" data-pv-draftok>${ic("check")} ${t("t25_approve_draft")}</button>`}
+  </div>`;
+  if (studio.mode === "done" || studio.finished > 0) {
+    html += `<div class="pv-block"><p class="ba-lbl">${t("t25_change_t")}</p>
+      <p class="meta">${t("t25_change_free")}</p>
+      ${paid ? `<p class="meta"><strong>${t("t25_change_paid")}</strong></p>` : ""}
+      <div class="row gap wrap">
+        <button class="btn btn-ghost small" type="button" data-pv-scenes>${ic("camera")} ${t("t25_change_scene")}</button>
+        <button class="btn btn-ghost small" type="button" data-pv-cut>${ic("scissors")} ${t("t25_touchups")}</button>
+      </div></div>`;
+  }
+  if (vers.length) {
+    html += `<div class="pv-block"><p class="ba-lbl">${t("t25_versions")}</p>
+      <div class="ver-strip">${vers.map(v => `<button class="ver-chip" type="button" data-pv-restore="${v.v}" title="${esc(v.note || "")}">V${v.v}<span>${new Date(v.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></button>`).join("")}</div>
+      <p class="hint">${t("t25_versions_d")}</p></div>`;
+  }
+  if (studio.mode === "done" && draft.approved) {
+    const rows = shots.map((sh, i) => {
+      const price = 0.09 + (i % 3) * 0.03;
+      const done = upg.shots && upg.shots[i];
+      return `<div class="route-line"><span>${t("step_shot").replace("{n}", i + 1)} · ${esc(sh.scene || "")}</span><span><button class="btn btn-ghost small" type="button" data-pv-cmp="${i}">${t("t28_compare")}</button> ${done ? `<span class="badge ok">${t("t25_upgraded")} · PLAN 3</span>` : `<button class="btn btn-ghost small" type="button" data-pv-upg="${i}">${t("t25_upg_shot")} · ${money(price)}</button>`}</span></div>`;
+    }).join("");
+    const filmPrice = shots.reduce((a, _, i) => a + 0.09 + (i % 3) * 0.03, 0);
+    html += `<div class="pv-block"><p class="ba-lbl">${t("t25_upg_t")}</p>${rows}
+      <div class="row gap" style="margin-top:8px"><button class="btn btn-ghost small" type="button" data-pv-upgall>${t("t25_upg_film")} · ${money(filmPrice)}</button></div></div>`;
+  }
+  if (studio.mode === "done") html += `<button class="btn btn-gold big" type="button" data-pv-approve style="margin-top:12px">${ic("check")} ${t("t25_approve")}</button>`;
+  html += `</div>`;
+  mount.innerHTML = html;
+  mount.querySelectorAll("[data-pv-scenes]").forEach(b => b.addEventListener("click", () => go("prep")));
+  mount.querySelectorAll("[data-pv-cut]").forEach(b => b.addEventListener("click", () => go("cutroom")));
+  const dok = mount.querySelector("[data-pv-draftok]");
+  if (dok) dok.addEventListener("click", () => { setDraftState({ approved: true }); renderPreviewPanel(); feedLine(ic("check") + " " + t("t25_draft_approved"), "job-done"); });
+  mount.querySelectorAll("[data-pv-restore]").forEach(b => b.addEventListener("click", () => restoreVersion(Number(b.dataset.pvRestore))));
+  /* theater28: an upgrade never fires from the list directly — the
+     confirm sheet shows the shot and its compare strip FIRST. */
+  mount.querySelectorAll("[data-pv-upg]").forEach(b => b.addEventListener("click", () => openUpgradeConfirm(Number(b.dataset.pvUpg))));
+  mount.querySelectorAll("[data-pv-cmp]").forEach(b => b.addEventListener("click", () => openCompare(Number(b.dataset.pvCmp), {})));
+  wireR28Ladder(mount, renderPreviewPanel);
+  const ua = mount.querySelector("[data-pv-upgall]");
+  if (ua) ua.addEventListener("click", () => {
+    const u = upgState(); u.shots = u.shots || {};
+    flatShots(currentPackage).forEach((_, i) => { u.shots[i] = true; });
+    u.all = true; setUpgState(u); renderPreviewPanel();
+  });
+  const ap = mount.querySelector("[data-pv-approve]");
+  if (ap) ap.addEventListener("click", approveAndSave);
+  const an = mount.querySelector("[data-pv-anim]");
+  if (an) an.addEventListener("click", () => { animStop(); anim.playing = true; anim.idx = 0; animStep(mount); });
+  const as = mount.querySelector("[data-pv-animstop]");
+  if (as) as.addEventListener("click", animStop);
+}
+
+/* ----- STEP 5 — SAVED: everything lands, then SEND -----
+   Approve saves the whole piece to the right shelves WITH its
+   Recipe: the finished movie (Videos), the script (Scripts), the
+   chosen idea + prompt (Prompts) and one photo per scene
+   (Photos). The same screen then offers SEND — the Distribution
+   Pack hand-offs (TikTok / Instagram / YouTube). */
+function approveAndSave() {
+  const pkg = currentPackage;
+  if (!pkg) return;
+  const shots = flatShots(pkg);
+  videoSavedFor = ""; /* Approve always lands the video item fresh */
+  saveVideoItem();
+  const key = projectKey();
+  const vid = libraryItems().find(r => r.id === "vid" + hashId((pkg.title || "") + "|" + (pkg.logline || "")));
+  if (vid) {
+    vid.sceneSrc = shots.map((sh, i) => { const st = sceneGet(i); return { shot: i, src: st.src, motion: st.motion ? st.motion.name : null }; });
+    vid.versionsCount = versionsList().length;
+    saveLibraryItem(vid);
+  }
+  saveScriptRecord(pkg);
+  if (lastIdeaText) savePrompt(lastIdeaText, "idea");
+  shots.forEach((sh, i) => {
+    const url = sceneStillURL(i);
+    if (!url) return;
+    saveLibraryItem({ id: hashId(key + "|shotphoto|" + i), kind: "image",
+      title: `${pkg.title || ""} — ${t("step_shot").replace("{n}", i + 1)}`,
+      prompt: sh.image_prompt || "", thumb: url, route: journeyRoute(), ts: Date.now() });
+  });
+  journey.savedKey = key; journey.step = "saved"; saveJourney();
+  renderRoad(); renderLibrary(); renderSavedPanel();
+  go("result");
+}
+function renderSavedPanel() {
+  const mount = document.getElementById("saved-panel");
+  if (!mount) return;
+  const pkg = currentPackage;
+  if (!pkg || !hasUserPkg()) { mount.innerHTML = ""; return; }
+  if (journey.savedKey !== projectKey()) {
+    mount.innerHTML = `<div class="saved-panel"><h3>${t("t25_not_saved")}</h3>
+      <p class="meta">${t("t25_not_saved_d")}</p>
+      <button class="btn btn-gold" type="button" data-saved-go>${ic("play")} ${t("t25_go_preview")}</button></div>`;
+    const b = mount.querySelector("[data-saved-go]");
+    if (b) b.addEventListener("click", () => go("console"));
+    return;
+  }
+  const shots = flatShots(pkg);
+  const vidRec = libraryItems().find(r => r.id === "vid" + hashId((pkg.title || "") + "|" + (pkg.logline || "")));
+  mount.innerHTML = `<div class="saved-panel ok">
+    <h3>${ic("check")} ${t("t25_saved_t")}</h3>
+    <p class="meta">${t("t25_saved_d")}</p>
+    <div class="saved-lines">
+      <p>${ic("film")} ${t("t25_went_video")} → ${t("lib_t")} · ${t("shelf_videos")}</p>
+      <p>${ic("edit")} ${t("t25_went_script")} → ${t("lib_t")} · ${t("shelf_scripts")}</p>
+      <p>${ic("spark")} ${t("t25_went_prompts")} → ${t("lib_t")} · ${t("shelf_prompts")}</p>
+      <p>${ic("camera")} ${t("t25_went_photos").replace("{n}", shots.length)} → ${t("lib_t")} · ${t("shelf_photos")}</p>
+    </div>
+    <div class="row gap wrap"><button class="btn btn-ghost" type="button" data-saved-lib>${ic("archive")} ${t("t25_open_lib")}</button>
+    <button class="btn btn-ghost" type="button" data-saved-boardpdf>${ic("save")} ${t("t25b_pdf")}</button></div>
+    ${vidRec ? `<p class="ba-lbl" style="margin-top:12px">${t("t25_send")}</p>${distHTML(vidRec)}` : ""}
+  </div>`;
+  const lb = mount.querySelector("[data-saved-lib]");
+  if (lb) lb.addEventListener("click", () => go("projects"));
+  const bp = mount.querySelector("[data-saved-boardpdf]");
+  if (bp) bp.addEventListener("click", makeBoardPDF);
+  mount.querySelectorAll("[data-dist]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.dist.split(":");
+    const r = libraryItems().find(x => x.id === parts[0]);
+    if (r) distReframe(r, parts[1] + ":" + parts[2]);
+  }));
+}
+
+/* ==================== THEATER25 — THE DRAFT BOARD ====================
+   Refinement 3 (Rodrigo, 2026-12-15 08:29 EST): the draft LOOKS
+   like a production sheet (OpenArt "Smart Shot" style) — one
+   scrollable sheet per project: character reference strip,
+   environment panel, storyboard cuts, palette + mood. The Board is
+   a face of Step 2 (Board/List toggle on the Script screen) and
+   the default face of Step 3. Same data as the second-by-second
+   table — one source, two faces.
+   Refinement 4 (08:31 EST): the Previs Shot Planner data model,
+   adopted with EBai's corrections (spec:
+   ~/workspace/autodirector-app/PREVIS_PLANNER_SPEC.md). Characters
+   carry a wardrobe_lock; every cut carries lens_mm, shot_type,
+   camera_movement, blocking, expression and the base
+   negative_prompt; the board adds a FLOOR PLAN with numbered
+   camera marks and a CONTINUITY CHECKLIST at its foot. Cuts scale
+   with the project's length — nothing here hard-codes a count.
+   The server-side Planner/Validator is Round B; this board only
+   renders (and lightly derives) from project state.
+   "TALK TO EZ TO CHANGE THE DRAFT": the change bar applies REAL
+   local edits (re-roll a cut's image, swap its camera word,
+   replace a quoted dialogue line, lengthen/shorten a cut) and
+   bumps the draft version — the same version chain Step 4 uses.
+   An intent EZ doesn't know gets an honest answer, never a fake
+   edit. Only a SAVED draft unlocks Make the movie. */
+
+const I18N_T25B = {
+en: {
+  t25b_board: "Board", t25b_list: "List",
+  t25b_chars: "Character reference", t25b_env: "Environment",
+  t25b_floor: "Floor plan — camera marks", t25b_floor_d: "The set from above; each numbered dot is one cut's camera.",
+  t25b_cuts: "Storyboard cuts", t25b_palette: "Palette + mood",
+  t25b_wardrobe: "Wardrobe lock", t25b_wardrobe_same: "same outfit in every cut",
+  t25b_version: "Draft V{v}",
+  t25b_save_draft: "Save draft", t25b_draft_saved: "Draft saved — V{v}", t25b_save_first: "Save the draft first",
+  t25b_pdf: "Make PDF — board",
+  t25b_change_ph: "Tell EZ a change… e.g. change shot 2",
+  t25b_unknown: "That change I don't know how to do here yet — try 'change shot 2'.",
+  t25b_noshot: "Which shot? Say the number — e.g. 'change shot 2'.",
+  t25b_reply_reroll: "Shot {n}: new image. Now V{v}.",
+  t25b_reply_cam: "Shot {n}: camera set to {what}. Now V{v}.",
+  t25b_reply_dlg: "Shot {n}: dialogue replaced. Now V{v}.",
+  t25b_reply_dur: "Shot {n}: now {s}s. Now V{v}.",
+  t25b_mic_na: "No mic in this browser — type the change.",
+  t25b_pos_center: "center frame", t25b_pos_left: "left third", t25b_pos_right: "right third",
+  t25b_expr_speaks: "speaks the line, natural", t25b_expr_quiet: "quiet, in the moment",
+  t25b_size_wide: "Wide", t25b_size_medium: "Medium", t25b_size_close: "Close-up", t25b_size_epic: "Epic wide",
+  t25b_cc_wardrobe: "Wardrobe", t25b_cc_set: "Set", t25b_cc_light: "Light", t25b_cc_palette: "Palette", t25b_cc_axis: "Camera axis",
+  t25b_animatic: "Animatic",
+  t25b_animatic_d: "The draft skeleton: the cut frames in sequence at their real durations, dialogue as captions — before the real clips exist.",
+},
+es: {
+  t25b_board: "Tablero", t25b_list: "Lista",
+  t25b_chars: "Referencia de personajes", t25b_env: "Ambiente",
+  t25b_floor: "Plano del set — marcas de cámara", t25b_floor_d: "El set desde arriba; cada punto numerado es la cámara de una toma.",
+  t25b_cuts: "Cortes del storyboard", t25b_palette: "Paleta + ambiente",
+  t25b_wardrobe: "Vestuario fijo", t25b_wardrobe_same: "el mismo vestuario en cada toma",
+  t25b_version: "Borrador V{v}",
+  t25b_save_draft: "Guardar borrador", t25b_draft_saved: "Borrador guardado — V{v}", t25b_save_first: "Guarda el borrador primero",
+  t25b_pdf: "Crear PDF — tablero",
+  t25b_change_ph: "Pide un cambio a EZ… ej. cambia la toma 2",
+  t25b_unknown: "Ese cambio aún no sé hacerlo aquí — prueba 'cambia la toma 2'.",
+  t25b_noshot: "¿Qué toma? Di el número — ej. 'cambia la toma 2'.",
+  t25b_reply_reroll: "Toma {n}: imagen nueva. Ahora V{v}.",
+  t25b_reply_cam: "Toma {n}: cámara en {what}. Ahora V{v}.",
+  t25b_reply_dlg: "Toma {n}: diálogo reemplazado. Ahora V{v}.",
+  t25b_reply_dur: "Toma {n}: ahora {s}s. Ahora V{v}.",
+  t25b_mic_na: "Sin micrófono en este navegador — escribe el cambio.",
+  t25b_pos_center: "centro del cuadro", t25b_pos_left: "tercio izquierdo", t25b_pos_right: "tercio derecho",
+  t25b_expr_speaks: "dice la línea, natural", t25b_expr_quiet: "en silencio, en el momento",
+  t25b_size_wide: "General", t25b_size_medium: "Medio", t25b_size_close: "Primer plano", t25b_size_epic: "Gran angular épico",
+  t25b_cc_wardrobe: "Vestuario", t25b_cc_set: "Escenario", t25b_cc_light: "Luz", t25b_cc_palette: "Paleta", t25b_cc_axis: "Eje de cámara",
+  t25b_animatic: "Animatic",
+  t25b_animatic_d: "El esqueleto del borrador: los cortes en secuencia con su duración real y el diálogo como subtítulos — antes de que existan los clips reales.",
+},
+pt: {
+  t25b_board: "Quadro", t25b_list: "Lista",
+  t25b_chars: "Referência de personagens", t25b_env: "Ambiente",
+  t25b_floor: "Planta do set — marcas de câmera", t25b_floor_d: "O set visto de cima; cada ponto numerado é a câmera de um corte.",
+  t25b_cuts: "Cortes do storyboard", t25b_palette: "Paleta + clima",
+  t25b_wardrobe: "Figurino travado", t25b_wardrobe_same: "a mesma roupa em todos os cortes",
+  t25b_version: "Rascunho V{v}",
+  t25b_save_draft: "Salvar rascunho", t25b_draft_saved: "Rascunho salvo — V{v}", t25b_save_first: "Salva o rascunho primeiro",
+  t25b_pdf: "Gerar PDF — quadro",
+  t25b_change_ph: "Peça uma mudança pro EZ… ex. troca a cena 2",
+  t25b_unknown: "Essa mudança eu ainda não sei fazer aqui — tenta 'troca a cena 2'.",
+  t25b_noshot: "Qual cena? Fala o número — ex. 'troca a cena 2'.",
+  t25b_reply_reroll: "Cena {n}: imagem nova. Agora V{v}.",
+  t25b_reply_cam: "Cena {n}: câmera em {what}. Agora V{v}.",
+  t25b_reply_dlg: "Cena {n}: fala trocada. Agora V{v}.",
+  t25b_reply_dur: "Cena {n}: agora {s}s. Agora V{v}.",
+  t25b_mic_na: "Sem microfone neste navegador — digite a mudança.",
+  t25b_pos_center: "centro do quadro", t25b_pos_left: "terço esquerdo", t25b_pos_right: "terço direito",
+  t25b_expr_speaks: "fala a linha, natural", t25b_expr_quiet: "quieto, no momento",
+  t25b_size_wide: "Aberto", t25b_size_medium: "Médio", t25b_size_close: "Close-up", t25b_size_epic: "Aberto épico",
+  t25b_cc_wardrobe: "Figurino", t25b_cc_set: "Cenário", t25b_cc_light: "Luz", t25b_cc_palette: "Paleta", t25b_cc_axis: "Eixo de câmera",
+  t25b_animatic: "Animatic",
+  t25b_animatic_d: "O esqueleto do rascunho: os cortes em sequência com a duração real e a fala como legenda — antes dos clipes de verdade existirem.",
+},
+};
+for (const L of Object.keys(I18N_T25B)) { if (I18N[L]) Object.assign(I18N[L], I18N_T25B[L]); }
+
+/* ----- face toggle (Script screen: Board / List) ----- */
+let scriptFace = (() => { try { return localStorage.getItem("ad_script_face") || "list"; } catch { return "list"; } })();
+function setScriptFace(f) {
+  scriptFace = f;
+  try { localStorage.setItem("ad_script_face", f); } catch { /* ignore */ }
+  renderScript();
+}
+function faceToggleHTML() {
+  return `<div class="face-toggle">
+    <button type="button" class="brief-chip ${scriptFace === "board" ? "sel" : ""}" data-face="board">${ic("image")} ${t("t25b_board")}</button>
+    <button type="button" class="brief-chip ${scriptFace === "list" ? "sel" : ""}" data-face="list">${ic("film")} ${t("t25b_list")}</button>
+  </div>`;
+}
+function wireFaceToggle(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-face]").forEach(b => b.addEventListener("click", () => setScriptFace(b.dataset.face)));
+}
+
+/* ----- Previs data model: derive the spec's fields from state -----
+   Explicit fields win (Round B will write them); anything missing
+   is derived coherently and marked by derivation, never invented
+   silently — the negative base is the spec's locked string. */
+const NEG_BASE = "text, letters, captions, watermark, logo, extra fingers, deformed hands, inconsistent outfit, different character, duplicate person, low quality, blurry";
+function charWardrobe(c) {
+  return c.wardrobe_lock || `${c.desc || ""} · ${t("t25b_wardrobe_same")}`;
+}
+function previsShot(pkg, sh, i) {
+  const dr = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+  const lens_mm = sh.lens_mm || (dr.lens === "Anamorphic" ? 40 : parseInt(dr.lens) || 35);
+  const sizeKey = dr.lens === "Anamorphic" ? "epic" : lens_mm <= 35 ? "wide" : lens_mm <= 55 ? "medium" : "close";
+  const size = sh.shot_type || t("t25b_size_" + sizeKey);
+  const move = sh.camera_movement || t("cam_" + (dr.cam || "push"));
+  const chars = pkg.characters || [];
+  const pos = [t("t25b_pos_center"), t("t25b_pos_left"), t("t25b_pos_right")][i % 3];
+  const blocking = sh.blocking || (chars.length ? `${chars[i % chars.length].name} · ${pos}` : `${sh.scene || ""} · ${pos}`);
+  const expression = sh.expression || (sh.dialogue ? t("t25b_expr_speaks") : t("t25b_expr_quiet"));
+  return { lens_mm, size, move, blocking, expression, negative: sh.negative_prompt || NEG_BASE };
+}
+function boardPalette() {
+  const b = brandGet();
+  if (b && (b.c1 || b.c2)) {
+    const out = [];
+    if (b.c1) out.push({ name: (b.name || "Brand") + " 1", hex: b.c1 });
+    if (b.c2) out.push({ name: (b.name || "Brand") + " 2", hex: b.c2 });
+    out.push({ name: "Shadow", hex: "#14161c" }, { name: "Highlight", hex: "#e8e6df" }, { name: "Signal", hex: "#22d3ee" });
+    return out;
+  }
+  return [
+    { name: "Midnight", hex: "#101623" }, { name: "Chrome", hex: "#c8ccd4" },
+    { name: "Signal cyan", hex: "#22d3ee" }, { name: "Warm skin", hex: "#e0aa7e" },
+    { name: "Deep rose", hex: "#7a2436" },
+  ];
+}
+function boardMood(pkg) {
+  const words = (pkg.logline || "").replace(/[^A-Za-zÀ-ÿ' ]/g, " ").split(/\s+/).filter(w => w.length >= 5);
+  const picks = [...new Set(words)].slice(0, 4).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  if (picks.length) return picks;
+  return [t("cat_" + (pkg.category || journey.category)), pkg.aspect || ""].filter(Boolean);
+}
+function boardEnv(pkg) {
+  const shots = flatShots(pkg);
+  const counts = {};
+  shots.forEach(sh => { counts[sh.scene] = (counts[sh.scene] || 0) + 1; });
+  const name = Object.keys(counts).sort((a, b2) => counts[b2] - counts[a])[0] || "";
+  const slots = analyzePackage(pkg);
+  const slot = slots.find(s => s.id === "place:" + name);
+  const link = slot ? prepState()[slot.id] : null;
+  const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
+  const img = asset ? asset.dataUrl : (pkg.seedPhoto || downscaleCanvas(aiArtCanvas({ kind: "place", seed: "place:" + name + "|board", w: 560, h: 340 }), 560));
+  const first = shots.find(sh => sh.scene === name);
+  const line = pkg.environment_fingerprint || `${name} — ${((first && first.action) || "").slice(0, 90)}`;
+  return { name, img, line };
+}
+function floorMarks(pkg) {
+  const fm = pkg.set && pkg.set.floorplan && Array.isArray(pkg.set.floorplan.camera_marks) ? pkg.set.floorplan.camera_marks : null;
+  return flatShots(pkg).map((sh, i) => {
+    if (fm) { const m = fm.find(x => x.cut === i + 1) || fm[i]; if (m) return { cut: i + 1, x: Math.max(8, Math.min(92, m.x)), y: Math.max(10, Math.min(62, m.y)) }; }
+    /* Derived marks: spread on a per-cut grid (4 per row) with a
+       small hash jitter, so no two dots ever pile onto one spot. */
+    const h = h32(projectKey() + "|mark|" + i);
+    return { cut: i + 1, x: 16 + (i % 4) * 22 + (h % 7) - 3, y: 22 + Math.floor(i / 4) * 24 + (Math.floor(h / 7) % 7) - 3 };
+  });
+}
+function floorSVG(marks) {
+  return `<svg class="floor-svg" viewBox="0 0 100 70" role="img" aria-label="floor plan">
+    <rect x="2" y="2" width="96" height="66" rx="4" class="floor-room"/>
+    <rect x="10" y="10" width="80" height="38" rx="2" class="floor-set"/>
+    ${marks.map(m => `<g class="floor-mark"><circle cx="${m.x}" cy="${m.y}" r="5"/><text x="${m.x}" y="${m.y + 1.8}">${m.cut}</text></g>`).join("")}
+  </svg>`;
+}
+function continuityHTML(pkg) {
+  const shots = flatShots(pkg);
+  const items = [
+    { k: "t25b_cc_wardrobe", ok: (pkg.characters || []).length > 0 },
+    { k: "t25b_cc_set", ok: shots.length > 0 },
+    { k: "t25b_cc_light", ok: shots.length > 0 && shots.every(sh => (sh.image_prompt || "").length > 0) },
+    { k: "t25b_cc_palette", ok: boardPalette().length > 0 },
+    { k: "t25b_cc_axis", ok: shots.length > 0 && floorMarks(pkg).length === shots.length },
+  ];
+  return `<div class="cc-line">${items.map(it => `<span class="cc-item ${it.ok ? "ok" : "pend"}">${it.ok ? ic("check") : "—"} ${t(it.k)}</span>`).join('<span class="cc-sep">·</span>')}</div>`;
+}
+
+/* ----- the board sheet ----- */
+function boardHTML(pkg) {
+  const shots = flatShots(pkg);
+  const slots = analyzePackage(pkg);
+  const st8 = prepState();
+  const chars = (pkg.characters || []).map(c => {
+    const slot = slots.find(s => s.id === "char:" + c.name);
+    const link = slot ? st8[slot.id] : null;
+    const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
+    /* theater29: a character born from his photo shows THE PHOTO —
+       faces locked from the photo itself beat any cast asset. */
+    const img = (c.fromPhoto && pkg.seedPhoto) ? pkg.seedPhoto : asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + c.name + "|board", w: 256, h: 320 }), 256);
+    return { c, img };
+  });
+  const env = boardEnv(pkg);
+  const pal = boardPalette();
+  const mood = boardMood(pkg);
+  const ver = versionsList();
+  const vNow = ver.length ? ver[ver.length - 1].v : 1;
+  const saved = boardDraftSaved();
+  return `<div class="board">
+    <div class="board-head">
+      <div class="board-head-t"><h3 class="board-title">${esc(pkg.title || "")}</h3><p class="meta">${esc(pkg.logline || "")}</p></div>
+      <span class="badge gold">${t("t25b_version").replace("{v}", vNow)}</span>
+    </div>
+    <p class="ba-lbl">${t("t25b_chars")}</p>
+    <div class="board-chars">${chars.length ? chars.map(({ c, img }) => `
+      <div class="board-char"><img src="${img}" alt=""><p class="bc-name">${esc(c.name)}</p><p class="bc-id">${esc(c.desc || "")}</p><p class="bc-ward">${ic("lock")} ${esc(charWardrobe(c))}</p></div>`).join("") : `<p class="hint">—</p>`}</div>
+    <p class="ba-lbl">${t("t25b_env")}</p>
+    <div class="board-env"><img src="${env.img}" alt=""><p class="meta">${esc(env.line)}</p></div>
+    <p class="ba-lbl">${t("t25b_floor")}</p>
+    <div class="board-floor">${floorSVG(floorMarks(pkg))}<p class="meta">${esc(env.name)} — ${t("t25b_floor_d")}</p></div>
+    <p class="ba-lbl">${t("t25b_cuts")}</p>
+    <div class="board-cuts">${shots.map((sh, i) => { const pv = previsShot(pkg, sh, i); return `
+      <div class="cut-card">
+        <div class="cut-imgwrap"><img src="${sceneStillURL(i)}" alt=""><span class="badge gold cut-num">${i + 1}</span></div>
+        <p class="cut-spec">${pv.lens_mm}mm · ${sh.duration || 0}s · ${esc(pv.move)} · ${esc(pv.size)}</p>
+        <p class="cut-act">${esc(sh.action || "")}</p>
+        ${sh.dialogue ? `<p class="cut-dlg">${ic("chat")} ${esc(sh.dialogue)}</p>` : ""}
+        <p class="cut-meta">${esc(pv.blocking)} · ${esc(pv.expression)}</p>
+        <p class="cut-neg">− ${esc(pv.negative.slice(0, 90))}…</p>
+      </div>`; }).join("")}</div>
+    <p class="ba-lbl">${t("t25b_palette")}</p>
+    <div class="board-pal">${pal.map(p => `<span class="swatch"><i style="background:${esc(p.hex)}"></i>${esc(p.name)} ${esc(p.hex)}</span>`).join("")}
+      <span class="mood">${mood.map(m => `<span class="badge">${esc(m)}</span>`).join("")}</span></div>
+    ${continuityHTML(pkg)}
+    <div class="board-actions row gap wrap">
+      <button class="btn btn-gold" type="button" data-board-save>${ic("save")} ${t("t25b_save_draft")}</button>
+      <button class="btn btn-ghost" type="button" data-board-pdf>${ic("save")} ${t("t25b_pdf")}</button>
+      <span class="hint" data-board-savestate>${saved ? t("t25b_draft_saved").replace("{v}", vNow) : t("t25b_save_first")}</span>
+    </div>
+    <div class="board-changebar">
+      <p class="board-reply" data-board-reply></p>
+      ${(typeof sbSession === "function" && !sbSession()) ? `<p class="hint">${t("brain_hint")}</p>` : ""}
+      <div class="cb-row">
+        <input type="text" data-board-input placeholder="${t("t25b_change_ph")}">
+      </div>
+      <div class="cb-row cb-btns">
+        <button class="btn btn-ghost" type="button" data-board-mic aria-label="mic">${ic("mic")}</button>
+        <button class="btn btn-gold" type="button" data-board-send>${t("t25_send")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderBoard() {
+  const mount = document.getElementById("board-body");
+  if (!mount) return;
+  if (!currentPackage) { mount.innerHTML = ""; return; }
+  mount.innerHTML = boardHTML(currentPackage);
+  wireBoard(mount);
+}
+function wireBoard(root) {
+  if (!root) return;
+  const save = root.querySelector("[data-board-save]");
+  if (save) save.addEventListener("click", () => saveBoardDraft(root));
+  const pdf = root.querySelector("[data-board-pdf]");
+  if (pdf) pdf.addEventListener("click", makeBoardPDF);
+  const send = root.querySelector("[data-board-send]");
+  if (send) send.addEventListener("click", () => boardSend(root));
+  const input = root.querySelector("[data-board-input]");
+  if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") boardSend(root); });
+  const mic = root.querySelector("[data-board-mic]");
+  if (mic) mic.addEventListener("click", () => boardMic(mic, input, root.querySelector("[data-board-reply]")));
+}
+
+/* ----- Save the draft: the Make-the-movie lock ----- */
+function ensureShotDefaults(pkg) {
+  (pkg.scenes || []).forEach(sc => (sc.shots || []).forEach(sh => { sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" }; }));
+}
+function draftHash() {
+  if (!currentPackage) return "";
+  ensureShotDefaults(currentPackage);
+  let scenes = "";
+  try { scenes = localStorage.getItem("ad_scenes_" + projectKey()) || ""; } catch { /* ignore */ }
+  return String(h32(JSON.stringify(currentPackage) + "|" + scenes));
+}
+function boardSaveRec() { try { return JSON.parse(localStorage.getItem("ad_board_save_" + projectKey()) || "null"); } catch { return null; } }
+function boardDraftSaved() {
+  const r = boardSaveRec();
+  return !!r && r.hash === draftHash();
+}
+function saveBoardDraft(root) {
+  if (!currentPackage) return;
+  saveScriptRecord(currentPackage);
+  const ver = versionsList();
+  const vNow = ver.length ? ver[ver.length - 1].v : 1;
+  const rec = libraryItems().find(r => r.id === hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")));
+  if (rec) { rec.draftVersion = vNow; saveLibraryItem(rec); }
+  try { localStorage.setItem("ad_board_save_" + projectKey(), JSON.stringify({ v: vNow, ts: Date.now(), hash: draftHash() })); } catch { /* quota */ }
+  if (root) { const s = root.querySelector("[data-board-savestate]"); if (s) s.textContent = t("t25b_draft_saved").replace("{v}", vNow); }
+  renderPrepProduce();
+}
+
+/* ----- Talk to EZ: the local intent engine -----
+   Four real intents, matched in EN/ES/PT. Anything else gets the
+   honest "I don't know that one yet" line — never a fake edit. */
+function lastVersion() { const v = versionsList(); return v.length ? v[v.length - 1].v : 1; }
+function shotAtFlat(idx) {
+  let n = -1;
+  for (const sc of (currentPackage.scenes || [])) {
+    for (let shi = 0; shi < (sc.shots || []).length; shi++) { n++; if (n === idx) return { sc, shi, sh: sc.shots[shi] }; }
+  }
+  return null;
+}
+function afterDraftEdit() {
+  if (currentPackage && currentPackage !== SAMPLE_PACKAGE) persistCurrentPackage();
+  snapshotVersion(t("t25_ver_change"), true);
+}
+function boardApplyChange(raw) {
+  const pkg = currentPackage;
+  if (!pkg) return { ok: false, reply: t("t25b_unknown") };
+  const text = (raw || "").trim();
+  const low = text.toLowerCase();
+  const numMatch = low.match(/\d+/);
+  const idx = numMatch ? Number(numMatch[0]) - 1 : -1;
+  const at = idx >= 0 ? shotAtFlat(idx) : null;
+  const quote = text.match(/["“]([^"”]+)["”]/) || text.match(/'([^']+)'/);
+  if (quote && at) {
+    at.sh.dialogue = quote[1].trim();
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_dlg").replace("{n}", idx + 1).replace("{v}", lastVersion()) };
+  }
+  if (!at) {
+    return { ok: false, reply: /\d/.test(low) ? t("t25b_unknown") : t("t25b_noshot") };
+  }
+  const sh = at.sh;
+  if (/(longer|lengthen|mais long|más larg|alarg|aument|more time|mais tempo|más tiempo)/.test(low)) {
+    sh.duration = Math.min(30, (Number(sh.duration) || 3) + 2);
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_dur").replace("{n}", idx + 1).replace("{s}", sh.duration).replace("{v}", lastVersion()) };
+  }
+  if (/(shorter|shorten|mais curt|más cort|acort|diminu|less time|menos tempo|encurt)/.test(low)) {
+    sh.duration = Math.max(1, (Number(sh.duration) || 3) - 2);
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_dur").replace("{n}", idx + 1).replace("{s}", sh.duration).replace("{v}", lastVersion()) };
+  }
+  const camMap = [
+    [/(close[-\s]?up|primer plano|primeiro plano)/, { lens: "85mm" }],
+    [/(wide|plano general|plano aberto|gran angular)/, { lens: "35mm" }],
+    [/(medium|plano medio|plano médio)/, { lens: "50mm" }],
+    [/(anamorphic|anamórfico|anamorfico)/, { lens: "Anamorphic" }],
+    [/(push[-\s]?in|push|acercamiento|aproxima|empurr)/, { cam: "push" }],
+    [/(orbit|órbita|orbita)/, { cam: "orbit" }],
+    [/(crane|grúa|grua|guindaste)/, { cam: "crane" }],
+    [/(handheld|hand[-\s]?held|cámara en mano|câmera na mão|camara en mano)/, { cam: "hand" }],
+    [/(dolly)/, { cam: "dolly" }],
+    [/(whip)/, { cam: "whip" }],
+    [/(static|estátic|estatic|parad|fixed|fija|fixa)/, { cam: "static" }],
+  ];
+  for (const [re, set] of camMap) {
+    if (re.test(low)) {
+      sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+      Object.assign(sh.director, set);
+      applyDirector(sh);
+      afterDraftEdit();
+      return { ok: true, reply: t("t25b_reply_cam").replace("{n}", idx + 1).replace("{what}", set.lens || t("cam_" + set.cam)).replace("{v}", lastVersion()) };
+    }
+  }
+  if (/(change|swap|re[-\s]?roll|new image|troca|trocar|muda|mudar|cambia|cambiar|nueva imagen|nova imagem|another|otra|outra)/.test(low)) {
+    const st = sceneGet(idx);
+    setSceneState(idx, { ...st, src: "ai", seed: (st.seed || 0) + 1, picked: true, approved: true });
+    afterDraftEdit();
+    return { ok: true, reply: t("t25b_reply_reroll").replace("{n}", idx + 1).replace("{v}", lastVersion()) };
+  }
+  return { ok: false, reply: t("t25b_unknown") };
+}
+function refreshDraftUI() {
+  renderScript();
+  renderBoard();
+  renderScenes();
+  renderPrepProduce();
+  renderRoad();
+}
+function boardSend(root) {
+  const input = root.querySelector("[data-board-input]");
+  const replyHere = root.querySelector("[data-board-reply]");
+  const text = input ? input.value : "";
+  if (!text.trim()) return;
+  /* Round B: signed in → EZ's full brain answers (boardSendBrain, in the
+     Round B module at the end of this file). Not signed in → the local
+     intent engine below, exactly as before. */
+  if (typeof sbSession === "function" && sbSession() && currentPackage) {
+    if (input) input.value = "";
+    boardSendBrain(root, text.trim());
+    return;
+  }
+  const section = root.closest("section");
+  const res = boardApplyChange(text);
+  if (input) input.value = "";
+  if (res.ok) {
+    refreshDraftUI();
+    const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+    if (fresh) fresh.textContent = "EZ: " + res.reply;
+  } else if (replyHere) {
+    replyHere.textContent = "EZ: " + res.reply;
+  }
+}
+function boardMic(btn, input, replyEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { if (replyEl) replyEl.textContent = "EZ: " + t("t25b_mic_na"); return; }
+  try {
+    const rec = new SR();
+    rec.lang = LISTEN_LANG[LANG] || "en-US";
+    rec.interimResults = false;
+    btn.classList.add("listening");
+    rec.onresult = (e) => { if (input) input.value = (e.results[0][0].transcript || ""); };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.onerror = () => btn.classList.remove("listening");
+    rec.start();
+  } catch { if (replyEl) replyEl.textContent = "EZ: " + t("t25b_mic_na"); }
+}
+
+/* ----- Board export: Make PDF (the existing PDF machinery) ----- */
+function makeBoardPDF() {
+  const pkg = currentPackage;
+  if (!pkg) return;
+  const shots = flatShots(pkg);
+  const env = boardEnv(pkg);
+  const L = [];
+  L.push({ t: pkg.title || "Board", s: 22, b: true, g: 6 });
+  for (const w of wrapText(pkg.logline || "", 78)) L.push({ t: w, s: 12, g: 2 });
+  L.push({ t: "", s: 8, g: 6 });
+  L.push({ t: t("t25b_chars").toUpperCase(), s: 14, b: true, g: 5 });
+  for (const c of (pkg.characters || [])) {
+    L.push({ t: `${c.name} - ${c.desc || ""}`, s: 12, g: 3 });
+    L.push({ t: `  ${t("t25b_wardrobe")}: ${charWardrobe(c)}`, s: 11, g: 4 });
+  }
+  L.push({ t: t("t25b_env").toUpperCase(), s: 14, b: true, g: 5 });
+  for (const w of wrapText(env.line, 84)) L.push({ t: w, s: 11.5, g: 3 });
+  L.push({ t: "", s: 8, g: 4 });
+  L.push({ t: t("t25b_cuts").toUpperCase(), s: 14, b: true, g: 5 });
+  shots.forEach((sh, i) => {
+    const pv = previsShot(pkg, sh, i);
+    for (const w of wrapText(`${i + 1}. ${pv.lens_mm}mm - ${sh.duration || 0}s - ${pv.move} - ${pv.size} - ${sh.action || ""}`, 84)) L.push({ t: w, s: 11.5, g: 2 });
+    if (sh.dialogue) L.push({ t: `   "${sh.dialogue}"`, s: 11.5, g: 2 });
+    L.push({ t: `   ${pv.blocking} - ${pv.expression}`, s: 10.5, g: 2 });
+    L.push({ t: "", s: 6, g: 3 });
+  });
+  L.push({ t: t("t25b_palette").toUpperCase(), s: 14, b: true, g: 5 });
+  for (const w of wrapText(boardPalette().map(p => `${p.name} ${p.hex}`).join(" - "), 84)) L.push({ t: w, s: 11, g: 3 });
+  L.push({ t: boardMood(pkg).join(" - "), s: 11, g: 3 });
+  downloadBlob(buildPDF(paginate(L, 792), 612, 792), slug(pkg.title) + "-board.pdf");
+}
+
+/* ----- STEP 4 ANIMATIC player state -----
+   The cut frames at their real durations, dialogue as captions.
+   Declared here with the board because the frames ARE the board's
+   cuts; renderPreviewPanel drives it. */
+const anim = { playing: false, idx: 0, timer: null };
+function animStop() {
+  anim.playing = false;
+  clearTimeout(anim.timer); anim.timer = null;
+}
+function animStep(mount) {
+  if (!anim.playing || !currentPackage) return;
+  const shots = flatShots(currentPackage);
+  if (anim.idx >= shots.length) { animStop(); return; }
+  const img = mount.querySelector("[data-anim-img]");
+  const cap = mount.querySelector("[data-anim-cap]");
+  const cnt = mount.querySelector("[data-anim-count]");
+  if (!img) { animStop(); return; }
+  const sh = shots[anim.idx];
+  img.src = sceneStillURL(anim.idx);
+  if (cap) cap.textContent = sh.dialogue || "";
+  if (cnt) cnt.textContent = (anim.idx + 1) + "/" + shots.length;
+  const hold = Math.max((Number(sh.duration) || 3) * 1000, 900);
+  anim.idx++;
+  anim.timer = setTimeout(() => animStep(mount), hold);
+}
+
+/* ==================== THEATER28 — REALITY LADDER + COMPARE WINDOW + TEST MODE ====================
+   Rodrigo's order (2026-12-15 11:43 EST): "always give me the option
+   to pick what I want to use — free and superpower — and show me how
+   it will LOOK before I click." Three builds, one law (PREVIEW
+   EVERYWHERE): nothing sends, upgrades or produces before he has
+   SEEN the thing and its price.
+
+   1) THE REALITY LADDER — one % scale on every quality choice in
+      the app (route screens, Step 4, deck art): TEST MODE ~45% ·
+      FREE ~65–70% · FREE MAX ~85% · PLAN 2 ~90% · PLAN 3 ~95–97%.
+      Never 100% — no engine earns it. A target picker (50/60/75/
+      85/95%) highlights the cheapest rung that reaches it; the
+      best-value rung carries EZ's recommendation.
+   2) THE COMPARE WINDOW — the same frame at all five rungs, side
+      by side, stills everywhere and real motion where real clips
+      exist. The sample subject is THE LAST ROSE shot 1, graded
+      HONESTLY: every rung's still and clip was re-encoded from the
+      one master frame/clip at that rung's resolution and bitrate
+      (ffmpeg, files in compare/) — never a different picture. A
+      user project's own frames are graded live on a canvas by the
+      same recipe. Tapping a card sets that shot's route (persisted
+      in ad_r28_routes, synced to the theater15 ladder, version
+      snapshot like any board edit).
+   3) TEST MODE — inside the FREE road: any build can be test-run
+      as one still / micro-clip at the lowest settings. The card
+      states the consume BEFORE (real thermometer words) and AFTER,
+      and the result lands in the Compare Window on the TEST card.
+   The Meter Law holds throughout: FREE first and pre-highlighted,
+   every price on the card BEFORE the tap, nothing consumes
+   silently — picking a ladder rung is a plan marker only; money
+   still moves only through the priced confirm sheets. */
+
+const I18N_T28 = {
+en: {
+  t28_ladder_t: "Reality Ladder",
+  t28_ladder_d: "How real will it look? FREE first — you only pay for the last steps of real.",
+  t28_target: "I want it this real:",
+  t28_rung_test: "TEST MODE", t28_rung_free: "FREE", t28_rung_freemax: "FREE MAX", t28_rung_plan2: "PLAN 2 · BETTER", t28_rung_plan3: "PLAN 3 · SUPERPOWER",
+  t28_ins_test: "A quick sketch at the lowest settings — just to see the idea move. Minimum possible consume.",
+  t28_ins_free: "The free engines do the whole job. Honest quality for most posts.",
+  t28_ins_freemax: "The best free stack: best of many tries, face restore and upscale. Still $0.",
+  t28_ins_plan2: "A low-cost paid pass — cleaner faces, steadier motion, finer detail.",
+  t28_ins_plan3: "The top engines, paid per second. Cinema faces and physics — only on shots you approve.",
+  t28_cost_free: "FREE · $0", t28_per_shot: " / shot", t28_per_photo: " / photo",
+  t28_reaches: "Cheapest way to {p}%",
+  t28_compare: "Compare", t28_see_quality: "See the quality", t28_cmp_shots: "Compare a shot:",
+  t28_cmp_t: "Compare — the same frame at every quality",
+  t28_cmp_d: "One picture, five qualities. Tap a card to make that rung this shot's route — the price is always on the card, before you tap.",
+  t28_cmp_photo_t: "Your photo",
+  t28_cmp_loading: "Building the five qualities…",
+  t28_choose: "Choose this", t28_chosen: "Chosen ✓",
+  t28_see_first: "See it before you send it",
+  t28_test_t: "TEST MODE — minimum consume",
+  t28_test_d: "Test anything before you build it: 1 still or a 1–2 second micro-clip at the lowest settings, for the smallest possible spend.",
+  t28_test_will: "This test: 1 Dreamina credit · {left} · {renew}",
+  t28_test_run: "Run the test",
+  t28_test_building: "Building your test…",
+  t28_test_done: "Test used: 1 Dreamina credit · {left}",
+  t28_test_badge: "TEST RESULT",
+  t28_prod_t: "Produce this movie?",
+  t28_prod_free: "FREE route — this run drinks PixVerse: 10 credits · {renew}",
+  t28_prod_paid: "Paid route — estimated {x} for the whole movie.",
+  t28_go_produce: "Produce",
+  t28_upg_confirm_t: "Upgrade Shot {n} to SUPERPOWER?",
+  t28_ver_route: "Compare — route chosen",
+  t28_route_set: "Route set: {r} · ~{p}% reality",
+},
+es: {
+  t28_ladder_t: "Escalera de realidad",
+  t28_ladder_d: "¿Qué tan real se verá? GRATIS primero — solo pagas por los últimos pasos de realidad.",
+  t28_target: "Lo quiero así de real:",
+  t28_rung_test: "MODO PRUEBA", t28_rung_free: "GRATIS", t28_rung_freemax: "GRATIS MAX", t28_rung_plan2: "PLAN 2 · MEJOR", t28_rung_plan3: "PLAN 3 · SUPERPODER",
+  t28_ins_test: "Un boceto rápido en la calidad más baja — solo para ver la idea en movimiento. Consumo mínimo posible.",
+  t28_ins_free: "Los motores gratuitos hacen todo el trabajo. Calidad honesta para la mayoría de las publicaciones.",
+  t28_ins_freemax: "La mejor pila gratuita: el mejor de muchos intentos, restauración de rostros y ampliación. Sigue siendo $0.",
+  t28_ins_plan2: "Un pase pagado de bajo costo — rostros más limpios, movimiento más estable, más detalle.",
+  t28_ins_plan3: "Los motores top, pagados por segundo. Rostros y física de cine — solo en las tomas que apruebas.",
+  t28_cost_free: "GRATIS · $0", t28_per_shot: " / toma", t28_per_photo: " / foto",
+  t28_reaches: "La vía más barata al {p}%",
+  t28_compare: "Comparar", t28_see_quality: "Ver la calidad", t28_cmp_shots: "Comparar una toma:",
+  t28_cmp_t: "Comparar — el mismo cuadro en cada calidad",
+  t28_cmp_d: "Una imagen, cinco calidades. Toca una tarjeta para que ese nivel sea la ruta de esta toma — el precio siempre está en la tarjeta, antes de tocar.",
+  t28_cmp_photo_t: "Tu foto",
+  t28_cmp_loading: "Creando las cinco calidades…",
+  t28_choose: "Elegir esta", t28_chosen: "Elegida ✓",
+  t28_see_first: "Míralo antes de enviarlo",
+  t28_test_t: "MODO PRUEBA — consumo mínimo",
+  t28_test_d: "Prueba todo antes de construirlo: 1 imagen o un micro-clip de 1–2 segundos en la calidad más baja, por el menor gasto posible.",
+  t28_test_will: "Esta prueba: 1 crédito de Dreamina · {left} · {renew}",
+  t28_test_run: "Hacer la prueba",
+  t28_test_building: "Creando tu prueba…",
+  t28_test_done: "Prueba usada: 1 crédito de Dreamina · {left}",
+  t28_test_badge: "RESULTADO DE PRUEBA",
+  t28_prod_t: "¿Producir esta película?",
+  t28_prod_free: "Ruta GRATIS — esta producción usa PixVerse: 10 créditos · {renew}",
+  t28_prod_paid: "Ruta pagada — estimado {x} por toda la película.",
+  t28_go_produce: "Producir",
+  t28_upg_confirm_t: "¿Mejorar la toma {n} a SUPERPODER?",
+  t28_ver_route: "Comparar — ruta elegida",
+  t28_route_set: "Ruta fijada: {r} · ~{p}% de realidad",
+},
+pt: {
+  t28_ladder_t: "Escada da realidade",
+  t28_ladder_d: "Quão real vai parecer? GRÁTIS primeiro — você só paga pelos últimos passos do real.",
+  t28_target: "Quero assim de real:",
+  t28_rung_test: "MODO TESTE", t28_rung_free: "GRÁTIS", t28_rung_freemax: "GRÁTIS MAX", t28_rung_plan2: "PLANO 2 · MELHOR", t28_rung_plan3: "PLANO 3 · SUPERPODER",
+  t28_ins_test: "Um esboço rápido na menor qualidade — só pra ver a ideia se mexer. Consumo mínimo possível.",
+  t28_ins_free: "Os motores grátis fazem o trabalho todo. Qualidade honesta pra maioria dos posts.",
+  t28_ins_freemax: "A melhor pilha grátis: o melhor de muitas tentativas, restauração de rosto e ampliação. Continua $0.",
+  t28_ins_plan2: "Um passe pago de baixo custo — rostos mais limpos, movimento mais estável, mais detalhe.",
+  t28_ins_plan3: "Os motores top, pagos por segundo. Rostos e física de cinema — só nas tomadas que você aprovar.",
+  t28_cost_free: "GRÁTIS · $0", t28_per_shot: " / tomada", t28_per_photo: " / foto",
+  t28_reaches: "O caminho mais barato até {p}%",
+  t28_compare: "Comparar", t28_see_quality: "Ver a qualidade", t28_cmp_shots: "Comparar uma tomada:",
+  t28_cmp_t: "Comparar — o mesmo quadro em cada qualidade",
+  t28_cmp_d: "Uma imagem, cinco qualidades. Toque num cartão pra esse nível virar a rota desta tomada — o preço está sempre no cartão, antes do toque.",
+  t28_cmp_photo_t: "Sua foto",
+  t28_cmp_loading: "Criando as cinco qualidades…",
+  t28_choose: "Escolher esta", t28_chosen: "Escolhida ✓",
+  t28_see_first: "Veja antes de enviar",
+  t28_test_t: "MODO TESTE — consumo mínimo",
+  t28_test_d: "Teste tudo antes de construir: 1 imagem ou um microclipe de 1–2 segundos na menor qualidade, pelo menor gasto possível.",
+  t28_test_will: "Este teste: 1 crédito Dreamina · {left} · {renew}",
+  t28_test_run: "Fazer o teste",
+  t28_test_building: "Criando seu teste…",
+  t28_test_done: "Teste usado: 1 crédito Dreamina · {left}",
+  t28_test_badge: "RESULTADO DO TESTE",
+  t28_prod_t: "Produzir este filme?",
+  t28_prod_free: "Rota GRÁTIS — esta produção usa PixVerse: 10 créditos · {renew}",
+  t28_prod_paid: "Rota paga — estimado {x} pelo filme inteiro.",
+  t28_go_produce: "Produzir",
+  t28_upg_confirm_t: "Melhorar a tomada {n} pra SUPERPODER?",
+  t28_ver_route: "Comparar — rota escolhida",
+  t28_route_set: "Rota definida: {r} · ~{p}% de realidade",
+},
+};
+for (const L of Object.keys(I18N_T28)) { if (I18N[L]) Object.assign(I18N[L], I18N_T28[L]); }
+
+/* ----- The ladder data: one scale for the whole app ----- */
+const RLADDER = [
+  { id: "test",    pct: 45, label: "45" },
+  { id: "free",    pct: 68, label: "65–70" },
+  { id: "freemax", pct: 85, label: "85" },
+  { id: "plan2",   pct: 90, label: "90" },
+  { id: "plan3",   pct: 96, label: "95–97" },
+];
+const R28_TARGETS = [50, 60, 75, 85, 95];
+const r28Rung = (id) => RLADDER.find(r => r.id === id) || RLADDER[1];
+/* The Step-4 price formula, shared: PLAN 3 per shot. PLAN 2 is the
+   low paid pass at half of it. Everything below is $0 — always. */
+const r28ShotPrice = (i) => 0.09 + (Math.max(0, i) % 3) * 0.03;
+function r28Cost(rung, ctx, shotIdx) {
+  if (rung === "test" || rung === "free" || rung === "freemax") return 0;
+  if (ctx === "photo") return rung === "plan3" ? IMG_PAID_COST : 0.35;
+  const p3 = shotIdx >= 0 ? r28ShotPrice(shotIdx) : 0.12;
+  return rung === "plan3" ? p3 : Math.round(p3 * 50) / 100;
+}
+function r28CostLabel(rung, ctx, shotIdx) {
+  const c = r28Cost(rung, ctx, shotIdx);
+  return c === 0 ? t("t28_cost_free") : "≈ " + money(c) + (ctx === "photo" ? t("t28_per_photo") : t("t28_per_shot"));
+}
+function r28Target() {
+  let v = 75;
+  try { v = Number(localStorage.getItem("ad_r28_target")) || 75; } catch { /* ignore */ }
+  return R28_TARGETS.includes(v) ? v : 75;
+}
+const r28ReachRung = () => RLADDER.find(r => r.pct >= r28Target()) || RLADDER[RLADDER.length - 1];
+/* Best value: FREE MAX reaches 85% for $0 — EZ's standing pick until
+   the target itself demands the paid rungs. */
+const r28RecRung = () => r28Target() <= 85 ? "freemax" : r28ReachRung().id;
+
+/* ----- Route choices, persisted per project ----- */
+function r28Routes() { try { return JSON.parse(localStorage.getItem("ad_r28_routes") || "{}"); } catch { return {}; } }
+function r28SetRoute(key, rung) {
+  const s = r28Routes(); s[key] = rung;
+  try { localStorage.setItem("ad_r28_routes", JSON.stringify(s)); } catch { /* quota */ }
+}
+const r28FilmKey = () => projectKey() + ":film";
+const r28ShotKey = (i) => projectKey() + ":shot:" + i;
+function r28ShotRoute(i) {
+  const s = r28Routes();
+  return s[r28ShotKey(i)] || s[r28FilmKey()] || (journeyRoute() === "paid" ? "plan3" : "free");
+}
+
+/* ----- The ladder block (route screens, Step 4, deck options) ----- */
+function r28LadderHTML(ctx) {
+  const tg = r28Target();
+  const reach = r28ReachRung();
+  const rec = r28RecRung();
+  const sel = r28Routes()[r28FilmKey()] || "";
+  const rows = RLADDER.map(r => {
+    const isReach = r.id === reach.id, isRec = r.id === rec, isSel = sel === r.id;
+    return `<button type="button" class="r28-rung ${isReach ? "reach" : ""} ${isSel ? "sel" : ""}" data-r28-rung="${r.id}">
+      <span class="r28-rung-top"><span class="r28-rung-name">${t("t28_rung_" + r.id)}</span><span class="r28-pct">~${r.label}%</span></span>
+      <span class="r28-rung-ins">${t("t28_ins_" + r.id)}</span>
+      <span class="r28-rung-cost"><strong>${r28CostLabel(r.id, ctx, -1)}</strong>${isReach ? ` · <span class="badge ok">${t("t28_reaches").replace("{p}", tg)}</span>` : ""}${isRec ? ` · <span class="badge gold">${t("ez_rec")}</span>` : ""}${isSel ? ` · <span class="badge">${t("lad_cur")}</span>` : ""}</span>
+    </button>`;
+  }).join("");
+  return `<div class="r28-ladder"><p class="ba-lbl">${ic("gauge")} ${t("t28_ladder_t")}</p>
+    <p class="meta">${t("t28_ladder_d")}</p>
+    <div class="r28-target"><span class="snd-lbl">${t("t28_target")}</span>${R28_TARGETS.map(p => `<button type="button" class="brief-chip ${tg === p ? "sel" : ""}" data-r28-target="${p}">${p}%</button>`).join("")}</div>
+    <div class="r28-rungs">${rows}</div></div>`;
+}
+function wireR28Ladder(root, refresh) {
+  if (!root) return;
+  root.querySelectorAll("[data-r28-target]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_r28_target", b.dataset.r28Target); } catch { /* ignore */ }
+    if (refresh) refresh();
+  }));
+  root.querySelectorAll("[data-r28-rung]").forEach(b => b.addEventListener("click", () => {
+    /* A ladder tap is a PLAN marker — it never spends. Money moves
+       only through the priced confirm sheets (Meter Law). */
+    r28SetRoute(r28FilmKey(), b.dataset.r28Rung);
+    if (refresh) refresh();
+  }));
+}
+
+/* ----- Honest grading: the same picture, re-encoded per rung -----
+   For a project's own frames there is no file farm — the still is
+   drawn to a canvas at the rung's scale and JPEG quality, the exact
+   recipe the sample files were baked with. */
+const R28_GRADE = {
+  test:    { s: 0.25, q: 0.35, blur: 1.2 },
+  free:    { s: 0.50, q: 0.55, blur: 0 },
+  freemax: { s: 0.75, q: 0.78, blur: 0 },
+  plan2:   { s: 0.92, q: 0.90, blur: 0 },
+  plan3:   { s: 1.00, q: 0.95, blur: 0 },
+};
+function gradeStill(src, rung) {
+  return new Promise((resolve) => {
+    const g = R28_GRADE[rung] || R28_GRADE.free;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.max(16, Math.round(img.naturalWidth * g.s));
+        const h = Math.max(16, Math.round(img.naturalHeight * g.s));
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const x = cv.getContext("2d");
+        if (g.blur) { try { x.filter = "blur(" + g.blur + "px)"; } catch { /* older engines */ } }
+        x.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", g.q));
+      } catch { resolve(src); }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
+/* ----- THE COMPARE WINDOW ----- */
+let cmpState = { shot: 0, photo: false, highlight: null, fromTest: false };
+const cmpIsSample = () => !currentPackage || isFeaturedSample(currentPackage);
+function cmpCardHTML(r, media, chosen) {
+  const ctx = cmpState.photo ? "photo" : "video";
+  return `<div class="r28-cmp-card ${chosen ? "sel" : ""} ${cmpState.highlight === r.id ? "hl" : ""}">
+    <div class="r28-cmp-media">${media}</div>
+    <p class="r28-cmp-name">${t("t28_rung_" + r.id)} <span class="r28-pct">~${r.label}%</span></p>
+    <p class="r28-cmp-cost">${r28CostLabel(r.id, ctx, cmpState.shot)}</p>
+    <p class="r28-cmp-ins">${t("t28_ins_" + r.id)}</p>
+    ${cmpState.fromTest && r.id === "test" ? `<p><span class="badge gold">${t("t28_test_badge")}</span></p>` : ""}
+    <button class="btn ${chosen ? "btn-ghost" : "btn-gold"} small" type="button" data-cmp-pick="${r.id}">${chosen ? t("t28_chosen") : t("t28_choose")}</button>
+  </div>`;
+}
+function openCompare(shotIdx, opts = {}) {
+  cmpState = { shot: Math.max(0, shotIdx || 0), photo: !!opts.photo, highlight: opts.highlight || null, fromTest: !!opts.fromTest };
+  const sample = !cmpState.photo && cmpIsSample();
+  const pkg = currentPackage;
+  const title = cmpState.photo
+    ? t("t28_cmp_photo_t")
+    : sample
+      ? "THE LAST ROSE · " + t("step_shot").replace("{n}", 1)
+      : (pkg ? (pkg.title || "") + " · " + t("step_shot").replace("{n}", cmpState.shot + 1) : "");
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${esc(title)}</strong> ${sample ? `<span class="badge gold">${t("sample_tag")}</span>` : ""}</p>
+    <p class="ba-lbl" style="margin-top:8px">${t("t28_cmp_t")}</p>
+    <p class="meta">${t("t28_cmp_d")}</p>
+    <div class="r28-cmp-strip" id="r28-cmp-strip"><p class="hint">${t("t28_cmp_loading")}</p></div>`);
+  buildCmpCards(sample);
+}
+async function buildCmpCards(sample) {
+  const strip = document.getElementById("r28-cmp-strip");
+  if (!strip) return;
+  const chosen = cmpState.photo
+    ? r28Routes()["photo:" + (currentImage ? currentImage.id : "img")]
+    : r28ShotRoute(cmpState.shot);
+  let cards = "";
+  for (const r of RLADDER) {
+    let media;
+    if (sample) {
+      media = `<video src="compare/cmp-rose-${r.id}.mp4" poster="compare/cmp-rose-${r.id}.jpg" autoplay muted loop playsinline preload="metadata"></video>`;
+    } else {
+      const base = cmpState.photo
+        ? (currentImage ? (currentImage.dataUrl || currentImage.thumb) : "")
+        : sceneStillURL(cmpState.shot);
+      const graded = base ? await gradeStill(base, r.id) : "";
+      media = graded ? `<img src="${graded}" alt="">` : "";
+    }
+    cards += cmpCardHTML(r, media, chosen === r.id);
+  }
+  const live = document.getElementById("r28-cmp-strip");
+  if (!live) return; /* the sheet closed while grading — drop it */
+  live.innerHTML = cards;
+  live.querySelectorAll("[data-cmp-pick]").forEach(b => b.addEventListener("click", () => cmpPick(b.dataset.cmpPick)));
+}
+function paintCmpChosen(rungId) {
+  document.querySelectorAll("#r28-cmp-strip [data-cmp-pick]").forEach(b => {
+    const on = b.dataset.cmpPick === rungId;
+    const card = b.closest(".r28-cmp-card");
+    if (card) card.classList.toggle("sel", on);
+    b.textContent = on ? t("t28_chosen") : t("t28_choose");
+    b.className = "btn small " + (on ? "btn-ghost" : "btn-gold");
+  });
+}
+function cmpPick(rungId) {
+  const r = r28Rung(rungId);
+  if (cmpState.photo) {
+    r28SetRoute("photo:" + (currentImage ? currentImage.id : "img"), rungId);
+    paintCmpChosen(rungId);
+    return;
+  }
+  const i = cmpState.shot;
+  r28SetRoute(r28ShotKey(i), rungId);
+  if (currentPackage && currentPackage !== SAMPLE_PACKAGE) {
+    /* Keep the theater15 per-shot ladder in step, then snapshot a
+       version — a route choice is a board edit like any other. */
+    const map = { test: 0, free: 0, freemax: 1, plan2: 1, plan3: 2 };
+    ladderSet(hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")), i, map[rungId]);
+    snapshotVersion(t("t28_ver_route"), true);
+    renderScript();
+  }
+  paintCmpChosen(rungId);
+  const feed = document.getElementById("console-feed");
+  if (feed) feedLine(ic("check") + " " + t("t28_route_set").replace("{r}", t("t28_rung_" + rungId)).replace("{p}", r.label), "job-done");
+  renderPreviewPanel();
+}
+
+/* ----- The mini compare strip (rides the confirm sheets) ----- */
+function r28StripHTML(shotIdx) {
+  const sample = cmpIsSample();
+  return `<div class="r28-strip">${RLADDER.map(r => {
+    const src = sample ? `compare/cmp-rose-${r.id}.jpg` : sceneStillURL(shotIdx);
+    return `<button type="button" class="r28-mini" data-r28-open-cmp="${shotIdx}"><img src="${src}" alt=""><span>${t("t28_rung_" + r.id)} · ~${r.label}%</span></button>`;
+  }).join("")}</div>`;
+}
+function wireR28Strip(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-r28-open-cmp]").forEach(b => b.addEventListener("click", () => openCompare(Number(b.dataset.r28OpenCmp), {})));
+}
+
+/* ----- PREVIEW-EVERYWHERE: the two confirm sheets -----
+   Produce and the per-shot SUPERPOWER upgrade both pass through a
+   sheet whose FIRST thing is the visual — the shot's frame plus
+   the compare strip — and whose price line sits above the action
+   button. "See it before you send it" is the header, in words. */
+function openProduceConfirm() {
+  if (!currentPackage) { startProduction(); return; }
+  const paid = journeyRoute() === "paid";
+  const frame = cmpIsSample() ? "compare/cmp-rose-plan3.jpg" : sceneStillURL(0);
+  const consume = paid
+    ? t("t28_prod_paid").replace("{x}", money(paidEstimate()))
+    : t("t28_prod_free").replace("{renew}", ffRenewText("pixverse"));
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${t("t28_prod_t")}</strong> · ${esc(currentPackage.title || "")}</p>
+    <img class="r28-sheet-frame" src="${frame}" alt="">
+    <p class="ba-lbl" style="margin-top:10px">${t("t28_cmp_t")}</p>
+    ${r28StripHTML(0)}
+    <p class="meta" style="margin-top:10px">${consume}</p>
+    ${draftState().done ? "" : `<p class="hint">${t("t25_draft_d")}</p>`}
+    <button class="btn btn-gold big" id="r28-prod-go" type="button">${ic("render")} ${t("t28_go_produce")}</button>
+    <div class="row gap" style="margin-top:8px"><button class="btn" data-close type="button">${t("upg_notnow")}</button></div>`);
+  wireR28Strip(document);
+  const go = document.getElementById("r28-prod-go");
+  if (go) go.addEventListener("click", () => { closeSheet(); startProduction(); });
+}
+function openUpgradeConfirm(i) {
+  const price = r28ShotPrice(i);
+  const frame = cmpIsSample() ? "compare/cmp-rose-plan3.jpg" : sceneStillURL(i);
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${t("t28_upg_confirm_t").replace("{n}", i + 1)}</strong> · PLAN 3 · ${money(price)}</p>
+    <img class="r28-sheet-frame" src="${frame}" alt="">
+    <p class="ba-lbl" style="margin-top:10px">${t("t28_cmp_t")}</p>
+    ${r28StripHTML(i)}
+    <button class="btn btn-gold big" id="r28-upg-go" type="button" style="margin-top:10px">${t("t25_upg_shot")} · ${money(price)}</button>
+    <div class="row gap" style="margin-top:8px"><button class="btn" data-close type="button">${t("upg_notnow")}</button></div>`);
+  wireR28Strip(document);
+  const go = document.getElementById("r28-upg-go");
+  if (go) go.addEventListener("click", () => {
+    const u = upgState(); u.shots = u.shots || {}; u.shots[i] = true; setUpgState(u);
+    r28SetRoute(r28ShotKey(i), "plan3");
+    closeSheet();
+    feedLine(ic("check") + " " + t("t25_upgraded") + " · PLAN 3", "job-done");
+    renderPreviewPanel();
+  });
+}
+
+/* ----- TEST MODE — minimum consume (inside the FREE road) -----
+   The card lives on the route screen. Before: the exact consume in
+   the thermometer's own words. The run drinks ONE Dreamina credit
+   (the app's own count, like every free engine here) and lands the
+   result in the Compare Window, on the TEST card, automatically. */
+function renderTestModeCard() {
+  const mount = document.getElementById("r28-testmount");
+  if (!mount) return;
+  mount.innerHTML = `<div class="card r28-test">
+    <p class="ba-lbl">${ic("spark")} ${t("t28_test_t")}</p>
+    <p class="meta">${t("t28_test_d")}</p>
+    <p class="meta">${t("t28_test_will").replace("{left}", ffLeftText("dreamina")).replace("{renew}", ffRenewText("dreamina"))}</p>
+    <button class="btn btn-gold" type="button" id="r28-test-run">${ic("play")} ${t("t28_test_run")} · 1 Dreamina</button>
+    <div id="r28-test-out"></div>
+  </div>`;
+  const b = document.getElementById("r28-test-run");
+  if (b) b.addEventListener("click", runTestMode);
+}
+function runTestMode() {
+  const out = document.getElementById("r28-test-out");
+  if (out) out.innerHTML = `<p class="meta">${t("t28_test_building")}</p><div class="bar"><i id="r28-test-bar" style="width:0%"></i></div>`;
+  let w = 0;
+  const iv = setInterval(() => {
+    w += 16 + Math.random() * 18;
+    const bar = document.getElementById("r28-test-bar");
+    if (!bar) { clearInterval(iv); return; }
+    if (w >= 100) {
+      clearInterval(iv);
+      freeUse("dreamina", 1);
+      try { localStorage.setItem("ad_r28_test", JSON.stringify({ ts: Date.now(), shot: 0 })); } catch { /* ignore */ }
+      const out2 = document.getElementById("r28-test-out");
+      if (out2) out2.innerHTML = `<p class="save-done">${ic("check")} ${t("t28_test_done").replace("{left}", ffLeftText("dreamina"))}</p>`;
+      openCompare(0, { highlight: "test", fromTest: true });
+    } else {
+      bar.style.width = w + "%";
+    }
+  }, 130);
+}
+
+loadJourney();
+{ const savedPkg = loadCurrentPackage();
+  if (savedPkg) renderPackage(savedPkg, { navigate: false, library: false });
+  else if (!currentPackage && !sampleGone()) renderPackage(SAMPLE_PACKAGE, { navigate: false, sample: true });
+}
 applyLang();
 buildKeysList();
 buildSignIn();
 renderBridges();
+renderFreeTeam();
+renderStyle();
+applyMovieSize();
 applyFreeMode();
 renderGauges();
+{ const bp0 = loadBudgetPlan(); if (bp0) { studio.planned = bp0.total; studioMoney(); } }
 renderPrep();
 renderChain();
+wireChain();
+renderSocialBar();
+renderRadar();
+renderRules();
+initAccordions();
+renderStudioBoard();
+projSimResumeAll();
+wireEZ();
+{ const feed = document.getElementById("console-feed");
+  if (feed) feed.addEventListener("click", (e) => {
+    const free = e.target.closest("[data-qc-free]");
+    const hero = e.target.closest("[data-qc-hero]");
+    if (free) feedLine(ic("check") + " " + t("qc_fixed").replace("{e}", "PixVerse"), "job-done");
+    if (hero) feedLine(ic("check") + " " + t("qc_fixed").replace("{e}", "Seedance 2.0"), "job-done");
+  }); }
 renderCutRoom();
+renderIdeaVars();
+renderPreviewPanel();
+renderSavedPanel();
 loadProjects();
+/* theater11 journey surfaces */
+restoreDrafts();
+renderCategoryPicker();
+renderTemplates();
+renderLibrary();
+renderScript();
+renderRoute();
+renderDeck();
+renderRoad();
+renderContinue();
+renderConsoleBadge();
+renderConsoleFF();
+
+/* ================= theater26: +18 PRIVATE =================
+   A locked room of Rodrigo's own. Rules locked with the build:
+   - The PIN is invented by Rodrigo INSIDE the app on first entry.
+     Only a SHA-256 hash of it is stored on this device
+     (localStorage "ad18_pin_hash") — the PIN itself is never
+     stored anywhere, in any form.
+   - +18 projects live in their OWN library (localStorage
+     "ad18_library"). They are never written to ad_library, never
+     shown on Home, the Studio Board or the normal Library, and
+     EZ never names them outside this screen.
+   - Leaving the +18 screen locks it again (session-only unlock).
+   - Engine honesty: Higgsfield bans +18 content (its Terms), so
+     the permanent note in this room routes +18 productions to
+     Rodrigo's private rented-GPU lane. No explicit generation is
+     wired here — structure, lock, library and routing labels. */
+const I18N_T26 = {
+en: {
+  t26_title:"Private +18",
+  t26_note:"Higgsfield does not allow +18 content. +18 productions route to your private rented-GPU lane.",
+  t26_create_t:"Create your +18 PIN", t26_create_d:"First time here. Invent a 4-digit PIN — you choose it. Only a scrambled hash of it is stored on this device, never the PIN itself.",
+  t26_confirm_t:"Repeat the PIN", t26_enter_t:"Enter your +18 PIN", t26_enter_d:"This room and its library stay locked until your PIN opens them.",
+  t26_wrong:"Wrong PIN. Try again.", t26_nomatch:"The two PINs do not match. Start again.", t26_pin_set:"PIN created. Welcome in.", t26_clear:"Clear",
+  t26_newproj:"New +18 project", t26_f_title:"Project title", t26_f_title_ph:"Name this +18 project…",
+  t26_f_idea:"Idea / prompt", t26_f_idea_ph:"The idea for this +18 production…",
+  t26_f_video:"Video link (optional)", t26_f_video_ph:"Paste a finished video URL to keep it here…",
+  t26_route_free:"FREE — $0 route first", t26_route_paid:"SUPERPOWER — paid route",
+  t26_save:"Save to +18 Library", t26_saved:"Saved — it lives only inside +18.", t26_need:"Give the project a title or an idea first.",
+  t26_lib_t:"Your +18 library", t26_empty:"Nothing here yet. Projects you save inside +18 appear only here — never in the normal Library.",
+  t26_watch:"Watch", t26_hide:"Hide", t26_open:"Open", t26_delete:"Delete", t26_delete2:"Tap again to delete",
+  t26_save_pkg:"Save current studio package to +18", t26_no_pkg:"No studio package is open right now — build one in the studio, then save it here.", t26_pkg_saved:"Package saved to +18.",
+  t26_lock:"Lock +18 now", t26_change:"Change PIN",
+  t26_change_warn:"Changing the PIN changes only the code — it wipes nothing. Your +18 library stays exactly as it is.",
+  t26_change_new:"Enter the NEW PIN", t26_changed:"PIN changed.", t26_cancel:"Cancel",
+},
+es: {
+  t26_title:"Privado +18",
+  t26_note:"Higgsfield no permite contenido +18. Las producciones +18 van a tu carril privado de GPU alquilada.",
+  t26_create_t:"Crea tu PIN +18", t26_create_d:"Primera vez aquí. Inventa un PIN de 4 dígitos — tú lo eliges. En este dispositivo solo se guarda una versión cifrada (hash), nunca el PIN.",
+  t26_confirm_t:"Repite el PIN", t26_enter_t:"Escribe tu PIN +18", t26_enter_d:"Esta sala y su biblioteca quedan bloqueadas hasta que tu PIN las abra.",
+  t26_wrong:"PIN incorrecto. Inténtalo de nuevo.", t26_nomatch:"Los dos PIN no coinciden. Empieza de nuevo.", t26_pin_set:"PIN creado. Bienvenido.", t26_clear:"Borrar",
+  t26_newproj:"Nuevo proyecto +18", t26_f_title:"Título del proyecto", t26_f_title_ph:"Nombra este proyecto +18…",
+  t26_f_idea:"Idea / prompt", t26_f_idea_ph:"La idea de esta producción +18…",
+  t26_f_video:"Enlace de video (opcional)", t26_f_video_ph:"Pega la URL de un video terminado para guardarlo aquí…",
+  t26_route_free:"GRATIS — ruta $0 primero", t26_route_paid:"SUPERPOWER — ruta pagada",
+  t26_save:"Guardar en la Biblioteca +18", t26_saved:"Guardado — vive solo dentro de +18.", t26_need:"Ponle primero un título o una idea al proyecto.",
+  t26_lib_t:"Tu biblioteca +18", t26_empty:"Nada aquí todavía. Los proyectos que guardes dentro de +18 aparecen solo aquí — nunca en la Biblioteca normal.",
+  t26_watch:"Ver", t26_hide:"Ocultar", t26_open:"Abrir", t26_delete:"Borrar", t26_delete2:"Toca otra vez para borrar",
+  t26_save_pkg:"Guardar el paquete actual del estudio en +18", t26_no_pkg:"No hay ningún paquete del estudio abierto ahora — crea uno en el estudio y luego guárdalo aquí.", t26_pkg_saved:"Paquete guardado en +18.",
+  t26_lock:"Bloquear +18 ahora", t26_change:"Cambiar PIN",
+  t26_change_warn:"Cambiar el PIN solo cambia el código — no borra nada. Tu biblioteca +18 queda exactamente igual.",
+  t26_change_new:"Escribe el PIN NUEVO", t26_changed:"PIN cambiado.", t26_cancel:"Cancelar",
+},
+pt: {
+  t26_title:"Privado +18",
+  t26_note:"A Higgsfield não permite conteúdo +18. As produções +18 vão para a sua faixa privada de GPU alugada.",
+  t26_create_t:"Crie seu PIN +18", t26_create_d:"Primeira vez aqui. Invente um PIN de 4 dígitos — você escolhe. Neste aparelho fica guardado só um hash embaralhado dele, nunca o PIN.",
+  t26_confirm_t:"Repita o PIN", t26_enter_t:"Digite seu PIN +18", t26_enter_d:"Esta sala e a biblioteca dela ficam trancadas até o seu PIN abrir.",
+  t26_wrong:"PIN errado. Tente de novo.", t26_nomatch:"Os dois PINs não batem. Comece de novo.", t26_pin_set:"PIN criado. Bem-vindo.", t26_clear:"Limpar",
+  t26_newproj:"Novo projeto +18", t26_f_title:"Título do projeto", t26_f_title_ph:"Nome deste projeto +18…",
+  t26_f_idea:"Ideia / prompt", t26_f_idea_ph:"A ideia desta produção +18…",
+  t26_f_video:"Link do vídeo (opcional)", t26_f_video_ph:"Cole a URL de um vídeo pronto para guardar aqui…",
+  t26_route_free:"GRÁTIS — rota $0 primeiro", t26_route_paid:"SUPERPOWER — rota paga",
+  t26_save:"Salvar na Biblioteca +18", t26_saved:"Salvo — vive só dentro do +18.", t26_need:"Dê primeiro um título ou uma ideia ao projeto.",
+  t26_lib_t:"Sua biblioteca +18", t26_empty:"Nada aqui ainda. Os projetos que você salvar dentro do +18 aparecem só aqui — nunca na Biblioteca normal.",
+  t26_watch:"Assistir", t26_hide:"Ocultar", t26_open:"Abrir", t26_delete:"Apagar", t26_delete2:"Toque de novo para apagar",
+  t26_save_pkg:"Salvar o pacote atual do estúdio no +18", t26_no_pkg:"Nenhum pacote do estúdio está aberto agora — crie um no estúdio e depois salve aqui.", t26_pkg_saved:"Pacote salvo no +18.",
+  t26_lock:"Trancar o +18 agora", t26_change:"Trocar o PIN",
+  t26_change_warn:"Trocar o PIN muda só o código — não apaga nada. Sua biblioteca +18 fica exatamente como está.",
+  t26_change_new:"Digite o PIN NOVO", t26_changed:"PIN trocado.", t26_cancel:"Cancelar",
+},
+};
+for (const L of Object.keys(I18N_T26)) { if (I18N[L]) Object.assign(I18N[L], I18N_T26[L]); }
+
+const A18_PIN_KEY = "ad18_pin_hash";
+const A18_LIB_KEY = "ad18_library";
+let a18Unlocked = false;       /* session only — a reload locks the room */
+let a18Entry = "";
+let a18Stage = null;            /* null | create1 | create2 | unlock | change1 | change2 */
+let a18First = "";
+let a18Msg = "", a18MsgKind = "";
+let a18Route = "free";
+let a18WatchId = null;
+let a18DelArm = null;
+let a18FormMsg = "", a18FormKind = "";
+let a18Draft = { title: "", idea: "", video: "" };
+function a18CaptureDraft() {
+  const ti = document.getElementById("a18-title"), id = document.getElementById("a18-idea"), vi = document.getElementById("a18-video");
+  if (ti) a18Draft = { title: ti.value, idea: id ? id.value : "", video: vi ? vi.value : "" };
+}
+
+async function a18Hash(pin) {
+  const data = new TextEncoder().encode("ez18::" + String(pin));
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h1 = 0x811c9dc5; const s = "ez18::" + String(pin);
+  for (let i = 0; i < s.length; i++) { h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 0x01000193) >>> 0; }
+  return "fnv" + h1.toString(16);
+}
+function a18PinHashStored() { try { return localStorage.getItem(A18_PIN_KEY) || ""; } catch { return ""; } }
+function a18Items() { try { return JSON.parse(localStorage.getItem(A18_LIB_KEY) || "[]"); } catch { return []; } }
+function a18SaveItems(list) { try { localStorage.setItem(A18_LIB_KEY, JSON.stringify(list.slice(0, 40))); } catch { /* quota */ } }
+function a18StageNow() { if (a18Stage) return a18Stage; return a18PinHashStored() ? "unlock" : "create1"; }
+function a18Lock() { a18Unlocked = false; a18Entry = ""; a18Stage = null; a18First = ""; a18WatchId = null; a18DelArm = null; renderAdult(); }
+
+function a18PadHTML() {
+  return `<div class="a18-dots">${[0, 1, 2, 3].map(i => `<span class="a18-dot${a18Entry.length > i ? " on" : ""}"></span>`).join("")}</div>
+  <div class="a18-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="a18-key" type="button" data-a18key="${n}">${n}</button>`).join("")}
+    <button class="a18-key fn" type="button" data-a18key="clear">${esc(t("t26_clear"))}</button>
+    <button class="a18-key" type="button" data-a18key="0">0</button>
+    <button class="a18-key fn" type="button" data-a18key="back">&#9003;</button></div>
+  <p class="a18-msg ${a18MsgKind}">${esc(a18Msg)}</p>`;
+}
+function a18WirePad(root) {
+  root.querySelectorAll("[data-a18key]").forEach(b => b.addEventListener("click", () => a18Key(b.dataset.a18key)));
+}
+function a18Key(k) {
+  if (k === "clear") a18Entry = "";
+  else if (k === "back") a18Entry = a18Entry.slice(0, -1);
+  else if (/^\d$/.test(k) && a18Entry.length < 4) { a18Entry += k; a18Msg = ""; a18MsgKind = ""; }
+  renderAdult();
+  if (a18Entry.length === 4) setTimeout(a18PadDone, 140);
+}
+async function a18PadDone() {
+  const stage = a18StageNow();
+  const pin = a18Entry;
+  if (stage === "create1" || stage === "change1") {
+    a18First = pin; a18Entry = ""; a18Stage = stage === "create1" ? "create2" : "change2"; a18Msg = ""; a18MsgKind = "";
+    renderAdult(); return;
+  }
+  if (stage === "create2" || stage === "change2") {
+    if (pin === a18First) {
+      try { localStorage.setItem(A18_PIN_KEY, await a18Hash(pin)); } catch { /* private mode */ }
+      a18Unlocked = true; a18Entry = ""; a18First = ""; a18Stage = null;
+      a18Msg = ""; a18FormMsg = t(stage === "create2" ? "t26_pin_set" : "t26_changed"); a18FormKind = "ok";
+    } else {
+      a18Entry = ""; a18First = ""; a18Stage = stage === "create2" ? "create1" : "change1";
+      a18Msg = t("t26_nomatch"); a18MsgKind = "err";
+    }
+    renderAdult(); return;
+  }
+  /* unlock */
+  const ok = (await a18Hash(pin)) === a18PinHashStored();
+  if (ok) {
+    a18Unlocked = true; a18Entry = ""; a18Stage = null; a18Msg = ""; a18MsgKind = "";
+    renderAdult();
+  } else {
+    a18Msg = t("t26_wrong"); a18MsgKind = "err";
+    const card = document.getElementById("a18-lockcard");
+    if (card) {
+      card.classList.add("a18-shake");
+      const msgEl = card.querySelector(".a18-msg");
+      if (msgEl) { msgEl.textContent = a18Msg; msgEl.className = "a18-msg err"; }
+    }
+    setTimeout(() => { a18Entry = ""; renderAdult(); }, 390);
+  }
+}
+
+function renderAdult() {
+  const root = document.getElementById("adult-root");
+  if (!root) return;
+  const note = `<div class="a18-note"><strong>+18</strong> &middot; ${esc(t("t26_note"))}</div>`;
+  const stage = a18StageNow();
+  if (!a18Unlocked || stage === "change1" || stage === "change2") {
+    let head;
+    if (stage === "create1") head = [t("t26_create_t"), t("t26_create_d")];
+    else if (stage === "create2") head = [t("t26_confirm_t"), t("t26_create_d")];
+    else if (stage === "change1") head = [t("t26_change_new"), t("t26_change_warn")];
+    else if (stage === "change2") head = [t("t26_confirm_t"), t("t26_change_warn")];
+    else head = [t("t26_enter_t"), t("t26_enter_d")];
+    root.innerHTML = note + `<div class="a18-lockcard" id="a18-lockcard">
+      <h3>${ic("lock")} ${esc(head[0])}</h3><p class="hero-sub">${esc(head[1])}</p>
+      ${a18PadHTML()}
+      ${(stage === "change1" || stage === "change2") ? `<div class="row gap"><button class="btn btn-ghost" type="button" id="a18-cancel">${esc(t("t26_cancel"))}</button></div>` : ""}
+    </div>`;
+    a18WirePad(root);
+    const cancel = document.getElementById("a18-cancel");
+    if (cancel) cancel.addEventListener("click", () => { a18Stage = null; a18Entry = ""; a18First = ""; a18Msg = ""; renderAdult(); });
+    return;
+  }
+  /* ---- unlocked: create + separate library ---- */
+  const items = a18Items();
+  const cards = items.length ? items.map(rec => {
+    const date = new Date(rec.ts || Date.now()).toLocaleDateString();
+    const watching = a18WatchId === rec.id && rec.video;
+    return `<div class="card lib-card a18-libcard">
+      <h3><span class="a18-badge">+18</span> ${esc(rec.title || "")}</h3>
+      ${rec.idea ? `<p class="meta">${esc(rec.idea.slice(0, 140))}</p>` : ""}
+      ${rec.logline ? `<p class="meta">${esc(rec.logline)}</p>` : ""}
+      <p class="meta">${date} &middot; ${rec.route === "paid" ? esc(t("t26_route_paid")) : esc(t("t26_route_free"))}</p>
+      <div class="row gap">
+        ${rec.video ? `<button class="btn btn-gold small" type="button" data-a18watch="${rec.id}">${ic("film")} ${esc(t(watching ? "t26_hide" : "t26_watch"))}</button>` : ""}
+        ${rec.pkg ? `<button class="btn btn-ghost small" type="button" data-a18open="${rec.id}">${ic("arrowR")} ${esc(t("t26_open"))}</button>` : ""}
+        <button class="btn btn-ghost small" type="button" data-a18del="${rec.id}">${esc(t(a18DelArm === rec.id ? "t26_delete2" : "t26_delete"))}</button>
+      </div>
+      ${watching ? `<video controls playsinline src="${esc(rec.video)}"></video>` : ""}
+    </div>`;
+  }).join("") : `<p class="hint">${esc(t("t26_empty"))}</p>`;
+  root.innerHTML = note + `
+  <div class="a18-card">
+    <h3>${ic("lock")} ${esc(t("t26_newproj"))}</h3>
+    <label class="field-label" for="a18-title">${esc(t("t26_f_title"))}</label>
+    <input id="a18-title" type="text" placeholder="${esc(t("t26_f_title_ph"))}" value="${esc(a18Draft.title)}">
+    <label class="field-label" for="a18-idea">${esc(t("t26_f_idea"))}</label>
+    <textarea id="a18-idea" rows="3" placeholder="${esc(t("t26_f_idea_ph"))}">${esc(a18Draft.idea)}</textarea>
+    <label class="field-label" for="a18-video">${esc(t("t26_f_video"))}</label>
+    <input id="a18-video" type="url" placeholder="${esc(t("t26_f_video_ph"))}" value="${esc(a18Draft.video)}">
+    <div class="a18-route">
+      <button class="chip${a18Route === "free" ? " sel" : ""}" type="button" data-a18route="free">${esc(t("t26_route_free"))}</button>
+      <button class="chip${a18Route === "paid" ? " sel" : ""}" type="button" data-a18route="paid">${esc(t("t26_route_paid"))}</button>
+    </div>
+    <div class="row gap">
+      <button class="btn btn-gold" type="button" id="a18-save">${ic("save")} ${esc(t("t26_save"))}</button>
+      <button class="btn btn-ghost" type="button" id="a18-savepkg">${ic("film")} ${esc(t("t26_save_pkg"))}</button>
+    </div>
+    <p class="a18-msg ${a18FormKind}" style="text-align:left">${esc(a18FormMsg)}</p>
+  </div>
+  <h2 class="section-title">${ic("lock")} ${esc(t("t26_lib_t"))}</h2>
+  <div class="cards">${cards}</div>
+  <div class="a18-card">
+    <div class="row gap wrap">
+      <button class="btn btn-ghost" type="button" id="a18-change">${ic("lock")} ${esc(t("t26_change"))}</button>
+      <button class="btn btn-ghost" type="button" id="a18-locknow">${ic("lock")} ${esc(t("t26_lock"))}</button>
+    </div>
+    <p class="hint">${esc(t("t26_change_warn"))}</p>
+  </div>`;
+  root.querySelectorAll("[data-a18route]").forEach(b => b.addEventListener("click", () => { a18CaptureDraft(); a18Route = b.dataset.a18route; renderAdult(); }));
+  document.getElementById("a18-save").addEventListener("click", () => {
+    a18CaptureDraft();
+    const title = a18Draft.title.trim();
+    const idea = a18Draft.idea.trim();
+    const video = a18Draft.video.trim();
+    if (!title && !idea) { a18FormMsg = t("t26_need"); a18FormKind = "err"; renderAdult(); return; }
+    const list = a18Items();
+    list.unshift({ id: hashId(title + "|" + idea + "|" + Date.now()), kind: "project",
+      title: title || idea.slice(0, 60), idea, video, route: a18Route, ts: Date.now() });
+    a18SaveItems(list);
+    a18Draft = { title: "", idea: "", video: "" };
+    a18FormMsg = t("t26_saved"); a18FormKind = "ok";
+    renderAdult();
+  });
+  document.getElementById("a18-savepkg").addEventListener("click", () => {
+    if (typeof currentPackage === "undefined" || !currentPackage || !currentPackage.title) {
+      a18FormMsg = t("t26_no_pkg"); a18FormKind = "err"; renderAdult(); return;
+    }
+    const list = a18Items();
+    list.unshift({ id: hashId(currentPackage.title + "|" + Date.now()), kind: "script",
+      title: currentPackage.title || "", logline: currentPackage.logline || "",
+      pkg: JSON.parse(JSON.stringify(currentPackage)),
+      route: (typeof journey !== "undefined" && journey.route) || a18Route, ts: Date.now() });
+    a18SaveItems(list);
+    a18FormMsg = t("t26_pkg_saved"); a18FormKind = "ok";
+    renderAdult();
+  });
+  root.querySelectorAll("[data-a18watch]").forEach(b => b.addEventListener("click", () => {
+    a18WatchId = a18WatchId === b.dataset.a18watch ? null : b.dataset.a18watch; renderAdult();
+  }));
+  root.querySelectorAll("[data-a18open]").forEach(b => b.addEventListener("click", () => {
+    const rec = a18Items().find(r => r.id === b.dataset.a18open);
+    if (!rec || !rec.pkg) return;
+    a18Lock();
+    renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false });
+    go("script");
+  }));
+  root.querySelectorAll("[data-a18del]").forEach(b => b.addEventListener("click", () => {
+    if (a18DelArm !== b.dataset.a18del) { a18DelArm = b.dataset.a18del; renderAdult(); return; }
+    a18SaveItems(a18Items().filter(r => r.id !== b.dataset.a18del));
+    a18DelArm = null; renderAdult();
+  }));
+  document.getElementById("a18-change").addEventListener("click", () => {
+    a18Stage = "change1"; a18Entry = ""; a18First = ""; a18Msg = ""; renderAdult();
+  });
+  document.getElementById("a18-locknow").addEventListener("click", () => { a18Lock(); renderAdult(); });
+}
+
+/* Entering the room renders the lock; leaving it locks the room. */
+document.querySelectorAll("[data-nav]").forEach(el => el.addEventListener("click", () => {
+  if (el.dataset.nav === "adult") setTimeout(renderAdult, 0);
+  else if (a18Unlocked || a18Stage) a18Lock();
+}));
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () =>
+  setTimeout(() => { if (currentScreen === "adult") renderAdult(); }, 0)));
+/* The T26 keys merge at the end of this file — after the first
+   applyLang() pass — so run one more pass now to translate the
+   +18 screen title on first load. */
+applyLang();
+
+/* =====================================================================
+   ROUND B — EZ'S FULL BRAIN (Supabase sign-in + ez-chat endpoint)
+   ---------------------------------------------------------------------
+   Same auth the real app uses: Supabase Auth REST (no SDK), session in
+   sessionStorage under "ad_session". The publishable key below is the
+   PUBLIC project key — safe to ship; it is NOT a provider key. All
+   provider keys stay server-side in the vault; the ez-chat edge
+   function verifies this session's JWT before it spends a single cent.
+
+   Behavior contract:
+   - Signed in  → the board change bar talks to the brain; returned
+     actions are applied to the draft and bump its version, exactly
+     like local edits (afterDraftEdit).
+   - Signed out → everything behaves exactly as before (local intent
+     engine), and the change bar shows the honest hint.
+   ===================================================================== */
+
+const I18N_BRAIN = {
+en: {
+  brain_title: "EZ's full brain",
+  brain_d: "Sign in with your Easy Prompt account and EZ stops guessing from a phrase list — he thinks with the real brain (DeepSeek drafts, Claude directs), remembers the conversation, and can edit any shot you name. Your keys never leave the server vault.",
+  brain_email_ph: "Email", brain_pass_ph: "Password",
+  brain_signin: "Sign in", brain_signout: "Sign out",
+  brain_on: "Full brain AWAKE — signed in as {email}. Talk to EZ in the draft board's change bar.",
+  brain_hint: "Sign in to wake my full brain — Settings → EZ's full brain. Until then I answer with my local ears.",
+  brain_thinking: "EZ is thinking…",
+  brain_err: "My brain didn't answer ({e}). Nothing was changed.",
+  brain_session_over: "Session expired — signed out. That change used my local ears instead.",
+  brain_signing: "Signing in…", brain_bad: "Sign-in failed: {e}",
+  brain_cost: "brain ${c}",
+},
+es: {
+  brain_title: "El cerebro completo de EZ",
+  brain_d: "Inicia sesión con tu cuenta de Easy Prompt y EZ deja de adivinar con una lista de frases: piensa con el cerebro real (DeepSeek redacta, Claude dirige), recuerda la conversación y puede editar cualquier toma que nombres. Tus claves nunca salen del cofre del servidor.",
+  brain_email_ph: "Correo", brain_pass_ph: "Contraseña",
+  brain_signin: "Iniciar sesión", brain_signout: "Cerrar sesión",
+  brain_on: "Cerebro completo DESPIERTO — sesión de {email}. Habla con EZ en la barra de cambios del tablero.",
+  brain_hint: "Inicia sesión para despertar mi cerebro completo — Ajustes → El cerebro completo de EZ. Hasta entonces respondo con mis oídos locales.",
+  brain_thinking: "EZ está pensando…",
+  brain_err: "Mi cerebro no respondió ({e}). No se cambió nada.",
+  brain_session_over: "Sesión vencida — cerrada. Ese cambio usó mis oídos locales.",
+  brain_signing: "Iniciando sesión…", brain_bad: "Inicio fallido: {e}",
+  brain_cost: "cerebro ${c}",
+},
+pt: {
+  brain_title: "O cérebro completo do EZ",
+  brain_d: "Entre com sua conta Easy Prompt e o EZ para de adivinhar com uma lista de frases — ele pensa com o cérebro de verdade (DeepSeek rascunha, Claude dirige), lembra da conversa e edita qualquer cena que você nomear. Suas chaves nunca saem do cofre do servidor.",
+  brain_email_ph: "E-mail", brain_pass_ph: "Senha",
+  brain_signin: "Entrar", brain_signout: "Sair",
+  brain_on: "Cérebro completo ACORDADO — você entrou como {email}. Fale com o EZ na barra de mudanças do quadro.",
+  brain_hint: "Entre para acordar meu cérebro completo — Ajustes → O cérebro completo do EZ. Até lá eu respondo com meus ouvidos locais.",
+  brain_thinking: "EZ está pensando…",
+  brain_err: "Meu cérebro não respondeu ({e}). Nada foi mudado.",
+  brain_session_over: "Sessão expirada — você saiu. Essa mudança usou meus ouvidos locais.",
+  brain_signing: "Entrando…", brain_bad: "Falha ao entrar: {e}",
+  brain_cost: "cérebro ${c}",
+},
+};
+for (const L of Object.keys(I18N_BRAIN)) { if (I18N[L]) Object.assign(I18N[L], I18N_BRAIN[L]); }
+
+const SB_URL = "https://ordijvueaamwzzipdicv.supabase.co";
+const SB_ANON = "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe";
+
+function sbSession() {
+  try {
+    const s = adSessionRead();
+    if (!s || !s.access_token) return null;
+    if (s.expires_at && Date.now() / 1000 > s.expires_at - 30) return null;
+    return s;
+  } catch { return null; }
+}
+function sbClearSession() { adSessionWrite(null); }
+
+async function sbSignIn(email, password) {
+  const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": SB_ANON },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error_description || data.msg || "sign-in failed");
+  adSessionWrite(data);
+  return data;
+}
+
+function renderBrainCard() {
+  const card = document.getElementById("ez-brain-card");
+  if (!card) return;
+  const s = sbSession();
+  if (s) {
+    const email = (s.user && s.user.email) || "";
+    card.innerHTML = `
+      <h3>${t("brain_title")}</h3>
+      <p class="hint">${t("brain_on").replace("{email}", esc(email))}</p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" id="brain-signout">${t("brain_signout")}</button></div>`;
+    const out = card.querySelector("#brain-signout");
+    if (out) out.addEventListener("click", () => { sbClearSession(); brainHistory.length = 0; renderBrainCard(); if (currentPackage) renderBoard(); });
+  } else {
+    card.innerHTML = `
+      <h3>${t("brain_title")}</h3>
+      <p class="hint">${t("brain_d")}</p>
+      <div class="row gap wrap">
+        <input type="email" id="brain-email" name="email" autocomplete="email" placeholder="${t("brain_email_ph")}">
+        <input type="password" id="brain-pass" name="password" autocomplete="current-password" placeholder="${t("brain_pass_ph")}">
+        <button class="btn btn-gold small" type="button" id="brain-signin">${t("brain_signin")}</button>
+      </div>
+      <p class="hint" id="brain-status"></p>`;
+    const btn = card.querySelector("#brain-signin");
+    if (btn) btn.addEventListener("click", async () => {
+      const st = card.querySelector("#brain-status");
+      const em = (card.querySelector("#brain-email").value || "").trim();
+      const pw = card.querySelector("#brain-pass").value || "";
+      if (!em || !pw) return;
+      if (st) st.textContent = t("brain_signing");
+      try {
+        await sbSignIn(em, pw);
+        renderBrainCard();
+        if (currentPackage) renderBoard();
+      } catch (e) {
+        if (st) st.textContent = t("brain_bad").replace("{e}", String(e.message || e));
+      }
+    });
+  }
+}
+/* Render when Settings is opened (the nav is wired elsewhere; this is a
+   capture-phase tap listener so the card is never stale). */
+document.addEventListener("click", (e) => {
+  const nav = e.target && e.target.closest ? e.target.closest('[data-nav="settings"]') : null;
+  if (nav) setTimeout(renderBrainCard, 60);
+}, true);
+setTimeout(renderBrainCard, 300);
+
+/* ----- the conversation ----- */
+const brainHistory = [];
+
+function brainProjectContext() {
+  const pkg = currentPackage;
+  if (!pkg) return null;
+  const shots = flatShots(pkg);
+  return {
+    title: pkg.title || "",
+    logline: pkg.logline || "",
+    duration_total_s: shots.reduce((a, sh) => a + (Number(sh.duration) || 0), 0),
+    characters: (pkg.characters || []).map((c) => ({ name: c.name || "", wardrobe_lock: charWardrobe(c) })),
+    storyboard: shots.map((sh, i) => {
+      const pv = previsShot(pkg, sh, i);
+      return {
+        cut: i + 1,
+        duration_s: Number(sh.duration) || 0,
+        lens_mm: pv.lens_mm,
+        shot_type: pv.size,
+        camera_movement: pv.move,
+        action: sh.action || "",
+        dialogue: sh.dialogue || "",
+      };
+    }),
+  };
+}
+
+/* Apply validated brain actions to the draft. Returns how many landed.
+   One version bump per message (afterDraftEdit), like a local edit. */
+function boardApplyBrainActions(actions) {
+  let applied = 0;
+  for (const a of (actions || [])) {
+    const at = shotAtFlat(Number(a.cut) - 1);
+    if (!at) continue;
+    const sh = at.sh;
+    sh.director = sh.director || { cam: "push", lens: "35mm", end: "AI Pick" };
+    if (a.type === "set_dialogue") { sh.dialogue = String(a.value); applied++; }
+    else if (a.type === "set_duration") { sh.duration = Number(a.value); applied++; }
+    else if (a.type === "set_camera") { sh.director.cam = String(a.value); applyDirector(sh); applied++; }
+    else if (a.type === "set_lens") { sh.director.lens = String(a.value); applyDirector(sh); applied++; }
+    else if (a.type === "set_action") { sh.action = String(a.value); applied++; }
+    else if (a.type === "reroll_image") {
+      const st = sceneGet(Number(a.cut) - 1);
+      setSceneState(Number(a.cut) - 1, { ...st, src: "ai", seed: (st.seed || 0) + 1, picked: true, approved: true });
+      applied++;
+    }
+  }
+  if (applied > 0) afterDraftEdit();
+  return applied;
+}
+
+async function boardSendBrain(root, text) {
+  const section = root.closest("section");
+  const replyHere = root.querySelector("[data-board-reply]");
+  if (replyHere) replyHere.textContent = "EZ: " + t("brain_thinking");
+  brainHistory.push({ role: "user", content: text });
+  while (brainHistory.length > 12) brainHistory.shift();
+  const s = sbSession();
+  try {
+    const res = await fetch(`${SB_URL}/functions/v1/ez-chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_ANON,
+        "Authorization": `Bearer ${s.access_token}`,
+      },
+      body: JSON.stringify({ messages: brainHistory, projectContext: brainProjectContext(), lang: LANG }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403 || /session|token/i.test(String(data.error || ""))) {
+        /* Session died mid-flight: sign out honestly and let the local
+           ears handle THIS message, clearly labeled. */
+        sbClearSession();
+        renderBrainCard();
+        brainHistory.pop();
+        const note = t("brain_session_over");
+        const r2 = boardApplyChange(text);
+        if (r2.ok) {
+          refreshDraftUI();
+          const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+          if (fresh) fresh.textContent = "EZ: " + note + " " + r2.reply;
+        } else if (replyHere) {
+          replyHere.textContent = "EZ: " + note;
+        }
+        return;
+      }
+      throw new Error(data.error || ("HTTP " + res.status));
+    }
+    const reply = String(data.reply || "");
+    brainHistory.push({ role: "assistant", content: reply });
+    const applied = boardApplyBrainActions(data.actions || []);
+    if (applied > 0) refreshDraftUI();
+    const fresh = section ? section.querySelector("[data-board-reply]") : replyHere;
+    const costNote = data.cost_usd ? " · " + t("brain_cost").replace("{c}", Number(data.cost_usd).toFixed(3)) : "";
+    if (fresh) fresh.textContent = "EZ: " + reply + costNote;
+    if (typeof ez !== "undefined" && ez.awake && typeof ezSpeak === "function" && reply) {
+      try { ezSpeak(reply); } catch { /* voice is a bonus, never a blocker */ }
+    }
+  } catch (e) {
+    brainHistory.pop();
+    if (replyHere) replyHere.textContent = "EZ: " + t("brain_err").replace("{e}", String((e && e.message) || e));
+  }
+}
+
+
+/* ================= theater29: VIDEO FROM A PHOTO =================
+   Rodrigo's order (2026-12-15, expanded same day): a front-menu
+   door that starts from photos he already has — a SCENE ALBUM with
+   no limit (1, 5, 10, 15+). Every photo carries an editable ROLE
+   (Opening frame · Character reference · The place · Detail /
+   wardrobe · Mood — tap the chip to cycle it), a scene-order number
+   and a remove ×. The scenario card reads the whole album; the
+   PROMPT step then offers two layers — his PLAIN prompt (his words,
+   his language, editable) and the collapsed MACHINE prompt
+   (English, auto-built from his words + the album roles) — with
+   "Use my prompt" and "Create the prompt for me" (FREE, template).
+   The Enhance gate treats the album as a set (Before/After on the
+   first photo, the same filter on all). The story pick is the
+   standing Two-Ideas rule + "Use my own". The pick seeds a normal
+   project package: album photos become the Board's anchor frames
+   in album order (scene fills 1..N, pre-approved; later cuts are
+   AI frames as before) and the only character is "From your
+   photos" — faces locked from the photos themselves. He lands on
+   the normal 5-step road at Step 2; the Express Lane still uses
+   the FIRST photo and jumps straight to Step 4 Preview. FREE first
+   everywhere: the route is set to FREE on both builds.
+   Honesty: EZ does not really "see" uploaded photos in this
+   preview — the scenario card says so in plain words and stays
+   editable; the example salon album carries its TRUE reading. */
+const I18N_T29 = {
+en: {
+  t29_door_t: "VIDEO FROM A PHOTO", t29_door_d: "Start from one photo you already have",
+  t29_title: "Video from a photo",
+  t29_sub: "Your photos become a movie. EZ reads the album, writes the story, and walks the same 5 steps — FREE first.",
+  t29_pick_t: "Build your scene album",
+  t29_example: "Use the example", t29_example_d: "The salon album — 3 photos, ready to go",
+  t29_upload: "Upload my photos", t29_lib: "Pick from Library", t29_add_more: "Add more photos",
+  t29_remove: "Remove",
+  t29_role_opening: "Opening frame", t29_role_character: "Character reference", t29_role_place: "The place", t29_role_detail: "Detail / wardrobe", t29_role_mood: "Mood",
+  t29_scen_t: "What is in these photos?",
+  t29_scen_d: "EZ writes the prompt from your album — tap to edit",
+  t29_scen_album: "An elegant beauty salon — the stylist, the client, the place. Warm mirror bulbs, marble and chrome, soft window light.",
+  t29_scen_example: "An elegant beauty salon. A stylist finishes a seated client's glossy dark hair. Round mirror with warm bulbs, marble and chrome, soft window light.",
+  t29_scen_upload: "EZ will read your photos when the brain is wired — or describe them here in your words.",
+  t29_enh_t: "Enhance the photos?",
+  t29_enh_d: "A cleaner, brighter pass — your photos, polished. Nothing is replaced, nobody new appears.",
+  t29_enh_all: "Applies to all {n} photos in the album.",
+  t29_before: "Before", t29_after: "After — enhanced",
+  t29_use_enh: "Use enhanced", t29_keep_orig: "Keep original", t29_skip: "Skip",
+  t29_enh_on: "Enhanced version locked in.", t29_orig_on: "Originals kept — no filter on them.",
+  t29_prompt_t: "Your prompt",
+  t29_prompt_d: "Write it in your words — or let EZ create it from your photos, the smart way.",
+  t29_machine: "Machine prompt (English)", t29_made: "Made from your words + your photos",
+  t29_use_prompt: "Use my prompt", t29_make_prompt: "Create the prompt for me",
+  t29_prompt_locked: "Your prompt is locked in — the movie is built from it.",
+  t29_prompt_made: "A short film that starts from my photos — {roles}. The scene: {scen} Same faces, same clothes, same place in every shot.",
+  t29_express_t: "Just bring it alive — one tap",
+  t29_express_d: "The first photo moves: a gentle push-in and natural motion. One shot, straight to the Preview. FREE first.",
+  t29_express_btn: "Bring it alive",
+  t29_story_t: "Pick the story",
+  t29_idea_a_t: "Bring this moment alive",
+  t29_idea_a_p: "The first photo opens the film and the scene keeps going — the moment continues, same faces, same place: {s}",
+  t29_idea_b_t: "The story behind these photos",
+  t29_idea_b_p: "Start one minute before the first photo — what was about to happen — and land exactly on these frames: {s}",
+  t29_own_ph: "Write your own story for these photos…",
+  t29_build: "Build my video",
+  t29_people: "From your photos",
+  t29_identity: "The people in the seed photos — same faces, same clothes, same place. Faces locked from your photos themselves.",
+  t29_wardrobe: "Locked from the photos — same clothes, same place:",
+  t29_scene1: "The Photos, Alive", t29_scene2: "What Happens Next",
+  t29_sh1: "The first photo itself comes alive — the moment starts to move, exactly as framed: {s}",
+  t29_sh2: "Closer: the details of the photos breathe — hands, faces, light. Nothing changes; everything lives.",
+  t29_sh3: "The camera drifts a little wider: the place around the photos opens up, same light, same mood.",
+  t29_sh4: "The story continues from the photos — the next natural beat, a few seconds later.",
+  t29_sh5: "The moment deepens: one small gesture changes the feeling of the whole scene.",
+  t29_sh6: "The film lands back on the first photo's exact frame — and holds it. Cut to black.",
+  t29_shb1: "One minute before the first photo: the same place, the same people — the moment has not happened yet. It is coming.",
+  t29_shb6: "The film lands exactly on the photos — these frames, held. Cut to black.",
+  t29_dlg1: "It started with a photo.", t29_dlg6: "And now it moves.",
+  t29_alive_sh: "The photo comes alive: a gentle push-in, natural motion, the moment breathes — same faces, same place: {s}",
+  t29_beat1: "The photos, alive", t29_beat2: "The moment continues", t29_beat3: "The story turns", t29_beat4: "Back to the frame",
+},
+es: {
+  t29_door_t: "VIDEO DESDE UNA FOTO", t29_door_d: "Empieza con una foto que ya tienes",
+  t29_title: "Video desde una foto",
+  t29_sub: "Tus fotos se convierten en película. EZ lee el álbum, escribe la historia y camina los mismos 5 pasos — GRATIS primero.",
+  t29_pick_t: "Arma tu álbum de escenas",
+  t29_example: "Usa el ejemplo", t29_example_d: "El álbum del salón — 3 fotos, listo para usar",
+  t29_upload: "Subir mis fotos", t29_lib: "Elegir de la Biblioteca", t29_add_more: "Agregar más fotos",
+  t29_remove: "Quitar",
+  t29_role_opening: "Cuadro inicial", t29_role_character: "Referencia de personaje", t29_role_place: "El lugar", t29_role_detail: "Detalle / vestuario", t29_role_mood: "Ambiente",
+  t29_scen_t: "¿Qué hay en estas fotos?",
+  t29_scen_d: "EZ escribe el prompt desde tu álbum — toca para editar",
+  t29_scen_album: "Un elegante salón de belleza — la estilista, la clienta, el lugar. Bombillas cálidas en el espejo, mármol y cromo, luz suave de ventana.",
+  t29_scen_example: "Un elegante salón de belleza. Una estilista termina el cabello oscuro y brillante de una clienta sentada. Espejo redondo con bombillas cálidas, mármol y cromo, luz suave de ventana.",
+  t29_scen_upload: "EZ leerá tus fotos cuando el cerebro esté conectado — o descríbelas aquí con tus palabras.",
+  t29_enh_t: "¿Mejorar las fotos?",
+  t29_enh_d: "Un pase más limpio y luminoso — tus fotos, pulidas. Nada se reemplaza, nadie nuevo aparece.",
+  t29_enh_all: "Se aplica a las {n} fotos del álbum.",
+  t29_before: "Antes", t29_after: "Después — mejorada",
+  t29_use_enh: "Usar la mejorada", t29_keep_orig: "Quedarme con la original", t29_skip: "Saltar",
+  t29_enh_on: "Versión mejorada fijada.", t29_orig_on: "Originales conservadas — sin filtro.",
+  t29_prompt_t: "Tu prompt",
+  t29_prompt_d: "Escríbelo con tus palabras — o deja que EZ lo cree desde tus fotos, de la forma inteligente.",
+  t29_machine: "Prompt de máquina (inglés)", t29_made: "Hecho de tus palabras + tus fotos",
+  t29_use_prompt: "Usar mi prompt", t29_make_prompt: "Crea el prompt por mí",
+  t29_prompt_locked: "Tu prompt quedó fijado — la película se construye desde él.",
+  t29_prompt_made: "Una película corta que nace de mis fotos — {roles}. La escena: {scen} Mismos rostros, misma ropa, mismo lugar en cada toma.",
+  t29_express_t: "Solo dale vida — un toque",
+  t29_express_d: "La primera foto se mueve: un acercamiento suave y movimiento natural. Una toma, directo a la Vista previa. GRATIS primero.",
+  t29_express_btn: "Dale vida",
+  t29_story_t: "Elige la historia",
+  t29_idea_a_t: "Dale vida a este momento",
+  t29_idea_a_p: "La primera foto abre la película y la escena sigue — el momento continúa, mismos rostros, mismo lugar: {s}",
+  t29_idea_b_t: "La historia detrás de estas fotos",
+  t29_idea_b_p: "Empieza un minuto antes de la primera foto — lo que estaba por pasar — y aterriza exactamente en estos cuadros: {s}",
+  t29_own_ph: "Escribe tu propia historia para estas fotos…",
+  t29_build: "Crear mi video",
+  t29_people: "De tus fotos",
+  t29_identity: "Las personas de las fotos semilla — mismos rostros, misma ropa, mismo lugar. Rostros fijados desde tus propias fotos.",
+  t29_wardrobe: "Fijado desde las fotos — misma ropa, mismo lugar:",
+  t29_scene1: "Las fotos, vivas", t29_scene2: "Lo que pasa después",
+  t29_sh1: "La primera foto cobra vida — el momento empieza a moverse, exactamente como está encuadrado: {s}",
+  t29_sh2: "Más cerca: los detalles de las fotos respiran — manos, rostros, luz. Nada cambia; todo vive.",
+  t29_sh3: "La cámara se abre un poco: el lugar alrededor de las fotos se revela, misma luz, mismo ambiente.",
+  t29_sh4: "La historia continúa desde las fotos — el siguiente latido natural, unos segundos después.",
+  t29_sh5: "El momento se profundiza: un gesto pequeño cambia el sentimiento de toda la escena.",
+  t29_sh6: "La película vuelve al cuadro exacto de la primera foto — y lo sostiene. Corte a negro.",
+  t29_shb1: "Un minuto antes de la primera foto: el mismo lugar, las mismas personas — el momento aún no pasó. Está llegando.",
+  t29_shb6: "La película aterriza exactamente en las fotos — estos cuadros, sostenidos. Corte a negro.",
+  t29_dlg1: "Empezó con una foto.", t29_dlg6: "Y ahora se mueve.",
+  t29_alive_sh: "La foto cobra vida: un acercamiento suave, movimiento natural, el momento respira — mismos rostros, mismo lugar: {s}",
+  t29_beat1: "Las fotos, vivas", t29_beat2: "El momento continúa", t29_beat3: "La historia gira", t29_beat4: "De vuelta al cuadro",
+},
+pt: {
+  t29_door_t: "VÍDEO DE UMA FOTO", t29_door_d: "Comece de uma foto que você já tem",
+  t29_title: "Vídeo de uma foto",
+  t29_sub: "Suas fotos viram filme. O EZ lê o álbum, escreve a história e caminha os mesmos 5 passos — GRÁTIS primeiro.",
+  t29_pick_t: "Monte seu álbum de cenas",
+  t29_example: "Usar o exemplo", t29_example_d: "O álbum do salão — 3 fotos, pronto pra usar",
+  t29_upload: "Enviar minhas fotos", t29_lib: "Escolher da Biblioteca", t29_add_more: "Adicionar mais fotos",
+  t29_remove: "Remover",
+  t29_role_opening: "Quadro inicial", t29_role_character: "Referência de personagem", t29_role_place: "O lugar", t29_role_detail: "Detalhe / figurino", t29_role_mood: "Clima",
+  t29_scen_t: "O que tem nestas fotos?",
+  t29_scen_d: "O EZ escreve o prompt do seu álbum — toque pra editar",
+  t29_scen_album: "Um elegante salão de beleza — a cabeleireira, a cliente, o lugar. Lâmpadas quentes no espelho, mármore e cromo, luz suave da janela.",
+  t29_scen_example: "Um elegante salão de beleza. Uma cabeleireira finaliza o cabelo escuro e brilhante de uma cliente sentada. Espelho redondo com lâmpadas quentes, mármore e cromo, luz suave da janela.",
+  t29_scen_upload: "O EZ vai ler suas fotos quando o cérebro estiver ligado — ou descreva aqui com suas palavras.",
+  t29_enh_t: "Melhorar as fotos?",
+  t29_enh_d: "Um passe mais limpo e claro — suas fotos, polidas. Nada é trocado, ninguém novo aparece.",
+  t29_enh_all: "Vale pras {n} fotos do álbum.",
+  t29_before: "Antes", t29_after: "Depois — melhorada",
+  t29_use_enh: "Usar a melhorada", t29_keep_orig: "Ficar com a original", t29_skip: "Pular",
+  t29_enh_on: "Versão melhorada travada.", t29_orig_on: "Originais mantidas — sem filtro.",
+  t29_prompt_t: "Seu prompt",
+  t29_prompt_d: "Escreva com suas palavras — ou deixe o EZ criar a partir das suas fotos, do jeito inteligente.",
+  t29_machine: "Prompt de máquina (inglês)", t29_made: "Feito das suas palavras + suas fotos",
+  t29_use_prompt: "Usar meu prompt", t29_make_prompt: "Cria o prompt pra mim",
+  t29_prompt_locked: "Seu prompt ficou travado — o filme é construído a partir dele.",
+  t29_prompt_made: "Um filme curto que nasce das minhas fotos — {roles}. A cena: {scen} Mesmos rostos, mesma roupa, mesmo lugar em cada tomada.",
+  t29_express_t: "Só dar vida — um toque",
+  t29_express_d: "A primeira foto se mexe: um push-in suave e movimento natural. Uma tomada, direto pra Prévia. GRÁTIS primeiro.",
+  t29_express_btn: "Dar vida",
+  t29_story_t: "Escolha a história",
+  t29_idea_a_t: "Dê vida a este momento",
+  t29_idea_a_p: "A primeira foto abre o filme e a cena continua — o momento segue, mesmos rostos, mesmo lugar: {s}",
+  t29_idea_b_t: "A história por trás destas fotos",
+  t29_idea_b_p: "Comece um minuto antes da primeira foto — o que estava prestes a acontecer — e pouse exatamente nestes quadros: {s}",
+  t29_own_ph: "Escreva sua própria história pra estas fotos…",
+  t29_build: "Criar meu vídeo",
+  t29_people: "Das suas fotos",
+  t29_identity: "As pessoas das fotos semente — mesmos rostos, mesma roupa, mesmo lugar. Rostos travados das suas próprias fotos.",
+  t29_wardrobe: "Travado das fotos — mesma roupa, mesmo lugar:",
+  t29_scene1: "As fotos, vivas", t29_scene2: "O que acontece depois",
+  t29_sh1: "A primeira foto ganha vida — o momento começa a se mexer, exatamente como enquadrado: {s}",
+  t29_sh2: "Mais perto: os detalhes das fotos respiram — mãos, rostos, luz. Nada muda; tudo vive.",
+  t29_sh3: "A câmera abre um pouco: o lugar ao redor das fotos se revela, mesma luz, mesmo clima.",
+  t29_sh4: "A história continua a partir das fotos — o próximo batimento natural, alguns segundos depois.",
+  t29_sh5: "O momento aprofunda: um gesto pequeno muda o sentimento da cena inteira.",
+  t29_sh6: "O filme volta ao quadro exato da primeira foto — e segura. Corte pra preto.",
+  t29_shb1: "Um minuto antes da primeira foto: o mesmo lugar, as mesmas pessoas — o momento ainda não aconteceu. Está chegando.",
+  t29_shb6: "O filme pousa exatamente nas fotos — estes quadros, segurados. Corte pra preto.",
+  t29_dlg1: "Começou com uma foto.", t29_dlg6: "E agora se mexe.",
+  t29_alive_sh: "A foto ganha vida: um push-in suave, movimento natural, o momento respira — mesmos rostos, mesmo lugar: {s}",
+  t29_beat1: "As fotos, vivas", t29_beat2: "O momento continua", t29_beat3: "A história vira", t29_beat4: "De volta ao quadro",
+},
+};
+for (const L of Object.keys(I18N_T29)) { if (I18N[L]) Object.assign(I18N[L], I18N_T29[L]); }
+
+const PV_EXAMPLE_SET = [
+  { src: "compare/cmp-rose-plan3.jpg", role: "opening" },
+  { src: "compare/salon-closeup.jpg", role: "detail" },
+  { src: "compare/salon-wide.jpg", role: "place" },
+];
+const PV_ROLES = ["opening", "character", "place", "detail", "mood"];
+const PV_ROLE_CYCLE = ["character", "place", "detail", "mood", "opening"];
+const PV_IDENTITY = "The people in the seed photos — same faces, same clothes, same place. Faces locked from your photos themselves.";
+let pvState = { photos: [], edited: false, scenario: "", enhanced: null, pick: "a", own: "",
+  prompt: "", promptEdited: false, promptLocked: false };
+try {
+  const s = JSON.parse(localStorage.getItem("ad_pv29") || "null");
+  if (s) {
+    if (Array.isArray(s.photos) && s.photos.length) pvState = Object.assign(pvState, s);
+    else if (s.photo) { /* v1 single-photo state migrates into the album */
+      pvState = Object.assign(pvState, s, { photos: [{ src: s.photo, role: "opening", origin: s.src || "upload" }] });
+      delete pvState.photo; delete pvState.src;
+    }
+  }
+} catch { /* fresh */ }
+function pvSave() { try { localStorage.setItem("ad_pv29", JSON.stringify(pvState)); } catch { /* quota — the in-memory state still works */ } }
+const pvFirst = () => (pvState.photos[0] || {}).src || null;
+function pvAllExample() {
+  return pvState.photos.length > 0 && pvState.photos.every(p => p.origin === "example");
+}
+function pvScenario() {
+  if (pvState.edited) return pvState.scenario || "";
+  if (pvAllExample()) return pvState.photos.length > 1 ? t("t29_scen_album") : t("t29_scen_example");
+  return t("t29_scen_upload");
+}
+function pvPromptText() {
+  return pvState.promptEdited ? (pvState.prompt || "") : pvScenario();
+}
+function pvRolesLine() {
+  return pvState.photos.map((p, i) => `${i + 1}. ${t("t29_role_" + (p.role || "mood"))}`).join(" · ");
+}
+function pvMachinePrompt() {
+  const plain = pvPromptText().trim();
+  return `${PV_IDENTITY} Album: ${pvState.photos.map((p, i) => `photo ${i + 1} = ${p.role || "mood"}`).join(", ")}. ${plain}`;
+}
+function pvAutoRole(origin, src) {
+  const n = pvState.photos.length;
+  if (n === 0) return "opening";
+  if (origin === "example") {
+    const ex = PV_EXAMPLE_SET.find(e => e.src === src);
+    if (ex) return ex.role;
+  }
+  return PV_ROLE_CYCLE[(n - 1) % PV_ROLE_CYCLE.length];
+}
+function pvAddPhotos(list, origin) {
+  let changed = false;
+  for (const src of list) {
+    if (!src || pvState.photos.some(p => p.src === src)) continue;
+    pvState.photos.push({ src, role: pvAutoRole(origin, src), origin });
+    changed = true;
+  }
+  if (changed) { pvSave(); renderPhotoVid(); }
+}
+function pvHandleUpload(files) {
+  const arr = Array.from(files || []);
+  if (!arr.length) return;
+  let pending = arr.length;
+  const collected = [];
+  arr.forEach((file, idx) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 900 / (img.width || 900));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round((img.width || 900) * scale);
+      cv.height = Math.round((img.height || 600) * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      collected[idx] = cv.toDataURL("image/jpeg", 0.85);
+      if (--pending === 0) pvAddPhotos(collected.filter(Boolean), "upload");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); if (--pending === 0) pvAddPhotos(collected.filter(Boolean), "upload"); };
+    img.src = url;
+  });
+}
+function pvMic(btn, input, statusEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { if (statusEl) statusEl.textContent = "EZ: " + t("t25b_mic_na"); return; }
+  try {
+    const rec = new SR();
+    rec.lang = LISTEN_LANG[LANG] || "en-US";
+    rec.interimResults = false;
+    btn.classList.add("listening");
+    rec.onresult = (e) => {
+      const txt = (e.results[0][0].transcript || "").trim();
+      if (txt) { input.value = txt; pvState.scenario = txt; pvState.edited = true; pvSave(); }
+    };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.onerror = () => btn.classList.remove("listening");
+    rec.start();
+  } catch { if (statusEl) statusEl.textContent = "EZ: " + t("t25b_mic_na"); }
+}
+function pvSourcesHTML() {
+  const lib = libraryItems().filter(r => r.kind === "image" && r.thumb);
+  return `<div class="pv-srcs">
+    <button type="button" class="pv-src" data-pv-example>
+      <img src="compare/cmp-rose-plan3.jpg" alt=""><span>${t("t29_example")}</span><span class="pv-src-d">${t("t29_example_d")}</span>
+    </button>
+    <label class="pv-src file-btn">${ic("upload")}<span>${pvState.photos.length ? t("t29_add_more") : t("t29_upload")}</span><input type="file" accept="image/*" multiple data-pv-upload hidden></label>
+  </div>
+  ${lib.length ? `<p class="ba-lbl">${t("t29_lib")}</p><div class="pv-librow">${lib.map(r => `<button type="button" class="pv-lib ${pvState.photos.some(p => p.src === r.thumb) ? "sel" : ""}" data-pv-lib="${esc(r.id)}"><img src="${r.thumb}" alt=""><span>${esc((r.title || "").slice(0, 26))}</span></button>`).join("")}</div>` : ""}`;
+}
+function pvAlbumHTML() {
+  if (!pvState.photos.length) return "";
+  const enhCls = pvState.enhanced === true ? " pv-enhanced" : "";
+  return `<div class="pv-album">${pvState.photos.map((p, i) => `
+    <figure class="pv-cell">
+      <img class="${enhCls.trim()}" src="${p.src}" alt="">
+      <span class="pv-num">${i + 1}</span>
+      <button type="button" class="pv-x" data-pv-remove="${i}" aria-label="${t("t29_remove")}">${ic("x")}</button>
+      <button type="button" class="pv-role" data-pv-role="${i}">${t("t29_role_" + (p.role || "mood"))}</button>
+    </figure>`).join("")}</div>`;
+}
+function renderPhotoVid() {
+  const mount = document.getElementById("photovid-body");
+  if (!mount) return;
+  if (!pvState.photos.length) {
+    mount.innerHTML = `<h3 class="pv-h">${t("t29_pick_t")}</h3>${pvSourcesHTML()}`;
+    wirePhotoVid(mount);
+    return;
+  }
+  const scen = pvScenario();
+  const prompt = pvPromptText();
+  const snipSrc = prompt.trim() || scen;
+  const snip = snipSrc.length > 110 ? snipSrc.slice(0, 110) + "…" : snipSrc;
+  const enh = pvState.enhanced;
+  const first = pvFirst();
+  mount.innerHTML = `
+    <h3 class="pv-h">${t("t29_pick_t")}</h3>
+    ${pvAlbumHTML()}
+    ${pvSourcesHTML()}
+    <div class="card pv-card">
+      <h3>${ic("edit")} ${t("t29_scen_t")}</h3>
+      <p class="meta">${t("t29_scen_d")}</p>
+      <textarea id="pv-scenario" rows="4">${esc(scen)}</textarea>
+      <div class="row gap wrap">
+        <button class="btn btn-ghost small" type="button" id="pv-mic">${ic("mic")} ${t("dictate")}</button>
+        <span class="hint" id="pv-mic-status"></span>
+      </div>
+    </div>
+    <div class="card pv-card">
+      <h3>${ic("wand")} ${t("t29_enh_t")}</h3>
+      <p class="meta">${t("t29_enh_d")} ${t("t29_enh_all").replace("{n}", pvState.photos.length)}</p>
+      <div class="pv-ba">
+        <figure><img src="${first}" alt=""><figcaption>${t("t29_before")}</figcaption></figure>
+        <figure><img class="pv-enhanced" src="${first}" alt=""><figcaption>${t("t29_after")}</figcaption></figure>
+      </div>
+      <div class="row gap wrap">
+        <button class="btn ${enh === true ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-enh="1">${ic("check")} ${t("t29_use_enh")}</button>
+        <button class="btn ${enh === false ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-enh="0">${t("t29_keep_orig")}</button>
+        <button class="btn btn-ghost small" type="button" data-pv-enh="skip">${t("t29_skip")}</button>
+      </div>
+      ${enh === true ? `<p class="save-done">${ic("check")} ${t("t29_enh_on")}</p>` : enh === false ? `<p class="hint">${t("t29_orig_on")}</p>` : ""}
+    </div>
+    <div class="card pv-card">
+      <h3>${ic("edit")} ${t("t29_prompt_t")}</h3>
+      <p class="meta">${t("t29_prompt_d")}</p>
+      <textarea id="pv-prompt" rows="4">${esc(prompt)}</textarea>
+      <details class="pv-machine">
+        <summary>${t("t29_machine")}</summary>
+        <p class="meta pv-machine-txt">${esc(pvMachinePrompt())}</p>
+        <p class="hint">${t("t29_made")}</p>
+      </details>
+      <div class="row gap wrap">
+        <button class="btn ${pvState.promptLocked ? "btn-gold" : "btn-ghost"} small" type="button" id="pv-use-prompt">${ic("check")} ${t("t29_use_prompt")}</button>
+        <button class="btn btn-ghost small" type="button" id="pv-make-prompt">${ic("spark")} ${t("t29_make_prompt")}</button>
+      </div>
+      ${pvState.promptLocked ? `<p class="save-done">${ic("check")} ${t("t29_prompt_locked")}</p>` : ""}
+    </div>
+    <div class="card pv-card pv-express">
+      <h3>${ic("play")} ${t("t29_express_t")}</h3>
+      <p class="meta">${t("t29_express_d")}</p>
+      <div class="row gap wrap"><span class="badge ok">${t("t28_cost_free")}</span>
+      <button class="btn btn-gold" type="button" id="pv-express">${ic("spark")} ${t("t29_express_btn")}</button></div>
+    </div>
+    <h3 class="pv-h">${t("t29_story_t")}</h3>
+    <div class="var-grid">
+      <div class="var-card ${pvState.pick === "a" ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t29_idea_a_t")}</strong><span class="badge rec">${ic("spark")} ${t("ez_rec")}</span>
+        ${pvState.pick === "a" ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <p class="var-pitch">${esc(t("t29_idea_a_p").replace("{s}", snip))}</p>
+        <div class="row gap"><button class="btn ${pvState.pick === "a" ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-pick="a">${ic("check")} ${t("t25_choose")}</button></div>
+      </div>
+      <div class="var-card ${pvState.pick === "b" ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t29_idea_b_t")}</strong>
+        ${pvState.pick === "b" ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <p class="var-pitch">${esc(t("t29_idea_b_p").replace("{s}", snip))}</p>
+        <div class="row gap"><button class="btn ${pvState.pick === "b" ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-pick="b">${ic("check")} ${t("t25_choose")}</button></div>
+      </div>
+      <div class="var-card own ${pvState.pick === "own" ? "sel" : ""}">
+        <div class="row gap wrap"><strong>${t("t25_own")}</strong>
+        ${pvState.pick === "own" ? `<span class="badge ok">${ic("check")} ${t("t25_chosen")}</span>` : ""}</div>
+        <textarea id="pv-own" rows="3" placeholder="${t("t29_own_ph")}">${esc(pvState.own || "")}</textarea>
+        <div class="row gap"><button class="btn ${pvState.pick === "own" ? "btn-gold" : "btn-ghost"} small" type="button" data-pv-pick="own">${ic("check")} ${t("t25_choose")}</button></div>
+      </div>
+    </div>
+    <button class="btn btn-gold big" type="button" id="pv-build" style="margin-top:12px">${ic("clapper")} ${t("t29_build")}</button>`;
+  wirePhotoVid(mount);
+}
+function wirePhotoVid(mount) {
+  mount.querySelectorAll("[data-pv-example]").forEach(b => b.addEventListener("click", () =>
+    pvAddPhotos(PV_EXAMPLE_SET.map(e => e.src), "example")));
+  mount.querySelectorAll("[data-pv-upload]").forEach(inp => inp.addEventListener("change", () => { if (inp.files && inp.files.length) pvHandleUpload(inp.files); }));
+  mount.querySelectorAll("[data-pv-lib]").forEach(b => b.addEventListener("click", () => {
+    const r = libraryItems().find(x => x.id === b.dataset.pvLib);
+    if (r && r.thumb) pvAddPhotos([r.thumb], "lib");
+  }));
+  mount.querySelectorAll("[data-pv-remove]").forEach(b => b.addEventListener("click", () => {
+    pvState.photos.splice(Number(b.dataset.pvRemove), 1);
+    if (pvState.photos.length && pvState.photos[0].role !== "opening") pvState.photos[0].role = "opening";
+    pvSave(); renderPhotoVid();
+  }));
+  mount.querySelectorAll("[data-pv-role]").forEach(b => b.addEventListener("click", () => {
+    const p = pvState.photos[Number(b.dataset.pvRole)];
+    if (!p) return;
+    const order = ["opening", ...PV_ROLE_CYCLE];
+    p.role = order[(order.indexOf(p.role || "mood") + 1) % order.length];
+    pvSave(); renderPhotoVid();
+  }));
+  const scen = mount.querySelector("#pv-scenario");
+  if (scen) {
+    scen.addEventListener("input", () => { pvState.scenario = scen.value; pvState.edited = true; pvSave(); });
+    scen.addEventListener("change", () => renderPhotoVid());
+  }
+  const mic = mount.querySelector("#pv-mic");
+  if (mic && scen) mic.addEventListener("click", () => pvMic(mic, scen, mount.querySelector("#pv-mic-status")));
+  mount.querySelectorAll("[data-pv-enh]").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.pvEnh;
+    pvState.enhanced = v === "1" ? true : v === "0" ? false : pvState.enhanced;
+    pvSave();
+    renderPhotoVid();
+  }));
+  const pr = mount.querySelector("#pv-prompt");
+  if (pr) pr.addEventListener("input", () => { pvState.prompt = pr.value; pvState.promptEdited = true; pvState.promptLocked = false; pvSave(); });
+  const useP = mount.querySelector("#pv-use-prompt");
+  if (useP) useP.addEventListener("click", () => {
+    if (pr) { pvState.prompt = pr.value; pvState.promptEdited = true; }
+    pvState.promptLocked = true; pvSave(); renderPhotoVid();
+  });
+  const makeP = mount.querySelector("#pv-make-prompt");
+  if (makeP) makeP.addEventListener("click", () => {
+    pvState.prompt = t("t29_prompt_made").replace("{roles}", pvRolesLine()).replace("{scen}", pvScenario().trim());
+    pvState.promptEdited = true; pvState.promptLocked = false; pvSave(); renderPhotoVid();
+  });
+  const own = mount.querySelector("#pv-own");
+  if (own) own.addEventListener("input", () => { pvState.own = own.value; pvSave(); });
+  mount.querySelectorAll("[data-pv-pick]").forEach(b => b.addEventListener("click", () => {
+    pvState.pick = b.dataset.pvPick; pvSave(); renderPhotoVid();
+  }));
+  const ex = mount.querySelector("#pv-express");
+  if (ex) ex.addEventListener("click", () => pvBuild(true));
+  const bd = mount.querySelector("#pv-build");
+  if (bd) bd.addEventListener("click", () => pvBuild(false));
+}
+function pvShot(action, dialogue, dur, video) {
+  const scen = (pvPromptText().trim() || pvScenario().trim());
+  return { duration: dur, action, dialogue: dialogue || "",
+    image_prompt: `${PV_IDENTITY} ${scen} ${action}`,
+    video_prompt: video, negative_prompt: NEG_BASE,
+    director: { cam: "push", lens: "35mm", end: "AI Pick" } };
+}
+function pvBuild(express) {
+  const first = pvFirst();
+  if (!first) return;
+  const scen = pvScenario().trim();
+  const base = (pvPromptText().trim() || scen);
+  const snip = base.length > 110 ? base.slice(0, 110) + "…" : base;
+  const pick = express ? "a" : (pvState.pick || "a");
+  const ownText = (pvState.own || "").trim();
+  const ideaText = express ? t("t29_idea_a_p").replace("{s}", snip)
+    : pick === "own" && ownText ? ownText
+    : t(pick === "b" ? "t29_idea_b_p" : "t29_idea_a_p").replace("{s}", snip);
+  const { title } = deriveTitle(ideaText);
+  const charObj = { name: t("t29_people"), desc: t("t29_identity"),
+    wardrobe_lock: `${t("t29_wardrobe")} ${scen}`, fromPhoto: true };
+  let scenes;
+  if (express) {
+    scenes = [{ name: t("t29_scene1"), shots: [
+      pvShot(t("t29_alive_sh").replace("{s}", snip), "", 5, "gentle push-in, natural motion — the photo breathes, faces locked"),
+    ]}];
+  } else if (pick === "b") {
+    scenes = [
+      { name: t("t29_scene2"), shots: [
+        pvShot(t("t29_shb1"), t("t29_dlg1"), 5, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh2"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh3"), "", 4, "gentle drift wider, locked character faces"),
+      ]},
+      { name: t("t29_scene1"), shots: [
+        pvShot(t("t29_sh4"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh5"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_shb6"), "", 3, "settle onto the photos' exact frames and hold, fade to black"),
+      ]},
+    ];
+  } else {
+    scenes = [
+      { name: t("t29_scene1"), shots: [
+        pvShot(t("t29_sh1").replace("{s}", snip), t("t29_dlg1"), 5, "the first photo comes alive — gentle push-in, natural motion, faces locked"),
+        pvShot(t("t29_sh2"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh3"), "", 4, "gentle drift wider, locked character faces"),
+      ]},
+      { name: t("t29_scene2"), shots: [
+        pvShot(t("t29_sh4"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh5"), "", 4, "slow push-in, one clear action, locked character faces"),
+        pvShot(t("t29_sh6"), t("t29_dlg6"), 3, "return to the first photo's exact frame and hold, fade to black"),
+      ]},
+    ];
+  }
+  const pkg = {
+    title, logline: (SIM_LOGLINE[LANG] || SIM_LOGLINE.en)(snip),
+    characters: [charObj],
+    beats: [t("t29_beat1"), t("t29_beat2"), t("t29_beat3"), t("t29_beat4")],
+    scenes, category: journey.category, aspect: "16:9",
+    seedPhoto: first, seedPhotos: pvState.photos.map(p => p.src),
+    seedRoles: pvState.photos.map(p => p.role || "mood"),
+    seedScenario: scen, seedPrompt: base, seedMachinePrompt: pvMachinePrompt(),
+    seedEnhanced: pvState.enhanced === true,
+    fromPhoto: true, environment_fingerprint: scen,
+  };
+  lastIdeaText = ideaText;
+  journey.step = express ? "preview" : "script";
+  journey.route = "free";
+  saveJourney();
+  renderPackage(pkg, { navigate: false });
+  /* The album becomes the Board's anchor frames IN ORDER: scene
+     fills 1..N point at the album photos (pre-approved, like every
+     theater25 scene); cuts beyond the album stay AI frames. */
+  const total = flatShots(pkg).length;
+  pvState.photos.slice(0, total).forEach((p, i) => {
+    setSceneState(i, { ...sceneGet(i), src: "photo", custom: p.src, approved: true });
+  });
+  /* renderPackage already painted the Board/Scenes/Script with
+     procedural stills — repaint now that the fills are the photos. */
+  renderPrep();
+  renderScript();
+  renderRoad();
+  renderPreviewPanel();
+  renderConsoleFF();
+  go(express ? "console" : "script");
+}
+{ const doorBtn = document.getElementById("photovid-door");
+  if (doorBtn) doorBtn.addEventListener("click", () => { renderPhotoVid(); go("photovid"); });
+  /* This block loads after the boot sequence, so the boot-time
+     applyLang() ran before the t29 keys existed and stamped the raw
+     keys onto the door card — re-apply now that they are merged. */
+  applyLang();
+  renderPhotoVid(); }
+
+
+/* ==================== THEATER30 — THE BOARD IS THE SCRIPT + SAVE EVERYTHING ====================
+   Rodrigo's order (2026-12-15 13:10 EST), with his reference photo of
+   a pro production board. Two laws:
+
+   LAW 1 — THE BOARD IS THE SCRIPT. The Draft Board is upgraded to
+   the reference-sheet standard for EVERY project, in this order:
+   CHOICES header (cut count · palette swatches · environment
+   fingerprint) → CHARACTER REFERENCE (main portrait, a FACE CLOSE-UP
+   and a WARDROBE DETAIL — both REAL crops of the same portrait via
+   zoomed views of the same <img>, never a different person; front
+   view real, side/back frames carry the honest tag "AI view — made
+   at production"; identity block + wardrobe_lock + palette row) →
+   ENVIRONMENT + FLOOR PLAN (the theater25 panels, already in this
+   position) → STORYBOARD (all cuts, spec lines kept).
+
+   LAW 2 — SAVE EVERYTHING TO THE PHONE. A real download on
+   everything created: the board as a PNG photo (the board DOM is
+   rendered to a canvas through an SVG foreignObject with inlined
+   computed styles; on any failure it falls back to the board PDF
+   and SAYS SO in the result line), every storyboard frame, the
+   script as .txt, every Compare card's still (and clip where a real
+   video file backs the card), and Library items where a real file
+   backs them (script .txt from its package, a face's photo, a PDF
+   item's text). Simulated-only items get NO fake button.
+
+   Implementation note: this block is additive. It wraps the
+   existing renderers (renderBoard / renderScript / renderLibrary /
+   buildCmpCards) and post-processes the DOM they paint, so no
+   theater25–29 code above is edited. */
+
+const I18N_T30 = {
+en: {
+  t30_choices: "Choices", t30_cutcount: "Cut count", t30_palette: "Color palette", t30_envfp: "Environment fingerprint",
+  t30_face: "Face close-up", t30_ward: "Wardrobe detail",
+  t30_vfront: "Front view", t30_vside: "Side view", t30_vback: "Back view",
+  t30_aiview: "AI view — made at production", t30_identity: "Identity",
+  t30_save_png: "Save board as photo (PNG)", t30_save_txt: "Save script (.txt)",
+  t30_save_note: "Saves the preview-grade files you see — finals save the same way.",
+  t30_building: "Building the photo…", t30_saved: "Saved — check your downloads.",
+  t30_fallback: "The photo export didn't work on this browser — the board PDF was saved instead.",
+  t30_save_photo: "Save photo", t30_save_clip: "Save clip",
+},
+es: {
+  t30_choices: "Elecciones", t30_cutcount: "N.º de cortes", t30_palette: "Paleta de colores", t30_envfp: "Huella del ambiente",
+  t30_face: "Primer plano del rostro", t30_ward: "Detalle del vestuario",
+  t30_vfront: "Vista frontal", t30_vside: "Vista lateral", t30_vback: "Vista trasera",
+  t30_aiview: "Vista IA — se crea en producción", t30_identity: "Identidad",
+  t30_save_png: "Guardar el tablero como foto (PNG)", t30_save_txt: "Guardar el guion (.txt)",
+  t30_save_note: "Guarda los archivos en calidad de vista previa que ves — los finales se guardan igual.",
+  t30_building: "Creando la foto…", t30_saved: "Guardado — revisa tus descargas.",
+  t30_fallback: "La foto no se pudo exportar en este navegador — se guardó el PDF del tablero.",
+  t30_save_photo: "Guardar foto", t30_save_clip: "Guardar clip",
+},
+pt: {
+  t30_choices: "Escolhas", t30_cutcount: "Nº de cortes", t30_palette: "Paleta de cores", t30_envfp: "Impressão do ambiente",
+  t30_face: "Close do rosto", t30_ward: "Detalhe do figurino",
+  t30_vfront: "Vista frontal", t30_vside: "Vista lateral", t30_vback: "Vista de costas",
+  t30_aiview: "Vista IA — criada na produção", t30_identity: "Identidade",
+  t30_save_png: "Salvar o quadro como foto (PNG)", t30_save_txt: "Salvar o roteiro (.txt)",
+  t30_save_note: "Salva os arquivos em qualidade de prévia que você vê — os finais salvam do mesmo jeito.",
+  t30_building: "Gerando a foto…", t30_saved: "Salvo — confira seus downloads.",
+  t30_fallback: "A exportação da foto não funcionou neste navegador — o PDF do quadro foi salvo no lugar.",
+  t30_save_photo: "Salvar foto", t30_save_clip: "Salvar clip",
+},
+};
+for (const L of Object.keys(I18N_T30)) { if (I18N[L]) Object.assign(I18N[L], I18N_T30[L]); }
+
+/* ----- download helpers: data URLs become Blobs (phone-safe),
+   same-origin files are fetched to Blobs, plain anchor as last
+   resort. Nothing here invents a file that does not exist. ----- */
+function t30DataBlob(dataUrl) {
+  const comma = dataUrl.indexOf(",");
+  const head = dataUrl.slice(0, comma), body = dataUrl.slice(comma + 1);
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || "application/octet-stream";
+  let bytes;
+  if (/;base64$/i.test(head) || /;base64;/i.test(head)) {
+    const bin = atob(body);
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  } else {
+    bytes = new TextEncoder().encode(decodeURIComponent(body));
+  }
+  return new Blob([bytes], { type: mime });
+}
+function t30Download(href, name) {
+  if (!href) return;
+  if (href.startsWith("data:")) {
+    try { downloadBlob(t30DataBlob(href), name); return; } catch { /* fall through */ }
+  }
+  fetch(href).then(r => { if (!r.ok) throw new Error("http"); return r.blob(); })
+    .then(b => downloadBlob(b, name))
+    .catch(() => {
+      const a = document.createElement("a");
+      a.href = href; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+}
+
+/* ----- the script as plain text: the second-by-second table ----- */
+function t30ScriptText(pkg) {
+  const out = [pkg.title || "", pkg.logline || "", ""];
+  const chars = pkg.characters || [];
+  if (chars.length) {
+    out.push("CHARACTERS");
+    for (const c of chars) out.push(`${c.name} — ${c.desc || ""}`);
+    out.push("");
+  }
+  let t0 = 0, n = 0;
+  for (const sc of (pkg.scenes || [])) {
+    out.push((sc.name || "").toUpperCase());
+    for (const sh of (sc.shots || [])) {
+      n++;
+      const pv = previsShot(pkg, sh, n - 1);
+      const from = t0; t0 += Number(sh.duration) || 0;
+      out.push(`${mmss(from)}–${mmss(t0)} · Shot ${n} · ${pv.lens_mm}mm · ${pv.move} · ${pv.size}`);
+      out.push(`  ${sh.action || ""}`);
+      if (sh.dialogue) out.push(`  "${sh.dialogue}"`);
+      const snd = soundSummary(sh);
+      if (snd) out.push(`  Sound: ${snd}`);
+    }
+    out.push("");
+  }
+  return out.join("\n");
+}
+function t30SaveScriptTxt() {
+  if (!currentPackage) return;
+  downloadBlob(new Blob([t30ScriptText(currentPackage)], { type: "text/plain" }), slug(currentPackage.title) + "-script.txt");
+}
+
+/* ----- LAW 1 + the board's save row: the board post-pass ----- */
+function t30BoardPass(scope) {
+  if (!scope || !currentPackage) return;
+  const board = scope.querySelector ? scope.querySelector(".board") : null;
+  if (!board || board.dataset.t30done) return;
+  board.dataset.t30done = "1";
+  board.classList.add("t30-board");
+  const pkg = currentPackage;
+  const shots = flatShots(pkg);
+
+  /* CHOICES header — cut count · palette · environment fingerprint */
+  const pal = boardPalette();
+  const env = boardEnv(pkg);
+  const choices = document.createElement("div");
+  choices.className = "t30-choices";
+  choices.innerHTML = `<span class="t30-ch-lbl">${esc(t("t30_choices"))}</span>
+    <span class="t30-ch-item"><strong>${esc(t("t30_cutcount"))}:</strong> ${shots.length}</span>
+    <span class="t30-ch-item"><strong>${esc(t("t30_palette"))}:</strong> <span class="t30-ch-sw">${pal.map(p => `<i style="background:${esc(p.hex)}" title="${esc(p.name)} ${esc(p.hex)}"></i>`).join("")}</span></span>
+    <span class="t30-ch-item t30-ch-env"><strong>${esc(t("t30_envfp"))}:</strong> ${esc(env.line || env.name || "")}</span>`;
+  const head = board.querySelector(".board-head");
+  if (head && head.nextSibling) board.insertBefore(choices, head.nextSibling);
+  else board.insertBefore(choices, board.firstChild);
+
+  /* CHARACTER REFERENCE — real crops of the same portrait */
+  board.querySelectorAll(".board-char").forEach((card, ci) => {
+    const img = card.querySelector("img");
+    const src = img ? (img.getAttribute("src") || "") : "";
+    const nameEl = card.querySelector(".bc-name");
+    const idEl = card.querySelector(".bc-id");
+    const wardEl = card.querySelector(".bc-ward");
+    if (!src) return;
+    const ref = document.createElement("div");
+    ref.className = "t30-ref";
+    ref.innerHTML = `
+      <div class="t30-ref-top">
+        <div class="t30-ref-main"></div>
+        <div class="t30-ref-crops">
+          <div class="t30-crop"><img class="t30-zoom-face" alt=""><span>${esc(t("t30_face"))}</span></div>
+          <div class="t30-crop"><img class="t30-zoom-ward" alt=""><span>${esc(t("t30_ward"))}</span></div>
+        </div>
+      </div>
+      <div class="t30-views">
+        <div class="t30-view"><div class="t30-view-img"><img alt=""></div><span>${esc(t("t30_vfront"))}</span></div>
+        <div class="t30-view ai"><div class="t30-view-img"><img alt=""><em class="t30-ai-tag">${esc(t("t30_aiview"))}</em></div><span>${esc(t("t30_vside"))}</span></div>
+        <div class="t30-view ai"><div class="t30-view-img"><img alt=""><em class="t30-ai-tag">${esc(t("t30_aiview"))}</em></div><span>${esc(t("t30_vback"))}</span></div>
+      </div>`;
+    ref.querySelector(".t30-ref-main").appendChild(img);
+    ref.querySelectorAll("img").forEach(im => { if (!im.getAttribute("src")) im.src = src; });
+    const palRow = document.createElement("div");
+    palRow.className = "t30-pal-row";
+    palRow.innerHTML = pal.slice(0, 4).map(p => `<i style="background:${esc(p.hex)}" title="${esc(p.name)} ${esc(p.hex)}"></i>`).join("");
+    card.insertBefore(ref, card.firstChild);
+    if (idEl) idEl.innerHTML = `<span class="t30-lbl">${esc(t("t30_identity"))}</span> ` + idEl.innerHTML;
+    card.appendChild(palRow);
+  });
+
+  /* STORYBOARD — a Save on every frame (the frame's own file) */
+  board.querySelectorAll(".cut-card").forEach((card, i) => {
+    const wrap = card.querySelector(".cut-imgwrap");
+    const img = wrap ? wrap.querySelector("img") : null;
+    if (!wrap || !img) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t30-cut-save";
+    b.innerHTML = ic("save") + " " + esc(t("t30_save_photo"));
+    b.addEventListener("click", () => t30Download(img.getAttribute("src") || "", slug(pkg.title) + "-shot-" + (i + 1) + ".jpg"));
+    wrap.appendChild(b);
+  });
+
+  /* The save row: board PNG + script .txt + the honest note */
+  const actions = board.querySelector(".board-actions");
+  const row = document.createElement("div");
+  row.className = "t30-save-row";
+  row.innerHTML = `<div class="row gap wrap">
+      <button class="btn btn-gold small" type="button" data-t30-png>${ic("image")} ${esc(t("t30_save_png"))}</button>
+      <button class="btn btn-ghost small" type="button" data-t30-txt>${ic("save")} ${esc(t("t30_save_txt"))}</button>
+      <span class="hint" data-t30-status></span>
+    </div>
+    <p class="hint t30-save-note">${esc(t("t30_save_note"))}</p>`;
+  if (actions && actions.nextSibling) board.insertBefore(row, actions.nextSibling);
+  else if (actions) board.appendChild(row);
+  else board.appendChild(row);
+  const pngBtn = row.querySelector("[data-t30-png]");
+  const status = row.querySelector("[data-t30-status]");
+  if (pngBtn) pngBtn.addEventListener("click", () => t30SaveBoardPNG(board, status));
+  const txtBtn = row.querySelector("[data-t30-txt]");
+  if (txtBtn) txtBtn.addEventListener("click", t30SaveScriptTxt);
+}
+
+/* ----- the board as a PNG photo -----
+   Drawn on a canvas from the board's OWN assets: the real portrait
+   <img>s (face/wardrobe crops are source-rectangles of the same
+   portrait — the same woman, never another), the environment
+   still, the floor-plan marks and every storyboard frame, with the
+   board's text laid out in the board's order. Canvas drawing is
+   used because an SVG-foreignObject snapshot taints the canvas in
+   Chrome and does not render in Safari — this way the photo is a
+   real PNG on the phone too. Any failure falls back to the board
+   PDF, and the status line SAYS SO. */
+function t30WrapLines(ctx, text, maxW, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const next = cur ? cur + " " + w : w;
+    if (ctx.measureText(next).width > maxW && cur) { lines.push(cur); cur = w; if (lines.length === maxLines) break; }
+    else cur = next;
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines && words.join(" ") !== lines.join(" ")) {
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/…?$/, "") + "…";
+  }
+  return lines;
+}
+async function t30LoadImg(src) {
+  if (!src) return null;
+  const im = new Image();
+  im.src = src;
+  try { await im.decode(); } catch { await new Promise(r => { im.onload = r; im.onerror = r; }); }
+  return (im.naturalWidth || im.width) ? im : null;
+}
+async function t30SaveBoardPNG(board, statusEl) {
+  const setStatus = (s) => { if (statusEl) statusEl.textContent = s; };
+  setStatus(t("t30_building"));
+  try {
+    const pkg = currentPackage;
+    if (!pkg) throw new Error("no package");
+    const shots = flatShots(pkg);
+    const pal = boardPalette();
+    const env = boardEnv(pkg);
+    const mood = boardMood(pkg);
+    /* assets: portraits + frames come from the live board's own
+       loaded <img> elements; the environment still loads from its
+       data URL. All same-origin or data: — the canvas stays clean. */
+    const portraits = [...board.querySelectorAll(".board-char .t30-ref-main img")];
+    const frameImgs = [...board.querySelectorAll(".cut-card .cut-imgwrap img")];
+    const envImg = await t30LoadImg(env.img);
+    const W = 1080, PAD = 48, CW = W - PAD * 2;
+    const cv = document.createElement("canvas");
+    const ctx = cv.getContext("2d");
+    const F = {
+      title: "800 46px Syne, 'Space Grotesk', system-ui, sans-serif",
+      h: "800 27px 'Space Grotesk', system-ui, sans-serif",
+      body: "400 25px 'Space Grotesk', system-ui, sans-serif",
+      small: "400 22px 'Space Grotesk', system-ui, sans-serif",
+      lbl: "800 20px 'Space Grotesk', system-ui, sans-serif",
+      gold: "700 23px 'Space Grotesk', system-ui, sans-serif",
+    };
+    const COL = { bg: "#10131a", panel: "#171b24", line: "#2a3040", text: "#f2f4f8", mut: "#9aa4b5", acc: "#35c4ff", gold: "#e8c97a" };
+    /* ---- measure pass (count heights with a scratch context) ---- */
+    const meas = document.createElement("canvas").getContext("2d");
+    const lines = (font, text, w, n) => { meas.font = font; return t30WrapLines(meas, text, w, n); };
+    let H = PAD + 64 + lines(F.body, pkg.logline || "", CW, 2).length * 34;
+    H += 62 + 78 + lines(F.small, env.line || "", CW, 2).length * 30 + 14;        /* choices */
+    H += 62 + (pkg.characters || []).length * 635;                                /* character reference */
+    H += 62 + Math.round(CW * 340 / 560) + 16 + lines(F.small, env.line || "", CW, 2).length * 30; /* environment */
+    H += 62 + 408;                                                                /* floor plan */
+    const rows = Math.ceil(shots.length / 2);
+    H += 62 + rows * (292 + 30 + 3 * 29 + 18) + 10;                               /* storyboard */
+    H += 62 + 100 + 400;                                                          /* palette + footer + slack */
+    cv.width = W; cv.height = Math.min(Math.ceil(H), 16000);
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+    let y = PAD;
+    const text = (font, color, str, x, yy) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(str, x, yy); };
+    const para = (font, color, str, x, yy, w, n, lh) => { const ls = lines(font, str, w, n); ls.forEach((L, i) => text(font, color, L, x, yy + i * lh)); return ls.length * lh; };
+    const section = (label) => { y += 18; text(F.lbl, COL.acc, label.toUpperCase(), PAD, y + 20); y += 44; };
+    const cropDraw = (img, sx, sy, sw, sh, dx, dy, dw, dh) => {
+      if (!img) { ctx.fillStyle = COL.panel; ctx.fillRect(dx, dy, dw, dh); return; }
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const sAsp = sw / sh, dAsp = dw / dh;
+      let cw2 = sw, ch2 = sh, cx = sx, cy = sy;
+      if (sAsp > dAsp) { cw2 = sh * dAsp; cx = sx + (sw - cw2) / 2; } else { ch2 = sw / dAsp; cy = sy + (sh - ch2) / 2; }
+      ctx.drawImage(img, cx, cy, cw2, ch2, dx, dy, dw, dh);
+      void iw; void ih;
+    };
+    const coverDraw = (img, dx, dy, dw, dh) => {
+      if (!img) { ctx.fillStyle = COL.panel; ctx.fillRect(dx, dy, dw, dh); return; }
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      cropDraw(img, 0, 0, iw, ih, dx, dy, dw, dh);
+    };
+    /* ---- head ---- */
+    text(F.title, COL.text, pkg.title || "", PAD, y + 40); y += 60;
+    y += para(F.body, COL.mut, pkg.logline || "", PAD, y + 26, CW, 2, 34) + 4;
+    /* ---- choices ---- */
+    section(t("t30_choices"));
+    ctx.fillStyle = COL.panel; ctx.fillRect(PAD, y, CW, 66);
+    ctx.strokeStyle = COL.line; ctx.strokeRect(PAD, y, CW, 66);
+    text(F.body, COL.text, `${t("t30_cutcount")}: ${shots.length}`, PAD + 20, y + 42);
+    let sx = PAD + 330;
+    pal.slice(0, 5).forEach(p => { ctx.fillStyle = p.hex; ctx.fillRect(sx, y + 20, 26, 26); ctx.strokeStyle = COL.line; ctx.strokeRect(sx, y + 20, 26, 26); sx += 36; });
+    y += 66 + 12;
+    y += para(F.small, COL.mut, `${t("t30_envfp")}: ${env.line || env.name || ""}`, PAD, y + 24, CW, 2, 30) + 14;
+    /* ---- character reference ---- */
+    section(t("t25b_chars"));
+    (pkg.characters || []).forEach((c, ci) => {
+      const img = portraits[ci] || null;
+      const iw = img ? (img.naturalWidth || img.width) : 0, ih = img ? (img.naturalHeight || img.height) : 0;
+      coverDraw(img, PAD, y, 300, 375);
+      if (img) {
+        cropDraw(img, iw * 0.20, ih * 0.01, iw * 0.60, ih * 0.44, PAD + 316, y, 218, 181);
+        cropDraw(img, 0, ih * 0.55, iw, ih * 0.45, PAD + 316, y + 194, 218, 181);
+      } else { ctx.fillStyle = COL.panel; ctx.fillRect(PAD + 316, y, 218, 375); }
+      ctx.fillStyle = "rgba(4,10,16,.72)"; ctx.fillRect(PAD + 316, y + 181 - 30, 218, 30); ctx.fillRect(PAD + 316, y + 375 - 30, 218, 30);
+      text(F.lbl, "#e8f6ff", t("t30_face"), PAD + 324, y + 181 - 9);
+      text(F.lbl, "#e8f6ff", t("t30_ward"), PAD + 324, y + 375 - 9);
+      text(F.small, COL.text, c.name, PAD + 550, y + 30);
+      para(F.small, COL.mut, c.desc || "", PAD + 550, y + 66, CW - 550, 5, 30);
+      para(F.gold, COL.gold, charWardrobe(c), PAD + 550, y + 230, CW - 550, 3, 32);
+      y += 375 + 14;
+      /* views row: front real; side/back = the same portrait, dimmed, honestly tagged */
+      const vw = 200, vh = 150;
+      coverDraw(img, PAD, y, vw, vh);
+      if (img) {
+        ctx.save(); ctx.globalAlpha = 0.55; cropDraw(img, iw * 0.15, 0, iw * 0.7, ih, PAD + 216, y, vw, vh); ctx.restore();
+        ctx.save(); ctx.globalAlpha = 0.55; cropDraw(img, iw * 0.15, 0, iw * 0.7, ih, PAD + 432, y, vw, vh); ctx.restore();
+      }
+      text(F.lbl, COL.mut, t("t30_vfront"), PAD, y + vh + 24);
+      text(F.lbl, COL.mut, t("t30_vside"), PAD + 216, y + vh + 24);
+      text(F.lbl, COL.mut, t("t30_vback"), PAD + 432, y + vh + 24);
+      for (const off of [216, 432]) {
+        const tagLines = lines("700 16px 'Space Grotesk', system-ui, sans-serif", t("t30_aiview"), vw - 18, 2);
+        const th = tagLines.length * 21 + 10;
+        ctx.fillStyle = "rgba(20,14,2,.78)"; ctx.fillRect(PAD + off + 5, y + vh - th - 5, vw - 10, th);
+        tagLines.forEach((L, li) => text("700 16px 'Space Grotesk', system-ui, sans-serif", COL.gold, L, PAD + off + 13, y + vh - th + 13 + li * 21));
+      }
+      y += vh + 40;
+      pal.slice(0, 4).forEach((p, pi) => { ctx.fillStyle = p.hex; ctx.fillRect(PAD + pi * 34, y, 26, 26); ctx.strokeStyle = COL.line; ctx.strokeRect(PAD + pi * 34, y, 26, 26); });
+      y += 56;
+    });
+    /* ---- environment + floor plan ---- */
+    section(t("t25b_env"));
+    coverDraw(envImg, PAD, y, CW, Math.round(CW * 340 / 560)); y += Math.round(CW * 340 / 560) + 10;
+    y += para(F.small, COL.mut, env.line || "", PAD, y + 22, CW, 2, 30) + 6;
+    section(t("t25b_floor"));
+    {
+      const fw = 560, fh = 392, fx = PAD, fy = y;
+      ctx.fillStyle = COL.panel; ctx.fillRect(fx, fy, fw, fh);
+      ctx.strokeStyle = COL.line; ctx.strokeRect(fx + 8, fy + 8, fw - 16, fh - 16);
+      ctx.setLineDash([6, 5]); ctx.strokeRect(fx + 40, fy + 40, fw - 80, fh * 0.55); ctx.setLineDash([]);
+      for (const m of floorMarks(pkg)) {
+        const cx = fx + (m.x / 100) * fw, cy = fy + (m.y / 70) * fh;
+        ctx.fillStyle = COL.acc; ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.font = F.lbl; ctx.fillStyle = "#04121c"; ctx.textAlign = "center";
+        ctx.fillText(String(m.cut), cx, cy + 7); ctx.textAlign = "left";
+      }
+      y += fh + 16;
+    }
+    /* ---- storyboard ---- */
+    section(t("t25b_cuts"));
+    shots.forEach((sh, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const fx = PAD + col * (CW / 2 + 6), fw = CW / 2 - 6;
+      const fy = y + row * (292 + 30 + 3 * 29 + 18);
+      coverDraw(frameImgs[i] || null, fx, fy, fw, 292);
+      ctx.fillStyle = COL.acc; ctx.fillRect(fx + 10, fy + 10, 40, 34);
+      ctx.font = F.lbl; ctx.fillStyle = "#04121c"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), fx + 30, fy + 34); ctx.textAlign = "left";
+      const pv = previsShot(pkg, sh, i);
+      text(F.lbl, COL.acc, `${pv.lens_mm}mm · ${sh.duration || 0}s · ${pv.move} · ${pv.size}`, fx, fy + 292 + 26);
+      para(F.small, COL.text, sh.action || "", fx, fy + 292 + 56, fw, 3, 29);
+    });
+    y += rows * (292 + 30 + 3 * 29 + 18) + 10;
+    /* ---- palette + footer ---- */
+    section(t("t25b_palette"));
+    let px = PAD;
+    pal.forEach(p => { ctx.fillStyle = p.hex; ctx.fillRect(px, y, 30, 30); ctx.strokeStyle = COL.line; ctx.strokeRect(px, y, 30, 30); px += 40; });
+    text(F.small, COL.mut, mood.join(" · "), px + 8, y + 24);
+    y += 60;
+    text(F.small, COL.mut, "Easy Prompt — Draft Board", PAD, y + 20);
+    y += 20 + PAD;
+    /* crop the sheet to the drawn content (the measure pass pads) */
+    let out = cv;
+    if (y < cv.height) {
+      out = document.createElement("canvas");
+      out.width = W; out.height = y;
+      out.getContext("2d").drawImage(cv, 0, 0);
+    }
+    const blob = await new Promise(res => out.toBlob(res, "image/png"));
+    if (!blob) throw new Error("canvas");
+    downloadBlob(blob, slug(pkg.title) + "-board.png");
+    setStatus(t("t30_saved"));
+  } catch (e) {
+    /* Honest fallback: the PDF machinery always works. */
+    try { makeBoardPDF(); } catch { /* nothing more to fall back to */ }
+    setStatus(t("t30_fallback"));
+  }
+}
+
+/* ----- Script screen (list face): the .txt row above the table ----- */
+function t30ScriptTxtPass(body) {
+  if (!body || !currentPackage) return;
+  const table = body.querySelector(".stable");
+  if (!table || body.querySelector("[data-t30-script-row]")) return;
+  const row = document.createElement("div");
+  row.className = "row gap wrap t30-script-row";
+  row.dataset.t30ScriptRow = "1";
+  row.innerHTML = `<button class="btn btn-ghost small" type="button" data-t30-script-txt>${ic("save")} ${esc(t("t30_save_txt"))}</button>`;
+  table.parentNode.insertBefore(row, table);
+  row.querySelector("[data-t30-script-txt]").addEventListener("click", t30SaveScriptTxt);
+}
+
+/* ----- Compare Window: a Save on every card ----- */
+function t30CmpPass() {
+  const strip = document.getElementById("r28-cmp-strip");
+  if (!strip) return;
+  const sample = !cmpState.photo && cmpIsSample();
+  strip.querySelectorAll(".r28-cmp-card").forEach((card, i) => {
+    if (card.dataset.t30save) return;
+    card.dataset.t30save = "1";
+    const r = RLADDER[i];
+    if (!r) return;
+    let still = "", clip = "";
+    if (sample) {
+      still = `compare/cmp-rose-${r.id}.jpg`;
+      clip = `compare/cmp-rose-${r.id}.mp4`;
+    } else {
+      const img = card.querySelector(".r28-cmp-media img");
+      if (img) still = img.getAttribute("src") || "";
+      const vid = card.querySelector(".r28-cmp-media video");
+      if (vid) clip = vid.getAttribute("src") || "";
+    }
+    if (!still && !clip) return;
+    const base = slug((currentPackage && currentPackage.title) || (cmpState.photo ? "photo" : "compare")) + "-" + r.id;
+    const row = document.createElement("div");
+    row.className = "row gap wrap t30-cmp-save";
+    if (still) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-ghost small";
+      b.innerHTML = ic("save") + " " + esc(t("t30_save_photo"));
+      b.addEventListener("click", () => t30Download(still, base + ".jpg"));
+      row.appendChild(b);
+    }
+    if (clip) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-ghost small";
+      b.innerHTML = ic("save") + " " + esc(t("t30_save_clip"));
+      b.addEventListener("click", () => t30Download(clip, base + ".mp4"));
+      row.appendChild(b);
+    }
+    const pick = card.querySelector("[data-cmp-pick]");
+    if (pick) card.insertBefore(row, pick);
+    else card.appendChild(row);
+  });
+}
+
+/* ----- Library: Save only where a real file backs the item ----- */
+function t30LibraryPass() {
+  const sWrap = document.getElementById("library-scripts");
+  if (!sWrap) return;
+  const items = libraryItems();
+  [...sWrap.children].forEach((card, i) => {
+    const rec = items[i];
+    if (!rec || !card.classList || !card.classList.contains("lib-card")) return;
+    if (card.querySelector("[data-t30-lib-save]")) return;
+    let make = null;
+    if (rec.kind === "script" && rec.pkg) {
+      make = () => downloadBlob(new Blob([scriptText(rec.pkg)], { type: "text/plain" }), slug(rec.title) + "-script.txt");
+    } else if (rec.kind === "pdf" && rec.text) {
+      make = () => downloadBlob(new Blob([rec.text], { type: "text/plain" }), slug(rec.title) + ".txt");
+    } else if (rec.kind === "face" && rec.thumb) {
+      make = () => t30Download(rec.thumb, slug(rec.title) + "-face.jpg");
+    }
+    if (!make) return; /* simulated-only item — no fake button */
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-ghost small";
+    b.dataset.t30LibSave = rec.id;
+    b.innerHTML = ic("save") + " " + esc(t("t30_save_txt"));
+    if (rec.kind === "face") b.innerHTML = ic("save") + " " + esc(t("t30_save_photo"));
+    b.addEventListener("click", make);
+    const row = card.querySelector(".lib-actions") || card.querySelector(".row.gap");
+    if (row) row.appendChild(b);
+  });
+}
+
+/* ----- wrap the renderers (additive; originals untouched) ----- */
+const _t30RenderBoard = renderBoard;
+renderBoard = function () { _t30RenderBoard(); const m = document.getElementById("board-body"); if (m) t30BoardPass(m); };
+const _t30RenderScript = renderScript;
+renderScript = function () { _t30RenderScript(); const b = document.getElementById("script-body"); if (b) { t30BoardPass(b); t30ScriptTxtPass(b); } };
+const _t30RenderLibrary = renderLibrary;
+renderLibrary = function () { _t30RenderLibrary(); t30LibraryPass(); };
+const _t30BuildCmpCards = buildCmpCards;
+buildCmpCards = async function (sample) { await _t30BuildCmpCards(sample); t30CmpPass(); };
+{ /* first paint: whatever the boot already rendered gets its pass */
+  const bb = document.getElementById("board-body"); if (bb) t30BoardPass(bb);
+  const sb2 = document.getElementById("script-body"); if (sb2) { t30BoardPass(sb2); t30ScriptTxtPass(sb2); }
+  t30LibraryPass();
+}
+
+/* ==================== THEATER31 — THE OWNER'S FIX LIST ====================
+   Rodrigo's orders from his phone screenshots + dictation
+   (2026-12-15 13:37 EST), items A–K:
+   A  The BIG DOCK: taller, bigger icons + labels, pinned to the
+      bottom with safe-area padding. Tabs with more than one screen
+      (Create / Library / Settings) open a MODULE SHEET —
+      EasyBeautyAI-style — instead of only switching screens.
+   B  RADAR first in the Home social row (edited in renderSocialBar).
+   C  A standing BACK button in the dock + a rightward swipe from
+      the left side goes back a page (screen-history stack below).
+   D  Mobile fit: safe-area top on the top stack (Dynamic Island),
+      dock clearance, no horizontal overflow (CSS block in
+      styles.css + the audit in this build's verification).
+   E  EZ talks: persistent greeting Audio element + male device
+      voice fallback (edited in the EZ block above); the Listen
+      speaker first announces title + logline (edited in playListen).
+   F  Stay signed in: session in localStorage (edited above —
+      adSessionRead/adSessionWrite) + iOS saved-password fields.
+   G  Voice Picker: his clone FIRST, the 25 real ElevenLabs sample
+      files under voices/, star favorites, Set as default, and a
+      TEST BOX that reads his line with the device voice.
+   H  Full-screen zoom lightbox for project images.
+   I  Every Enhance gate shows FREE / PAID / exact price and a
+      QUALITY TEST strip (the theater28 graded-frame pattern)
+      BEFORE he chooses.
+   J  Asset Vault items show the REAL image where one exists.
+   K  Fuel Gauge top-up sheet (approve here, pay on their page).
+      KEYS STATUS: intentionally NOT wired — provider_keys has no
+      client SELECT policy by design (service-role only), so the
+      browser cannot read last4 back. Needs a keys-status edge
+      function; the cards are left honest until then. */
+
+const I18N_T31 = {
+en: {
+  t31_back: "Back", t31_create: "Create",
+  t31_modules_create: "Create — pick a door", t31_modules_library: "Library — pick a shelf", t31_modules_settings: "Settings — pick a section",
+  t31_grp_doors: "The doors", t31_grp_steps: "Your movie — the steps",
+  t31_voices_t: "Voices — hear them, star them, pick your default",
+  t31_voices_d: "Your clone is first. Tap play to hear the real sample. Star the ones you love — they rise to the top. Set ONE as default; you can change it anytime. Nothing is chosen for you.",
+  t31_clone_name: "My clone — Rodrigo", t31_clone_meta: "Your own voice · EN · ES · PT",
+  t31_more_voices: "All the voices — scroll",
+  t31_default: "DEFAULT", t31_set_default: "Set as default",
+  t31_test_t: "Test box — type a line, hear how it reads",
+  t31_test_ph: "Type the line the voice should say…",
+  t31_test_go: "Hear it",
+  t31_test_note: "The test box uses your phone's device voice to read your line — the real voice speaks at production.",
+  t31_enh_t: "Enhance — your two roads, priced before you choose",
+  t31_enh_free: "FREE", t31_enh_paid: "PAID",
+  t31_enh_free_pv: "The polish pass on this screen — brighter, cleaner, your photos untouched underneath. $0.00.",
+  t31_enh_paid_pv: "AI hi-res enhance, per photo — new detail, faces rebuilt at full resolution.",
+  t31_enh_free_img: "Dreamina free route (≈120 credits/day) — enhance + upscale at $0.00.",
+  t31_enh_paid_img: "Magnific hi-res enhance — the sharpest still, priced per photo.",
+  t31_enh_free_fix: "Every fix on this screen, preview pass — $0.00.",
+  t31_enh_paid_fix: "Pro engine pass, per minute of footage (est.) — arrives with the render wiring.",
+  t31_enh_free_ai: "Keep the current AI photo — $0.00.",
+  t31_enh_paid_ai: "The HD upgrade for this photo, priced before it runs.",
+  t31_enh_test: "Quality test — the same frame at every level",
+  t31_enh_example: "example frame",
+  t31_topup: "Top up / Connect", t31_topup_t: "Top up",
+  t31_topup_amt: "Amount", t31_topup_approve: "Approve top-up",
+  t31_topup_pay: "Open their secure payment page",
+  t31_topup_note: "Approve records your top-up here and updates the balance you see. The charge itself happens on their secure page — this app never touches your card.",
+  t31_topup_done: "Recorded — your balance above now includes it.",
+  t31_you_set: "Includes your approved top-up of {x} · {d} — you set this",
+  ez_voice_note: "EZ greets you with your cloned voice file. If the file can't play, a male device voice says it — never a woman's voice, never silent while a male voice exists.",
+},
+es: {
+  t31_back: "Atrás", t31_create: "Crear",
+  t31_modules_create: "Crear — elige una puerta", t31_modules_library: "Biblioteca — elige un estante", t31_modules_settings: "Ajustes — elige una sección",
+  t31_grp_doors: "Las puertas", t31_grp_steps: "Tu película — los pasos",
+  t31_voices_t: "Voces — escúchalas, márcalas, elige tu predeterminada",
+  t31_voices_d: "Tu clon va primero. Toca reproducir para oír la muestra real. Marca con estrella las que amas — suben arriba. Fija UNA como predeterminada; puedes cambiarla cuando quieras. Nada se elige por ti.",
+  t31_clone_name: "Mi clon — Rodrigo", t31_clone_meta: "Tu propia voz · EN · ES · PT",
+  t31_more_voices: "Todas las voces — desliza",
+  t31_default: "PREDETERMINADA", t31_set_default: "Fijar predeterminada",
+  t31_test_t: "Caja de prueba — escribe una línea y escúchala",
+  t31_test_ph: "Escribe la línea que dirá la voz…",
+  t31_test_go: "Escucharla",
+  t31_test_note: "La caja de prueba usa la voz del teléfono para leer tu línea — la voz real habla en producción.",
+  t31_enh_t: "Mejorar — tus dos caminos, con precio antes de elegir",
+  t31_enh_free: "GRATIS", t31_enh_paid: "PAGO",
+  t31_enh_free_pv: "El pulido de esta pantalla — más luz, más limpio, tus fotos intactas debajo. $0.00.",
+  t31_enh_paid_pv: "Mejora IA de alta resolución, por foto — detalle nuevo, rostros reconstruidos a resolución completa.",
+  t31_enh_free_img: "Ruta gratis de Dreamina (≈120 créditos/día) — mejora + ampliación a $0.00.",
+  t31_enh_paid_img: "Mejora Magnific de alta resolución — la imagen más nítida, precio por foto.",
+  t31_enh_free_fix: "Cada arreglo de esta pantalla, pasada de vista previa — $0.00.",
+  t31_enh_paid_fix: "Pasada de motor pro, por minuto de video (est.) — llega con el cableado de render.",
+  t31_enh_free_ai: "Quedarte con la foto IA actual — $0.00.",
+  t31_enh_paid_ai: "La mejora HD de esta foto, con precio antes de ejecutarla.",
+  t31_enh_test: "Prueba de calidad — el mismo cuadro en cada nivel",
+  t31_enh_example: "cuadro de ejemplo",
+  t31_topup: "Recargar / Conectar", t31_topup_t: "Recargar",
+  t31_topup_amt: "Cantidad", t31_topup_approve: "Aprobar recarga",
+  t31_topup_pay: "Abrir su página segura de pago",
+  t31_topup_note: "Aprobar registra tu recarga aquí y actualiza el saldo que ves. El cobro ocurre en su página segura — esta app nunca toca tu tarjeta.",
+  t31_topup_done: "Registrado — tu saldo ya lo incluye.",
+  t31_you_set: "Incluye tu recarga aprobada de {x} · {d} — tú lo fijaste",
+  ez_voice_note: "EZ te saluda con tu archivo de voz clonada. Si el archivo no suena, lo dice una voz masculina del teléfono — nunca una voz de mujer, nunca silencio mientras exista una voz masculina.",
+},
+pt: {
+  t31_back: "Voltar", t31_create: "Criar",
+  t31_modules_create: "Criar — escolha uma porta", t31_modules_library: "Biblioteca — escolha uma prateleira", t31_modules_settings: "Ajustes — escolha uma seção",
+  t31_grp_doors: "As portas", t31_grp_steps: "Seu filme — os passos",
+  t31_voices_t: "Vozes — ouça, favorite, escolha o padrão",
+  t31_voices_d: "Seu clone vem primeiro. Toque em ouvir para escutar a amostra real. Favorite as que você ama — elas sobem. Defina UMA como padrão; você pode mudar quando quiser. Nada é escolhido por você.",
+  t31_clone_name: "Meu clone — Rodrigo", t31_clone_meta: "Sua própria voz · EN · ES · PT",
+  t31_more_voices: "Todas as vozes — role",
+  t31_default: "PADRÃO", t31_set_default: "Definir padrão",
+  t31_test_t: "Caixa de teste — digite uma frase e ouça",
+  t31_test_ph: "Digite a frase que a voz vai dizer…",
+  t31_test_go: "Ouvir",
+  t31_test_note: "A caixa de teste usa a voz do telefone para ler sua frase — a voz real fala na produção.",
+  t31_enh_t: "Melhorar — seus dois caminhos, com preço antes de escolher",
+  t31_enh_free: "GRÁTIS", t31_enh_paid: "PAGO",
+  t31_enh_free_pv: "O polimento desta tela — mais luz, mais limpo, suas fotos intactas por baixo. $0.00.",
+  t31_enh_paid_pv: "Melhoria IA em alta resolução, por foto — detalhe novo, rostos reconstruídos em resolução total.",
+  t31_enh_free_img: "Rota grátis da Dreamina (≈120 créditos/dia) — melhoria + upscale a $0.00.",
+  t31_enh_paid_img: "Melhoria Magnific em alta resolução — a imagem mais nítida, preço por foto.",
+  t31_enh_free_fix: "Cada correção desta tela, passe de prévia — $0.00.",
+  t31_enh_paid_fix: "Passe de motor pro, por minuto de vídeo (est.) — chega com a fiação de render.",
+  t31_enh_free_ai: "Ficar com a foto IA atual — $0.00.",
+  t31_enh_paid_ai: "O upgrade HD desta foto, com preço antes de rodar.",
+  t31_enh_test: "Teste de qualidade — o mesmo quadro em cada nível",
+  t31_enh_example: "quadro de exemplo",
+  t31_topup: "Recarregar / Conectar", t31_topup_t: "Recarregar",
+  t31_topup_amt: "Valor", t31_topup_approve: "Aprovar recarga",
+  t31_topup_pay: "Abrir a página segura de pagamento",
+  t31_topup_note: "Aprovar registra sua recarga aqui e atualiza o saldo que você vê. A cobrança acontece na página segura deles — este app nunca toca no seu cartão.",
+  t31_topup_done: "Registrado — seu saldo já inclui o valor.",
+  t31_you_set: "Inclui sua recarga aprovada de {x} · {d} — você definiu",
+  ez_voice_note: "O EZ te cumprimenta com seu arquivo de voz clonada. Se o arquivo não tocar, uma voz masculina do telefone diz — nunca uma voz de mulher, nunca silêncio enquanto houver uma voz masculina.",
+},
+};
+for (const L of Object.keys(I18N_T31)) { if (I18N[L]) Object.assign(I18N[L], I18N_T31[L]); }
+Object.assign(ICONS, {
+  expand: '<path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/>',
+  chevR: '<path d="m9.5 6 6 6-6 6"/>',
+});
+
+/* ----- A + C: screen-history stack, the wrapped go(), tab light --- */
+const T31_TAB_FOR = {
+  home: "home", "prompt-editor": "create", script: "create", route: "create",
+  prep: "create", cutroom: "create", result: "create", image: "create",
+  "deck-options": "create", deck: "create", photovid: "create", voice: "create",
+  avatar: "create", pdf: "create", music: "create",
+  projects: "library", console: "console", radar: "radar", adult: "adult", settings: "settings",
+};
+let t31Hist = [];
+let t31BackNav = false;
+function t31LightTabs(screen) {
+  const want = T31_TAB_FOR[screen];
+  document.querySelectorAll(".tabbar .tab").forEach(tb => {
+    const key = tb.dataset.nav || tb.dataset.t31mod;
+    tb.classList.toggle("active", !!want && key === want);
+  });
+}
+const _t31Go = go;
+go = function (screen) {
+  const prev = currentScreen;
+  if (prev === "adult" && screen !== "adult" && typeof a18Lock === "function") { try { a18Lock(); } catch { /* not armed */ } }
+  _t31Go(screen);
+  if (!t31BackNav && prev && prev !== screen) {
+    t31Hist.push(prev);
+    if (t31Hist.length > 40) t31Hist.shift();
+  }
+  if (screen === "adult" && typeof renderAdult === "function") setTimeout(renderAdult, 0);
+  t31LightTabs(screen);
+  if (screen === "voice") t31RenderVoicePickers();
+};
+function t31Back() {
+  const sheet = document.getElementById("ad-sheet");
+  if (sheet && !sheet.classList.contains("hidden")) { closeSheet(); return; }
+  if (t31LbState.open) { t31CloseZoom(); return; }
+  /* On Home, Back never leaves Home (Rodrigo's no-trap rule) — it
+     just returns to the top, whatever older entries remain. */
+  if (currentScreen === "home") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  let target = t31Hist.pop();
+  if (!target || target === currentScreen) {
+    if (currentScreen === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  t31BackNav = true;
+  go(target);
+  t31BackNav = false;
+}
+/* The swipe back: a rightward swipe that starts in the left 40% of
+   the screen and travels more than 70px goes back a page. */
+let t31TouchStart = null;
+document.addEventListener("touchstart", (e) => {
+  const tch = e.changedTouches && e.changedTouches[0];
+  t31TouchStart = tch ? { x: tch.clientX, y: tch.clientY } : null;
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!t31TouchStart) return;
+  const tch = e.changedTouches && e.changedTouches[0];
+  const start = t31TouchStart; t31TouchStart = null;
+  if (!tch) return;
+  const dx = tch.clientX - start.x, dy = Math.abs(tch.clientY - start.y);
+  if (start.x < window.innerWidth * 0.4 && dx > 70 && dy < 60) t31Back();
+}, { passive: true });
+
+/* ----- A: the MODULE SHEET ----------------------------------------
+   One sheet, three doors into it. Rows are big tappable modules;
+   picking one closes the sheet and goes. */
+function t31ModuleSheet(title, groups) {
+  const rows = groups.map(g => `
+    ${g.title ? `<p class="ba-lbl" style="margin-top:12px">${g.title}</p>` : ""}
+    <div class="t31-modlist">${g.rows.map(r => `
+      <button type="button" class="t31-mod" data-t31act="${esc(r.act)}">
+        <span class="t31-mod-ic">${ic(r.icon)}</span>
+        <span class="t31-mod-tx"><strong>${esc(r.label)}</strong>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>
+        ${ic("chevR")}
+      </button>`).join("")}</div>`).join("");
+  openSheet(`
+    <div class="sheet-head"><strong>${esc(title)}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    ${rows}`);
+  document.querySelectorAll("[data-t31act]").forEach(b => b.addEventListener("click", () => t31ModuleGo(b.dataset.t31act)));
+}
+function t31OpenModules(which) {
+  if (which === "create") {
+    t31ModuleSheet(t("t31_modules_create"), [
+      { title: t("t31_grp_doors"), rows: [
+        { act: "door:video", icon: "clapper", label: t("door_video") },
+        { act: "door:photo", icon: "image", label: t("door_photo") },
+        { act: "door:presentation", icon: "film", label: t("door_presentation") },
+        { act: "go:photovid", icon: "camera", label: t("t29_title") },
+        { act: "door:pdf", icon: "save", label: t("door_pdf") },
+        { act: "go:voice", icon: "mic", label: t("door_voice") },
+        { act: "go:avatar", icon: "user", label: t("door_avatar") },
+        { act: "door:music", icon: "music", label: t("door_music") },
+      ]},
+      { title: t("t31_grp_steps"), rows: [
+        { act: "go:prompt-editor", icon: "edit", label: t("nav_prompt_editor") },
+        { act: "go:result", icon: "film", label: t("nav_result") },
+        { act: "go:script", icon: "edit", label: t("script_title") },
+        { act: "go:prep", icon: "aperture", label: t("prep_title") },
+        { act: "go:cutroom", icon: "scissors", label: t("cut_title") },
+      ]},
+    ]);
+  } else if (which === "library") {
+    t31ModuleSheet(t("t31_modules_library"), [
+      { title: "", rows: SHELVES.map(s => ({ act: "shelf:" + s, icon: "archive", label: t("shelf_" + s) })) },
+    ]);
+  } else if (which === "settings") {
+    t31ModuleSheet(t("t31_modules_settings"), [
+      { title: "", rows: [
+        { act: "set:keys-list", icon: "key", label: t("keys_title") },
+        { act: "set:ez-brain-card", icon: "spark", label: t("brain_title") },
+        { act: "set:free-toggle-settings", icon: "money", label: t("free_mode") },
+        { act: "set:rules-mount", icon: "lock", label: t("rules_t") },
+        { act: "set:free-team", icon: "bridge", label: t("ft_title") },
+        { act: "set:free-gauge-board", icon: "gauge", label: t("ff_board_title") },
+        { act: "set:style-card", icon: "spark", label: t("style_title") },
+        { act: "set:gauge-settings", icon: "gauge", label: t("fuel_title") },
+        { act: "set:settings-vault", icon: "archive", label: t("vault_title") },
+        { act: "set:master-text", icon: "edit", label: t("master_title") },
+      ]},
+    ]);
+  }
+}
+function t31ModuleGo(act) {
+  closeSheet();
+  if (act.startsWith("door:")) {
+    const d = act.slice(5);
+    go("home");
+    switchDoor(d);
+    setTimeout(() => {
+      const pk = document.querySelector(".door-picker, #category-picker, .cat-picker");
+      if (pk) pk.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    return;
+  }
+  if (act.startsWith("shelf:")) {
+    libShelf = act.slice(6);
+    renderLibrary();
+    go("projects");
+    return;
+  }
+  if (act.startsWith("set:")) {
+    const id = act.slice(4);
+    go("settings");
+    if (id === "ez-brain-card" && typeof renderBrainCard === "function") setTimeout(renderBrainCard, 60);
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 90);
+    return;
+  }
+  if (act.startsWith("go:")) {
+    const s = act.slice(3);
+    if (s === "photovid" && typeof renderPhotoVid === "function") renderPhotoVid();
+    if (s === "voice" && typeof renderVoiceRoad === "function") renderVoiceRoad();
+    if (s === "avatar" && typeof renderAvatarRoad === "function") renderAvatarRoad();
+    go(s);
+  }
+}
+
+/* ----- G: the VOICE PICKER ----------------------------------------
+   His clone first (three real files: EN / ES / PT), then his
+   starred voices, then the 25 ElevenLabs catalog samples — every
+   card plays its REAL file from voices/. Stars and the default
+   persist (ad_voice_favs / ad_voice_default). Nothing auto-picks. */
+const T31_VOICES = [
+  { id: "01-bella", file: "voices/01-bella.mp3", name: "Bella", lang: "en", gender: "female", desc: "Professional, Bright, Warm" },
+  { id: "02-roger", file: "voices/02-roger.mp3", name: "Roger", lang: "en", gender: "male", desc: "Laid-Back, Casual, Resonant" },
+  { id: "03-sarah", file: "voices/03-sarah.mp3", name: "Sarah", lang: "en", gender: "female", desc: "Mature, Reassuring, Confident" },
+  { id: "04-laura", file: "voices/04-laura.mp3", name: "Laura", lang: "en", gender: "female", desc: "Enthusiast, Quirky Attitude" },
+  { id: "05-charlie", file: "voices/05-charlie.mp3", name: "Charlie", lang: "en", gender: "male", desc: "Deep, Confident, Energetic" },
+  { id: "06-george", file: "voices/06-george.mp3", name: "George", lang: "en", gender: "male", desc: "Warm, Captivating Storyteller" },
+  { id: "07-callum", file: "voices/07-callum.mp3", name: "Callum", lang: "en", gender: "male", desc: "Husky Trickster" },
+  { id: "08-river", file: "voices/08-river.mp3", name: "River", lang: "en", gender: "neutral", desc: "Relaxed, Neutral, Informative" },
+  { id: "09-harry", file: "voices/09-harry.mp3", name: "Harry", lang: "en", gender: "male", desc: "Fierce Warrior" },
+  { id: "10-athena", file: "voices/10-athena.mp3", name: "Athena", lang: "en", gender: "female", desc: "Clear, Professional, Human" },
+  { id: "11-emilio-es", file: "voices/11-emilio-es.mp3", name: "Emilio", lang: "es", gender: "male", desc: "Expressive & Engaging" },
+  { id: "12-emily", file: "voices/12-emily.mp3", name: "Emily", lang: "en", gender: "female", desc: "Trustworthy, Warm, Conversational" },
+  { id: "13-enzo-victor-pt", file: "voices/13-enzo-victor-pt.mp3", name: "Enzo Victor", lang: "pt", gender: "male", desc: "Calm & Friendly" },
+  { id: "14-eryn", file: "voices/14-eryn.mp3", name: "Eryn", lang: "en", gender: "female", desc: "Friendly, AI Assistant, Customer Service" },
+  { id: "15-ester-pt", file: "voices/15-ester-pt.mp3", name: "Ester", lang: "pt", gender: "female", desc: "Natural & engaging" },
+  { id: "16-lawrence-mayles", file: "voices/16-lawrence-mayles.mp3", name: "Lawrence Mayles", lang: "en", gender: "male", desc: "Deep and Smooth" },
+  { id: "17-leonardo-alano-pt", file: "voices/17-leonardo-alano-pt.mp3", name: "Leonardo Alano", lang: "pt", gender: "male", desc: "Mature, Welcoming" },
+  { id: "18-ryo-ja", file: "voices/18-ryo-ja.mp3", name: "Ryo", lang: "ja", gender: "male", desc: "Warm, Friendly, Casual Kansai" },
+  { id: "19-guido-es", file: "voices/19-guido-es.mp3", name: "Guido", lang: "es", gender: "male", desc: "Friendly & Natural AI Agent" },
+  { id: "20-mohammed-ar", file: "voices/20-mohammed-ar.mp3", name: "Mohammed", lang: "ar", gender: "male", desc: "Kuwaiti Arabic" },
+  { id: "21-saleh-ar", file: "voices/21-saleh-ar.mp3", name: "Saleh", lang: "ar", gender: "male", desc: "" },
+  { id: "22-alejandro-es", file: "voices/22-alejandro-es.mp3", name: "Alejandro", lang: "es", gender: "male", desc: "Warm & Calm Narrator" },
+  { id: "23-chepetuber-es", file: "voices/23-chepetuber-es.mp3", name: "ChepeTuber", lang: "es", gender: "neutral", desc: "Youthful & Expressive" },
+  { id: "24-buu-nghi-vi", file: "voices/24-buu-nghi-vi.mp3", name: "Buu Nghi", lang: "vi", gender: "male", desc: "Southern Vietnamese" },
+  { id: "25-athena-fa", file: "voices/25-athena-fa.mp3", name: "Athena", lang: "fa", gender: "female", desc: "" },
+];
+const T31_CLONE_FILES = [
+  { lang: "EN", file: "voices/clone-en.mp3" },
+  { lang: "ES", file: "voices/clone-es.mp3" },
+  { lang: "PT", file: "voices/clone-pt.mp3" },
+];
+function t31VoiceFavs() { try { return JSON.parse(localStorage.getItem("ad_voice_favs") || "[]"); } catch { return []; } }
+function t31VoiceDefault() { try { return localStorage.getItem("ad_voice_default") || ""; } catch { return ""; } }
+let t31VoiceAudio = null, t31VoicePlaying = "";
+function t31VoicePlay(file, btn) {
+  if (t31VoicePlaying === file && t31VoiceAudio) {
+    try { t31VoiceAudio.pause(); } catch { /* done */ }
+    t31VoicePlaying = "";
+    t31VoiceGlyphs();
+    return;
+  }
+  if (!t31VoiceAudio) { try { t31VoiceAudio = new Audio(); } catch { return; } }
+  t31VoiceAudio.src = file;
+  t31VoicePlaying = file;
+  t31VoiceAudio.onended = () => { t31VoicePlaying = ""; t31VoiceGlyphs(); };
+  const pr = t31VoiceAudio.play();
+  if (pr && pr.catch) pr.catch(() => { t31VoicePlaying = ""; t31VoiceGlyphs(); });
+  t31VoiceGlyphs();
+}
+function t31VoiceGlyphs() {
+  document.querySelectorAll("[data-t31play]").forEach(b => {
+    const on = t31VoicePlaying === b.dataset.t31play;
+    b.innerHTML = (on ? ic("stop") : ic("play")) + " " + esc(b.dataset.t31playLabel || t("vc_play"));
+    b.classList.toggle("btn-gold", on);
+  });
+}
+function t31VoiceCardHTML(v, favs, def) {
+  const isFav = favs.includes(v.id), isDef = def === v.id;
+  return `<div class="t31-vcard ${isDef ? "is-def" : ""}" data-t31vcard="${v.id}">
+    <div class="t31-vmain">
+      <strong>${esc(v.name)}</strong>
+      <span class="meta">${esc(v.lang.toUpperCase())} · ${esc(v.desc || v.gender || "")}</span>
+      ${isDef ? `<span class="badge ok">${t("t31_default")}</span>` : ""}
+    </div>
+    <div class="t31-vrow">
+      <button class="btn btn-ghost small" type="button" data-t31play="${esc(v.file)}" data-t31play-label="${t("vc_play")}">${ic("play")} ${t("vc_play")}</button>
+      <button class="btn btn-ghost small t31-star ${isFav ? "on" : ""}" type="button" data-t31fav="${v.id}" aria-label="${t("t31_set_default")}">${ic("star")}</button>
+      ${isDef ? "" : `<button class="btn btn-ghost small" type="button" data-t31def="${v.id}">${t("t31_set_default")}</button>`}
+    </div>
+  </div>`;
+}
+function t31VoicePanelHTML() {
+  const favs = t31VoiceFavs(), def = t31VoiceDefault();
+  const sorted = [...T31_VOICES].sort((a, b) => (favs.includes(b.id) ? 1 : 0) - (favs.includes(a.id) ? 1 : 0));
+  const cloneDef = def === "clone";
+  return `<div class="card t31-voices">
+    <h3>${ic("mic")} ${t("t31_voices_t")}</h3>
+    <p class="meta">${t("t31_voices_d")}</p>
+    <div class="t31-testbox">
+      <label class="field-label" style="margin-top:0">${t("t31_test_t")}</label>
+      <div class="row gap">
+        <input type="text" class="t31-test-input" placeholder="${t("t31_test_ph")}" style="flex:1;min-width:140px">
+        <button class="btn btn-gold small t31-test-go" type="button">${ic("speaker")} ${t("t31_test_go")}</button>
+      </div>
+      <p class="hint">${t("t31_test_note")}</p>
+    </div>
+    <div class="t31-vcard clone ${cloneDef ? "is-def" : ""}" data-t31vcard="clone">
+      <div class="t31-vmain">
+        <strong>${t("t31_clone_name")}</strong>
+        <span class="meta">${t("t31_clone_meta")}</span>
+        ${cloneDef ? `<span class="badge ok">${t("t31_default")}</span>` : ""}
+      </div>
+      <div class="t31-vrow">
+        ${T31_CLONE_FILES.map(c => `<button class="btn btn-ghost small" type="button" data-t31play="${esc(c.file)}" data-t31play-label="${c.lang}">${ic("play")} ${c.lang}</button>`).join("")}
+        <button class="btn btn-ghost small t31-star ${favs.includes("clone") ? "on" : ""}" type="button" data-t31fav="clone">${ic("star")}</button>
+        ${cloneDef ? "" : `<button class="btn btn-ghost small" type="button" data-t31def="clone">${t("t31_set_default")}</button>`}
+      </div>
+    </div>
+    <button class="t31-more" type="button" data-t31more>${t("t31_more_voices")} ${ic("down")}</button>
+    <div class="t31-vlist">${sorted.map(v => t31VoiceCardHTML(v, favs, def)).join("")}</div>
+  </div>`;
+}
+function t31WireVoicePanel(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-t31play]").forEach(b => b.addEventListener("click", () => t31VoicePlay(b.dataset.t31play, b)));
+  root.querySelectorAll("[data-t31fav]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.t31fav;
+    let favs = t31VoiceFavs();
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    try { localStorage.setItem("ad_voice_favs", JSON.stringify(favs)); } catch { /* private */ }
+    t31RenderVoicePickers();
+  }));
+  root.querySelectorAll("[data-t31def]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_voice_default", b.dataset.t31def); } catch { /* private */ }
+    t31RenderVoicePickers();
+  }));
+  const more = root.querySelector("[data-t31more]");
+  if (more) more.addEventListener("click", () => {
+    const list = root.querySelector(".t31-vlist");
+    if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  const goBtn = root.querySelector(".t31-test-go");
+  const inp = root.querySelector(".t31-test-input");
+  if (goBtn && inp) goBtn.addEventListener("click", () => t31TestSpeak(inp.value.trim()));
+}
+function t31TestSpeak(text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  const def = t31VoiceDefault();
+  const v = T31_VOICES.find(x => x.id === def);
+  const langCode = LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US";
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = langCode;
+    let voice = null;
+    if (!v || def === "clone" || v.gender === "male") voice = pickMaleVoice(langCode);
+    if (!voice && v) {
+      const vs = speechSynthesis.getVoices() || [];
+      voice = vs.find(x => (x.name || "").toLowerCase().includes(v.name.toLowerCase().split(" ")[0])) || null;
+    }
+    if (voice) u.voice = voice;
+    u.rate = 1.02;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch { /* no speech on this device */ }
+}
+function t31RenderVoicePickers() {
+  const mount = document.getElementById("voice-picker-mount");
+  if (mount) { mount.innerHTML = t31VoicePanelHTML(); t31WireVoicePanel(mount); }
+  const lib = document.getElementById("t31-voices-lib");
+  if (lib) { lib.innerHTML = t31VoicePanelHTML(); t31WireVoicePanel(lib); }
+}
+
+/* ----- the Library gets the Voice Picker on its Voices shelf ----- */
+const _t31RenderLibrary = renderLibrary;
+renderLibrary = function () {
+  _t31RenderLibrary();
+  const sWrap = document.getElementById("library-scripts");
+  if (!sWrap) return;
+  const old = document.getElementById("t31-voices-lib");
+  if (old) old.remove();
+  if (libShelf === "voices") {
+    const host = document.createElement("div");
+    host.id = "t31-voices-lib";
+    host.innerHTML = t31VoicePanelHTML();
+    sWrap.prepend(host);
+    t31WireVoicePanel(host);
+  }
+  t31ZoomButtons(sWrap);
+};
+
+/* ----- H: the FULL-SCREEN ZOOM ------------------------------------
+   One reusable viewer. Tapping a project image (or its expand
+   button) opens it full screen: pinch / wheel / buttons to zoom,
+   drag to pan, big ✕ to close. Images inside buttons or links keep
+   their own tap — the viewer never steals a working action. */
+const t31LbState = { open: false, scale: 1, x: 0, y: 0 };
+function t31LbEl() {
+  let el = document.getElementById("t31-lb");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "t31-lb";
+  el.className = "hidden";
+  el.innerHTML = `
+    <img id="t31-lb-img" alt="">
+    <div class="t31-lb-bar">
+      <button type="button" class="t31-lb-btn" data-t31lb="out" aria-label="Zoom out">−</button>
+      <button type="button" class="t31-lb-btn" data-t31lb="in" aria-label="Zoom in">+</button>
+      <button type="button" class="t31-lb-btn close" data-t31lb="close" aria-label="Close">${ic("x")}</button>
+    </div>`;
+  document.body.appendChild(el);
+  const img = el.querySelector("#t31-lb-img");
+  const apply = () => { img.style.transform = `translate(${t31LbState.x}px, ${t31LbState.y}px) scale(${t31LbState.scale})`; };
+  el._apply = apply;
+  el.querySelectorAll("[data-t31lb]").forEach(b => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const a = b.dataset.t31lb;
+    if (a === "close") t31CloseZoom();
+    else {
+      t31LbState.scale = Math.min(4, Math.max(1, t31LbState.scale + (a === "in" ? 0.5 : -0.5)));
+      if (t31LbState.scale === 1) { t31LbState.x = 0; t31LbState.y = 0; }
+      apply();
+    }
+  }));
+  el.addEventListener("click", (e) => { if (e.target === el) t31CloseZoom(); });
+  img.addEventListener("dblclick", () => {
+    t31LbState.scale = t31LbState.scale > 1 ? 1 : 2;
+    if (t31LbState.scale === 1) { t31LbState.x = 0; t31LbState.y = 0; }
+    apply();
+  });
+  el.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    t31LbState.scale = Math.min(4, Math.max(1, t31LbState.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+    if (t31LbState.scale === 1) { t31LbState.x = 0; t31LbState.y = 0; }
+    apply();
+  }, { passive: false });
+  const ptrs = new Map();
+  let pinchD = 0;
+  img.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const p = [...ptrs.values()]; pinchD = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+    try { img.setPointerCapture(e.pointerId); } catch { /* mouse fine */ }
+  });
+  img.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const p = [...ptrs.values()];
+      const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchD > 0) t31LbState.scale = Math.min(4, Math.max(1, t31LbState.scale * (d / pinchD)));
+      pinchD = d;
+      apply();
+    } else if (t31LbState.scale > 1) {
+      t31LbState.x += e.clientX - prev.x;
+      t31LbState.y += e.clientY - prev.y;
+      apply();
+    }
+  });
+  const dropPtr = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinchD = 0; };
+  img.addEventListener("pointerup", dropPtr);
+  img.addEventListener("pointercancel", dropPtr);
+  return el;
+}
+function t31OpenZoom(src) {
+  if (!src) return;
+  const el = t31LbEl();
+  const img = el.querySelector("#t31-lb-img");
+  t31LbState.open = true; t31LbState.scale = 1; t31LbState.x = 0; t31LbState.y = 0;
+  img.src = src;
+  el._apply();
+  el.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+function t31CloseZoom() {
+  const el = document.getElementById("t31-lb");
+  t31LbState.open = false;
+  if (el) el.classList.add("hidden");
+  const sheet = document.getElementById("ad-sheet");
+  const tf = document.getElementById("theater-full");
+  if ((!sheet || sheet.classList.contains("hidden")) && (!tf || tf.classList.contains("hidden"))) document.body.style.overflow = "";
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && t31LbState.open) t31CloseZoom(); });
+/* Tap-to-zoom by delegation: a bare image inside a project surface
+   opens the viewer; an image inside a button/link keeps its job. */
+const T31_ZOOM_SURFACES = "#board-body, #script-body, .pv-cell, .r28-cmp-media, #library-scripts, .vault-item, #prep-slots, #photovid-body, .board-char, .board-env, .cut-imgwrap";
+document.addEventListener("click", (e) => {
+  const zb = e.target && e.target.closest ? e.target.closest("[data-t31zoom]") : null;
+  if (zb) { e.preventDefault(); e.stopPropagation(); t31OpenZoom(zb.dataset.t31zoom); return; }
+  const img = e.target;
+  if (!img || img.tagName !== "IMG") return;
+  if (img.closest("button, a, #ez-fab, .tabbar, #t31-lb")) return;
+  if (!img.closest(T31_ZOOM_SURFACES)) return;
+  const src = img.getAttribute("src");
+  if (src) t31OpenZoom(src);
+}, true);
+/* The visible expand affordance on image surfaces that aren't
+   already buttons (vault thumbs, library images, album photos,
+   board frames). */
+function t31ZoomButtons(root) {
+  if (!root) return;
+  root.querySelectorAll("img").forEach(img => {
+    const host = img.parentElement;
+    if (!host || host.querySelector(":scope > [data-t31zoom]")) return;
+    if (img.closest("button, a")) return;
+    if (!img.closest(".vault-item, .lib-card, .pv-cell, .cut-imgwrap, .board-char, .board-env, .r28-cmp-media")) return;
+    const src = img.getAttribute("src");
+    if (!src) return;
+    host.classList.add("t31-zhost");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t31-zoom-btn";
+    b.dataset.t31zoom = src;
+    b.setAttribute("aria-label", "Zoom");
+    b.innerHTML = ic("expand");
+    host.appendChild(b);
+  });
+}
+
+/* ----- I: ENHANCE = FREE / PAID / PRICE / QUALITY TEST ------------
+   One panel, dropped into every Enhance-type gate: the FREE card
+   ($0, what it does), the PAID card (the exact price, what
+   improves), and the quality-test strip — the same frame graded
+   TEST / FREE / PLAN 3 with the theater28 recipe (gradeStill),
+   shown BEFORE he chooses. Choosing stays with each gate's own
+   buttons — this panel is the price tag and the proof. */
+function t31EnhPanel(o) {
+  const rungs = ["test", "free", "plan3"];
+  return `<div class="t31-enh">
+    <p class="ba-lbl">${ic("wand")} ${t("t31_enh_t")}</p>
+    <div class="t31-enh-cards">
+      <div class="t31-enh-card free"><p class="t31-enh-name">${t("t31_enh_free")}</p><p class="t31-enh-price">$0.00</p><p class="meta">${o.freeD}</p></div>
+      <div class="t31-enh-card paid"><p class="t31-enh-name">${t("t31_enh_paid")}</p><p class="t31-enh-price">${o.paid}</p><p class="meta">${o.paidD}</p></div>
+    </div>
+    <p class="ba-lbl" style="margin-top:10px">${t("t31_enh_test")}${o.example ? ` · <span class="badge gold">${t("t31_enh_example")}</span>` : ""}</p>
+    <div class="t31-grade-strip" data-t31base="${esc(o.base || "")}">${rungs.map(r => {
+      const rung = RLADDER.find(x => x.id === r) || {};
+      return `<figure class="t31-grade"><img src="${esc(o.base || "")}" alt=""><figcaption>${t("t28_rung_" + r)} · ~${rung.label || ""}%</figcaption></figure>`;
+    }).join("")}</div>
+  </div>`;
+}
+async function t31FillGradeStrip(strip) {
+  if (!strip || strip.dataset.t31done) return;
+  strip.dataset.t31done = "1";
+  const base = strip.dataset.t31base;
+  if (!base) return;
+  const rungs = ["test", "free", "plan3"];
+  const figs = strip.querySelectorAll("figure");
+  for (let i = 0; i < figs.length && i < rungs.length; i++) {
+    const g = await gradeStill(base, rungs[i]);
+    const img = figs[i].querySelector("img");
+    if (img && g) img.src = g;
+  }
+}
+function t31EnhPass(root, anchor, panelHTML) {
+  if (!root || !anchor || anchor.querySelector(".t31-enh")) return;
+  anchor.insertAdjacentHTML("beforeend", panelHTML);
+  const strip = anchor.querySelector(".t31-grade-strip");
+  if (strip) t31FillGradeStrip(strip);
+}
+/* Photo-Video enhance gate */
+const _t31RenderPhotoVid = renderPhotoVid;
+renderPhotoVid = function () {
+  _t31RenderPhotoVid();
+  const mount = document.getElementById("photovid-body");
+  if (!mount || typeof pvFirst !== "function" || !pvFirst()) return;
+  const btn = mount.querySelector("[data-pv-enh]");
+  const card = btn ? btn.closest(".pv-card") : null;
+  if (!card) return;
+  const n = (typeof pvState !== "undefined" && pvState.photos) ? pvState.photos.length : 1;
+  t31EnhPass(mount, card, t31EnhPanel({
+    base: pvFirst(),
+    paid: money(IMG_PAID_COST * Math.max(1, n)),
+    freeD: t("t31_enh_free_pv"),
+    paidD: t("t31_enh_paid_pv") + " " + money(IMG_PAID_COST) + " × " + Math.max(1, n) + ".",
+  }));
+  t31ZoomButtons(mount);
+};
+/* Photo road result */
+const _t31RenderImageResult = renderImageResult;
+renderImageResult = function () {
+  _t31RenderImageResult();
+  const body = document.getElementById("image-body");
+  if (!body || !currentImage) return;
+  const card = body.querySelector(".card");
+  if (!card) return;
+  t31EnhPass(body, card, t31EnhPanel({
+    base: currentImage.dataUrl || currentImage.thumb || "",
+    paid: money(IMG_PAID_COST),
+    freeD: t("t31_enh_free_img"),
+    paidD: t("t31_enh_paid_img"),
+  }));
+};
+/* Upload-and-Fix */
+const _t31RenderFixSection = renderFixSection;
+renderFixSection = function () {
+  _t31RenderFixSection();
+  const el = document.getElementById("fix-mount");
+  if (!el) return;
+  const card = el.querySelector(".fix-card");
+  if (!card) return;
+  t31EnhPass(el, card, t31EnhPanel({
+    base: "compare/cmp-rose-plan3.jpg",
+    paid: "≈ " + money(2) + "/min",
+    freeD: t("t31_enh_free_fix"),
+    paidD: t("t31_enh_paid_fix"),
+    example: true,
+  }));
+};
+/* Prep Room: the armed AI-photo HD upgrade gets the same treatment */
+const _t31RenderPrep = renderPrep;
+renderPrep = function () {
+  _t31RenderPrep();
+  const wrap = document.getElementById("prep-slots");
+  if (!wrap) return;
+  const goBtn = wrap.querySelector("[data-ai-upgrade-go]");
+  if (goBtn) {
+    const card = goBtn.closest(".slot");
+    const img = card ? card.querySelector("img.thumb") : null;
+    if (card && img) {
+      const cost = (typeof AI_UPGRADE_COST !== "undefined" && vaultAsset(goBtn.dataset.aiUpgradeGo))
+        ? (AI_UPGRADE_COST[(vaultAsset(goBtn.dataset.aiUpgradeGo) || {}).kind] || 0.5) : 0.5;
+      t31EnhPass(wrap, card, t31EnhPanel({
+        base: img.getAttribute("src") || "",
+        paid: money(cost),
+        freeD: t("t31_enh_free_ai"),
+        paidD: t("t31_enh_paid_ai"),
+      }));
+    }
+  }
+  t31ZoomButtons(wrap);
+};
+/* Board + Compare get their expand buttons too */
+const _t31RenderBoard = renderBoard;
+renderBoard = function () {
+  _t31RenderBoard();
+  const m = document.getElementById("board-body");
+  if (m) t31ZoomButtons(m);
+};
+const _t31BuildCmpCards = buildCmpCards;
+buildCmpCards = async function (sample) {
+  await _t31BuildCmpCards(sample);
+  const strip = document.getElementById("r28-cmp-strip");
+  if (strip) t31ZoomButtons(strip);
+};
+
+/* ----- J: Asset Vault — the REAL image where one exists ----------
+   renderVaultAll already shows an item's own dataUrl. The pass
+   below upgrades items whose stored image is procedural AI art (or
+   empty): a matching real Library photo wins; a character falls
+   back to the SAME portrait the Board's reference sheet uses
+   (seed "char:<name>|board"); a place falls back to the still of
+   its scene's first shot. Only when nothing real exists anywhere
+   does the art tile stay. */
+function t31VaultRealImg(a) {
+  if (a.dataUrl && !a.ai) return a.dataUrl;
+  const lib = libraryItems().find(r => (r.kind === "face" || r.kind === "image") && r.thumb && (r.title || "") === (a.name || ""));
+  if (lib) return lib.thumb;
+  if (a.kind === "character") {
+    try { return downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + a.name + "|board", w: 256, h: 320 }), 256); } catch { /* keep art */ }
+  }
+  if (a.kind === "place" && currentPackage) {
+    let idx = 0, found = -1;
+    for (const sc of (currentPackage.scenes || [])) {
+      if ((sc.name || "") === (a.name || "")) { found = idx; break; }
+      idx += (sc.shots || []).length;
+    }
+    if (found >= 0) { try { return sceneStillURL(found); } catch { /* keep art */ } }
+  }
+  return a.dataUrl || "";
+}
+function t31VaultPass() {
+  const list = vaultAssets();
+  for (const wid of ["prep-vault", "settings-vault"]) {
+    const wrap = document.getElementById(wid);
+    if (!wrap) continue;
+    wrap.querySelectorAll(".vault-item").forEach((item, i) => {
+      const a = list[i];
+      const img = item.querySelector("img.thumb");
+      if (!a || !img) return;
+      const real = t31VaultRealImg(a);
+      if (real && img.getAttribute("src") !== real) img.src = real;
+    });
+    t31ZoomButtons(wrap);
+  }
+}
+const _t31RenderVaultAll = renderVaultAll;
+renderVaultAll = function () { _t31RenderVaultAll(); t31VaultPass(); };
+
+/* ----- K: the TOP-UP SHEET -----------------------------------------
+   Approve here (recorded in ad_topups, balance updated, marked
+   "you set this"); the charge itself happens on the provider's own
+   secure page — this app never touches his card. */
+const T31_BILLING = {
+  deepseek: "https://platform.deepseek.com/",
+  anthropic: "https://console.anthropic.com/",
+  xai: "https://console.x.ai/",
+  elevenlabs: "https://elevenlabs.io/",
+  heygen: "https://app.heygen.com/",
+  zzai: "https://seedance.nz/",
+  magnific: "https://www.magnific.com/",
+  minimax: "https://platform.minimax.io/",
+};
+const T31_CHIPS = {
+  deepseek: [5, 10, 20], anthropic: [5, 10, 20], xai: [5, 10, 20], zzai: [5, 10, 20],
+  elevenlabs: [10000, 30000, 100000], minimax: [10000, 30000, 100000],
+  heygen: [10, 50, 100], magnific: [100, 500, 1000],
+};
+function t31Topups() { try { return JSON.parse(localStorage.getItem("ad_topups") || "[]"); } catch { return []; } }
+function t31OpenTopup(id) {
+  const f = FUEL_SPECS.find(x => x.id === id);
+  if (!f) return;
+  const chips = T31_CHIPS[id] || [5, 10, 20];
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("money")} ${t("t31_topup_t")} — ${esc(f.name)}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta">${t("fuel_balance")}: <strong>${fmtNum(fuelBalance(id))}</strong> · ${t(f.fuel)}</p>
+    <p class="ba-lbl" style="margin-top:10px">${t("t31_topup_amt")} (${t(f.fuel)})</p>
+    <div class="row gap wrap">
+      ${chips.map(c => `<button class="btn btn-ghost small" type="button" data-t31chip="${c}">${fmtNum(c)}</button>`).join("")}
+      <input type="number" id="t31-topup-amt" min="0" step="any" value="${chips[1] !== undefined ? chips[1] : chips[0]}" style="flex:1;min-width:110px">
+    </div>
+    <div class="row gap wrap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="t31-topup-approve">${ic("check")} ${t("t31_topup_approve")}</button>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="${T31_BILLING[id] || "#"}">${ic("globe")} ${t("t31_topup_pay")}</a>
+    </div>
+    <p class="hint" style="margin-top:10px">${t("t31_topup_note")}</p>
+    <p class="hint" id="t31-topup-status"></p>`);
+  const amt = document.getElementById("t31-topup-amt");
+  document.querySelectorAll("[data-t31chip]").forEach(b => b.addEventListener("click", () => { if (amt) amt.value = b.dataset.t31chip; }));
+  const ap = document.getElementById("t31-topup-approve");
+  if (ap) ap.addEventListener("click", () => {
+    const amount = Math.max(0, Number(amt && amt.value) || 0);
+    const st = document.getElementById("t31-topup-status");
+    if (!amount) { if (st) st.textContent = "0"; return; }
+    const all = t31Topups();
+    all.push({ provider: id, amount, ts: Date.now() });
+    try { localStorage.setItem("ad_topups", JSON.stringify(all)); } catch { /* private */ }
+    try { localStorage.setItem("ad_fuel_" + id, String(fuelBalance(id) + amount)); } catch { /* private */ }
+    renderGauges();
+    if (st) st.textContent = t("t31_topup_done");
+  });
+}
+function t31GaugePass() {
+  for (const wid of ["gauge-settings", "gauge-console"]) {
+    const wrap = document.getElementById(wid);
+    if (!wrap) continue;
+    wrap.querySelectorAll(".fuel-row").forEach((row, i) => {
+      const f = FUEL_SPECS[i];
+      if (!f) return;
+      const last = t31Topups().filter(x => x.provider === f.id).pop();
+      if (last && !row.querySelector(".t31-topup-mark")) {
+        const p = document.createElement("p");
+        p.className = "meta t31-topup-mark";
+        p.innerHTML = ic("check") + " " + esc(t("t31_you_set").replace("{x}", fmtNum(last.amount)).replace("{d}", new Date(last.ts).toLocaleDateString()));
+        row.appendChild(p);
+      }
+      if (wid === "gauge-settings" && !row.querySelector("[data-t31topup]")) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-ghost small";
+        b.dataset.t31topup = f.id;
+        b.style.marginTop = "8px";
+        b.innerHTML = ic("money") + " " + esc(t("t31_topup"));
+        b.addEventListener("click", () => t31OpenTopup(f.id));
+        row.appendChild(b);
+      }
+    });
+  }
+}
+const _t31RenderGauges = renderGauges;
+renderGauges = function () { _t31RenderGauges(); t31GaugePass(); };
+
+/* ----- boot: dock wiring, EZ greeting primer, first paints ------- */
+document.querySelectorAll("[data-t31mod]").forEach(b => b.addEventListener("click", () => t31OpenModules(b.dataset.t31mod)));
+{ const bb = document.getElementById("t31-back");
+  if (bb) bb.addEventListener("click", t31Back); }
+/* E: prime the persistent greeting element inside the wake gesture —
+   pointerdown on EZ creates/unlocks it and points it at the file,
+   so the pointerup wake plays it inside the same interaction. */
+{ const fab = document.getElementById("ez-fab");
+  if (fab) fab.addEventListener("pointerdown", () => {
+    const au = ezGreetEl();
+    if (au && ezGreetFile[LANG] && EZ_GREET_FILES[LANG] && au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
+  }); }
+t31RenderVoicePickers();
+renderSocialBar(); /* B: re-render so RADAR-first applies on first paint */
+t31GaugePass();
+if (typeof ezUpdateVoiceLine === "function") ezUpdateVoiceLine();
+applyLang();
+t31LightTabs(currentScreen);
+
+/* =====================================================================
+   THEATER31FIX1 — KEYS STATUS FROM THE SERVER (keys-status endpoint)
+   ---------------------------------------------------------------------
+   The vault is service-role only, so the browser can never read
+   provider_keys directly. The keys-status edge function (DEPLOYED
+   LIVE) answers POST /functions/v1/keys-status with
+   { ok:true, keys:[{provider,last4}] } for the signed-in owner — it
+   NEVER returns key material, only provider + last4.
+
+   This pass runs: on app load when a session exists, after a
+   successful sign-in (both sign-in cards), and after a key is saved
+   through the app's own save flow. The server result WINS over the
+   device-local ad_last4_* markers: a provider the server does NOT
+   list does not show Connected from this pass. On any failure the
+   cards are left exactly as they were. Nothing from the response is
+   stored — it lives in memory (serverKeyLast4) and in the DOM chips.
+   ===================================================================== */
+
+const I18N_T31FIX = {
+en: { key_connected: "Connected ····" },
+es: { key_connected: "Conectada ····" },
+pt: { key_connected: "Conectada ····" },
+};
+for (const L of Object.keys(I18N_T31FIX)) { if (I18N[L]) Object.assign(I18N[L], I18N_T31FIX[L]); }
+
+/* In-memory only — never persisted, never more than last4. */
+let serverKeyLast4 = null;
+
+function keyCardBadge(provider) {
+  const input = document.querySelector(`[data-key-input="${provider}"]`);
+  const card = input ? input.closest(".key-row") : null;
+  return card ? card.querySelector(".badge") : null;
+}
+
+function applyKeyStatus() {
+  if (!serverKeyLast4) return;
+  for (const p of PROVIDERS) {
+    const badge = keyCardBadge(p.id);
+    if (!badge) continue;
+    const last4 = serverKeyLast4[p.id];
+    if (last4) {
+      badge.className = "badge ok";
+      badge.innerHTML = ic("check") + " " + t("key_connected") + last4;
+    } else {
+      badge.className = "badge";
+      badge.textContent = t("key_notset");
+    }
+  }
+}
+
+async function refreshKeyStatus() {
+  /* The JWT is read exactly the way the brain code reads it:
+     sbSession() over the stored ad_session (access_token + expiry). */
+  const s = (typeof sbSession === "function") ? sbSession() : null;
+  if (!s || !s.access_token) return; /* signed out → do nothing, no fetch */
+  try {
+    const res = await fetch(`${SB_URL}/functions/v1/keys-status`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_ANON,
+        "Authorization": `Bearer ${s.access_token}`,
+      },
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) return; /* failure honesty: cards stay exactly as they were */
+    const data = await res.json().catch(() => null);
+    if (!data || data.ok !== true || !Array.isArray(data.keys)) return;
+    const map = {};
+    for (const k of data.keys) {
+      /* slice(-4): even a malformed answer can never put more than
+         the last 4 on screen. */
+      if (k && k.provider && k.last4) map[String(k.provider)] = String(k.last4).slice(-4);
+    }
+    serverKeyLast4 = map;
+    applyKeyStatus();
+  } catch (e) {
+    console.info("keys-status: no answer — key cards left as-is.", e && e.message ? e.message : e);
+  }
+}
+
+/* Re-apply the server state whenever the cards are re-rendered
+   (language switches rebuild the list from the local markers). */
+const _t31fixBuildKeysList = buildKeysList;
+buildKeysList = function () { _t31fixBuildKeysList(); applyKeyStatus(); };
+
+/* Refresh after the app's own save flow lands a key. */
+const _t31fixSaveKey = saveKey;
+saveKey = async function (provider) { await _t31fixSaveKey(provider); refreshKeyStatus(); };
+
+/* Refresh after a successful sign-in — both sign-in cards. (The
+   Settings card reloads the page right after signing in, so the
+   on-load pass below is the one that lands there; the brain card
+   stays on the page, so this refresh lands immediately.) */
+const _t31fixSignIn = signIn;
+signIn = async function (email, password) { const d = await _t31fixSignIn(email, password); refreshKeyStatus(); return d; };
+const _t31fixSbSignIn = sbSignIn;
+sbSignIn = async function (email, password) { const d = await _t31fixSbSignIn(email, password); refreshKeyStatus(); return d; };
+
+/* Signing out drops the in-memory server state too — the cards fall
+   back to the device-local markers, as they rendered before. */
+const _t31fixSbClearSession = sbClearSession;
+sbClearSession = function () { serverKeyLast4 = null; _t31fixSbClearSession(); };
+
+/* On load: one pass if a live session exists. */
+refreshKeyStatus();
+
+/* =====================================================================
+   THEATER31FIX2 — LISTEN BUTTONS ON EVERY TEXT
+   ---------------------------------------------------------------------
+   Rodrigo's order (2026-12-15 14:11 EST): "Everything that has a text
+   has a button to listen — listen to the script, listen to the draft,
+   listen to the prompt." One reusable Listen control (l2Btn/l2Speak)
+   is injected next to every text surface: the script (whole table +
+   each dialogue line), the Prompt Editor, the photovid prompts, the
+   Package prompts, the Brief command line, idea cards, the Board
+   (logline, cut dialogue, EZ's replies), the Library's prompts and
+   scripts, and the Package/Console headers. Reading uses the device
+   voice through the FIX3 prefs below (gender + speed + chosen
+   reading voices) — the honest micro-label rides in the button's
+   title: the real voice speaks at production.
+
+   THEATER31FIX3 — THE LISTEN CONTROLS TAB (same pass, owner's
+   expansion, 2026-12-15 14:13 EST): every listen surface reads with
+   a chosen GENDER (Male default — his standing rule; Female exists
+   only because he ordered the option for text reading), a SPEED
+   (1× / 1.5× / 2×) and a chosen READING VOICE per gender, picked in
+   the theater31 Voices space (badged READING · M / READING · F).
+   EZ's greeting chain is NOT touched: it stays his clone file /
+   the male chain, exactly as theater31 left it. The player Listen
+   and the script table-read read the same prefs (listenVoice is
+   wrapped; their utterance rates call lRate()).
+   ===================================================================== */
+
+const I18N_T32 = {
+en: {
+  t32_listen_note: "Listen buttons read with the device voice (male). Your chosen voice speaks in the finished movie.",
+  t32_listen_hint: "Device voice — the real voice speaks at production.",
+  t32_full_script: "Listen to the whole script",
+  t33_title: "Listening voice",
+  t33_gender: "Reading voice",
+  t33_male: "Male", t33_female: "Female",
+  t33_speed: "Reading speed",
+  t33_male_voice: "Male reading voice", t33_female_voice: "Female reading voice",
+  t33_choose: "Choose",
+  t33_none: "Not chosen yet",
+  t33_note: "Listening reads with the phone's voice in the gender + speed you pick. Your chosen reading voices speak for real in the finished movie.",
+  t33_pick: "Tap “Set as reading voice” on a {g} voice below.",
+  t33_set_reading: "Set as reading voice",
+  t33_saved: "Saved — {name} is your {g} reading voice.",
+},
+es: {
+  t32_listen_note: "Los botones de escuchar leen con la voz del dispositivo (masculina). Tu voz elegida habla en la película terminada.",
+  t32_listen_hint: "Voz del dispositivo — la voz real habla en la producción.",
+  t32_full_script: "Escuchar todo el guion",
+  t33_title: "Voz de escucha",
+  t33_gender: "Voz de lectura",
+  t33_male: "Masculina", t33_female: "Femenina",
+  t33_speed: "Velocidad de lectura",
+  t33_male_voice: "Voz de lectura masculina", t33_female_voice: "Voz de lectura femenina",
+  t33_choose: "Elegir",
+  t33_none: "Aún sin elegir",
+  t33_note: "La escucha lee con la voz del teléfono en el género y la velocidad que elijas. Tus voces de lectura elegidas hablan de verdad en la película terminada.",
+  t33_pick: "Toca «Usar como voz de lectura» en una voz {g} abajo.",
+  t33_set_reading: "Usar como voz de lectura",
+  t33_saved: "Guardado — {name} es tu voz de lectura {g}.",
+},
+pt: {
+  t32_listen_note: "Os botões de ouvir leem com a voz do aparelho (masculina). A sua voz escolhida fala no filme pronto.",
+  t32_listen_hint: "Voz do aparelho — a voz real fala na produção.",
+  t32_full_script: "Ouvir o roteiro inteiro",
+  t33_title: "Voz de escuta",
+  t33_gender: "Voz de leitura",
+  t33_male: "Masculina", t33_female: "Feminina",
+  t33_speed: "Velocidade de leitura",
+  t33_male_voice: "Voz de leitura masculina", t33_female_voice: "Voz de leitura feminina",
+  t33_choose: "Escolher",
+  t33_none: "Ainda não escolhida",
+  t33_note: "A escuta lê com a voz do telefone no gênero e na velocidade que você escolher. Suas vozes de leitura escolhidas falam de verdade no filme pronto.",
+  t33_pick: "Toque em «Usar como voz de leitura» numa voz {g} abaixo.",
+  t33_set_reading: "Usar como voz de leitura",
+  t33_saved: "Salvo — {name} é sua voz de leitura {g}.",
+},
+};
+for (const L of Object.keys(I18N_T32)) { if (I18N[L]) Object.assign(I18N[L], I18N_T32[L]); }
+
+/* ----- FIX3 prefs (localStorage) ----- */
+function lGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function lSetPref(key, val) { try { localStorage.setItem(key, String(val)); } catch { /* private mode */ } }
+function lGender() { return lGet("ad_listen_gender") === "female" ? "female" : "male"; }
+function lRate() { const r = parseFloat(lGet("ad_listen_rate") || "1"); return [1, 1.5, 2].includes(r) ? r : 1; }
+function lGenderOf(id) {
+  if (id === "clone") return "male";
+  const v = (typeof T31_VOICES !== "undefined") ? T31_VOICES.find(x => x.id === id) : null;
+  return v ? v.gender : null;
+}
+function lNameOf(id) {
+  if (!id) return t("t33_none");
+  if (id === "clone") return t("t31_clone_name");
+  const v = (typeof T31_VOICES !== "undefined") ? T31_VOICES.find(x => x.id === id) : null;
+  return v ? v.name : id;
+}
+/* The reading default for a gender: his explicit pick first, then a
+   prefill from his theater31 choices (his default voice, then his
+   first starred voice of that gender — his clone counts as male). */
+function lDefId(g) {
+  const stored = lGet("ad_listen_voice_" + g);
+  if (stored) return stored;
+  const def = (typeof t31VoiceDefault === "function") ? t31VoiceDefault() : null;
+  if (def && lGenderOf(def) === g) return def;
+  const favs = (typeof t31VoiceFavs === "function") ? t31VoiceFavs() : [];
+  const f = favs.find(id => lGenderOf(id) === g);
+  return f || null;
+}
+/* pickFemaleVoice — the mirror of pickMaleVoice (theater23 lists). */
+function pickFemaleVoice(langCode) {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const want = (langCode || "en-US").toLowerCase().replace("_", "-");
+  const pfx = want.slice(0, 2);
+  const vs = (speechSynthesis.getVoices() || []).filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(pfx));
+  if (!vs.length) return null;
+  const nm = v => (v.name || "").toLowerCase();
+  const knownFemale = v => FEMALE_VOICE_HINTS.some(h => nm(v).includes(h));
+  const knownMale = v => MALE_VOICE_HINTS.some(h => nm(v).includes(h)) && !knownFemale(v);
+  const female = v => knownFemale(v) && !knownMale(v);
+  return vs.find(v => (v.lang || "").toLowerCase().replace("_", "-") === want && female(v))
+      || vs.find(female)
+      || vs.find(v => !knownMale(v))
+      || null;
+}
+/* Resolve the device voice for a reading: the chosen catalog voice's
+   namesake on this device when it exists (and its gender does not
+   contradict the pref), else the gender picker for the language. */
+function lVoiceFor(langCode) {
+  if (!("speechSynthesis" in window) || !speechSynthesis.getVoices) return null;
+  const g = lGender();
+  const id = lDefId(g);
+  if (id && id !== "clone") {
+    const entry = (typeof T31_VOICES !== "undefined") ? T31_VOICES.find(x => x.id === id) : null;
+    if (entry) {
+      const first = (entry.name || "").toLowerCase().split(" ")[0];
+      const cand = (speechSynthesis.getVoices() || []).find(v => (v.name || "").toLowerCase().includes(first));
+      if (cand) {
+        const nm = (cand.name || "").toLowerCase();
+        const isF = FEMALE_VOICE_HINTS.some(h => nm.includes(h));
+        const isM = MALE_VOICE_HINTS.some(h => nm.includes(h)) && !isF;
+        if ((g === "male" && !isF) || (g === "female" && !isM)) return cand;
+      }
+    }
+  }
+  return g === "female" ? pickFemaleVoice(langCode) : pickMaleVoice(langCode);
+}
+
+/* ----- FIX2 core: one Listen control, one shared speaking state -- */
+const L2 = { btn: null, getText: null, lang: "ui", token: 0, timer: null };
+function l2Available() {
+  return ("speechSynthesis" in window) && !!window.speechSynthesis
+    && typeof window.speechSynthesis.speak === "function"
+    && typeof SpeechSynthesisUtterance === "function";
+}
+function l2LangCode(mode) { if (mode && mode.indexOf("-") > 0) return mode; return mode === "en" ? "en-US" : (LISTEN_LANG[LANG] || "en-US"); }
+function l2Chunks(text) {
+  const parts = [];
+  let rest = text;
+  while (rest.length > 200) {
+    const win = rest.slice(0, 200);
+    let cut = -1;
+    for (const p of [". ", "! ", "? ", "; ", ", ", " "]) {
+      const i = win.lastIndexOf(p);
+      if (i > 60) { cut = i + p.length; break; }
+    }
+    if (cut < 0) cut = 200;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts.filter(Boolean);
+}
+function l2ResetBtn(btn) {
+  if (!btn) return;
+  btn.classList.remove("speaking");
+  btn.innerHTML = ic("speaker") + (btn.dataset.l2label ? " " + esc(btn.dataset.l2label) : "");
+  btn.setAttribute("aria-label", t("listen"));
+}
+function l2Stop() {
+  L2.token++;
+  if (L2.timer) { clearTimeout(L2.timer); L2.timer = null; }
+  if (L2.btn) l2ResetBtn(L2.btn);
+  L2.btn = null; L2.getText = null;
+  if (l2Available()) { try { speechSynthesis.cancel(); } catch { /* no speech */ } }
+}
+function l2Speak(btn, getText, mode, force) {
+  if (!l2Available() || !btn) return;
+  if (L2.btn === btn && !force) { l2Stop(); return; }
+  l2Stop();
+  /* One listening at a time, across every system: starting a text
+     listen stops the player Listen and the table read too. */
+  if (typeof listen !== "undefined" && listen.active) stopListen();
+  if (typeof tread !== "undefined" && tread.active) stopTableRead();
+  const text = String((typeof getText === "function" ? getText() : getText) || "").replace(/\s+/g, " ").trim();
+  if (!text) return;
+  const token = L2.token;
+  const chunks = l2Chunks(text);
+  const langCode = l2LangCode(mode);
+  const voice = lVoiceFor(langCode);
+  const rate = lRate();
+  L2.btn = btn; L2.getText = getText; L2.lang = mode || "ui";
+  btn.classList.add("speaking");
+  btn.innerHTML = ic("stop") + (btn.dataset.l2label ? " " + esc(btn.dataset.l2label) : "");
+  btn.setAttribute("aria-label", t("listen_stop"));
+  let i = 0;
+  const finish = () => {
+    if (L2.token !== token) return;
+    L2.token++;
+    if (L2.timer) { clearTimeout(L2.timer); L2.timer = null; }
+    if (L2.btn === btn) { l2ResetBtn(btn); L2.btn = null; L2.getText = null; }
+  };
+  const next = () => {
+    if (L2.token !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const u = new SpeechSynthesisUtterance(chunks[i]);
+    u.lang = langCode;
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    let moved = false;
+    const adv = () => {
+      if (moved || L2.token !== token) return;
+      moved = true;
+      if (L2.timer) { clearTimeout(L2.timer); L2.timer = null; }
+      i++; next();
+    };
+    u.onend = adv; u.onerror = adv;
+    try { speechSynthesis.speak(u); } catch { adv(); return; }
+    /* Fallback step if an utterance never ends (long-text browser
+       bug) — generous: ~115ms per character at 1×. */
+    L2.timer = setTimeout(adv, 2200 + chunks[i].length * 115);
+  };
+  next();
+}
+/* Changing gender/speed mid-listen restarts the current reading
+   with the new setting (the player Listen picks prefs up at its
+   next line on its own — its steps re-read them). */
+function l2Restart() {
+  if (!L2.btn || !L2.getText) return;
+  l2Speak(L2.btn, L2.getText, L2.lang, true);
+}
+/* The reusable button. getText may be a function (live text) or a
+   string. opts: { lang: "ui"|"en", cls, label }. Returns null when
+   speech is unavailable — no dead buttons, ever. */
+function l2Btn(getText, opts = {}) {
+  if (!l2Available()) return null;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "l2-btn" + (opts.cls ? " " + opts.cls : "");
+  if (opts.label) { b.dataset.l2label = opts.label; b.classList.add("l2-btn-txt"); }
+  b.innerHTML = ic("speaker") + (opts.label ? " " + esc(opts.label) : "");
+  b.title = t("listen") + " — " + t("t32_listen_hint");
+  b.setAttribute("aria-label", t("listen"));
+  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); l2Speak(b, getText, opts.lang || "ui"); });
+  return b;
+}
+
+/* ----- FIX2 surface passes (post-render DOM, theater30 style) --- */
+function l2ScriptNarration(pkg) {
+  const parts = [];
+  if (pkg.title) parts.push(pkg.title + ".");
+  if (pkg.logline) parts.push(pkg.logline);
+  let t0 = 0;
+  flatShots(pkg).forEach((sh, i) => {
+    const from = t0; t0 += Number(sh.duration) || 0;
+    let line = `${mmss(from)}–${mmss(t0)}. ${t("step_shot").replace("{n}", i + 1)}: ${sh.action || ""}`;
+    if (sh.dialogue) line += ` "${sh.dialogue}"`;
+    parts.push(line);
+  });
+  return parts.join(" ");
+}
+function l2BoardPass(root) {
+  if (!root || !currentPackage) return;
+  const pkg = currentPackage;
+  const meta = root.querySelector(".board-head-t .meta");
+  if (meta && !meta.querySelector(".l2-btn")) {
+    const b = l2Btn(() => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+    if (b) meta.appendChild(b);
+  }
+  const shots = flatShots(pkg);
+  root.querySelectorAll(".board-cuts .cut-card").forEach((card, i) => {
+    const dlg = card.querySelector(".cut-dlg");
+    if (!dlg || dlg.querySelector(".l2-btn")) return;
+    const sh = shots[i];
+    if (!sh || !(sh.dialogue || "").trim()) return;
+    const b = l2Btn(() => sh.dialogue, {});
+    if (b) dlg.appendChild(b);
+  });
+  const reply = root.querySelector("[data-board-reply]");
+  if (reply && !root.querySelector("[data-l2-reply]")) {
+    const b = l2Btn(() => reply.textContent, {});
+    if (b) { b.dataset.l2Reply = "1"; reply.insertAdjacentElement("afterend", b); }
+  }
+}
+function l2ScriptPass() {
+  const body = document.getElementById("script-body");
+  if (!body || !currentPackage) return;
+  if (body.querySelector(".board")) { l2BoardPass(body); return; }
+  const table = body.querySelector(".stable");
+  if (!table) return;
+  if (!body.querySelector("[data-l2-full]")) {
+    const row = document.createElement("div");
+    row.className = "row gap wrap l2-row";
+    row.dataset.l2Full = "1";
+    const b = l2Btn(() => l2ScriptNarration(currentPackage), { label: t("t32_full_script") });
+    if (b) { row.appendChild(b); table.parentNode.insertBefore(row, table); }
+  }
+  body.querySelectorAll(".st-row").forEach(rowEl => {
+    const inp = rowEl.querySelector("[data-sd]");
+    const cell = rowEl.querySelector(".st-dlg");
+    if (!inp || !cell || cell.querySelector(".l2-btn")) return;
+    const b = l2Btn(() => inp.value, {});
+    if (b) cell.appendChild(b);
+  });
+}
+function l2PackagePass(pkg) {
+  const body = document.getElementById("result-body");
+  if (!body || !pkg) return;
+  const h3 = body.querySelector(".card h3");
+  const card = h3 ? h3.closest(".card") : null;
+  const meta = card ? card.querySelector("p.meta") : null;
+  if (meta && !meta.querySelector(".l2-btn")) {
+    const b = l2Btn(() => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+    if (b) meta.appendChild(b);
+  }
+  const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
+  body.querySelectorAll(".shot").forEach((el, i) => {
+    if (el.querySelector(".l2-btn")) return;
+    const sh = shots[i]; if (!sh) return;
+    const b = l2Btn(() => {
+      const parts = [`Shot ${i + 1}.`];
+      if (sh.action) parts.push(sh.action);
+      if (sh.dialogue) parts.push(`"${sh.dialogue}"`);
+      if (sh.image_prompt) parts.push("Image: " + sh.image_prompt);
+      if (sh.video_prompt) parts.push("Video: " + sh.video_prompt);
+      if (sh.negative_prompt) parts.push("Negative: " + sh.negative_prompt);
+      return parts.join(" ");
+    }, { lang: "en" });
+    if (b) el.appendChild(b);
+  });
+}
+function l2PhotoVidPass() {
+  const mount = document.getElementById("photovid-body");
+  if (!mount) return;
+  const solo = (sel, flag, getText, opts) => {
+    const el = mount.querySelector(sel);
+    if (!el || mount.querySelector("[" + flag + "]")) return;
+    const b = l2Btn(getText, { ...(opts || {}), cls: ((opts && opts.cls) || "") + " l2-solo" });
+    if (b) { b.setAttribute(flag, "1"); el.insertAdjacentElement("afterend", b); }
+  };
+  solo("#pv-scenario", "data-l2-scen", () => { const el = mount.querySelector("#pv-scenario"); return el ? el.value : ""; });
+  solo("#pv-prompt", "data-l2-prompt", () => { const el = mount.querySelector("#pv-prompt"); return el ? el.value : ""; });
+  solo("#pv-own", "data-l2-own", () => { const el = mount.querySelector("#pv-own"); return el ? el.value : ""; });
+  const mach = mount.querySelector(".pv-machine-txt");
+  if (mach && !mach.querySelector(".l2-btn")) {
+    const b = l2Btn(() => mach.textContent, { lang: "en" });
+    if (b) mach.appendChild(b);
+  }
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    if (p.querySelector(".l2-btn")) return;
+    const txt = p.textContent;
+    const b = l2Btn(() => txt, {});
+    if (b) p.appendChild(b);
+  });
+}
+function l2BriefPass() {
+  const pv = document.getElementById("brief-preview");
+  if (!pv || pv.dataset.l2) return;
+  const b = l2Btn(() => pv.value, {});
+  if (!b) return;
+  pv.dataset.l2 = "1";
+  const row = pv.parentElement ? pv.parentElement.querySelector(".row.gap") : null;
+  if (row) row.appendChild(b); else pv.insertAdjacentElement("afterend", b);
+}
+function l2IdeaPass() {
+  const mount = document.getElementById("idea-variants");
+  if (!mount) return;
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    if (p.querySelector(".l2-btn")) return;
+    const txt = p.textContent;
+    const b = l2Btn(() => txt, {});
+    if (b) p.appendChild(b);
+  });
+}
+function l2LibraryPass() {
+  const pWrap = document.getElementById("library-prompts");
+  if (pWrap) {
+    const prompts = savedPrompts();
+    pWrap.querySelectorAll(".lib-card").forEach((cardEl, i) => {
+      const lt = cardEl.querySelector(".lib-text");
+      if (!lt || lt.querySelector(".l2-btn")) return;
+      const p = prompts[i]; if (!p) return;
+      const txt = p.text;
+      const b = l2Btn(() => txt, { lang: "en" });
+      if (b) lt.appendChild(b);
+    });
+  }
+  const sWrap = document.getElementById("library-scripts");
+  if (sWrap) {
+    const items = libraryItems();
+    [...sWrap.children].forEach((cardEl, i) => {
+      const rec = items[i];
+      if (!rec || rec.kind !== "script" || !rec.pkg) return;
+      if (cardEl.querySelector(".l2-btn")) return;
+      const row = cardEl.querySelector(".row.gap");
+      if (!row) return;
+      const b = l2Btn(() => scriptText(rec.pkg), {});
+      if (b) row.appendChild(b);
+    });
+  }
+}
+/* Renderer wraps — each runs the previous chain first, then the
+   listen pass, exactly like the theater30/31 wraps before them. */
+const _l2RenderScript = renderScript;
+renderScript = function () { _l2RenderScript(); l2ScriptPass(); };
+const _l2RenderBoard = renderBoard;
+renderBoard = function () { _l2RenderBoard(); const m = document.getElementById("board-body"); if (m) l2BoardPass(m); };
+const _l2RenderPackage = renderPackage;
+renderPackage = function (pkg, opts) { _l2RenderPackage(pkg, opts); l2PackagePass(pkg); };
+const _l2RenderPhotoVid = renderPhotoVid;
+renderPhotoVid = function () { _l2RenderPhotoVid(); l2PhotoVidPass(); };
+const _l2RenderBrief = renderBrief;
+renderBrief = function () { _l2RenderBrief(); l2BriefPass(); };
+const _l2RenderIdeaVars = renderIdeaVars;
+renderIdeaVars = function () { _l2RenderIdeaVars(); l2IdeaPass(); };
+const _l2RenderLibrary = renderLibrary;
+renderLibrary = function () { _l2RenderLibrary(); l2LibraryPass(); };
+/* The player Listen + table read share the reading prefs: voice via
+   lVoiceFor (listenVoice wrap), rate via lRate() at their utterance
+   sites. Starting either stops any text listen in progress. EZ's
+   own speech (ezSpeak / the greeting chain) is NOT wrapped. */
+const _l2PlayListen = playListen;
+playListen = function () { l2Stop(); _l2PlayListen(); };
+const _l2ToggleTableRead = toggleTableRead;
+toggleTableRead = function () { l2Stop(); _l2ToggleTableRead(); };
+listenVoice = function () { return lVoiceFor(LISTEN_LANG[LANG] || "en-US"); };
+
+/* ----- FIX3: the Listen Controls panel + Voices pick mode ------ */
+let l3Pick = null;    /* "male" | "female" while choosing a reading voice */
+let l3PickMsg = "";
+function l3PanelHTML(compact) {
+  const g = lGender(), r = lRate();
+  const chip = (kind, val, label, sel) =>
+    `<button type="button" class="brief-chip ${sel ? "sel" : ""}" data-l3-${kind}="${val}">${label}</button>`;
+  const voiceRow = (which, labelKey) => `
+    <p class="ba-lbl">${t(labelKey)}</p>
+    <div class="row gap wrap">
+      <span class="meta l3-cur">${esc(lNameOf(lDefId(which)))}</span>
+      <button type="button" class="btn btn-ghost small" data-l3-choose="${which}">${t("t33_choose")}</button>
+    </div>`;
+  return `<div class="l3-panel ${compact ? "l3-compact" : ""}">
+    ${compact
+      ? `<button type="button" class="l3-head">${ic("speaker")} <span>${t("t33_title")}</span> ${ic("down")}</button>`
+      : `<h3>${ic("speaker")} ${t("t33_title")}</h3>`}
+    <div class="l3-body">
+      <p class="ba-lbl">${t("t33_gender")}</p>
+      <div class="brief-chips">${chip("gender", "male", t("t33_male"), g === "male")}${chip("gender", "female", t("t33_female"), g === "female")}</div>
+      <p class="ba-lbl">${t("t33_speed")}</p>
+      <div class="brief-chips">${chip("rate", "1", "1×", r === 1)}${chip("rate", "1.5", "1.5×", r === 1.5)}${chip("rate", "2", "2×", r === 2)}</div>
+      ${voiceRow("male", "t33_male_voice")}
+      ${voiceRow("female", "t33_female_voice")}
+      <p class="hint">${t("t33_note")}</p>
+    </div>
+  </div>`;
+}
+function l3WirePanel(panel) {
+  if (!panel) return;
+  const head = panel.querySelector(".l3-head");
+  if (head) head.addEventListener("click", () => panel.classList.toggle("open"));
+  panel.querySelectorAll("[data-l3-gender]").forEach(b => b.addEventListener("click", () => {
+    lSetPref("ad_listen_gender", b.dataset.l3Gender); l3RenderPanels(); l2Restart();
+  }));
+  panel.querySelectorAll("[data-l3-rate]").forEach(b => b.addEventListener("click", () => {
+    lSetPref("ad_listen_rate", b.dataset.l3Rate); l3RenderPanels(); l2Restart();
+  }));
+  panel.querySelectorAll("[data-l3-choose]").forEach(b => b.addEventListener("click", () => {
+    l3Pick = b.dataset.l3Choose; l3PickMsg = "";
+    go("voice");
+    if (typeof t31RenderVoicePickers === "function") t31RenderVoicePickers();
+  }));
+}
+function l3RenderPanels() {
+  document.querySelectorAll(".l3-mount").forEach(m => {
+    const wasOpen = !!m.querySelector(".l3-panel.open");
+    m.innerHTML = l3PanelHTML(m.dataset.compact === "1");
+    const panel = m.querySelector(".l3-panel");
+    if (panel && wasOpen) panel.classList.add("open");
+    l3WirePanel(panel);
+  });
+}
+/* Voices space: READING · M / READING · F badges on the current
+   defaults, plus pick mode (banner + a set button on each card of
+   the gender being chosen). Runs after theater31's own render. */
+function l3VoicePass() {
+  document.querySelectorAll("#voice-picker-mount, #t31-voices-lib").forEach(mount => {
+    let bar = mount.querySelector(".l3-pickbar");
+    if (l3Pick || l3PickMsg) {
+      if (!bar) { bar = document.createElement("div"); bar.className = "l3-pickbar"; mount.prepend(bar); }
+      bar.innerHTML = l3PickMsg
+        ? `<span>${esc(l3PickMsg)}</span> <button type="button" class="btn btn-gold small" data-l3-done>OK</button>`
+        : `<span>${esc(t("t33_pick").replace("{g}", t(l3Pick === "female" ? "t33_female" : "t33_male")))}</span>`;
+    } else if (bar) bar.remove();
+    mount.querySelectorAll(".t31-vcard").forEach(card => {
+      const id = card.dataset.t31vcard;
+      if (!id) return;
+      const main = card.querySelector(".t31-vmain");
+      if (main && !main.querySelector(".l3-badge")) {
+        if (id === lDefId("male")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">READING · M</span>`);
+        else if (id === lDefId("female")) main.insertAdjacentHTML("beforeend", ` <span class="badge ai l3-badge">READING · F</span>`);
+      }
+      if (l3Pick && lGenderOf(id) === l3Pick && !card.querySelector("[data-l3-set]")) {
+        const row = card.querySelector(".t31-vrow");
+        if (row) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "btn btn-gold small"; b.dataset.l3Set = id;
+          b.textContent = t("t33_set_reading");
+          row.appendChild(b);
+        }
+      }
+    });
+  });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest) return;
+  const set = e.target.closest("[data-l3-set]");
+  if (set && l3Pick) {
+    const id = set.dataset.l3Set, g = l3Pick;
+    lSetPref("ad_listen_voice_" + g, id);
+    l3PickMsg = t("t33_saved").replace("{name}", lNameOf(id)).replace("{g}", t(g === "female" ? "t33_female" : "t33_male"));
+    l3Pick = null;
+    if (typeof t31RenderVoicePickers === "function") t31RenderVoicePickers();
+    l3RenderPanels();
+    return;
+  }
+  if (e.target.closest("[data-l3-done]")) { l3PickMsg = ""; l3VoicePass(); }
+});
+const _l3RenderVoicePickers = t31RenderVoicePickers;
+t31RenderVoicePickers = function () { _l3RenderVoicePickers(); l3VoicePass(); };
+
+/* ----- Boot wiring: static surfaces, Settings, panel mounts ---- */
+(function l2Boot() {
+  /* Prompt Editor (static screen): input + winner + draft cards. */
+  const inp = document.getElementById("pe-input");
+  if (inp && !inp.dataset.l2) {
+    inp.dataset.l2 = "1";
+    const b = l2Btn(() => inp.value, { cls: "l2-solo" });
+    if (b) inp.insertAdjacentElement("afterend", b);
+  }
+  const win = document.getElementById("pe-winner");
+  if (win && !win.dataset.l2) {
+    win.dataset.l2 = "1";
+    const b = l2Btn(() => win.value, { lang: "en", cls: "l2-solo" });
+    if (b) win.insertAdjacentElement("afterend", b);
+  }
+  const drafts = document.getElementById("pe-drafts");
+  if (drafts && !drafts.dataset.l2obs) {
+    drafts.dataset.l2obs = "1";
+    const paint = () => drafts.querySelectorAll(".card").forEach(cardEl => {
+      if (cardEl.querySelector(".l2-btn")) return;
+      const p = cardEl.querySelector("p.meta"); if (!p) return;
+      const b = l2Btn(() => p.textContent, { lang: "en" });
+      if (b) cardEl.appendChild(b);
+    });
+    new MutationObserver(paint).observe(drafts, { childList: true });
+    paint();
+  }
+  /* Console header: the current project's title + logline. */
+  const back = document.getElementById("console-back");
+  if (back && back.parentElement && !back.parentElement.querySelector(".l2-btn")) {
+    const b = l2Btn(() => currentPackage ? [currentPackage.title, currentPackage.logline].filter(Boolean).join(". ") : "", {});
+    if (b) back.parentElement.appendChild(b);
+  }
+  /* Settings: the honest line inside the EZ voice card + the full
+     Listen Controls panel right after it. */
+  const ezCard = document.getElementById("ez-card");
+  if (ezCard) {
+    if (!document.getElementById("l2-note")) {
+      const p = document.createElement("p");
+      p.className = "hint"; p.id = "l2-note"; p.dataset.i18n = "t32_listen_note";
+      p.textContent = t("t32_listen_note");
+      ezCard.appendChild(p);
+    }
+    if (!document.getElementById("l3-settings-mount")) {
+      const mount = document.createElement("div");
+      mount.className = "card l3-mount"; mount.id = "l3-settings-mount"; mount.dataset.compact = "0";
+      ezCard.insertAdjacentElement("afterend", mount);
+    }
+  }
+  /* Compact "Listening voice" bars: by the studio player and by the
+     script table-read button. */
+  const sp = document.getElementById("studio-player");
+  if (sp && !document.getElementById("l3-compact-console")) {
+    const d = document.createElement("div");
+    d.className = "l3-mount"; d.id = "l3-compact-console"; d.dataset.compact = "1";
+    sp.insertAdjacentElement("afterend", d);
+  }
+  const sl = document.getElementById("script-listen");
+  if (sl && !document.getElementById("l3-compact-script")) {
+    const anchor = sl.closest(".row") || sl;
+    const d = document.createElement("div");
+    d.className = "l3-mount"; d.id = "l3-compact-script"; d.dataset.compact = "1";
+    anchor.insertAdjacentElement("afterend", d);
+  }
+  l3RenderPanels();
+  l3VoicePass();
+  /* First-paint passes (renders on navigation re-run them anyway). */
+  l2ScriptPass();
+  const bb = document.getElementById("board-body");
+  if (bb) l2BoardPass(bb);
+  l2LibraryPass();
+})();
+
+/* =====================================================================
+   THEATER32 — EZ ACTIONS (Rodrigo, 2026-12-15 14:23 EST): "I tell him
+   fly, he flies all over the screen. I tell him dance, he dances.
+   Whatever command I tell him, he does it on the screen like an
+   animation — with the voice we picked."
+
+   HARD RULE (Rodrigo, parallel chat): EZ's motion is REAL VIDEO,
+   never CSS/transform fake motion — he rejected that as "horrible".
+   Every action below is a real video clip of EZ himself:
+     dance → ez-actions/dance-bachata.mp4 (his real bachata video)
+     samba → ez-actions/dance-samba.mp4   (his real samba video)
+     fly   → ez-actions/fly.mp4           (EZ flying through sky,
+             generated from his hero portrait for this build)
+     wave  → ez-actions/wave.mp4          (the wave gesture that
+             opens the fly clip — EZ raising his hand; looped)
+
+   THE STAGE: on an action, the floating portrait swaps to a
+   ~220px-wide rounded stage playing the clip (muted) with a Stop
+   chip; when the clip ends (or Stop is tapped / "stop" is said)
+   the portrait returns. Dance/Samba/Fly play once through; Wave
+   loops a few times, then returns on its own.
+
+   TRIGGERS: (a) action chips shown while EZ is awake; (b) the
+   Board change bar — the intent is matched BEFORE both the local
+   engine (boardApplyChange wrap) and the signed-in brain path
+   (boardSendBrain wrap), so "EZ, dance" never becomes a draft
+   edit; (c) EZ's ear and the type bar, which both flow through
+   ezHeard (wrapped below). Before the clip, EZ speaks the action
+   line through the EXISTING voice chain (ezSpeak → the male
+   device-voice rule) — no new audio files, nothing faked. If the
+   video cannot autoplay, the voice line still plays.
+
+   SOUND AUDIT (same pass — Rodrigo: "the bot not talking"). The
+   wake → greeting path was re-read line by line. SOUND as built:
+   the greeting-file probe (HEAD), the persistent Audio element
+   reuse, play() landing inside the wake tap's pointerup
+   activation, the male-voice picker, and the duration-aware
+   safety timer. Three concrete iOS pitfalls were found and are
+   fixed HERE (additive — EZ's core code is untouched):
+   1) speechSynthesis was never warmed inside a user gesture. On
+      iOS, the first utterance spoken outside a gesture can be
+      dropped silently — that hits the greeting's device-voice
+      fallback and every spoken EZ answer. FIX (below): the first
+      pointerdown on EZ speaks one silent (volume 0) utterance,
+      unlocking the engine inside the gesture.
+   2) The persistent greeting element was only given its src on
+      pointerdown (theater31) — never actually played inside a
+      gesture, so the element stayed locked for the no-gesture
+      VOICE wake. FIX (below): pointerdown now play()s it muted
+      and pauses+rewinds when the play promise settles, unless a
+      real greeting is already flowing through it (ez.greetAudio
+      set) — the classic unlock, never leaving it playing.
+   3) ezSpeak's cancel() → speak() same-tick pair can drop the
+      new utterance when the queue is busy (cancel is async on
+      iOS/Chrome). FIX (below): ezSpeak is wrapped so a busy queue
+      is cancelled first and the real call lands ~60ms later on
+      an empty queue.
+   If EZ is STILL silent on Rodrigo's phone after this build, the
+   remaining suspect is his cached Home Screen copy (a stale
+   build) — not this path.
+   ===================================================================== */
+
+const I18N_T32A = {
+en: {
+  ezact_dance: "Dance", ezact_samba: "Samba", ezact_fly: "Fly", ezact_wave: "Wave", ezact_stop: "Stop",
+  ezact_line: "Watch this!",
+  ezact_reply_dance: "Dancing for you — bachata!",
+  ezact_reply_samba: "Dancing for you — samba!",
+  ezact_reply_fly: "Flying! Watch me go.",
+  ezact_reply_wave: "Waving at you!",
+  ezact_reply_stop: "Stopped — I'm back.",
+},
+es: {
+  ezact_dance: "Baila", ezact_samba: "Samba", ezact_fly: "Vuela", ezact_wave: "Saluda", ezact_stop: "Para",
+  ezact_line: "¡Mira esto!",
+  ezact_reply_dance: "¡Bailando para ti — bachata!",
+  ezact_reply_samba: "¡Bailando para ti — samba!",
+  ezact_reply_fly: "¡Volando! Mírame.",
+  ezact_reply_wave: "¡Saludándote!",
+  ezact_reply_stop: "Parado — ya volví.",
+},
+pt: {
+  ezact_dance: "Dança", ezact_samba: "Samba", ezact_fly: "Voa", ezact_wave: "Acena", ezact_stop: "Para",
+  ezact_line: "Olha só!",
+  ezact_reply_dance: "Dançando pra você — bachata!",
+  ezact_reply_samba: "Dançando pra você — samba!",
+  ezact_reply_fly: "Voando! Olha eu.",
+  ezact_reply_wave: "Acenando pra você!",
+  ezact_reply_stop: "Parei — voltei.",
+},
+};
+for (const L of Object.keys(I18N_T32A)) { if (I18N[L]) Object.assign(I18N[L], I18N_T32A[L]); }
+
+const EZ_ACT_DEFS = {
+  dance: { file: "ez-actions/dance-bachata.mp4", loop: false },
+  samba: { file: "ez-actions/dance-samba.mp4", loop: false },
+  fly:   { file: "ez-actions/fly.mp4", loop: false },
+  wave:  { file: "ez-actions/wave.mp4", loop: true },
+};
+const EZACT_ICONS = {
+  dance: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  samba: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  fly: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>',
+  wave: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>',
+  stop: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+};
+ez.action = null;
+
+/* Intent matcher (EN/ES/PT), word-boundary matched like ezWakeMatch.
+   Returns "dance" | "samba" | "fly" | "wave" | "stop" | null.
+   "stop" is only an ACTION intent — the ezHeard wrap below honors
+   it as stop-the-action only while an action is playing; otherwise
+   the original stop words still put EZ to sleep, untouched. */
+function ezActionIntent(txt) {
+  const s = " " + String(txt || "").toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  const has = (words) => words.some(w => s.includes(" " + w + " "));
+  if (has(["stop", "para", "parar", "detente", "basta"])) return "stop";
+  if (has(["samba"])) return "samba";
+  if (has(["dance", "dancing", "danca", "dança", "dançar", "dancar", "dançando", "danza", "baila", "bailar", "bailando", "bachata"])) return "dance";
+  if (has(["fly", "flying", "vuela", "volar", "voando", "voar", "voa"])) return "fly";
+  if (has(["wave", "waving", "acena", "acenar", "acenando", "saluda", "saludar", "saludando"])) return "wave";
+  return null;
+}
+
+/* ----- The stage + the chips (built once, lazily) ----- */
+let ezActEls = null;
+let ezActTimer = null;
+function ezActBuild() {
+  if (ezActEls) return ezActEls;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return null;
+  const stage = document.createElement("div");
+  stage.id = "ez-stage";
+  stage.className = "ez-stage hidden";
+  stage.innerHTML = '<video id="ez-stage-video" muted playsinline preload="none"></video>' +
+    '<button type="button" id="ez-stage-stop" class="ez-stage-stop">' + EZACT_ICONS.stop + '<span></span></button>';
+  document.body.appendChild(stage);
+  const chips = document.createElement("div");
+  chips.id = "ez-actions";
+  chips.className = "ez-actions hidden";
+  chips.innerHTML = ["dance", "samba", "fly", "wave"].map(a =>
+    '<button type="button" class="ez-act-chip" data-ezact="' + a + '">' + EZACT_ICONS[a] + '<span></span></button>').join("");
+  document.body.appendChild(chips);
+  ezActEls = { stage, video: stage.querySelector("video"), stopBtn: stage.querySelector("#ez-stage-stop"), chips };
+  ezActEls.stopBtn.addEventListener("click", () => ezStopAction());
+  ezActEls.video.addEventListener("ended", () => ezStopAction());
+  chips.querySelectorAll("[data-ezact]").forEach(b => b.addEventListener("click", () => ezPlayAction(b.dataset.ezact)));
+  return ezActEls;
+}
+function ezActLabels() {
+  if (!ezActEls) return;
+  ezActEls.chips.querySelectorAll("[data-ezact]").forEach(b => { const sp = b.querySelector("span"); if (sp) sp.textContent = t("ezact_" + b.dataset.ezact); });
+  const ss = ezActEls.stopBtn.querySelector("span"); if (ss) ss.textContent = t("ezact_stop");
+}
+function ezActPlace() {
+  if (!ezActEls) return;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return;
+  const r = fab.getBoundingClientRect();
+  const W = 220, H = 440;
+  let left = Math.round(r.left + r.width / 2 - W / 2);
+  left = Math.max(8, Math.min(window.innerWidth - W - 8, left));
+  let top = Math.round(r.bottom - H);
+  top = Math.max(8, Math.min(window.innerHeight - H - 8, top));
+  ezActEls.stage.style.left = left + "px";
+  ezActEls.stage.style.top = top + "px";
+  const c = ezActEls.chips;
+  const cw = c.offsetWidth || 320, ch = c.offsetHeight || 46;
+  let cl = Math.max(8, Math.min(window.innerWidth - cw - 8, Math.round(r.left + r.width / 2 - cw / 2)));
+  let ct = Math.round(r.top - ch - 10);
+  if (ct < 8) ct = Math.round(r.bottom + 10);
+  c.style.left = cl + "px";
+  c.style.top = ct + "px";
+}
+function ezActShowChips() {
+  const els = ezActBuild(); if (!els) return;
+  if (ez.action) return; /* the stage (with its Stop chip) is up instead */
+  ezActLabels();
+  els.chips.classList.remove("hidden");
+  ezActPlace();
+}
+function ezActHideChips() { if (ezActEls) ezActEls.chips.classList.add("hidden"); }
+
+/* Play an action: voice line FIRST through the existing chain,
+   then the real clip on the stage. */
+function ezPlayAction(name) {
+  const def = EZ_ACT_DEFS[name];
+  if (!def) return false;
+  const els = ezActBuild(); if (!els) return false;
+  ezStopAction(true);
+  ez.action = name;
+  try { ezSpeak(t("ezact_line"), () => { if (ez.awake && !ez.listening) { try { ezListen(ezHeard); } catch { /* ear already busy */ } } }); } catch { /* voice is a bonus */ }
+  const v = els.video;
+  v.loop = !!def.loop;
+  v.muted = true;
+  if (v.getAttribute("src") !== def.file) v.src = def.file;
+  els.stage.classList.remove("hidden");
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("acting");
+  ezActHideChips();
+  ezActPlace();
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { /* blocked autoplay: the voice line still played; the stage stays up with the Stop chip */ });
+  if (name === "wave") { clearTimeout(ezActTimer); ezActTimer = setTimeout(() => ezStopAction(), 6500); }
+  return true;
+}
+function ezStopAction(silent) {
+  clearTimeout(ezActTimer);
+  if (ezActEls) {
+    const v = ezActEls.video;
+    try { v.pause(); } catch { /* already still */ }
+    v.removeAttribute("src");
+    try { v.load(); } catch { /* nothing loaded */ }
+    ezActEls.stage.classList.add("hidden");
+  }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("acting");
+  ez.action = null;
+  if (!silent && ez.awake) ezActShowChips();
+}
+window.addEventListener("resize", () => { if (ez.action || (ezActEls && !ezActEls.chips.classList.contains("hidden"))) ezActPlace(); });
+
+/* ----- Trigger (c): the ear + the type bar (both flow through
+   ezHeard). An action word is a command, not conversation; a stop
+   word stops the ACTION first when one is playing — otherwise the
+   original ezHeard runs exactly as before (sleep-stop included). */
+const _ezHeardT32A = ezHeard;
+ezHeard = function (txt) {
+  if (txt) {
+    const act = ezActionIntent(txt);
+    if (act === "stop" && ez.action) { ezStopAction(); return; }
+    if (act && act !== "stop") { ezPlayAction(act); return; }
+  }
+  return _ezHeardT32A(txt);
+};
+
+/* ----- Chips follow wake/sleep. ----- */
+const _ezWakeT32A = ezWake;
+ezWake = function () { _ezWakeT32A(); ezActShowChips(); };
+const _ezSleepT32A = ezSleep;
+ezSleep = function () { ezStopAction(true); ezActHideChips(); _ezSleepT32A(); };
+
+/* ----- Trigger (b): the Board change bar. Matched BEFORE the
+   local draft-edit engine and BEFORE the signed-in brain, so an
+   action command never becomes a draft edit or a paid brain call. */
+const _boardApplyT32A = boardApplyChange;
+boardApplyChange = function (raw) {
+  const act = ezActionIntent(raw);
+  if (act === "stop" && ez.action) { ezStopAction(); return { ok: true, reply: t("ezact_reply_stop") }; }
+  if (act && act !== "stop") { ezPlayAction(act); return { ok: true, reply: t("ezact_reply_" + act) }; }
+  return _boardApplyT32A(raw);
+};
+const _boardSendBrainT32A = boardSendBrain;
+boardSendBrain = async function (root, text) {
+  const act = ezActionIntent(text);
+  if ((act && act !== "stop") || (act === "stop" && ez.action)) {
+    if (act === "stop") ezStopAction(); else ezPlayAction(act);
+    const replyHere = root ? root.querySelector("[data-board-reply]") : null;
+    if (replyHere) replyHere.textContent = "EZ: " + t(act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + act);
+    return;
+  }
+  return _boardSendBrainT32A(root, text);
+};
+
+/* ----- SOUND AUDIT FIX 3: ezSpeak cancel-race mitigation. When
+   the speech queue is busy, cancel first and let the real call
+   land ~60ms later on an empty queue, instead of the same-tick
+   cancel() → speak() pair that iOS/Chrome can silently drop. */
+const _ezSpeakT32A = ezSpeak;
+ezSpeak = function (text, after) {
+  try {
+    if (("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending)) {
+      speechSynthesis.cancel();
+      setTimeout(() => _ezSpeakT32A(text, after), 60);
+      return;
+    }
+  } catch { /* fall through to the direct call */ }
+  _ezSpeakT32A(text, after);
+};
+
+/* ----- SOUND AUDIT FIXES 1+2: gesture primers on EZ himself.
+   Runs alongside theater31's src primer (which stays untouched). */
+let ezT32SpeechWarmed = false;
+{ const fab32 = document.getElementById("ez-fab");
+  if (fab32) fab32.addEventListener("pointerdown", () => {
+    if (!ezT32SpeechWarmed) {
+      ezT32SpeechWarmed = true;
+      try { if ("speechSynthesis" in window) { const w = new SpeechSynthesisUtterance(" "); w.volume = 0; speechSynthesis.speak(w); } } catch { /* no speech on this device */ }
+    }
+    try {
+      const au = (typeof ezGreetEl === "function") ? ezGreetEl() : null;
+      if (au && au.paused && ezGreetFile[LANG] && EZ_GREET_FILES[LANG]) {
+        if (au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
+        au.volume = 0;
+        const p = au.play();
+        if (p && p.then) p.then(() => {
+          if (!ez.greetAudio) { try { au.pause(); au.currentTime = 0; } catch { /* done */ } }
+          try { au.volume = 1; } catch { /* done */ }
+        }).catch(() => { try { au.volume = 1; } catch { /* done */ } });
+      }
+    } catch { /* the primer is a bonus, never a blocker */ }
+  });
+}
+
+/* =====================================================================
+   THEATER31FIX4 — TRANSLATE EVERYWHERE
+   ---------------------------------------------------------------------
+   Rodrigo's order (2026-12-15 14:22 EST): he never wants to ask for
+   a translation again. Every surface that got a Listen button in
+   fix2 gets a Translate control (globe button + EN | ES | PT picker):
+   script rows + a WHOLE-SCRIPT one-tap at the top of the script
+   screen, the Board (logline, dialogue lines, EZ replies), the
+   prompts (editor, package, photovid plain + machine), the
+   scenario/idea texts and the Library's scripts/prompts.
+
+   ENGINE — honesty rules, no exceptions: translation runs ONLY
+   through the signed-in EZ brain (the ez-chat endpoint, the same
+   door the Board talks through), with the reply language forced to
+   the target; the real cost from the response shows under the
+   translation. Signed out, the button still exists and tapping a
+   language shows the honest sign-in line — and fires NO request.
+   No dictionary fakes, no third-party free endpoints. The original
+   text is never overwritten: the translation appears UNDER it,
+   labeled with its language, with its own Listen button (fix2's
+   control, forced to the matching language). Tapping the globe
+   again — or picking the original language — collapses it back.
+   ===================================================================== */
+
+const I18N_T34 = {
+en: {
+  t34_translate: "Translate",
+  t34_hint: "By EZ's brain — sign-in needed.",
+  t34_signin: "Sign in (Settings → EZ's full brain) and I'll translate it here — no asking anyone.",
+  t34_working: "Translating…",
+  t34_error: "EZ couldn't translate that just now — nothing was changed.",
+  t34_via: "via EZ's brain",
+  t34_whole: "Translate whole script",
+  t34_lines_fail: "EZ's reply didn't come back line by line — nothing was changed.",
+  t34_note: "Translate buttons work on your own words — scripts, prompts and drafts. The app's own labels already speak EN / ES / PT.",
+},
+es: {
+  t34_translate: "Traducir",
+  t34_hint: "Con el cerebro de EZ — hay que iniciar sesión.",
+  t34_signin: "Inicia sesión (Ajustes → El cerebro completo de EZ) y lo traduzco aquí — sin preguntarle a nadie.",
+  t34_working: "Traduciendo…",
+  t34_error: "EZ no pudo traducir eso ahora — no se cambió nada.",
+  t34_via: "con el cerebro de EZ",
+  t34_whole: "Traducir todo el guion",
+  t34_lines_fail: "La respuesta de EZ no volvió línea por línea — no se cambió nada.",
+  t34_note: "Los botones de traducir funcionan con tus propias palabras: guiones, prompts y borradores. Las etiquetas de la app ya hablan EN / ES / PT.",
+},
+pt: {
+  t34_translate: "Traduzir",
+  t34_hint: "Pelo cérebro do EZ — precisa entrar.",
+  t34_signin: "Entre (Ajustes → O cérebro completo do EZ) e eu traduzo aqui — sem perguntar a ninguém.",
+  t34_working: "Traduzindo…",
+  t34_error: "O EZ não conseguiu traduzir isso agora — nada foi mudado.",
+  t34_via: "pelo cérebro do EZ",
+  t34_whole: "Traduzir o roteiro inteiro",
+  t34_lines_fail: "A resposta do EZ não voltou linha por linha — nada foi mudado.",
+  t34_note: "Os botões de traduzir funcionam nas suas próprias palavras: roteiros, prompts e rascunhos. Os textos da app já falam EN / ES / PT.",
+},
+};
+for (const L of Object.keys(I18N_T34)) { if (I18N[L]) Object.assign(I18N[L], I18N_T34[L]); }
+
+function trLangName(code) { return code === "es" ? "Spanish" : code === "pt" ? "Portuguese" : "English"; }
+function closeAllTrPops() { document.querySelectorAll(".tr-pop").forEach(p => p.remove()); }
+document.addEventListener("click", (e) => {
+  if (!e.target.closest || !e.target.closest(".tr-wrap")) closeAllTrPops();
+});
+function trShowPop(wrap, origLang, onPick) {
+  const had = !!wrap.querySelector(".tr-pop");
+  closeAllTrPops();
+  if (had) return;
+  const pop = document.createElement("div");
+  pop.className = "tr-pop";
+  ["en", "es", "pt"].forEach(code => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "brief-chip" + (code === origLang ? " sel" : "");
+    chip.textContent = code.toUpperCase();
+    chip.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      pop.remove();
+      onPick(code === origLang ? null : code);
+    });
+    pop.appendChild(chip);
+  });
+  wrap.appendChild(pop);
+}
+/* The one brain call. Same door, same headers as the Board's brain
+   (boardSendBrain) — a fresh message list, so translations never
+   enter the Board's conversation history. */
+async function trCallBrain(promptText, target, sess) {
+  const res = await fetch(`${SB_URL}/functions/v1/ez-chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SB_ANON,
+      "Authorization": `Bearer ${sess.access_token}`,
+    },
+    body: JSON.stringify({
+      messages: [{ role: "user", content: promptText }],
+      projectContext: { mode: "translate", target, title: (typeof currentPackage !== "undefined" && currentPackage) ? (currentPackage.title || "") : "" },
+      lang: target,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return { text: String(data.reply || "").trim(), cost: data.cost_usd };
+}
+function trRenderBox(box, text, target, cost) {
+  box.classList.remove("hidden");
+  box.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "tr-head";
+  const badge = document.createElement("span");
+  badge.className = "badge ai";
+  badge.textContent = target.toUpperCase();
+  head.appendChild(badge);
+  const lb = l2Btn(() => text, { lang: LISTEN_LANG[target] || "en-US" });
+  if (lb) head.appendChild(lb);
+  const p = document.createElement("p");
+  p.className = "tr-text";
+  p.textContent = text;
+  box.appendChild(head);
+  box.appendChild(p);
+  if (cost != null) {
+    const c = document.createElement("p");
+    c.className = "hint tr-cost";
+    c.textContent = t("t34_via") + " · ≈$" + Number(cost).toFixed(3);
+    box.appendChild(c);
+  }
+}
+function trCollapse(box) { box.classList.add("hidden"); box.innerHTML = ""; delete box.dataset.trDone; }
+async function trRun(box, getText, target) {
+  const text = String((typeof getText === "function" ? getText() : getText) || "").trim();
+  if (!text) return;
+  box.classList.remove("hidden");
+  delete box.dataset.trDone;
+  const sess = (typeof sbSession === "function") ? sbSession() : null;
+  if (!sess || !sess.access_token) {
+    box.innerHTML = `<p class="hint tr-signin">${esc(t("t34_signin"))}</p>`;
+    return;
+  }
+  box.innerHTML = `<p class="hint">${esc(t("t34_working"))}</p>`;
+  try {
+    const prompt = `Translate this into ${trLangName(target)} (${target}). Reply with ONLY the translation — no quotes, no notes.\n\n${text}`;
+    const { text: out, cost } = await trCallBrain(prompt, target, sess);
+    if (!out) throw new Error("empty reply");
+    trRenderBox(box, out, target, cost);
+    box.dataset.trDone = "1";
+  } catch {
+    box.innerHTML = `<p class="hint tr-signin">${esc(t("t34_error"))}</p>`;
+  }
+}
+function trWire(b, wrap, box, getText, opts) {
+  b.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (box.dataset.trDone === "1" && !box.classList.contains("hidden")) { trCollapse(box); return; }
+    trShowPop(wrap, (opts && opts.origLang) || LANG, (code) => {
+      if (!code) { trCollapse(box); return; }
+      trRun(box, getText, code);
+    });
+  });
+}
+function trGlobeBtn(label) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "l2-btn tr-btn" + (label ? " l2-btn-txt" : "");
+  b.innerHTML = ic("globe") + (label ? " " + esc(label) : "");
+  b.title = t("t34_translate") + " — " + t("t34_hint");
+  b.setAttribute("aria-label", t("t34_translate"));
+  return b;
+}
+/* Inline control: globe button appended to btnParent; the
+   translation block lands in resultParent (or right after
+   opts.afterEl when given). */
+function trAttach(btnParent, resultParent, getText, opts = {}) {
+  if (!btnParent || !resultParent) return null;
+  if (btnParent.querySelector(".tr-wrap")) return null;
+  const wrap = document.createElement("span");
+  wrap.className = "tr-wrap";
+  const b = trGlobeBtn(null);
+  wrap.appendChild(b);
+  btnParent.appendChild(wrap);
+  const box = document.createElement("div");
+  box.className = "tr-box hidden";
+  if (opts.afterEl) opts.afterEl.insertAdjacentElement("afterend", box);
+  else resultParent.appendChild(box);
+  trWire(b, wrap, box, getText, opts);
+  return { btn: b, box };
+}
+/* Textarea control: globe sits next to the fix2 solo Listen button;
+   the translation block lands right under both. */
+function trSolo(ta, getText, opts = {}) {
+  if (!ta || ta.dataset.trSolo) return;
+  ta.dataset.trSolo = "1";
+  const wrap = document.createElement("span");
+  wrap.className = "tr-wrap tr-solo";
+  const b = trGlobeBtn(null);
+  wrap.appendChild(b);
+  const sib = ta.nextElementSibling;
+  const anchor = (sib && sib.classList && sib.classList.contains("l2-btn")) ? sib : ta;
+  anchor.insertAdjacentElement("afterend", wrap);
+  const box = document.createElement("div");
+  box.className = "tr-box hidden";
+  wrap.insertAdjacentElement("afterend", box);
+  trWire(b, wrap, box, getText, opts);
+}
+
+/* ----- Whole-script: ONE brain call for every dialogue line ---- */
+async function trRunWhole(body, target, wholeBox) {
+  wholeBox.classList.remove("hidden");
+  const sess = (typeof sbSession === "function") ? sbSession() : null;
+  if (!sess || !sess.access_token) {
+    wholeBox.innerHTML = `<p class="hint tr-signin">${esc(t("t34_signin"))}</p>`;
+    return;
+  }
+  const items = [];
+  body.querySelectorAll(".st-row").forEach(rowEl => {
+    const inp = rowEl.querySelector("[data-sd]");
+    const v = inp ? inp.value.trim() : "";
+    if (v) items.push({ rowEl, text: v });
+  });
+  if (!items.length) { wholeBox.classList.add("hidden"); return; }
+  wholeBox.innerHTML = `<p class="hint">${esc(t("t34_working"))}</p>`;
+  try {
+    const numbered = items.map((it, k) => `${k + 1}. ${it.text}`).join("\n");
+    const prompt = `Translate each numbered line into ${trLangName(target)} (${target}). Reply with ONLY the numbered translations — same numbers, one per line, no other text.\n\n${numbered}`;
+    const { text: reply, cost } = await trCallBrain(prompt, target, sess);
+    const map = {};
+    reply.split(/\n+/).forEach(line => {
+      const m = line.match(/^\s*(\d+)[.)]\s*(.+)$/);
+      if (m) map[Number(m[1])] = m[2].trim();
+    });
+    let done = 0;
+    items.forEach((it, k) => {
+      const tr = map[k + 1];
+      if (!tr) return;
+      const box = it.rowEl.querySelector(".st-dlg .tr-box");
+      if (box) { trRenderBox(box, tr, target, null); box.dataset.trDone = "1"; done++; }
+    });
+    if (!done) {
+      wholeBox.innerHTML = `<p class="hint tr-signin">${esc(t("t34_lines_fail"))}</p>`;
+      return;
+    }
+    wholeBox.innerHTML = `<p class="hint tr-cost">${esc(t("t34_via"))} · ≈$${Number(cost || 0).toFixed(3)} · ${done}/${items.length}</p>`;
+  } catch {
+    wholeBox.innerHTML = `<p class="hint tr-signin">${esc(t("t34_error"))}</p>`;
+  }
+}
+function trWholeAttach(body) {
+  const row = body.querySelector("[data-l2-full]");
+  if (!row || row.querySelector(".tr-wrap")) return;
+  const wrap = document.createElement("span");
+  wrap.className = "tr-wrap";
+  const b = trGlobeBtn(t("t34_whole"));
+  wrap.appendChild(b);
+  row.appendChild(wrap);
+  const box = document.createElement("div");
+  box.className = "tr-box hidden tr-whole-box";
+  row.insertAdjacentElement("afterend", box);
+  b.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    trShowPop(wrap, LANG, (code) => {
+      if (!code) { trCollapse(box); return; }
+      trRunWhole(body, code, box);
+    });
+  });
+}
+
+/* ----- Surface passes (run after the fix2 passes) --------------- */
+function trBoardPass(root) {
+  if (!root || !currentPackage) return;
+  const pkg = currentPackage;
+  const meta = root.querySelector(".board-head-t .meta");
+  if (meta) trAttach(meta, meta, () => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+  const shots = flatShots(pkg);
+  root.querySelectorAll(".board-cuts .cut-card").forEach((card, i) => {
+    const dlg = card.querySelector(".cut-dlg");
+    if (!dlg) return;
+    const sh = shots[i];
+    if (!sh || !(sh.dialogue || "").trim()) return;
+    trAttach(dlg, dlg, () => sh.dialogue, {});
+  });
+  const reply = root.querySelector("[data-board-reply]");
+  if (reply && reply.parentElement) trAttach(reply.parentElement, reply.parentElement, () => reply.textContent, { afterEl: reply });
+}
+function trScriptPass() {
+  const body = document.getElementById("script-body");
+  if (!body || !currentPackage) return;
+  if (body.querySelector(".board")) { trBoardPass(body); return; }
+  if (!body.querySelector(".stable")) return;
+  body.querySelectorAll(".st-row").forEach(rowEl => {
+    const inp = rowEl.querySelector("[data-sd]");
+    const cell = rowEl.querySelector(".st-dlg");
+    if (!inp || !cell) return;
+    trAttach(cell, cell, () => inp.value, {});
+  });
+  trWholeAttach(body);
+}
+function trPackagePass(pkg) {
+  const body = document.getElementById("result-body");
+  if (!body || !pkg) return;
+  const h3 = body.querySelector(".card h3");
+  const card = h3 ? h3.closest(".card") : null;
+  const meta = card ? card.querySelector("p.meta") : null;
+  if (meta) trAttach(meta, meta, () => [pkg.title, pkg.logline].filter(Boolean).join(". "), {});
+  const shots = (pkg.scenes || []).flatMap(sc => (sc.shots || []).map(sh => ({ scene: sc.name, ...sh })));
+  body.querySelectorAll(".shot").forEach((el, i) => {
+    const sh = shots[i]; if (!sh) return;
+    trAttach(el, el, () => {
+      const parts = [`Shot ${i + 1}.`];
+      if (sh.action) parts.push(sh.action);
+      if (sh.dialogue) parts.push(`"${sh.dialogue}"`);
+      if (sh.image_prompt) parts.push("Image: " + sh.image_prompt);
+      if (sh.video_prompt) parts.push("Video: " + sh.video_prompt);
+      if (sh.negative_prompt) parts.push("Negative: " + sh.negative_prompt);
+      return parts.join(" ");
+    }, { origLang: "en" });
+  });
+}
+function trPhotoVidPass() {
+  const mount = document.getElementById("photovid-body");
+  if (!mount) return;
+  const scen = mount.querySelector("#pv-scenario");
+  if (scen) trSolo(scen, () => scen.value, {});
+  const pr = mount.querySelector("#pv-prompt");
+  if (pr) trSolo(pr, () => pr.value, {});
+  const own = mount.querySelector("#pv-own");
+  if (own) trSolo(own, () => own.value, {});
+  const mach = mount.querySelector(".pv-machine-txt");
+  if (mach) trAttach(mach, mach, () => mach.textContent, { origLang: "en" });
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    const txt = p.textContent;
+    trAttach(p, p, () => txt, {});
+  });
+}
+function trBriefPass() {
+  const pv = document.getElementById("brief-preview");
+  if (pv) trSolo(pv, () => pv.value, {});
+}
+function trIdeaPass() {
+  const mount = document.getElementById("idea-variants");
+  if (!mount) return;
+  mount.querySelectorAll(".var-pitch").forEach(p => {
+    const txt = p.textContent;
+    trAttach(p, p, () => txt, {});
+  });
+}
+function trLibraryPass() {
+  const pWrap = document.getElementById("library-prompts");
+  if (pWrap) {
+    const prompts = savedPrompts();
+    pWrap.querySelectorAll(".lib-card").forEach((cardEl, i) => {
+      const lt = cardEl.querySelector(".lib-text");
+      if (!lt) return;
+      const p = prompts[i]; if (!p) return;
+      const txt = p.text;
+      trAttach(lt, lt, () => txt, { origLang: "en" });
+    });
+  }
+  const sWrap = document.getElementById("library-scripts");
+  if (sWrap) {
+    const items = libraryItems();
+    [...sWrap.children].forEach((cardEl, i) => {
+      const rec = items[i];
+      if (!rec || rec.kind !== "script" || !rec.pkg) return;
+      const row = cardEl.querySelector(".row.gap");
+      if (!row) return;
+      trAttach(row, cardEl, () => scriptText(rec.pkg), {});
+    });
+  }
+}
+const _t34RenderScript = renderScript;
+renderScript = function () { _t34RenderScript(); trScriptPass(); };
+const _t34RenderBoard = renderBoard;
+renderBoard = function () { _t34RenderBoard(); const m = document.getElementById("board-body"); if (m) trBoardPass(m); };
+const _t34RenderPackage = renderPackage;
+renderPackage = function (pkg, opts) { _t34RenderPackage(pkg, opts); trPackagePass(pkg); };
+const _t34RenderPhotoVid = renderPhotoVid;
+renderPhotoVid = function () { _t34RenderPhotoVid(); trPhotoVidPass(); };
+const _t34RenderBrief = renderBrief;
+renderBrief = function () { _t34RenderBrief(); trBriefPass(); };
+const _t34RenderIdeaVars = renderIdeaVars;
+renderIdeaVars = function () { _t34RenderIdeaVars(); trIdeaPass(); };
+const _t34RenderLibrary = renderLibrary;
+renderLibrary = function () { _t34RenderLibrary(); trLibraryPass(); };
+
+/* ----- Boot: Prompt Editor + the Settings note ------------------- */
+(function t34Boot() {
+  const inp = document.getElementById("pe-input");
+  if (inp) trSolo(inp, () => inp.value, {});
+  const win = document.getElementById("pe-winner");
+  if (win) trSolo(win, () => win.value, { origLang: "en" });
+  const drafts = document.getElementById("pe-drafts");
+  if (drafts && !drafts.dataset.trObs) {
+    drafts.dataset.trObs = "1";
+    const paint = () => drafts.querySelectorAll(".card").forEach(cardEl => {
+      const p = cardEl.querySelector("p.meta"); if (!p) return;
+      trAttach(cardEl, cardEl, () => p.textContent, { origLang: "en" });
+    });
+    new MutationObserver(paint).observe(drafts, { childList: true });
+    paint();
+  }
+  const ezCard = document.getElementById("ez-card");
+  if (ezCard && !document.getElementById("t34-note")) {
+    const p = document.createElement("p");
+    p.className = "hint"; p.id = "t34-note"; p.dataset.i18n = "t34_note";
+    p.textContent = t("t34_note");
+    ezCard.appendChild(p);
+  }
+  /* First-paint passes (renders on navigation re-run them anyway). */
+  trScriptPass();
+  const bb = document.getElementById("board-body");
+  if (bb) trBoardPass(bb);
+  trLibraryPass();
+})();
+
+
+/* ==================== THEATER34 — COMMAND MODE ====================
+   Rodrigo's order (2026-12-15 14:37 EST): "For commands I don't want
+   to click. Make a command — I click on it, I tell him what to do.
+   Everything is going to be told what to do."
+
+   ONE Command button (Home card under the Quick card + a row in the
+   dock's Create module sheet) opens the COMMAND PANEL: EZ awake, a
+   big mic, a type fallback, and a router that runs the transcript
+   through everything the app ALREADY does — in this order:
+     (a) EZ ACTIONS (theater32 ezActionIntent / ezPlayAction)
+     (b) NAVIGATION (go() — the +18 target lands on renderAdult's own
+         PIN gate; this router never unlocks anything)
+     (c) CREATE (idea → Quick Pick if theater33 is on disk, else the
+         standard Home text path: #idea-input + makeIdeaVariations,
+         landing on road Step 1 with the idea filled)
+     (d) PHOTO (theater29 door: renderPhotoVid + go("photovid"))
+     (e) BOARD changes (the Board change bar's own input + send, so
+         the theater32 wraps and the brain path apply unchanged)
+     (f) TRANSLATE / READ (fix4 trRunWhole / fix2 full-script Listen)
+     (g) UNKNOWN → honest can-do answer, spoken, never a fake success
+   One guard on the spec order: the nav "create" door is checked
+   AFTER the create intent, so "make a movie about…" can never land
+   on the Create door instead of creating. EZ confirms by voice
+   (ezSpeak, male chain) on every route. Additive block: nothing
+   above this line was edited. */
+
+const I18N_CMD = {
+  en: {
+    cmd_card_t: "COMMAND", cmd_card_d: "Tap, tell EZ what to do",
+    cmd_title: "Command EZ", cmd_sub: "Speak or type any command — EZ runs everything this app can do.",
+    cmd_invite: "Tell me what to do.",
+    cmd_tap_mic: "Tap the mic and speak", cmd_listening: "Listening… speak now",
+    cmd_heard: "You said:", cmd_type_ph: "…or type the command", cmd_send: "Send",
+    cmd_examples_t: "You can say", cmd_done: "Done — say another, or close.",
+    cmd_nocatch: "I didn't catch that — try again, or type it below.",
+    cmd_nomike: "No voice recognition in this browser — type the command below.",
+    cmd_honest: "EZ runs everything this app can do. If a command needs the movie engine, he takes you to the right screen — the film itself is made at Produce.",
+    cmd_a_stop: "Stopped.",
+    cmd_a_nav: "Done — I opened {x}.",
+    cmd_n_library: "the Library", cmd_n_settings: "Settings", cmd_n_radar: "the Radar",
+    cmd_n_console: "the Console", cmd_n_voices: "your Voices", cmd_n_home: "Home",
+    cmd_n_create: "Create", cmd_n_quick: "Quick Pick", cmd_n_adult: "the private +18 room — your PIN opens it",
+    cmd_a_create: "Idea in. I made your two starting ideas — pick one and the road continues.",
+    cmd_a_create_quick: "Idea in — Quick Pick has your words. Pick your percent and hit BOOM.",
+    cmd_a_photo: "Opening Video from a Photo — pick your photo there.",
+    cmd_a_board: "Done — I sent that change to your board.",
+    cmd_a_board_none: "No project is open yet — make or open one first, then tell me the change.",
+    cmd_a_translate: "Translating your script to {lang}…",
+    cmd_a_translate_which: "Say the language too: Spanish, Portuguese or English.",
+    cmd_a_translate_none: "Open a project first — then say “translate this to Spanish” and I'll translate its script right there.",
+    cmd_a_read: "Reading your script aloud…",
+    cmd_a_read_none: "Nothing to read yet — open a project and I'll read its script. Every text also has its own listen button.",
+    cmd_a_unknown: "I can't do that one yet. Here's what I can do — tap one, or just say it:",
+    cmd_ex1: "EZ, dance", cmd_ex2: "Make a movie about a beauty salon", cmd_ex3: "Open the library",
+    cmd_ex4: "Use my photo", cmd_ex5: "Translate this to Spanish", cmd_ex6: "Read my script",
+  },
+  es: {
+    cmd_card_t: "COMANDO", cmd_card_d: "Toca y dile a EZ qué hacer",
+    cmd_title: "Comando EZ", cmd_sub: "Habla o escribe cualquier comando — EZ hace todo lo que esta app puede hacer.",
+    cmd_invite: "Dime qué hacer.",
+    cmd_tap_mic: "Toca el micrófono y habla", cmd_listening: "Escuchando… habla ahora",
+    cmd_heard: "Dijiste:", cmd_type_ph: "…o escribe el comando", cmd_send: "Enviar",
+    cmd_examples_t: "Puedes decir", cmd_done: "Listo — di otro, o cierra.",
+    cmd_nocatch: "No te escuché bien — inténtalo otra vez, o escríbelo abajo.",
+    cmd_nomike: "Este navegador no reconoce voz — escribe el comando abajo.",
+    cmd_honest: "EZ hace todo lo que esta app puede hacer. Si un comando necesita el motor de películas, te lleva a la pantalla correcta — la película se hace en Producir.",
+    cmd_a_stop: "Detenido.",
+    cmd_a_nav: "Listo — abrí {x}.",
+    cmd_n_library: "la Biblioteca", cmd_n_settings: "Ajustes", cmd_n_radar: "el Radar",
+    cmd_n_console: "la Consola", cmd_n_voices: "tus Voces", cmd_n_home: "Inicio",
+    cmd_n_create: "Crear", cmd_n_quick: "Quick Pick", cmd_n_adult: "la sala privada +18 — tu PIN la abre",
+    cmd_a_create: "Idea guardada. Creé tus dos ideas iniciales — elige una y el camino sigue.",
+    cmd_a_create_quick: "Idea guardada — Quick Pick tiene tus palabras. Elige tu porcentaje y toca BOOM.",
+    cmd_a_photo: "Abriendo Video desde una foto — elige tu foto allí.",
+    cmd_a_board: "Listo — envié ese cambio a tu tablero.",
+    cmd_a_board_none: "Aún no hay un proyecto abierto — crea o abre uno primero y luego dime el cambio.",
+    cmd_a_translate: "Traduciendo tu guión al {lang}…",
+    cmd_a_translate_which: "Di también el idioma: español, portugués o inglés.",
+    cmd_a_translate_none: "Abre primero un proyecto — luego di «traduce esto al español» y traduzco su guión ahí mismo.",
+    cmd_a_read: "Leyendo tu guión en voz alta…",
+    cmd_a_read_none: "Aún no hay nada que leer — abre un proyecto y leo su guión. Cada texto también tiene su propio botón de escucha.",
+    cmd_a_unknown: "Ese todavía no puedo hacerlo. Esto sí puedo — toca uno, o dilo:",
+    cmd_ex1: "EZ, baila", cmd_ex2: "Haz una película sobre un salón de belleza", cmd_ex3: "Abre la biblioteca",
+    cmd_ex4: "Usa mi foto", cmd_ex5: "Traduce esto al inglés", cmd_ex6: "Lee mi guión",
+  },
+  pt: {
+    cmd_card_t: "COMANDO", cmd_card_d: "Toque e diga ao EZ o que fazer",
+    cmd_title: "Comando EZ", cmd_sub: "Fale ou digite qualquer comando — o EZ faz tudo que este app consegue fazer.",
+    cmd_invite: "Me diga o que fazer.",
+    cmd_tap_mic: "Toque no microfone e fale", cmd_listening: "Ouvindo… fale agora",
+    cmd_heard: "Você disse:", cmd_type_ph: "…ou digite o comando", cmd_send: "Enviar",
+    cmd_examples_t: "Você pode dizer", cmd_done: "Pronto — diga outro, ou feche.",
+    cmd_nocatch: "Não entendi — tente de novo, ou digite abaixo.",
+    cmd_nomike: "Este navegador não reconhece voz — digite o comando abaixo.",
+    cmd_honest: "O EZ faz tudo que este app consegue fazer. Se um comando precisa do motor de filmes, ele te leva à tela certa — o filme em si é feito no Produzir.",
+    cmd_a_stop: "Parei.",
+    cmd_a_nav: "Pronto — abri {x}.",
+    cmd_n_library: "a Biblioteca", cmd_n_settings: "Ajustes", cmd_n_radar: "o Radar",
+    cmd_n_console: "o Console", cmd_n_voices: "suas Vozes", cmd_n_home: "Início",
+    cmd_n_create: "Criar", cmd_n_quick: "Quick Pick", cmd_n_adult: "a sala privada +18 — seu PIN abre",
+    cmd_a_create: "Ideia salva. Criei suas duas ideias iniciais — escolha uma e o caminho continua.",
+    cmd_a_create_quick: "Ideia salva — o Quick Pick pegou suas palavras. Escolha sua porcentagem e toque em BOOM.",
+    cmd_a_photo: "Abrindo Vídeo de uma Foto — escolha sua foto lá.",
+    cmd_a_board: "Pronto — mandei essa mudança pro seu quadro.",
+    cmd_a_board_none: "Nenhum projeto aberto ainda — crie ou abra um primeiro, depois me diga a mudança.",
+    cmd_a_translate: "Traduzindo seu roteiro para {lang}…",
+    cmd_a_translate_which: "Diga também o idioma: espanhol, português ou inglês.",
+    cmd_a_translate_none: "Abra um projeto primeiro — depois diga «traduz isso para o espanhol» e eu traduzo o roteiro dele ali mesmo.",
+    cmd_a_read: "Lendo seu roteiro em voz alta…",
+    cmd_a_read_none: "Nada pra ler ainda — abra um projeto e eu leio o roteiro. Cada texto também tem seu próprio botão de escuta.",
+    cmd_a_unknown: "Esse eu ainda não consigo. Isso eu consigo — toque em um, ou fale:",
+    cmd_ex1: "EZ, dança", cmd_ex2: "Faz um filme sobre um salão de beleza", cmd_ex3: "Abre a biblioteca",
+    cmd_ex4: "Usa minha foto", cmd_ex5: "Traduz isso para o inglês", cmd_ex6: "Lê meu roteiro",
+  },
+};
+for (const L of Object.keys(I18N_CMD)) { if (I18N[L]) Object.assign(I18N[L], I18N_CMD[L]); }
+
+/* ----- helpers ----- */
+function cmdFold(s) {
+  return " " + String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim() + " ";
+}
+function cmdHas(folded, words) { return words.some(w => folded.includes(" " + w + " ")); }
+function cmdEl(id) { return document.getElementById(id); }
+function cmdSpeak(text) { if (text) { try { ezSpeak(text); } catch { /* voice is a bonus */ } } }
+function cmdSetAnswer(text) { const a = cmdEl("cmd-answer"); if (a) a.textContent = text || ""; }
+function cmdSetState(text) { const st = cmdEl("cmd-state"); if (st) st.textContent = text || ""; }
+function cmdSetHeard(txt) { const h = cmdEl("cmd-heard"); if (h) h.textContent = txt ? t("cmd_heard") + " “" + txt + "”" : ""; }
+function cmdHasPackage() { try { return typeof currentPackage !== "undefined" && !!currentPackage; } catch { return false; } }
+
+/* A routed command that changes the screen: speak the confirmation,
+   close the panel, then move. Speech keeps playing after the sheet
+   closes (it is the app's own ezSpeak chain). */
+function cmdLeave(answerText, moveFn) {
+  cmdSetAnswer(answerText);
+  cmdSpeak(answerText);
+  cmdStopEar();
+  closeSheet();
+  if (moveFn) setTimeout(moveFn, 60);
+}
+/* A routed command that stays in the panel (unknown / needs a
+   project / pick a language): answer + "Done — say another" state,
+   mic re-armed for the next tap. */
+function cmdStay(answerText) {
+  cmdSetAnswer(answerText);
+  cmdSpeak(answerText);
+  cmdSetState(t("cmd_done"));
+  const mic = cmdEl("cmd-mic"); if (mic) mic.classList.remove("listening");
+}
+
+/* ----- (c) Quick Pick integration (theater33, runtime-detected) --
+   If Quick is on disk when the command runs, the idea goes into
+   Quick's own input and lands on its % pick. Otherwise the standard
+   Home text path below is the route. */
+function cmdTryQuick(idea) {
+  try {
+    const fns = ["quickStartWithIdea", "quickWithIdea", "t33QuickIdea", "startQuick", "openQuickWithIdea"];
+    for (const name of fns) {
+      if (typeof window[name] === "function") { window[name](idea); return true; }
+    }
+    const inp = document.querySelector("#quick-idea, #quick-idea-input, [data-quick-idea], #t33-quick-idea");
+    if (inp) {
+      inp.value = idea;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      const goBtn = document.querySelector("#quick-go, #quick-start, [data-quick-go], #t33-quick-start");
+      const card = inp.closest("section, .card, div");
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (goBtn) goBtn.click();
+      return true;
+    }
+  } catch { /* Quick not present — standard path */ }
+  return false;
+}
+function cmdCreateIdea(idea) {
+  if (cmdTryQuick(idea)) { cmdLeave(t("cmd_a_create_quick"), null); return { route: "create-quick" }; }
+  cmdLeave(t("cmd_a_create"), () => {
+    go("home");
+    const box = document.getElementById("idea-input");
+    if (box) {
+      box.value = idea;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (typeof makeIdeaVariations === "function") makeIdeaVariations();
+    setTimeout(() => {
+      const v = document.getElementById("idea-variants");
+      if (v) v.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+  });
+  return { route: "create" };
+}
+function cmdExtractIdea(raw) {
+  let s = String(raw || "").trim();
+  s = s.replace(/^(hey|ok|ei|oye)?\s*(ez|easy)?[,\s]+/i, "");
+  s = s.replace(/^(please|por favor|porfavor|pf)\s+/i, "");
+  s = s.replace(/^(make|create|start|build|do|haz|hacer|hazme|cria|criar|faz|fazer|quiero|quero|eu quero|yo quiero|i want|i need|necesito|preciso)\s+/i, "");
+  s = s.replace(/^(a|an|un|una|um|uma|the|o|a)\s+/i, "");
+  s = s.replace(/^(movie|film|video|trailer|pelicula|película|filme|clip|short|curta|anuncio|ad|comercial)\s+/i, "");
+  s = s.replace(/^(about|de|sobre|on|acerca de|do|da)\s+/i, "");
+  s = s.trim();
+  return s.length >= 2 ? s : String(raw || "").trim();
+}
+
+/* ----- (f) translate / read runners ----- */
+function cmdScriptText() {
+  if (!cmdHasPackage()) return "";
+  try {
+    const pkg = currentPackage;
+    const lines = [pkg.title, pkg.logline].filter(Boolean);
+    (pkg.scenes || []).forEach(sc => (sc.shots || []).forEach(sh => {
+      if (sh.dialogue) lines.push(sh.dialogue);
+      else if (sh.action) lines.push(sh.action);
+    }));
+    return lines.join(". ");
+  } catch { return ""; }
+}
+function cmdDoTranslate(code) {
+  cmdLeave(t("cmd_a_translate").replace("{lang}", trLangName(code)), () => {
+    go("script");
+    let tries = 0;
+    const tick = () => {
+      tries++;
+      const body = document.getElementById("script-body");
+      const box = body ? body.querySelector(".tr-whole-box") : null;
+      if (body && box && typeof trRunWhole === "function") { const p = trRunWhole(body, code, box); if (p && p.catch) p.catch(() => {}); return; }
+      if (body && tries >= 6) {
+        /* Fallback: the whole-script globe button + its language pop. */
+        const wrap = body.querySelector("[data-l2-full] .tr-wrap");
+        const globe = wrap ? wrap.querySelector("button") : null;
+        if (globe && typeof trShowPop === "function") {
+          trShowPop(wrap, LANG, (picked) => { if (picked && typeof trRunWhole === "function") { const b2 = body.querySelector(".tr-whole-box"); if (b2) { const p2 = trRunWhole(body, picked, b2); if (p2 && p2.catch) p2.catch(() => {}); } } });
+          const chips = wrap.querySelectorAll(".tr-pop .brief-chip");
+          if (chips.length) chips[code === "es" ? 1 : code === "pt" ? 2 : 0].click();
+        }
+        return;
+      }
+      if (tries < 6) setTimeout(tick, 200);
+    };
+    setTimeout(tick, 250);
+  });
+}
+function cmdDoRead() {
+  cmdLeave(t("cmd_a_read"), () => {
+    go("script");
+    let tries = 0;
+    const tick = () => {
+      tries++;
+      const body = document.getElementById("script-body");
+      const row = body ? body.querySelector("[data-l2-full]") : null;
+      const btn = row ? row.querySelector(".l2-btn, button") : null;
+      if (btn) { btn.click(); return; }
+      if (tries >= 6) { const tx = cmdScriptText(); if (tx) cmdSpeak(tx.slice(0, 900)); return; }
+      setTimeout(tick, 200);
+    };
+    setTimeout(tick, 250);
+  });
+}
+
+/* ----- THE ROUTER ----- */
+function cmdRoute(raw, via) {
+  const txt = String(raw || "").trim();
+  if (!txt) return { route: "empty" };
+  cmdSetHeard(txt);
+
+  /* (a) EZ ACTIONS first — exactly theater32's matcher + player. */
+  const act = (typeof ezActionIntent === "function") ? ezActionIntent(txt) : null;
+  if (act === "stop") {
+    if (typeof ez !== "undefined" && ez.action && typeof ezStopAction === "function") ezStopAction();
+    try { speechSynthesis.cancel(); } catch { /* no speech */ }
+    cmdStay(t("cmd_a_stop"));
+    return { route: "action-stop" };
+  }
+  if (act) {
+    cmdSetAnswer(t("ezact_reply_" + act));
+    cmdLeave("", () => { if (typeof ezPlayAction === "function") ezPlayAction(act); });
+    return { route: "action", act };
+  }
+
+  const s = cmdFold(txt);
+  const verb = cmdHas(s, ["open", "abre", "abrir", "abra", "go", "show", "muestra", "muestrame", "mostrar", "mostra", "enter", "entra", "vamos", "take me", "llevame", "levame"]);
+
+  /* (b) NAVIGATION — target words; +18 goes through go("adult"),
+     whose own renderAdult shows the PIN gate. Never bypassed. */
+  const navHit = (words) => cmdHas(s, words);
+  if (navHit(["18", "private", "privado", "adult", "adulto", "privada"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_adult")), () => go("adult"));
+    return { route: "nav", target: "adult" };
+  }
+  if (navHit(["voices", "voces", "vozes", "voice"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_voices")), () => {
+      try { libShelf = "voices"; } catch { /* shelf var guarded */ }
+      if (typeof renderLibrary === "function") renderLibrary();
+      go("projects");
+    });
+    return { route: "nav", target: "voices" };
+  }
+  if (navHit(["radar"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_radar")), () => go("radar"));
+    return { route: "nav", target: "radar" };
+  }
+  if (navHit(["console", "consola", "production", "produccion", "producao"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_console")), () => go("console"));
+    return { route: "nav", target: "console" };
+  }
+  if (navHit(["settings", "configuracion", "ajustes", "configuracoes", "opciones", "opcoes", "opcoes"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_settings")), () => go("settings"));
+    return { route: "nav", target: "settings" };
+  }
+  if (navHit(["library", "biblioteca", "projects", "proyectos", "projetos", "projeto", "mis peliculas"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_library")), () => go("projects"));
+    return { route: "nav", target: "library" };
+  }
+  if (navHit(["quick", "quick pick"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_quick")), () => {
+      go("home");
+      setTimeout(() => {
+        const q = document.querySelector("#quick-card, .quick-card, [data-quick], #t33-quick");
+        if (q) q.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+    return { route: "nav", target: "quick" };
+  }
+  if (verb && navHit(["home", "inicio", "principal", "start"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_home")), () => go("home"));
+    return { route: "nav", target: "home" };
+  }
+
+  /* (c) CREATE — a movie/film/video/trailer + an idea. Checked
+     before the nav "create" door on purpose (see header note). */
+  const movieWord = cmdHas(s, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"]);
+  const makeWord = cmdHas(s, ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"]);
+  if (movieWord && makeWord) return cmdCreateIdea(cmdExtractIdea(txt));
+  if (verb && navHit(["create", "crear", "criar", "creation", "creacion", "criacao"])) {
+    cmdLeave(t("cmd_a_nav").replace("{x}", t("cmd_n_create")), () => {
+      go("home");
+      setTimeout(() => {
+        const pk = document.querySelector("#create-picker");
+        if (pk) pk.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+    return { route: "nav", target: "create" };
+  }
+
+  /* (d) PHOTO — "use my photo" and family → theater29 door. */
+  const photoWord = cmdHas(s, ["photo", "foto", "picture", "imagen", "imagem"]);
+  if (photoWord && cmdHas(s, ["use", "usa", "usar", "utiliza", "from", "desde", "de", "da", "do", "turn", "convierte", "transforma", "video", "make", "haz", "faz", "fazer"])) {
+    cmdLeave(t("cmd_a_photo"), () => {
+      if (typeof renderPhotoVid === "function") renderPhotoVid();
+      go("photovid");
+    });
+    return { route: "photo" };
+  }
+
+  /* (e) BOARD / PROJECT change — handed to the Board change bar
+     itself (its input + Send), so the local engine, the theater32
+     action wrap and the signed-in brain path all apply unchanged. */
+  const shotWord = /(shot|cena|scene|cut|plano|take)\s*\d+/.test(s) ||
+    cmdHas(s, ["board", "tablero", "quadro", "draft", "borrador", "rascunho"]);
+  const changeWord = cmdHas(s, ["change", "cambia", "cambiar", "troca", "trocar", "muda", "mudar", "swap", "replace", "edit", "edita", "editar", "altera", "alterar", "move", "mueve", "haz", "pon", "quita", "remove", "add", "anade", "adiciona", "make"]);
+  if (shotWord || (changeWord && cmdHas(s, ["shot", "cena", "scene", "cut", "plano"]))) {
+    if (!cmdHasPackage()) { cmdStay(t("cmd_a_board_none")); return { route: "board-none" }; }
+    cmdLeave(t("cmd_a_board"), () => {
+      go("prep");
+      let tries = 0;
+      const tick = () => {
+        tries++;
+        const inp = document.querySelector("[data-board-input]");
+        const send = document.querySelector("[data-board-send]");
+        if (inp && send) { inp.value = txt; inp.dispatchEvent(new Event("input", { bubbles: true })); send.click(); return; }
+        if (tries < 8) setTimeout(tick, 200);
+      };
+      setTimeout(tick, 250);
+    });
+    return { route: "board" };
+  }
+
+  /* (f) TRANSLATE — target language named in the command. */
+  if (cmdHas(s, ["translate", "traduce", "traducir", "traduz", "traduzir", "traducao", "traduccion"])) {
+    let code = null;
+    if (cmdHas(s, ["spanish", "espanol", "espanhol", "castellano"])) code = "es";
+    else if (cmdHas(s, ["portuguese", "portugues"])) code = "pt";
+    else if (cmdHas(s, ["english", "ingles"])) code = "en";
+    if (!code) { cmdStay(t("cmd_a_translate_which")); return { route: "translate-which" }; }
+    if (!cmdHasPackage()) { cmdStay(t("cmd_a_translate_none")); return { route: "translate-none" }; }
+    cmdDoTranslate(code);
+    return { route: "translate", target: code };
+  }
+  /* (f) READ — the open project's script, through fix2's Listen. */
+  if (cmdHas(s, ["read", "lee", "leer", "leia", "ler", "listen", "escucha", "escuchar", "ouve", "ouvir"]) &&
+      cmdHas(s, ["script", "guion", "roteiro", "this", "esto", "isso", "text", "texto", "it"])) {
+    if (!cmdHasPackage()) { cmdStay(t("cmd_a_read_none")); return { route: "read-none" }; }
+    cmdDoRead();
+    return { route: "read" };
+  }
+
+  /* (g) UNKNOWN — honest can-do, spoken; never a fake success. */
+  cmdStay(t("cmd_a_unknown"));
+  return { route: "unknown" };
+}
+window.cmdRoute = cmdRoute;
+
+/* ----- the panel ----- */
+let cmdRecog = null;
+function cmdStopEar() {
+  if (cmdRecog) { try { cmdRecog.stop(); } catch { /* already stopped */ } cmdRecog = null; }
+  const mic = cmdEl("cmd-mic"); if (mic) mic.classList.remove("listening");
+}
+function cmdListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = cmdEl("cmd-mic");
+  if (!SR) { cmdSetState(t("cmd_nomike")); return; }
+  if (cmdRecog) { cmdStopEar(); cmdSetState(t("cmd_tap_mic")); return; }
+  try {
+    const r = new SR();
+    cmdRecog = r;
+    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
+    r.interimResults = false;
+    let got = false;
+    if (mic) mic.classList.add("listening");
+    cmdSetState(t("cmd_listening"));
+    r.onresult = (e) => {
+      got = true;
+      const txt = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+      cmdRecog = null;
+      if (mic) mic.classList.remove("listening");
+      if (typeof ezFollowSpeechLang === "function" && txt) { try { ezFollowSpeechLang(txt); } catch { /* language follow is a bonus */ } }
+      if (txt) cmdRoute(txt, "voice");
+      else { cmdSetState(t("cmd_nocatch")); }
+    };
+    r.onend = () => { if (!got) { cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); } };
+    r.onerror = () => { if (!got) { got = true; cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); } };
+    r.start();
+  } catch { cmdRecog = null; cmdSetState(t("cmd_nomike")); }
+}
+function cmdOpenPanel() {
+  const examples = [1, 2, 3, 4, 5, 6].map(i =>
+    `<button type="button" class="cmd-ex" data-cmdex="${i}">${esc(t("cmd_ex" + i))}</button>`).join("");
+  openSheet(`
+    <div class="cmd-wrap">
+      <div class="sheet-head"><strong>${esc(t("cmd_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("cmd_title"))}">${ic("x")}</button></div>
+      <img class="cmd-face" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true">
+      <p class="cmd-sub">${esc(t("cmd_sub"))}</p>
+      <button type="button" id="cmd-mic" class="cmd-mic" aria-label="${esc(t("cmd_tap_mic"))}">${ic("mic")}</button>
+      <p class="cmd-state" id="cmd-state">${esc(t("cmd_tap_mic"))}</p>
+      <p class="cmd-heard" id="cmd-heard"></p>
+      <p class="cmd-answer" id="cmd-answer" aria-live="polite"></p>
+      <div class="cmd-typerow">
+        <input type="text" id="cmd-input" placeholder="${esc(t("cmd_type_ph"))}" autocomplete="off">
+        <button type="button" id="cmd-send" class="btn btn-gold">${esc(t("cmd_send"))}</button>
+      </div>
+      <p class="ba-lbl" style="margin-top:14px">${esc(t("cmd_examples_t"))}</p>
+      <div class="cmd-examples">${examples}</div>
+      <p class="hint" style="margin-top:12px">${esc(t("cmd_honest"))}</p>
+    </div>`);
+  const mic = cmdEl("cmd-mic");
+  if (mic) mic.addEventListener("click", cmdListen);
+  const inp = cmdEl("cmd-input");
+  const send = cmdEl("cmd-send");
+  const runTyped = () => { const v = inp ? inp.value.trim() : ""; if (v) { cmdRoute(v, "type"); if (inp) inp.value = ""; } };
+  if (send) send.addEventListener("click", runTyped);
+  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runTyped(); } });
+  document.querySelectorAll("[data-cmdex]").forEach(b => b.addEventListener("click", () => {
+    cmdRoute(t("cmd_ex" + b.dataset.cmdex), "tap");
+  }));
+  cmdSpeak(t("cmd_invite"));
+}
+window.cmdOpenPanel = cmdOpenPanel;
+
+/* ----- entry 1: the Home COMMAND card (under Quick, above Create) */
+function cmdPlaceCard() {
+  let card = document.getElementById("cmd-card");
+  if (!card) {
+    card = document.createElement("button");
+    card.type = "button";
+    card.className = "cmd-card";
+    card.id = "cmd-card";
+    card.innerHTML = `<span class="cmd-card-ic">${ic("mic")}</span>` +
+      `<span class="cmd-card-tx"><strong data-i18n="cmd_card_t">${esc(t("cmd_card_t"))}</strong><span data-i18n="cmd_card_d">${esc(t("cmd_card_d"))}</span></span>` +
+      `<span class="cmd-card-arrow">${ic("arrowR")}</span>`;
+    card.addEventListener("click", cmdOpenPanel);
+  }
+  const home = document.getElementById("screen-home");
+  if (!home) return;
+  const quick = home.querySelector("#quick-card, .quick-card, [data-quick], #t33-quick, .t33-quick");
+  if (quick) { if (card.previousElementSibling !== quick) quick.insertAdjacentElement("afterend", card); return; }
+  const createTitle = home.querySelector('h2.section-title[data-i18n="create_title"], h2.section-title');
+  if (createTitle) { if (card.nextElementSibling !== createTitle) createTitle.insertAdjacentElement("beforebegin", card); return; }
+  if (!card.parentElement) home.appendChild(card);
+}
+cmdPlaceCard();
+setTimeout(cmdPlaceCard, 1200);
+setTimeout(cmdPlaceCard, 3000);
+
+/* ----- entry 2: a Command row in the dock's Create module sheet -- */
+if (typeof t31OpenModules === "function") {
+  const _t31OpenModulesCMD = t31OpenModules;
+  t31OpenModules = function (which) {
+    _t31OpenModulesCMD(which);
+    if (which !== "create") return;
+    const list = document.querySelector("#sheet-body .t31-modlist");
+    if (!list || list.querySelector("[data-cmd-open]")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t31-mod";
+    b.setAttribute("data-cmd-open", "1");
+    b.innerHTML = `<span class="t31-mod-ic">${ic("mic")}</span>` +
+      `<span class="t31-mod-tx"><strong>${esc(t("cmd_card_t"))}</strong><small>${esc(t("cmd_card_d"))}</small></span>${ic("chevR")}`;
+    b.addEventListener("click", () => { closeSheet(); cmdOpenPanel(); });
+    list.prepend(b);
+  };
+}
+
+
+/* ==================== THEATER33 — QUICK PICK + THE BUILD SCREEN ====================
+   Rodrigo's order (2026-12-15 14:36 EST) + owner addition (14:40 EST).
+
+   QUICK PICK — a QUICK door pinned at the TOP of Home. Three steps,
+   everything else automatic:
+     1) UPLOAD — one photo (the theater29 intake recipe: file input,
+        downscale ≤900px, JPEG) OR one short text line (mic dictation
+        rides along). One or the other, or both.
+     2) PICK YOUR % — the ONLY choice: chips 45/65/75/85/95 mapped to
+        the theater28 Reality Ladder (45=TEST MODE · 65=FREE ·
+        75=FREE MAX-lean · 85=FREE MAX · 95=PLAN 3 · SUPERPOWER).
+        Prices sit on the chips BEFORE any tap (Meter Law); ≤85% is
+        $0.00; the 95% chip carries the per-shot PLAN 3 price + the
+        ~30s total, and picking it shows the confirm line — nothing
+        charges at BOOM; production approval stays per-shot exactly
+        as already built. Default pre-picked: 85% (FREE MAX, $0) with
+        the EZ-recommends tag.
+     3) BOOM — EZ builds EVERYTHING, and the owner addition makes the
+        build itself the show:
+
+   THE BUILD SCREEN (the pattern for ALL building in this app): a
+   dedicated full screen — EZ BIG in the center (thinking face while
+   he works, celebrating at the end) and the job completing LIVE in
+   front of the owner, stage by stage: Idea → Script → Board →
+   Preview. Each stage checks off as it completes AND the real
+   pieces appear as they are built — script rows typing into the
+   second-by-second table, board cuts popping into the storyboard
+   strip, preview frames fading in. The project object is REALLY
+   created at the Script stage (photo → the theater29 pvBuild path;
+   text → the runBrain chain when signed in, simulatePackage
+   template otherwise — NEVER a faked brain call), so what he sees
+   IS the job, not a progress-bar pantomime. Honest tags ride each
+   stage: "EZ brain" when the signed-in brain authored it, "EZ
+   template" when the local template did, "Your photo / Your line"
+   on the Idea stage. Small print says the film itself renders at
+   the Preview step (production stays the preview's simulated
+   produce). End state: the finished checklist + "Watch your movie"
+   → Step 4 Preview (console), with the picked rung persisted as
+   the film route in ad_r28_routes (the theater28 mechanism) and
+   the project auto-saved to Library + Studio Board by
+   renderPackage, like every project. The elaborate 5-step road
+   below on Home is untouched. */
+
+const I18N_T33Q = {
+en: {
+  t33q_card_t: "QUICK", t33q_card_d: "Photo or one line → movie. 3 steps. EZ does the rest.",
+  t33q_start: "Start", t33q_card_sub: "Want it step by step? The full road is below.",
+  t33q_title: "QUICK — the fast lane",
+  t33q_sub: "One photo or one line. Pick how real. EZ builds the whole movie — script, board and preview.",
+  t33q_step1: "Step 1 — your photo or your line",
+  t33q_upload: "Upload a photo", t33q_replace: "Replace", t33q_remove: "Remove",
+  t33q_or: "— or —",
+  t33q_text_ph: "One line is enough — a rose that blooms in reverse at dawn…",
+  t33q_step2: "Step 2 — how real?", t33q_only: "This is the only choice you make.",
+  t33q_lean: "FREE MAX route — tuned to ~75%",
+  t33q_per30: "≈ {x} for a ~30s film",
+  t33q_p95: "This route can spend ≈ {x} at production — nothing charges now. You approve each shot before anything charges.",
+  t33q_boom: "BOOM — EZ builds it", t33q_need: "Add a photo or write one line first.",
+  t33q_building: "EZ is building your movie…", t33q_done_t: "Built. Your movie is ready to watch.",
+  t33q_watch: "Watch your movie",
+  t33q_stage_idea: "Idea", t33q_stage_script: "Script", t33q_stage_board: "Board", t33q_stage_preview: "Preview",
+  t33q_tag_photo: "Your photo", t33q_tag_line: "Your line",
+  t33q_tag_brain: "EZ brain", t33q_tag_template: "EZ template",
+  t33q_script_t: "The script — second by second", t33q_board_t: "The board — every cut",
+  t33q_prev_t: "Preview — first frames", t33q_prev_badge: "FREE DRAFT · PREVIS",
+  t33q_col_time: "Time", t33q_col_shot: "Shot", t33q_col_line: "Line",
+  t33q_stage_note: "EZ is building your script + board, live. The film itself renders at the Preview step.",
+  t33q_photo_scen: "A moment from my photo, brought to life — same faces, same place, now moving.",
+  t33q_back: "Back",
+},
+es: {
+  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto o una línea → película. 3 pasos. EZ hace el resto.",
+  t33q_start: "Empezar", t33q_card_sub: "¿Lo quieres paso a paso? El camino completo está abajo.",
+  t33q_title: "RÁPIDO — la vía express",
+  t33q_sub: "Una foto o una línea. Elige qué tan real. EZ construye la película entera — guion, tablero y previa.",
+  t33q_step1: "Paso 1 — tu foto o tu línea",
+  t33q_upload: "Subir una foto", t33q_replace: "Cambiar", t33q_remove: "Quitar",
+  t33q_or: "— o —",
+  t33q_text_ph: "Una línea basta — una rosa que florece al revés al amanecer…",
+  t33q_step2: "Paso 2 — ¿qué tan real?", t33q_only: "Es la única elección que haces.",
+  t33q_lean: "Ruta GRATIS MAX — ajustada a ~75%",
+  t33q_per30: "≈ {x} por una película de ~30s",
+  t33q_p95: "Esta ruta puede gastar ≈ {x} en producción — ahora no se cobra nada. Apruebas cada toma antes de que se cobre algo.",
+  t33q_boom: "BOOM — EZ lo construye", t33q_need: "Agrega una foto o escribe una línea primero.",
+  t33q_building: "EZ está construyendo tu película…", t33q_done_t: "Listo. Tu película está lista para ver.",
+  t33q_watch: "Ver tu película",
+  t33q_stage_idea: "Idea", t33q_stage_script: "Guion", t33q_stage_board: "Tablero", t33q_stage_preview: "Previa",
+  t33q_tag_photo: "Tu foto", t33q_tag_line: "Tu línea",
+  t33q_tag_brain: "Cerebro EZ", t33q_tag_template: "Plantilla EZ",
+  t33q_script_t: "El guion — segundo a segundo", t33q_board_t: "El tablero — cada corte",
+  t33q_prev_t: "Previa — primeros cuadros", t33q_prev_badge: "BORRADOR GRATIS · PREVIS",
+  t33q_col_time: "Tiempo", t33q_col_shot: "Toma", t33q_col_line: "Línea",
+  t33q_stage_note: "EZ está construyendo tu guion + tablero, en vivo. La película en sí se renderiza en el paso Previa.",
+  t33q_photo_scen: "Un momento de mi foto, cobrado vida — mismos rostros, mismo lugar, ahora en movimiento.",
+  t33q_back: "Atrás",
+},
+pt: {
+  t33q_card_t: "RÁPIDO", t33q_card_d: "Foto ou uma linha → filme. 3 passos. O EZ faz o resto.",
+  t33q_start: "Começar", t33q_card_sub: "Quer passo a passo? O caminho completo está abaixo.",
+  t33q_title: "RÁPIDO — a via expressa",
+  t33q_sub: "Uma foto ou uma linha. Escolha o quão real. O EZ constrói o filme inteiro — roteiro, quadro e prévia.",
+  t33q_step1: "Passo 1 — sua foto ou sua linha",
+  t33q_upload: "Enviar uma foto", t33q_replace: "Trocar", t33q_remove: "Remover",
+  t33q_or: "— ou —",
+  t33q_text_ph: "Uma linha basta — uma rosa que floresce ao contrário ao amanhecer…",
+  t33q_step2: "Passo 2 — quão real?", t33q_only: "É a única escolha que você faz.",
+  t33q_lean: "Rota GRÁTIS MAX — ajustada pra ~75%",
+  t33q_per30: "≈ {x} por um filme de ~30s",
+  t33q_p95: "Esta rota pode gastar ≈ {x} na produção — agora nada é cobrado. Você aprova cada tomada antes de qualquer cobrança.",
+  t33q_boom: "BOOM — o EZ constrói", t33q_need: "Adicione uma foto ou escreva uma linha primeiro.",
+  t33q_building: "O EZ está construindo seu filme…", t33q_done_t: "Pronto. Seu filme está pronto pra assistir.",
+  t33q_watch: "Assistir seu filme",
+  t33q_stage_idea: "Ideia", t33q_stage_script: "Roteiro", t33q_stage_board: "Quadro", t33q_stage_preview: "Prévia",
+  t33q_tag_photo: "Sua foto", t33q_tag_line: "Sua linha",
+  t33q_tag_brain: "Cérebro EZ", t33q_tag_template: "Modelo EZ",
+  t33q_script_t: "O roteiro — segundo a segundo", t33q_board_t: "O quadro — cada corte",
+  t33q_prev_t: "Prévia — primeiros quadros", t33q_prev_badge: "RASCUNHO GRÁTIS · PREVIS",
+  t33q_col_time: "Tempo", t33q_col_shot: "Tomada", t33q_col_line: "Fala",
+  t33q_stage_note: "O EZ está construindo seu roteiro + quadro, ao vivo. O filme em si é renderizado no passo Prévia.",
+  t33q_photo_scen: "Um momento da minha foto, ganhando vida — mesmos rostos, mesmo lugar, agora se mexendo.",
+  t33q_back: "Voltar",
+},
+};
+for (const L of Object.keys(I18N_T33Q)) { if (I18N[L]) Object.assign(I18N[L], I18N_T33Q[L]); }
+
+/* ----- The % map: Rodrigo's five numbers onto the theater28 ladder ----- */
+const QK_PCTS = [
+  { pct: 45, rung: "test" },
+  { pct: 65, rung: "free" },
+  { pct: 75, rung: "freemax", lean: true },
+  { pct: 85, rung: "freemax" },
+  { pct: 95, rung: "plan3" },
+];
+let qkState = { photo: null, text: "", pct: 85, building: false };
+try {
+  const s = JSON.parse(localStorage.getItem("ad_qk33") || "null");
+  if (s) {
+    if (QK_PCTS.some(p => p.pct === s.pct)) qkState.pct = s.pct;
+    if (typeof s.text === "string") qkState.text = s.text;
+  }
+} catch { /* fresh */ }
+function qkSave() { try { localStorage.setItem("ad_qk33", JSON.stringify({ pct: qkState.pct, text: qkState.text })); } catch { /* quota */ } }
+const qkPick = () => QK_PCTS.find(p => p.pct === qkState.pct) || QK_PCTS[3];
+/* The ~30s SUPERPOWER estimate: 8 shots at the shared per-shot formula. */
+const qkEst30 = () => { let s = 0; for (let i = 0; i < 8; i++) s += r28ShotPrice(i); return Math.round(s * 100) / 100; };
+const qkEscA = (s) => esc(s).replace(/"/g, "&quot;");
+const qkSleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+/* ----- DOM: the Home card (pinned first) + the QUICK screen ----- */
+(function qkInject() {
+  const home = document.getElementById("screen-home");
+  if (home && !document.getElementById("qk-card")) {
+    const card = document.createElement("div");
+    card.id = "qk-card"; card.className = "qk-card";
+    home.insertBefore(card, home.firstChild);
+  }
+  const main = document.getElementById("app");
+  if (main && !document.getElementById("screen-quick")) {
+    const sec = document.createElement("section");
+    sec.className = "screen"; sec.id = "screen-quick";
+    sec.innerHTML = `<button class="btn btn-ghost" type="button" data-qk-back>${ic("back")} <span data-qk-back-lbl></span></button><div id="qk-body"></div>`;
+    main.appendChild(sec);
+    sec.querySelector("[data-qk-back]").addEventListener("click", () => go("home"));
+  }
+})();
+
+function qkRenderCard() {
+  const card = document.getElementById("qk-card");
+  if (!card) return;
+  card.innerHTML = `
+    <div class="qk-card-ic">${ic("spark")}</div>
+    <div class="qk-card-txt"><strong>${t("t33q_card_t")}</strong><span>${t("t33q_card_d")}</span><span class="qk-card-sub">${t("t33q_card_sub")}</span></div>
+    <button class="btn btn-gold" type="button" data-qk-start>${t("t33q_start")}</button>`;
+  card.querySelector("[data-qk-start]").addEventListener("click", () => { qkRender(); go("quick"); });
+}
+
+/* ----- The form: steps 1 + 2 + BOOM ----- */
+function qkChipHTML(p) {
+  const sel = p.pct === qkState.pct;
+  let price = r28CostLabel(p.rung, "video", -1);
+  if (p.rung === "plan3") price += ` · ${t("t33q_per30").replace("{x}", money(qkEst30()))}`;
+  return `<button type="button" class="qk-chip ${sel ? "sel" : ""}" data-qk-pct="${p.pct}">
+    <span class="qk-chip-pct">${p.pct}%</span>
+    <span class="qk-chip-name">${t("t28_rung_" + p.rung)}</span>
+    <span class="qk-chip-price">${price}</span>
+    ${p.lean ? `<span class="qk-chip-note">${t("t33q_lean")}</span>` : ""}
+    ${p.pct === 85 ? `<span class="badge gold qk-chip-rec">${t("ez_rec")}</span>` : ""}
+  </button>`;
+}
+function qkRender() {
+  const body = document.getElementById("qk-body");
+  if (!body) return;
+  const backLbl = document.querySelector("#screen-quick [data-qk-back-lbl]");
+  if (backLbl) backLbl.textContent = t("t33q_back");
+  if (qkState.building) {
+    if (qkDriverOn) { qkRenderBuildSkeleton(body); return; }
+    if (qkBuildDone) {
+      /* Re-entered after the build finished: the finished screen again. */
+      qkRenderBuildSkeleton(body);
+      for (let i = 0; i < 4; i++) qkStage(i, "done");
+      qkFinishScreen();
+      return;
+    }
+    qkState.building = false; /* an abandoned build never traps the form */
+  }
+  const pick = qkPick();
+  const ready = !!(qkState.photo || qkState.text.trim());
+  const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  body.innerHTML = `
+   <h1 class="screen-title">${t("t33q_title")}</h1>
+   <p class="hero-sub">${t("t33q_sub")}</p>
+   <div class="card qk-step">
+     <p class="ba-lbl">${t("t33q_step1")}</p>
+     <input type="file" id="qk-file" accept="image/*" hidden>
+     ${qkState.photo
+       ? `<div class="qk-photo"><img src="${qkState.photo}" alt=""><div class="row gap"><button class="btn btn-ghost small" type="button" data-qk-replace>${t("t33q_replace")}</button><button class="btn btn-ghost small" type="button" data-qk-remove>${t("t33q_remove")}</button></div></div>`
+       : `<label class="pv-src file-btn qk-upload" for="qk-file">${ic("upload")}<span>${t("t33q_upload")}</span></label>`}
+     <p class="qk-or">${t("t33q_or")}</p>
+     <div class="row gap qk-textrow">
+       <input type="text" id="qk-text" value="${qkEscA(qkState.text)}" placeholder="${qkEscA(t("t33q_text_ph"))}">
+       ${hasSR ? `<button class="btn btn-ghost qk-mic" type="button" data-qk-mic aria-label="Dictate">${ic("mic")}</button>` : ""}
+     </div>
+   </div>
+   <div class="card qk-step">
+     <p class="ba-lbl">${t("t33q_step2")}</p>
+     <p class="meta">${t("t33q_only")}</p>
+     <div class="qk-chips">${QK_PCTS.map(qkChipHTML).join("")}</div>
+     ${pick.pct === 95 ? `<p class="hint warn-line" id="qk-p95">${t("t33q_p95").replace("{x}", money(qkEst30()))}</p>` : ""}
+   </div>
+   <button class="btn btn-gold big qk-boom" type="button" data-qk-boom ${ready ? "" : "disabled"}>${ic("spark")} ${t("t33q_boom")}</button>
+   <p class="hint" id="qk-need" ${ready ? "hidden" : ""}>${t("t33q_need")}</p>`;
+  const fileInp = body.querySelector("#qk-file");
+  if (fileInp) fileInp.addEventListener("change", () => { qkHandleFile(fileInp.files && fileInp.files[0]); fileInp.value = ""; });
+  const rep = body.querySelector("[data-qk-replace]");
+  if (rep) rep.addEventListener("click", () => { if (fileInp) fileInp.click(); });
+  const rem = body.querySelector("[data-qk-remove]");
+  if (rem) rem.addEventListener("click", () => { qkState.photo = null; qkRender(); });
+  const txt = body.querySelector("#qk-text");
+  if (txt) txt.addEventListener("input", () => {
+    qkState.text = txt.value; qkSave();
+    const boom = body.querySelector("[data-qk-boom]");
+    const ok = !!(qkState.photo || qkState.text.trim());
+    if (boom) boom.disabled = !ok;
+    const need = body.querySelector("#qk-need");
+    if (need) need.hidden = ok;
+  });
+  const mic = body.querySelector("[data-qk-mic]");
+  if (mic) mic.addEventListener("click", () => qkMic(mic));
+  body.querySelectorAll("[data-qk-pct]").forEach(b => b.addEventListener("click", () => {
+    qkState.pct = Number(b.dataset.qkPct); qkSave(); qkRender();
+  }));
+  const boom = body.querySelector("[data-qk-boom]");
+  if (boom) boom.addEventListener("click", qkBoom);
+}
+/* The theater29 intake recipe, single-photo: downscale ≤900px, JPEG. */
+function qkHandleFile(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 900 / (img.width || 900));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round((img.width || 900) * scale);
+    cv.height = Math.round((img.height || 600) * scale);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    qkState.photo = cv.toDataURL("image/jpeg", 0.85);
+    qkRender();
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+}
+function qkMic(btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("qk-text");
+  if (!SR || !input) return;
+  try {
+    const rec = new SR();
+    rec.lang = LISTEN_LANG[LANG] || "en-US";
+    rec.interimResults = false;
+    btn.classList.add("listening");
+    rec.onresult = (e) => {
+      const txt = (e.results[0][0].transcript || "").trim();
+      if (txt) { input.value = txt; qkState.text = txt; qkSave(); input.dispatchEvent(new Event("input")); }
+    };
+    rec.onend = () => btn.classList.remove("listening");
+    rec.onerror = () => btn.classList.remove("listening");
+    rec.start();
+  } catch { btn.classList.remove("listening"); }
+}
+
+/* ----- THE BUILD SCREEN -----
+   EZ big, the four stages, and the live assembly area where the
+   real pieces land: the idea card, the script table filling row by
+   row, the storyboard strip popping cut by cut, the preview frames
+   fading in. The driver below creates the REAL project at the
+   Script stage; the reveals read straight from that project. */
+let qkBuildSeq = 0, qkDriverOn = false, qkBuildDone = false;
+function qkRenderBuildSkeleton(body) {
+  const stages = [["spark", "t33q_stage_idea"], ["edit", "t33q_stage_script"], ["film", "t33q_stage_board"], ["play", "t33q_stage_preview"]];
+  body.innerHTML = `
+   <div class="qk-build">
+     <img class="qk-ez" id="qk-ez" src="ez-thinking-clear.png?v=ezfix1" alt="EZ">
+     <h2 class="qk-build-t" id="qk-build-t">${t("t33q_building")}</h2>
+     <p class="meta" id="qk-build-sub"></p>
+     <ol class="qk-stages">${stages.map((s, i) => `
+       <li class="qk-stage" id="qk-stage-${i}"><span class="qk-stage-ic">${ic(s[0])}</span><span class="qk-stage-name">${t(s[1])}</span><span class="badge qk-stage-tag" id="qk-stagetag-${i}" hidden></span><span class="qk-stage-check">${ic("check")}</span></li>`).join("")}
+     </ol>
+     <div class="qk-live">
+       <div id="qk-idea-slot"></div>
+       <div id="qk-script-slot"></div>
+       <div id="qk-strip-slot"></div>
+       <div id="qk-prev-slot"></div>
+     </div>
+     <p class="hint">${t("t33q_stage_note")}</p>
+     <div id="qk-watch-slot"></div>
+   </div>`;
+}
+function qkStage(i, state, tagText) {
+  const li = document.getElementById("qk-stage-" + i);
+  if (!li) return;
+  li.classList.toggle("active", state === "active");
+  li.classList.toggle("done", state === "done");
+  if (tagText) {
+    const tag = document.getElementById("qk-stagetag-" + i);
+    if (tag) { tag.textContent = tagText; tag.hidden = false; }
+  }
+  if (i === 3 && state === "active") {
+    const ez = document.getElementById("qk-ez");
+    if (ez) ez.src = "ez-happy-clear.png?v=ezfix1";
+  }
+}
+function qkShowIdea(srcKind, text) {
+  const slot = document.getElementById("qk-idea-slot");
+  if (!slot) return;
+  if (srcKind === "photo") {
+    slot.innerHTML = `<div class="qk-idea-card"><img src="${qkState.photo}" alt=""><p class="meta">${esc(text || t("t33q_photo_scen"))}</p></div>`;
+  } else {
+    slot.innerHTML = `<div class="qk-idea-card"><p class="qk-idea-line">“${esc(text)}”</p><p class="meta">${deriveTitle(text).title}</p></div>`;
+  }
+  slot.firstElementChild && slot.firstElementChild.classList.add("qk-pop");
+}
+/* The REAL package, photo road: seed the theater29 album with the
+   one QUICK photo and run pvBuild — same package shape, scene fills
+   and character lock as the photo door. pvState is backed up and
+   restored around it (the built package keeps its own seedPhotos).
+   go() is muted for the duration so the Build Screen stays up. */
+function qkPhotoPackage(text) {
+  const backup = JSON.stringify(pvState);
+  pvState.photos = [{ src: qkState.photo, role: "opening", origin: "upload" }];
+  pvState.scenario = text || t("t33q_photo_scen");
+  pvState.edited = true; pvState.prompt = ""; pvState.promptEdited = false;
+  pvState.pick = "a"; pvState.own = ""; pvState.enhanced = null; pvState.promptLocked = false;
+  pvSave();
+  const realGo = go;
+  go = function () { /* the Build Screen owns navigation right now */ };
+  try { pvBuild(false); } finally { go = realGo; }
+  const pkg = currentPackage;
+  try { pvState = JSON.parse(backup); pvSave(); } catch { /* keep the seeded album */ }
+  return pkg;
+}
+/* The REAL package, text road: signed in → the same runBrain chain
+   generateScript uses (DeepSeek drafts → Grok angles → Claude
+   directs), 20s cap; signed out or any failure → the template
+   engine. The result says plainly which road made it. */
+async function qkTextPackage(text) {
+  let pkg = null, brain = false;
+  if (session()) {
+    try {
+      const meta = { format: "trailer", duration: "30", language: LANG, captions: true };
+      const attempt = (async () => {
+        const draft = await runBrain("deepseek", "draft_package", { idea: text, ...meta });
+        const angles = await runBrain("xai", "hook_angles", { idea: text, draft: draft.text });
+        const fin = await runBrain("anthropic", "direct_package", { idea: text, draft: draft.text, angles: angles.text, ...meta });
+        const p = JSON.parse(fin.text);
+        if (!p || !p.title || !Array.isArray(p.scenes)) throw new Error("bad pkg");
+        return p;
+      })();
+      pkg = await Promise.race([attempt, qkSleep(20000).then(() => null)]);
+      brain = !!pkg;
+    } catch { pkg = null; }
+  }
+  if (!pkg) pkg = simulatePackage(text);
+  pkg.category = journey.category;
+  pkg.aspect = catDef().aspect;
+  lastIdeaText = text;
+  lastGenSimulated = !brain;
+  renderPackage(pkg, { navigate: false });
+  return { pkg, brain };
+}
+/* Shared landing state: Step 4 Preview, the picked rung persisted
+   as the film route (theater28 mechanism). No navigation here —
+   the Watch button does that, from the finished Build Screen. */
+function qkFinishState() {
+  const pick = qkPick();
+  journey.step = "preview"; journey.route = "free"; saveJourney();
+  try { r28SetRoute(r28FilmKey(), pick.rung); } catch { /* routes are best-effort */ }
+  if (R28_TARGETS.includes(pick.pct)) { try { localStorage.setItem("ad_r28_target", String(pick.pct)); } catch { /* ignore */ } }
+  renderPreviewPanel(); renderRoad(); renderContinue();
+  if (typeof renderConsoleFF === "function") renderConsoleFF();
+}
+/* Script rows typing into the second-by-second table — the rows
+   are the built project's real shots, times from their durations. */
+async function qkRevealScript(pkg, seq) {
+  const slot = document.getElementById("qk-script-slot");
+  if (!slot) return;
+  const shots = flatShots(pkg);
+  let from = 0;
+  const rows = shots.map((sh) => { const f = from; from += Number(sh.duration) || 0; return { sh, f, to: from }; });
+  slot.innerHTML = `<p class="ba-lbl">${ic("edit")} ${t("t33q_script_t")} — ${esc(pkg.title || "")}</p>
+    <div class="qk-table"><div class="qk-trow qk-thead"><span>${t("t33q_col_time")}</span><span>${t("t33q_col_shot")}</span><span>${t("t33q_col_line")}</span></div>
+    ${rows.map((r, i) => `<div class="qk-trow" id="qk-trow-${i}" hidden><span class="qk-ttime">${mmss(r.f)}–${mmss(r.to)}</span><span>${esc(r.sh.action || "")}</span><span class="qk-tline">${r.sh.dialogue ? esc(r.sh.dialogue) : "—"}</span></div>`).join("")}</div>`;
+  for (let i = 0; i < rows.length; i++) {
+    if (seq !== qkBuildSeq) return;
+    const el = document.getElementById("qk-trow-" + i);
+    if (el) { el.hidden = false; el.classList.add("qk-pop"); }
+    await qkSleep(rows.length > 8 ? 200 : 300);
+  }
+}
+/* Board cuts popping into the storyboard strip — stills straight
+   from the built project's scene fills. */
+async function qkRevealBoard(pkg, seq) {
+  const slot = document.getElementById("qk-strip-slot");
+  if (!slot) return;
+  const shots = flatShots(pkg);
+  slot.innerHTML = `<p class="ba-lbl">${ic("film")} ${t("t33q_board_t")}</p>
+    <div class="qk-strip">${shots.map((sh, i) => `<figure class="qk-cut" id="qk-cut-${i}" hidden><img src="${sceneStillURL(i)}" alt=""><figcaption>${t("step_shot").replace("{n}", i + 1)} · ${sh.duration || ""}s</figcaption></figure>`).join("")}</div>`;
+  for (let i = 0; i < shots.length; i++) {
+    if (seq !== qkBuildSeq) return;
+    const el = document.getElementById("qk-cut-" + i);
+    if (el) { el.hidden = false; el.classList.add("qk-pop"); }
+    await qkSleep(220);
+  }
+}
+/* Preview frames fading in — the draft's first frames, honestly a
+   previs (the badge says so; the film renders at the Preview step). */
+async function qkRevealPreview(pkg, seq) {
+  const slot = document.getElementById("qk-prev-slot");
+  if (!slot) return;
+  const shots = flatShots(pkg);
+  if (!shots.length) return;
+  slot.innerHTML = `<p class="ba-lbl">${ic("play")} ${t("t33q_prev_t")}</p>
+    <div class="qk-prev"><img id="qk-prev-img" src="${sceneStillURL(0)}" alt=""><span class="badge gold qk-prev-badge">${t("t33q_prev_badge")}</span></div>`;
+  slot.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  const img = document.getElementById("qk-prev-img");
+  const n = Math.min(3, shots.length);
+  for (let i = 1; i < n; i++) {
+    await qkSleep(650);
+    if (seq !== qkBuildSeq) return;
+    if (img) img.src = sceneStillURL(i);
+  }
+  await qkSleep(450);
+}
+function qkFinishScreen() {
+  const ez = document.getElementById("qk-ez");
+  if (ez) ez.src = "ez-celebrating-clear.png?v=ezfix1";
+  const tt = document.getElementById("qk-build-t");
+  if (tt) tt.textContent = t("t33q_done_t");
+  const sub = document.getElementById("qk-build-sub");
+  if (sub && currentPackage) sub.textContent = `${currentPackage.title} · ${qkPick().pct}% · ${t("t28_rung_" + qkPick().rung)}`;
+  const slot = document.getElementById("qk-watch-slot");
+  if (slot) {
+    slot.innerHTML = `<button class="btn btn-gold big qk-watch" type="button" data-qk-watch>${ic("play")} ${t("t33q_watch")}</button>`;
+    slot.querySelector("[data-qk-watch]").addEventListener("click", () => { qkState.building = false; go("console"); });
+    slot.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+/* BOOM — the driver. Stage by stage, the real build in the middle:
+   the package is created at the Script stage, then its own pieces
+   are what the Board and Preview stages reveal. */
+async function qkRunBuild(seq, srcKind, pkgPromise, text) {
+  const alive = () => seq === qkBuildSeq && qkState.building && currentScreen === "quick";
+  qkStage(0, "active");
+  await qkSleep(1100);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkShowIdea(srcKind, text);
+  qkStage(0, "done", t(srcKind === "photo" ? "t33q_tag_photo" : "t33q_tag_line"));
+  qkStage(1, "active");
+  let pkg = null, brain = false;
+  if (srcKind === "photo") {
+    await qkSleep(500);
+    if (!alive()) { qkDriverOn = false; return; }
+    pkg = qkPhotoPackage(text);
+  } else {
+    const res = await pkgPromise;
+    pkg = res && res.pkg; brain = !!(res && res.brain);
+  }
+  if (!alive()) { qkDriverOn = false; return; }
+  if (!pkg) { qkDriverOn = false; qkState.building = false; qkRender(); return; }
+  qkFinishState();
+  window.scrollTo({ top: 0 });
+  await qkRevealScript(pkg, seq);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkStage(1, "done", t(brain ? "t33q_tag_brain" : "t33q_tag_template"));
+  qkStage(2, "active");
+  await qkRevealBoard(pkg, seq);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkStage(2, "done", t("t33q_tag_template"));
+  qkStage(3, "active");
+  await qkRevealPreview(pkg, seq);
+  if (!alive()) { qkDriverOn = false; return; }
+  qkStage(3, "done", t("t33q_tag_template"));
+  qkDriverOn = false;
+  qkBuildDone = true;
+  qkFinishScreen();
+}
+function qkBoom() {
+  const text = (qkState.text || "").trim();
+  if (!qkState.photo && !text) return;
+  if (qkState.building) return;
+  qkState.building = true;
+  qkDriverOn = true;
+  qkBuildDone = false;
+  const seq = ++qkBuildSeq;
+  const srcKind = qkState.photo ? "photo" : "text";
+  qkRender();
+  const pkgPromise = srcKind === "text" ? qkTextPackage(text) : Promise.resolve(null);
+  /* renderPackage's cascade likes to scroll the page (in the normal
+     flow go() resets it) — the Build Screen stays anchored on EZ. */
+  window.scrollTo({ top: 0 });
+  qkRunBuild(seq, srcKind, pkgPromise, text);
+}
+
+/* ----- Boot + language re-render ----- */
+qkRenderCard();
+qkRender();
+const _qkApplyLang = applyLang;
+applyLang = function () {
+  _qkApplyLang();
+  qkRenderCard();
+  /* Never wipe a live Build Screen for a language switch — the
+     form re-renders, the build keeps building. */
+  if (currentScreen === "quick" && !qkState.building) qkRender();
+};
+
+/* ================= THEATER 36 — SAMPLES & DEMO =================
+   Rodrigo's order (2026-12-15): the Precision Sheets + demo films
+   live in the app as SAMPLES. A new Library shelf "Samples & Demo"
+   holds the 8 TYPE sheets, the 4 STYLE sheets and the demo films
+   that exist (Movie Trailer + Short Film, 30s each); Home gains a
+   DEMO section at the very bottom — a horizontal row of the 8 type
+   sheets, WATCH where a film exists, an honest "Video coming" tag
+   where it doesn't (NO fake play buttons). Samples are app
+   furniture: badged SAMPLES, locked (no Recipe / REDO / Delete),
+   never in libraryItems(), never on the Studio Board. Sheets open
+   in the theater31 full-screen zoom lightbox; films play in a
+   simple sheet player (no theater35 player exists on disk yet). */
+const I18N_T36 = {
+  en: {
+    shelf_samples: "Samples & Demo",
+    t36_badge: "SAMPLES", t36_type: "TYPE", t36_style: "STYLE", t36_film_badge: "DEMO FILM",
+    t36_watch: "Watch", t36_view: "Open full-screen", t36_coming: "Video coming",
+    t36_film_meta: "30s demo film · Precision Sheet",
+    t36_shelf_d: "Built-in samples — always here, never mixed with your creations.",
+    t36_demo_d: "Precision Sheets + demo films. Tap a sheet to see it full-screen — then make your own.",
+    t36_n_trailer: "Movie Trailer", t36_n_short: "Short Film", t36_n_scene: "Full Movie Scene",
+    t36_n_anim: "Animation / Cartoon", t36_n_social: "Social Media", t36_n_ad: "Marketing / Ad",
+    t36_n_music: "Music Video", t36_n_explainer: "Explainer / Tutorial",
+    t36_n_sreal: "Style · Real", t36_n_sanim: "Style · Animation", t36_n_s3d: "Style · 3D Movie", t36_n_sp3d: "Style · Photo to 3D",
+  },
+  es: {
+    shelf_samples: "Muestras y demo",
+    t36_badge: "MUESTRAS", t36_type: "TIPO", t36_style: "ESTILO", t36_film_badge: "DEMO",
+    t36_watch: "Ver", t36_view: "Abrir pantalla completa", t36_coming: "Vídeo próximamente",
+    t36_film_meta: "Demo de 30 s · Ficha de precisión",
+    t36_shelf_d: "Muestras integradas — siempre aquí, nunca mezcladas con tus creaciones.",
+    t36_demo_d: "Fichas de precisión + demos. Toca una ficha para verla en pantalla completa — y luego crea la tuya.",
+    t36_n_trailer: "Tráiler de película", t36_n_short: "Cortometraje", t36_n_scene: "Escena completa de película",
+    t36_n_anim: "Animación / Dibujos", t36_n_social: "Redes sociales", t36_n_ad: "Marketing / Publicidad",
+    t36_n_music: "Video musical", t36_n_explainer: "Explicativo / Tutorial",
+    t36_n_sreal: "Estilo · Real", t36_n_sanim: "Estilo · Animación", t36_n_s3d: "Estilo · Película 3D", t36_n_sp3d: "Estilo · Foto a 3D",
+  },
+  pt: {
+    shelf_samples: "Amostras e demo",
+    t36_badge: "AMOSTRAS", t36_type: "TIPO", t36_style: "ESTILO", t36_film_badge: "DEMO",
+    t36_watch: "Assistir", t36_view: "Abrir tela cheia", t36_coming: "Vídeo em breve",
+    t36_film_meta: "Demo de 30s · Ficha de precisão",
+    t36_shelf_d: "Amostras do app — sempre aqui, nunca misturadas com suas criações.",
+    t36_demo_d: "Fichas de precisão + demos. Toque numa ficha para ver em tela cheia — depois crie a sua.",
+    t36_n_trailer: "Trailer de filme", t36_n_short: "Curta-metragem", t36_n_scene: "Cena completa de filme",
+    t36_n_anim: "Animação / Desenho", t36_n_social: "Redes sociais", t36_n_ad: "Marketing / Anúncio",
+    t36_n_music: "Videoclipe", t36_n_explainer: "Explicativo / Tutorial",
+    t36_n_sreal: "Estilo · Real", t36_n_sanim: "Estilo · Animação", t36_n_s3d: "Estilo · Filme 3D", t36_n_sp3d: "Estilo · Foto para 3D",
+  },
+};
+for (const L of Object.keys(I18N_T36)) { if (I18N[L]) Object.assign(I18N[L], I18N_T36[L]); }
+
+const T36_TYPES = [
+  { sheet: "demo/sheets/01-movie-trailer.webp", nameKey: "t36_n_trailer", video: "demo/videos/demo-trailer.mp4" },
+  { sheet: "demo/sheets/02-short-film.webp", nameKey: "t36_n_short", video: "demo/videos/demo-shortfilm.mp4" },
+  { sheet: "demo/sheets/03-full-movie-scene.webp", nameKey: "t36_n_scene" },
+  { sheet: "demo/sheets/04-animation-cartoon.webp", nameKey: "t36_n_anim" },
+  { sheet: "demo/sheets/05-social-media.webp", nameKey: "t36_n_social" },
+  { sheet: "demo/sheets/06-marketing-ad.webp", nameKey: "t36_n_ad" },
+  { sheet: "demo/sheets/07-music-video.webp", nameKey: "t36_n_music" },
+  { sheet: "demo/sheets/08-explainer-tutorial.webp", nameKey: "t36_n_explainer" },
+];
+const T36_STYLES = [
+  { sheet: "demo/sheets/style-real.webp", nameKey: "t36_n_sreal" },
+  { sheet: "demo/sheets/style-animation.webp", nameKey: "t36_n_sanim" },
+  { sheet: "demo/sheets/style-3d-movie.webp", nameKey: "t36_n_s3d" },
+  { sheet: "demo/sheets/style-photo-to-3d.webp", nameKey: "t36_n_sp3d" },
+];
+const T36_COUNT = T36_TYPES.length + T36_STYLES.length + T36_TYPES.filter(x => x.video).length; /* 14 */
+
+/* The shelf rides the existing SHELVES list, so the shelf tabs AND
+   the theater31 Library module sheet pick it up with no other edits. */
+if (!SHELVES.includes("samples")) SHELVES.push("samples");
+
+function t36SheetCard(item, kind) {
+  return `<div class="card lib-card t36-card">
+    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t(kind === "style" ? "t36_style" : "t36_type")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${esc(t(item.nameKey))} · Precision Sheet</p></div></div>
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-zoom="${item.sheet}">${ic("image")} ${t("t36_view")}</button></div>
+  </div>`;
+}
+function t36VideoCard(item) {
+  return `<div class="card lib-card t36-card">
+    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t("t36_film_badge")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${t("t36_film_meta")}</p></div></div>
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-play="${item.video}" data-t36-pname="${item.nameKey}">${ic("play")} ${t("t36_watch")}</button></div>
+  </div>`;
+}
+function t36Wire(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-t36-zoom]").forEach(b => b.addEventListener("click", () => t31OpenZoom(b.dataset.t36Zoom)));
+  root.querySelectorAll("[data-t36-play]").forEach(b => b.addEventListener("click", () => t36PlayVideo(b.dataset.t36Play, t(b.dataset.t36Pname))));
+}
+function t36PlayVideo(src, title) {
+  openSheet(`<h3>${ic("film")} ${esc(title || "")}</h3>
+    <video class="t36-vid" src="${src}" controls playsinline autoplay></video>
+    <div class="row gap"><button class="btn btn-gold small" type="button" data-close>${t("sheet_close")}</button></div>`);
+}
+/* Pause the demo film whenever the sheet closes. */
+const _t36CloseSheet = closeSheet;
+closeSheet = function () {
+  document.querySelectorAll(".t36-vid").forEach(v => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch { /* ignore */ } });
+  _t36CloseSheet();
+};
+/* The shelf tab count: samples are static, so the count is fixed. */
+const _t36RenderShelves = renderShelves;
+renderShelves = function (items) {
+  _t36RenderShelves(items);
+  const n = document.querySelector('#library-shelves [data-shelf="samples"] .shelf-n');
+  if (n) n.textContent = T36_COUNT;
+};
+const _t36RenderLibrary = renderLibrary;
+renderLibrary = function () {
+  _t36RenderLibrary();
+  t36RenderSamples();
+};
+function t36RenderSamples() {
+  const wrap = document.getElementById("t36-samples");
+  if (!wrap) return;
+  const on = (typeof libShelf !== "undefined" && libShelf === "samples");
+  wrap.style.display = on ? "" : "none";
+  document.querySelectorAll('#screen-projects [data-accwrap="libscripts"], #screen-projects [data-accwrap="libprompts"]').forEach(a => { a.style.display = on ? "none" : ""; });
+  if (!on) return;
+  wrap.innerHTML = `<p class="hint t36-shelf-note">${ic("lock")} ${t("t36_shelf_d")}</p>`
+    + T36_TYPES.map(it => t36SheetCard(it, "type")).join("")
+    + T36_STYLES.map(it => t36SheetCard(it, "style")).join("")
+    + T36_TYPES.filter(it => it.video).map(t36VideoCard).join("");
+  t36Wire(wrap);
+}
+function t36RenderDemo() {
+  const host = document.getElementById("t36-demo");
+  if (!host) return;
+  host.innerHTML = `<div class="t36-demo-head"><h2 class="section-title" style="margin:0">DEMO</h2><span class="badge gold">${t("t36_badge")}</span></div>
+    <p class="hint">${t("t36_demo_d")}</p>
+    <div class="t36-row">${T36_TYPES.map(it => `<div class="t36-dcard">
+      <img src="${it.sheet}" alt="" data-t36-zoom="${it.sheet}">
+      <span class="t36-dname">${esc(t(it.nameKey))}</span>
+      ${it.video
+        ? `<button class="btn btn-gold small" type="button" data-t36-play="${it.video}" data-t36-pname="${it.nameKey}">${ic("play")} ${t("t36_watch")}</button>`
+        : `<span class="t36-coming">${t("t36_coming")}</span>`}
+    </div>`).join("")}</div>`;
+  t36Wire(host);
+}
+const _t36ApplyLang = applyLang;
+applyLang = function () {
+  _t36ApplyLang();
+  t36RenderSamples();
+  t36RenderDemo();
+};
+/* ----- Boot: mount the two containers, render the Home row ----- */
+(function t36Boot() {
+  const shelvesEl = document.getElementById("library-shelves");
+  if (shelvesEl && !document.getElementById("t36-samples")) {
+    const d = document.createElement("div");
+    d.id = "t36-samples"; d.className = "cards"; d.style.display = "none";
+    shelvesEl.insertAdjacentElement("afterend", d);
+  }
+  const home = document.getElementById("screen-home");
+  if (home && !document.getElementById("t36-demo")) {
+    const d = document.createElement("div");
+    d.id = "t36-demo";
+    home.appendChild(d);
+  }
+  t36RenderDemo();
+  t36RenderSamples();
+})();
+
+/* ==================== THEATER35 — SHOWCASE REEL = THE DEFAULT PREVIEW VIDEO ====================
+   Rodrigo's order (2026-12-15): the all-types showcase reel (EZ flies
+   in, Alan names all 8 types, EZ dances out — real footage, $0)
+   becomes the DEFAULT preview video of the app:
+   (a) HOME — the feature card's ▶ opens a real in-app video player
+       (overlay sheet with <video controls playsinline>) playing
+       showcase-reel.mp4, and the card is honestly relabeled SHOWCASE.
+       The legacy handler (jump to Console + animatic) is intercepted
+       in the capture phase on document, so only the reel opens.
+   (b) CONSOLE / Studio Window — while the loaded project has NO
+       produced video of its own, the player frame's default content
+       is the reel, badged "SHOWCASE REEL — every type, real footage"
+       so it never pretends to be that project's own film. This
+       covers the featured sample (isFeaturedSample) until its own
+       demo production exists, and every other project the same way.
+       The moment the owner runs the demo, plays the animatic,
+       listens, or views a frame, the layer steps aside; it returns
+       at the poster only while the project still has no production
+       of its own (studio frames finished, or its Studio Board sim
+       record is done → the layer never covers it again).
+   The Compare Window clips and the theater29/33 flows are untouched. */
+
+const I18N_T35 = {
+  en: {
+    t35_home_kicker: "SHOWCASE",
+    t35_home_title: "Every type Easy Prompt makes",
+    t35_home_sub: "Real footage · 0:36",
+    t35_home_tag: "SHOWCASE — every type Easy Prompt makes · real footage · 0:36",
+    t35_badge: "SHOWCASE REEL — every type, real footage",
+    t35_close: "Close player",
+    t35_play_label: "Play the showcase reel",
+  },
+  es: {
+    t35_home_kicker: "SHOWCASE",
+    t35_home_title: "Todos los tipos que Easy Prompt crea",
+    t35_home_sub: "Imágenes reales · 0:36",
+    t35_home_tag: "SHOWCASE — todos los tipos que Easy Prompt crea · imágenes reales · 0:36",
+    t35_badge: "SHOWCASE — todos los tipos, imágenes reales",
+    t35_close: "Cerrar el reproductor",
+    t35_play_label: "Reproducir el video showcase",
+  },
+  pt: {
+    t35_home_kicker: "VITRINE",
+    t35_home_title: "Todos os tipos que o Easy Prompt faz",
+    t35_home_sub: "Imagens reais · 0:36",
+    t35_home_tag: "VITRINE — todos os tipos que o Easy Prompt faz · imagens reais · 0:36",
+    t35_badge: "VITRINE — todos os tipos, imagens reais",
+    t35_close: "Fechar o player",
+    t35_play_label: "Tocar o vídeo de vitrine",
+  },
+};
+for (const L of Object.keys(I18N_T35)) { if (I18N[L]) Object.assign(I18N[L], I18N_T35[L]); }
+
+const T35_SRC = "showcase-reel.mp4";
+const T35_X_SVG = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+
+/* ----- (a) Home feature card: SHOWCASE label + reel overlay ----- */
+function t35HomeCard() {
+  const hp = document.getElementById("home-player");
+  if (!hp) return;
+  const k = hp.querySelector(".pf-k"), v = hp.querySelector(".pf-v"), s = hp.querySelector(".pf-s");
+  if (k) { k.setAttribute("data-i18n", "t35_home_kicker"); k.textContent = t("t35_home_kicker"); }
+  if (v) { v.setAttribute("data-i18n", "t35_home_title"); v.textContent = t("t35_home_title"); }
+  if (s) { s.setAttribute("data-i18n", "t35_home_sub"); s.textContent = t("t35_home_sub"); }
+  const tag = hp.nextElementSibling && hp.nextElementSibling.classList.contains("player-tag")
+    ? hp.nextElementSibling : document.querySelector(".player-tag");
+  if (tag && !tag.dataset.t35) {
+    tag.dataset.t35 = "1";
+    tag.innerHTML = `<span data-i18n="t35_home_tag"></span>`;
+  }
+  if (tag) { const sp = tag.querySelector("[data-i18n]"); if (sp) sp.textContent = t("t35_home_tag"); }
+  const play = document.getElementById("home-play");
+  if (play) play.setAttribute("aria-label", t("t35_play_label"));
+}
+
+let t35Overlay = null, t35Video = null;
+/* The overlay's <video> uses the same file under a query-suffixed URL
+   ("?ov=1", ignored by static hosts): Chromium stalls a SECOND media
+   element that loads the exact URL another element already holds —
+   verified locally (layer at readyState 4 while the overlay sat at
+   readyState 0 until the URLs differed). The console layer keeps the
+   bare src; the two never block each other. */
+function t35BuildOverlay() {
+  if (t35Overlay) return;
+  const wrap = document.createElement("div");
+  wrap.className = "t35-overlay";
+  wrap.id = "t35-overlay";
+  wrap.hidden = true;
+  wrap.innerHTML = `
+    <div class="t35-card" role="dialog" aria-modal="true" aria-label="Showcase">
+      <div class="t35-head">
+        <span class="t35-title" id="t35-title">${esc(t("t35_home_tag"))}</span>
+        <button type="button" class="t35-x" id="t35-close" aria-label="${esc(t("t35_close"))}">${T35_X_SVG}</button>
+      </div>
+      <video id="t35-video" src="${T35_SRC}?ov=1" controls playsinline preload="metadata"></video>
+    </div>`;
+  document.body.appendChild(wrap);
+  t35Overlay = wrap;
+  t35Video = wrap.querySelector("#t35-video");
+  wrap.querySelector("#t35-close").addEventListener("click", t35ClosePlayer);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) t35ClosePlayer(); });
+}
+function t35OpenPlayer() {
+  t35BuildOverlay();
+  const title = document.getElementById("t35-title");
+  if (title) title.textContent = t("t35_home_tag");
+  const x = document.getElementById("t35-close");
+  if (x) x.setAttribute("aria-label", t("t35_close"));
+  t35Overlay.hidden = false;
+  document.body.classList.add("t35-lock");
+  if (t35Video) {
+    const p = t35Video.play();
+    if (p && p.catch) p.catch(() => { /* iOS may still want a tap on the video itself — controls are right there */ });
+  }
+}
+function t35ClosePlayer() {
+  if (!t35Overlay) return;
+  if (t35Video) { try { t35Video.pause(); } catch { /* already stopped */ } }
+  t35Overlay.hidden = true;
+  document.body.classList.remove("t35-lock");
+}
+/* Capture phase on document: the tap is claimed BEFORE the legacy
+   #home-play handler (Console + animatic) can see it. */
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("#home-play") : null;
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  t35OpenPlayer();
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && t35Overlay && !t35Overlay.hidden) t35ClosePlayer();
+});
+
+/* ----- (b) Console / Studio Window: the reel as the default frame ----- */
+let t35Layer = null, t35LayerVideo = null, t35Badge = null;
+function t35BuildLayer() {
+  if (t35Layer) return;
+  const frame = document.getElementById("studio-frame");
+  if (!frame) return;
+  const layer = document.createElement("div");
+  layer.className = "t35-reel-layer";
+  layer.id = "t35-reel-layer";
+  layer.hidden = true;
+  layer.innerHTML = `
+    <video id="t35-reel-video" src="${T35_SRC}" controls playsinline preload="metadata"></video>
+    <div class="t35-reel-badge" id="t35-reel-badge">${esc(t("t35_badge"))}</div>`;
+  frame.appendChild(layer);
+  t35Layer = layer;
+  t35LayerVideo = layer.querySelector("#t35-reel-video");
+  t35Badge = layer.querySelector("#t35-reel-badge");
+}
+function t35HasOwnVideo(pkg) {
+  if (!pkg) return false;
+  if (studioPkg() === pkg && studio.finished > 0) return true;
+  const sim = projSims()[hashId((pkg.title || "") + "|" + (pkg.logline || ""))];
+  return !!(sim && sim.status === "done");
+}
+function t35ReelApplies() {
+  const pkg = studioPkg();
+  if (!pkg) return false;
+  if (t35HasOwnVideo(pkg)) return false;
+  if (studio.playing || studio.mode === "running" || studio.mode === "paused") return false;
+  if (typeof listen !== "undefined" && listen.active) return false;
+  if (studio.viewIdx !== -1) return false;
+  return true;
+}
+function t35HideReel() {
+  if (!t35Layer) return;
+  if (t35LayerVideo) { try { t35LayerVideo.pause(); } catch { /* noop */ } }
+  t35Layer.hidden = true;
+}
+function t35RefreshReel() {
+  t35BuildLayer();
+  if (!t35Layer) return;
+  if (t35Badge) t35Badge.textContent = t("t35_badge");
+  if (t35ReelApplies()) t35Layer.hidden = false;
+  else t35HideReel();
+}
+
+/* Additive wraps: refresh when the console is entered or the package
+   changes; step aside the moment the project's own preview takes over. */
+const _t35go = go;
+go = function (screen) { _t35go(screen); if (screen === "console") t35RefreshReel(); };
+const _t35renderPackage = renderPackage;
+renderPackage = function (pkg, opts) { const r = _t35renderPackage(pkg, opts); t35RefreshReel(); return r; };
+const _t35showPoster = showPoster;
+showPoster = function () { _t35showPoster(); t35RefreshReel(); };
+const _t35showFrame = showFrame;
+showFrame = function (i) { t35HideReel(); _t35showFrame(i); };
+const _t35playPreview = playPreview;
+playPreview = function () { t35HideReel(); _t35playPreview(); };
+const _t35playListen = playListen;
+playListen = function () { t35HideReel(); _t35playListen(); };
+const _t35startDemo = startDemo;
+startDemo = function () { t35HideReel(); _t35startDemo(); };
+const _t35stopDemo = stopDemo;
+stopDemo = function () { _t35stopDemo(); t35RefreshReel(); };
+
+/* ----- Boot + language re-render ----- */
+t35HomeCard();
+t35BuildLayer();
+t35RefreshReel();
+const _t35ApplyLang = applyLang;
+applyLang = function () {
+  _t35ApplyLang();
+  t35HomeCard();
+  t35RefreshReel();
+};
+
+/* =====================================================================
+   DEEP RESEARCH (owner order 2026-12-15) — one universal bar on Home.
+   Type/paste a question or a link, paste/attach a PHOTO, paste a video
+   link or attach a VIDEO file (frames + file data ride along for the
+   where-did-it-come-from origin check).
+   THE BRAIN IS LOCKED: DeepSeek only (owner's order — no Grok, no
+   silent fallback). Two routes:
+   - FREE bridge (DEFAULT, $0, zero API balance): the app builds the
+     full research prompt; he copies it into DeepSeek's own free chat
+     (chat.deepseek.com), pastes the whole answer back, and the pasted
+     answer renders + saves exactly like an API answer. Same pattern
+     as the AI Smart subscription bridge (renderBridges / usePasted).
+   - API route (optional): runBrain("deepseek", "deep_research", …)
+     for when his DeepSeek account HAS balance. A real provider error
+     (e.g. "deepseek: Insufficient Balance") is shown as-is and the UI
+     offers the FREE route — never a silent switch to another brain.
+   Reports save to localStorage "ad_researches" (My researches).
+   ===================================================================== */
+const I18N_RS = {
+en: {
+  rs_title: "Deep Research",
+  rs_sub: "Ask anything, paste a link, a photo or a video — the brain digs deep and answers with a full report.",
+  rs_placeholder: "Ask anything or paste a link — e.g. analyze the Instagram @…: why doesn't it monetize?",
+  rs_photo: "Photo", rs_video: "Video", rs_dictate: "Dictate",
+  rs_depth: "Depth", rs_quick: "Quick", rs_deep: "Deep",
+  rs_go: "Research",
+  rs_mode_free: "FREE route — DeepSeek chat ($0)",
+  rs_mode_api: "API route — uses your DeepSeek balance",
+  rs_bridge_d: "Copy the full research prompt, paste it into DeepSeek's free chat, then paste the whole answer back here. If you attached a photo or a video, attach the same file in that chat too.",
+  rs_open_ds: "Open DeepSeek chat",
+  rs_thinking: "EZ is researching…",
+  rs_honest: "Origin checks use the link, the file data and video frames — the best identification possible, never a guess presented as fact.",
+  rs_report_t: "Research report",
+  rs_provider_bridge: "DeepSeek chat (FREE bridge)",
+  rs_save: "Save", rs_saved_ok: "Saved to My researches",
+  rs_saved_t: "My researches", rs_remove: "Remove",
+  rs_error_t: "The research did not run",
+  rs_use_free: "Use the FREE route instead",
+  rs_err_hint: "The API route answers only when your DeepSeek account has balance. The FREE route always works — $0.",
+  rs_need: "Write a question or attach a photo/video first.",
+  rs_need_paste: "Paste the chat answer first.",
+  rs_listening: "Listening…",
+},
+es: {
+  rs_title: "Investigación Profunda",
+  rs_sub: "Pregunta lo que sea, pega un enlace, una foto o un video — el cerebro investiga a fondo y responde con un informe completo.",
+  rs_placeholder: "Pregunta lo que sea o pega un enlace — ej.: analiza el Instagram @…: ¿por qué no monetiza?",
+  rs_photo: "Foto", rs_video: "Video", rs_dictate: "Dictar",
+  rs_depth: "Profundidad", rs_quick: "Rápida", rs_deep: "Profunda",
+  rs_go: "Investigar",
+  rs_mode_free: "Ruta GRATIS — chat de DeepSeek ($0)",
+  rs_mode_api: "Ruta API — usa tu saldo de DeepSeek",
+  rs_bridge_d: "Copia el prompt de investigación completo, pégalo en el chat gratuito de DeepSeek y pega aquí la respuesta entera. Si adjuntaste una foto o un video, adjunta el mismo archivo también en ese chat.",
+  rs_open_ds: "Abrir el chat de DeepSeek",
+  rs_thinking: "EZ está investigando…",
+  rs_honest: "La verificación de origen usa el enlace, los datos del archivo y los fotogramas del video — la mejor identificación posible, nunca una suposición presentada como un hecho.",
+  rs_report_t: "Informe de investigación",
+  rs_provider_bridge: "Chat de DeepSeek (puente GRATIS)",
+  rs_save: "Guardar", rs_saved_ok: "Guardado en Mis investigaciones",
+  rs_saved_t: "Mis investigaciones", rs_remove: "Quitar",
+  rs_error_t: "La investigación no se ejecutó",
+  rs_use_free: "Usar la ruta GRATIS",
+  rs_err_hint: "La ruta API responde solo cuando tu cuenta de DeepSeek tiene saldo. La ruta GRATIS siempre funciona — $0.",
+  rs_need: "Primero escribe una pregunta o adjunta una foto/video.",
+  rs_need_paste: "Primero pega la respuesta del chat.",
+  rs_listening: "Escuchando…",
+},
+pt: {
+  rs_title: "Pesquisa Profunda",
+  rs_sub: "Pergunte qualquer coisa, cole um link, uma foto ou um vídeo — o cérebro pesquisa a fundo e responde com um relatório completo.",
+  rs_placeholder: "Pergunte qualquer coisa ou cole um link — ex.: analise o Instagram @…: por que não monetiza?",
+  rs_photo: "Foto", rs_video: "Vídeo", rs_dictate: "Ditar",
+  rs_depth: "Profundidade", rs_quick: "Rápida", rs_deep: "Profunda",
+  rs_go: "Pesquisar",
+  rs_mode_free: "Rota GRÁTIS — chat do DeepSeek ($0)",
+  rs_mode_api: "Rota API — usa seu saldo do DeepSeek",
+  rs_bridge_d: "Copie o prompt de pesquisa completo, cole no chat grátis do DeepSeek e cole a resposta inteira de volta aqui. Se você anexou uma foto ou um vídeo, anexe o mesmo arquivo nesse chat também.",
+  rs_open_ds: "Abrir o chat do DeepSeek",
+  rs_thinking: "EZ está pesquisando…",
+  rs_honest: "A checagem de origem usa o link, os dados do arquivo e os quadros do vídeo — a melhor identificação possível, nunca um palpite apresentado como fato.",
+  rs_report_t: "Relatório da pesquisa",
+  rs_provider_bridge: "Chat do DeepSeek (ponte GRÁTIS)",
+  rs_save: "Salvar", rs_saved_ok: "Salvo em Minhas pesquisas",
+  rs_saved_t: "Minhas pesquisas", rs_remove: "Remover",
+  rs_error_t: "A pesquisa não rodou",
+  rs_use_free: "Usar a rota GRÁTIS",
+  rs_err_hint: "A rota API só responde quando sua conta DeepSeek tem saldo. A rota GRÁTIS sempre funciona — $0.",
+  rs_need: "Escreva uma pergunta ou anexe uma foto/vídeo primeiro.",
+  rs_need_paste: "Cole primeiro a resposta do chat.",
+  rs_listening: "Ouvindo…",
+},
+};
+for (const L of Object.keys(I18N_RS)) { if (I18N[L]) Object.assign(I18N[L], I18N_RS[L]); }
+
+/* The research system prompt — shared word-for-word by BOTH routes:
+   the bridge copies it into DeepSeek's free chat; the API route sends
+   it inside the runBrain payload (the brain function prepends its own
+   MASTER system prompt server-side, so the research contract rides in
+   the input, exactly like every other task's instructions do). */
+const RS_INSTRUCTIONS = `DEEP RESEARCH — answer like a senior analyst, in the LANGUAGE named below.
+Structure every answer as a report:
+1) DIAGNOSIS — the hard facts and numbers. Use only numbers the owner gave or that follow from them. NEVER invent statistics, prices or facts you cannot know.
+2) WHAT IS RIGHT — what already works.
+3) WHAT IS WRONG — the problems, in order of impact.
+4) STEP-BY-STEP PLAN — numbered, in the order to do them, naming exact settings, buttons and tools when the topic is an app or a platform.
+5) WHAT TO CHECK NEXT — the few numbers or facts to verify after acting.
+If the question includes a LINK: analyze what the link itself reveals (platform, account name, IDs inside the URL) and say plainly what cannot be verified from a link alone.
+If a PHOTO is attached or described: identify what it shows, read any visible text, give context and its likely origin. If you cannot actually see the image, say so instead of inventing details.
+If a VIDEO is in question (a link or an attached file): identify its likely ORIGIN — creator, platform, original post — from the link, the file data and the frames. State your confidence (high / medium / low) and what would confirm it. Never present a guess as a fact.
+DEPTH "quick" = essentials only, short. DEPTH "deep" = the full report.
+Plain language. No jargon without a one-line explanation in the same breath.`;
+
+let rsMode = "bridge"; /* "bridge" = FREE route (default) · "api" = DeepSeek API */
+let rsAttachments = []; /* {id, kind:"photo"|"video", name, dataUrl?, thumb?, w?, h?, duration?, sizeMB?, type?, frames?[]} */
+let rsCurrent = null;   /* the report on screen {id?, ts, query, depth, mode, provider, text} */
+let rsBusy = false;
+let rsBridgeOpen = false;
+
+const rsEl = (id) => document.getElementById(id);
+const rsLangName = () => (LANG === "pt" ? "Portuguese" : LANG === "es" ? "Spanish" : "English");
+function rsSetStatus(msg) { const s = rsEl("rs-status"); if (s) s.textContent = msg || ""; }
+
+/* ---------- attachments: context lines (bridge) + payload (API) ---------- */
+function rsAttachmentLines() {
+  return rsAttachments.map(a => a.kind === "photo"
+    ? `[PHOTO attached in the app: "${a.name}", ${a.w}x${a.h}px — if you need to see it, the owner can attach the same file in this chat]`
+    : `[VIDEO attached in the app: "${a.name}", ${a.duration || "?"}s, ${a.sizeMB} MB, ${a.type || "video"} — ORIGIN CHECK requested: identify where this video most likely came from (creator, platform, original post), using its file data and frames]`);
+}
+function rsPayloadAttachments() {
+  return rsAttachments.map(a => a.kind === "photo"
+    ? { kind: "photo", name: a.name, width: a.w, height: a.h, data_url: a.dataUrl }
+    : { kind: "video", name: a.name, type: a.type, duration_s: a.duration, size_mb: a.sizeMB, frames: a.frames || [] });
+}
+function rsBuildPrompt() {
+  const q = (rsEl("rs-input").value || "").trim();
+  const lines = rsAttachmentLines();
+  return RS_INSTRUCTIONS +
+    "\n\nLANGUAGE: " + rsLangName() + "\nDEPTH: " + rsEl("rs-depth").value +
+    "\n\nQUESTION:\n" + (q || "(no written question — analyze the attachment)") +
+    (lines.length ? "\n\nATTACHMENTS:\n" + lines.join("\n") : "");
+}
+function rsBuildPayload() {
+  return {
+    query: (rsEl("rs-input").value || "").trim(),
+    depth: rsEl("rs-depth").value,
+    language: LANG,
+    instructions: RS_INSTRUCTIONS,
+    attachments: rsPayloadAttachments(),
+  };
+}
+
+/* ---------- attachment intake: picker, paste, drag & drop ---------- */
+function rsHandleFiles(files) {
+  for (const f of files || []) {
+    if (f.type && f.type.startsWith("image/")) rsAddPhoto(f);
+    else if (f.type && f.type.startsWith("video/")) rsAddVideo(f);
+  }
+}
+function rsAddPhoto(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const sc = Math.min(1, 768 / Math.max(w, h));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        let du = c.toDataURL("image/jpeg", 0.62);
+        if (du.length > 150000) du = c.toDataURL("image/jpeg", 0.45);
+        rsAttachments.push({ id: "rs" + Date.now() + Math.floor(Math.random() * 1e4), kind: "photo",
+          name: file.name || "photo", w: c.width, h: c.height, dataUrl: du, thumb: du });
+        renderRsChips();
+      } catch { /* unreadable image — no chip, no fake attach */ }
+      try { URL.revokeObjectURL(url); } catch { /* noop */ }
+      resolve();
+    };
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch { /* noop */ } resolve(); };
+    img.src = url;
+  });
+}
+function rsAddVideo(file) {
+  return new Promise((resolve) => {
+    const att = { id: "rs" + Date.now() + Math.floor(Math.random() * 1e4), kind: "video",
+      name: file.name || "video", type: file.type || "", sizeMB: Math.round(file.size / 104857.6) / 10,
+      duration: 0, frames: [], thumb: "" };
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      try { URL.revokeObjectURL(url); } catch { /* noop */ }
+      rsAttachments.push(att); renderRsChips(); resolve();
+    };
+    v.addEventListener("error", finish);
+    setTimeout(finish, 6000); /* never hang the bar on a bad file */
+    v.addEventListener("loadedmetadata", () => {
+      att.duration = Math.round(v.duration || 0);
+      if (!att.duration || !v.videoWidth) { finish(); return; }
+      const at = [0.1, 0.5, 0.9].map(f => Math.min(Math.max(att.duration * f, 0), Math.max(att.duration - 0.1, 0)));
+      let i = 0;
+      const grab = () => { if (i >= at.length) { finish(); return; } try { v.currentTime = at[i]; } catch { finish(); } };
+      v.addEventListener("seeked", () => {
+        try {
+          const c = document.createElement("canvas");
+          const sc = 384 / (v.videoWidth || 384);
+          c.width = 384; c.height = Math.max(1, Math.round((v.videoHeight || 216) * sc));
+          c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+          const du = c.toDataURL("image/jpeg", 0.6);
+          att.frames.push(du); if (!att.thumb) att.thumb = du;
+        } catch { /* frame grab blocked — the file data still rides */ }
+        i++; grab();
+      });
+      grab();
+    });
+  });
+}
+function renderRsChips() {
+  const wrap = rsEl("rs-chips");
+  if (!wrap) return;
+  wrap.innerHTML = rsAttachments.map(a => `
+    <span class="rs-chip">
+      ${a.thumb ? `<img src="${a.thumb}" alt="">` : `<span class="rs-chip-ic">${ic(a.kind === "photo" ? "image" : "film")}</span>`}
+      <span class="rs-chip-tx">${esc(a.name)}${a.kind === "video" ? `<br>${a.duration || "?"}s · ${a.sizeMB} MB` : ""}</span>
+      <button class="rs-chip-x" type="button" data-rs-x="${a.id}" aria-label="${esc(t("rs_remove"))}">✕</button>
+    </span>`).join("");
+  wrap.querySelectorAll("[data-rs-x]").forEach(b => b.addEventListener("click", () => {
+    rsAttachments = rsAttachments.filter(x => x.id !== b.dataset.rsX);
+    renderRsChips();
+  }));
+}
+
+/* ---------- dictation (same SpeechRecognition pattern as the EZ command bar) ---------- */
+let rsRecog = null;
+function rsListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = rsEl("rs-mic-btn");
+  if (!SR) { rsSetStatus(t("cmd_nomike")); return; }
+  if (rsRecog) { try { rsRecog.stop(); } catch { /* already stopped */ } rsRecog = null; if (mic) mic.classList.remove("listening"); return; }
+  try {
+    const r = new SR();
+    rsRecog = r;
+    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
+    r.interimResults = false;
+    let got = false;
+    if (mic) mic.classList.add("listening");
+    rsSetStatus(t("rs_listening"));
+    r.onresult = (e) => {
+      got = true;
+      const txt = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+      rsRecog = null;
+      if (mic) mic.classList.remove("listening");
+      if (txt) {
+        const inp = rsEl("rs-input");
+        inp.value = (inp.value ? inp.value.replace(/\s*$/, " ") : "") + txt;
+        rsSetStatus("");
+      }
+    };
+    r.onend = () => { if (!got) { rsRecog = null; if (mic) mic.classList.remove("listening"); } };
+    r.onerror = () => { rsRecog = null; if (mic) mic.classList.remove("listening"); };
+    r.start();
+  } catch { rsRecog = null; rsSetStatus(t("cmd_nomike")); }
+}
+
+/* ---------- modes ---------- */
+function renderRsModes() {
+  const b = rsEl("rs-mode-bridge"), a = rsEl("rs-mode-api");
+  if (!b || !a) return;
+  b.textContent = t("rs_mode_free");
+  a.textContent = t("rs_mode_api");
+  b.className = "btn small " + (rsMode === "bridge" ? "btn-gold" : "btn-ghost");
+  a.className = "btn small " + (rsMode === "api" ? "btn-gold" : "btn-ghost");
+}
+function rsSetMode(m) { rsMode = m; renderRsModes(); }
+
+/* ---------- FREE bridge panel (mirrors renderBridges / usePasted) ---------- */
+function renderRsBridge() {
+  rsBridgeOpen = true;
+  const box = rsEl("rs-bridge");
+  if (!box) return;
+  box.innerHTML = `
+    <div class="card bridge-card" style="margin-top:12px">
+      <h3>${ic("bridge")} ${esc(t("rs_mode_free"))}</h3>
+      <p class="meta">${esc(t("rs_bridge_d"))}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-gold small" id="rs-bridge-copy" type="button">${ic("copy")} ${esc(t("copy_prompt_chat"))}</button>
+        <a class="btn btn-ghost small" href="https://chat.deepseek.com" target="_blank" rel="noopener">${esc(t("rs_open_ds"))}</a>
+      </div>
+      <textarea rows="4" id="rs-bridge-paste" placeholder="${esc(t("paste_back_ph"))}"></textarea>
+      <div class="row gap">
+        <button class="btn btn-gold small" id="rs-bridge-use" type="button">${ic("arrowR")} ${esc(t("use_pasted"))}</button>
+        <span class="hint" id="rs-bridge-status"></span>
+      </div>
+    </div>`;
+  rsEl("rs-bridge-copy").addEventListener("click", async (ev) => {
+    await copyTextOK(rsBuildPrompt(), ev.currentTarget);
+    const st = rsEl("rs-bridge-status");
+    if (st) st.textContent = t("copied");
+  });
+  rsEl("rs-bridge-use").addEventListener("click", rsUsePasted);
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function rsUsePasted() {
+  const box = rsEl("rs-bridge-paste");
+  const st = rsEl("rs-bridge-status");
+  const raw = (box && box.value || "").trim();
+  if (!raw) { if (st) st.textContent = t("rs_need_paste"); return; }
+  if (st) st.textContent = t("paste_ok");
+  rsShowReport({ ts: Date.now(), query: (rsEl("rs-input").value || "").trim(), depth: rsEl("rs-depth").value,
+    mode: "bridge", provider: t("rs_provider_bridge"), text: raw });
+}
+
+/* ---------- report render + save (My researches) ---------- */
+function rsShowReport(rep) {
+  rsCurrent = rep;
+  const host = rsEl("rs-result");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="card" style="margin-top:12px">
+      <div class="row gap wrap" style="justify-content:space-between;margin-top:0">
+        <h3>${esc(t("rs_report_t"))}</h3>
+        <span class="badge">${esc(rep.provider)}</span>
+      </div>
+      <p class="meta">${esc(new Date(rep.ts).toLocaleString())} · ${esc(rep.depth === "quick" ? t("rs_quick") : t("rs_deep"))}${rep.query ? " · " + esc(rep.query.slice(0, 90)) : ""}</p>
+      <div class="rs-report">${esc(rep.text)}</div>
+      <div class="row gap wrap" style="margin-top:10px">
+        <button class="btn btn-ghost small" id="rs-copy" type="button">${ic("copy")} ${esc(t("copy"))}</button>
+        ${rep.id ? "" : `<button class="btn btn-gold small" id="rs-save" type="button">${esc(t("rs_save"))}</button>`}
+        <span class="hint" id="rs-report-status"></span>
+      </div>
+    </div>`;
+  rsEl("rs-copy").addEventListener("click", (ev) => copyTextOK(rep.text, ev.currentTarget));
+  const sv = rsEl("rs-save");
+  if (sv) sv.addEventListener("click", rsSaveCurrent);
+  host.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function rsLoadSaved() {
+  try { return JSON.parse(localStorage.getItem("ad_researches") || "[]"); } catch { return []; }
+}
+function rsSaveCurrent() {
+  if (!rsCurrent) return;
+  const rec = { id: "rs" + Date.now(), ts: rsCurrent.ts, query: rsCurrent.query, depth: rsCurrent.depth,
+    mode: rsCurrent.mode, provider: rsCurrent.provider, text: rsCurrent.text,
+    attachments: rsAttachments.map(a => ({ kind: a.kind, name: a.name })) };
+  const list = rsLoadSaved();
+  list.unshift(rec);
+  try { localStorage.setItem("ad_researches", JSON.stringify(list.slice(0, 30))); } catch { /* storage full/blocked */ }
+  rsCurrent.id = rec.id;
+  const st = rsEl("rs-report-status");
+  if (st) st.textContent = t("rs_saved_ok");
+  const sv = rsEl("rs-save");
+  if (sv) sv.remove();
+  renderRsSaved();
+}
+function renderRsSaved() {
+  const wrap = rsEl("rs-saved");
+  if (!wrap) return;
+  const list = rsLoadSaved();
+  if (!list.length) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = `<h3 class="tpl-title">${esc(t("rs_saved_t"))}</h3>` + list.map(r => `
+    <div class="card rs-saved-row" data-rs-open="${r.id}">
+      <span class="rs-saved-tx">
+        <span class="rs-saved-q">${esc(r.query || (r.text || "").slice(0, 60))}</span>
+        <span class="rs-saved-m">${esc(new Date(r.ts).toLocaleString())} · ${esc(r.provider || "")}</span>
+      </span>
+      <button class="rs-chip-x" type="button" data-rs-del="${r.id}" aria-label="${esc(t("rs_remove"))}">✕</button>
+    </div>`).join("");
+  wrap.querySelectorAll("[data-rs-open]").forEach(el => el.addEventListener("click", (e) => {
+    if (e.target.closest("[data-rs-del]")) return;
+    const r = rsLoadSaved().find(x => x.id === el.dataset.rsOpen);
+    if (r) rsShowReport(r);
+  }));
+  wrap.querySelectorAll("[data-rs-del]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_researches", JSON.stringify(rsLoadSaved().filter(x => x.id !== b.dataset.rsDel))); } catch { /* noop */ }
+    renderRsSaved();
+  }));
+}
+
+/* ---------- errors: the REAL provider error, never a fake report ---------- */
+function rsShowError(msg) {
+  const host = rsEl("rs-result");
+  if (!host) return;
+  host.innerHTML = `
+    <div class="card" style="margin-top:12px">
+      <h3>${esc(t("rs_error_t"))}</h3>
+      <div class="rs-err">${esc(msg)}</div>
+      <div class="row gap wrap" style="margin-top:10px">
+        <button class="btn btn-gold small" id="rs-err-free" type="button">${esc(t("rs_use_free"))}</button>
+      </div>
+      <p class="hint">${esc(t("rs_err_hint"))}</p>
+    </div>`;
+  rsEl("rs-err-free").addEventListener("click", () => { rsSetMode("bridge"); renderRsBridge(); });
+}
+
+/* ---------- submit ---------- */
+async function rsSubmit() {
+  const query = (rsEl("rs-input").value || "").trim();
+  if (!query && !rsAttachments.length) { rsSetStatus(t("rs_need")); return; }
+  rsSetStatus("");
+  if (rsMode === "bridge") { renderRsBridge(); return; }
+  if (rsBusy) return;
+  rsBusy = true;
+  rsEl("rs-result").innerHTML = `
+    <div class="card" style="margin-top:12px"><div class="rs-think">
+      <img src="ez-thinking.webp" alt="" aria-hidden="true">
+      <p class="meta">${esc(t("rs_thinking"))}</p>
+    </div></div>`;
+  try {
+    const r = await runBrain("deepseek", "deep_research", rsBuildPayload());
+    if (r && r.status === "not_wired_yet") throw new Error(r.note || "not_wired_yet");
+    const text = (r && r.text || "").trim();
+    if (!text) throw new Error("deepseek: empty answer");
+    rsShowReport({ ts: Date.now(), query, depth: rsEl("rs-depth").value, mode: "api",
+      provider: "DeepSeek · " + (r.model || "deepseek-chat"), text });
+  } catch (e) {
+    rsShowError(String((e && e.message) || e));
+  }
+  rsBusy = false;
+}
+
+/* ---------- wiring ---------- */
+(function wireResearch() {
+  const bar = rsEl("rs-bar");
+  if (!bar) return;
+  rsEl("rs-mode-bridge").addEventListener("click", () => rsSetMode("bridge"));
+  rsEl("rs-mode-api").addEventListener("click", () => rsSetMode("api"));
+  rsEl("rs-go").addEventListener("click", rsSubmit);
+  rsEl("rs-photo-btn").addEventListener("click", () => rsEl("rs-photo-file").click());
+  rsEl("rs-video-btn").addEventListener("click", () => rsEl("rs-video-file").click());
+  rsEl("rs-photo-file").addEventListener("change", (e) => { rsHandleFiles([...(e.target.files || [])]); e.target.value = ""; });
+  rsEl("rs-video-file").addEventListener("change", (e) => { rsHandleFiles([...(e.target.files || [])]); e.target.value = ""; });
+  rsEl("rs-mic-btn").addEventListener("click", rsListen);
+  rsEl("rs-input").addEventListener("paste", (e) => {
+    const files = [...((e.clipboardData && e.clipboardData.files) || [])];
+    if (files.length) { e.preventDefault(); rsHandleFiles(files); }
+  });
+  bar.addEventListener("dragover", (e) => { e.preventDefault(); bar.classList.add("rs-over"); });
+  bar.addEventListener("dragleave", () => bar.classList.remove("rs-over"));
+  bar.addEventListener("drop", (e) => {
+    e.preventDefault(); bar.classList.remove("rs-over");
+    rsHandleFiles([...((e.dataTransfer && e.dataTransfer.files) || [])]);
+  });
+  renderRsModes();
+  renderRsChips();
+  renderRsSaved();
+})();
+
+/* Language switch re-renders the dynamic research bits (the static
+   labels ride data-i18n through the base applyLang). */
+const _rsApplyLang = applyLang;
+applyLang = function () {
+  _rsApplyLang();
+  renderRsModes();
+  renderRsChips();
+  renderRsSaved();
+  if (rsBridgeOpen) {
+    const paste = rsEl("rs-bridge-paste");
+    if (!paste || !paste.value) renderRsBridge();
+  }
+};
+
+/* The rs strings merge at the end of this file — after the boot-time
+   applyLang() already ran — so re-apply once now that they exist. */
+applyLang();
