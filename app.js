@@ -1,5 +1,5 @@
 /* =====================================================================
-   Easy Prompt — Pass 1 frontend
+   EZBot — Pass 1 frontend
    Static single-page app. Talks to Supabase Edge Functions with fetch.
    NO keys are ever stored in this browser: Settings sends each key once
    to the `save-key` edge function, which stores it server-side. The UI
@@ -20,9 +20,9 @@
     var lang = "en";
     try { lang = localStorage.getItem("ad_lang") || "en"; } catch (e) {}
     var T = {
-      en: { title: "Create your new password", sub: "Type your new Easy Prompt password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: Settings → EZ's full brain card, with your new password.", fail: "It didn't work: " },
-      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de Easy Prompt dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: Ajustes → tarjeta del cerebro completo de EZ, con tu contraseña nueva.", fail: "No funcionó: " },
-      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do Easy Prompt duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: Configurações → cartão do cérebro completo do EZ, com sua senha nova.", fail: "Não funcionou: " }
+      en: { title: "Create your new password", sub: "Type your new EZBot password twice, then save.", ph1: "New password", ph2: "Repeat new password", save: "Save new password", mismatch: "The two passwords don't match — check and try again.", short: "Password is too short — use at least 6 characters.", saving: "Saving…", ok: "Password changed ✓ — now sign in: Settings → EZ's full brain card, with your new password.", fail: "It didn't work: " },
+      es: { title: "Crea tu nueva contraseña", sub: "Escribe tu nueva contraseña de EZBot dos veces y guarda.", ph1: "Nueva contraseña", ph2: "Repite la nueva contraseña", save: "Guardar contraseña nueva", mismatch: "Las dos contraseñas no coinciden — revísalas e inténtalo de nuevo.", short: "Contraseña muy corta — usa al menos 6 caracteres.", saving: "Guardando…", ok: "Contraseña cambiada ✓ — ahora entra: Ajustes → tarjeta del cerebro completo de EZ, con tu contraseña nueva.", fail: "No funcionó: " },
+      pt: { title: "Criar nova senha", sub: "Digite sua nova senha do EZBot duas vezes e salve.", ph1: "Nova senha", ph2: "Repita a nova senha", save: "Salvar nova senha", mismatch: "As duas senhas não são iguais — confira e tente de novo.", short: "Senha muito curta — use pelo menos 6 caracteres.", saving: "Salvando…", ok: "Senha trocada ✓ — agora entra: Configurações → cartão do cérebro completo do EZ, com sua senha nova.", fail: "Não funcionou: " }
     };
     var s = T[lang] || T.en;
     var build = function () {
@@ -85,7 +85,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_hQ3FKNIbMn6SjDVGVaIDfw_EZObxHbe",
 };
 
-const MASTER_PROMPT = `EASY PROMPT MASTER — obey in every answer.
+const MASTER_PROMPT = `EZBOT MASTER — obey in every answer.
 Roles: Grok creates angles/hooks. DeepSeek researches + drafts. Claude directs, judges, merges, and has final say.
 THE LOCKS (never break): 1) One locked face per character — same reference in every shot. 2) One voice per character, whole movie — voice is made FIRST, lips follow the voice. 3) Hook in the first 3 seconds. 4) One action per shot. 5) Dialogue fits the shot: seconds × 2.5 = max words. 6) Captions always ON. 7) Never change a face, expression, color, or light that the owner approved.
 OUTPUT: title + logline → characters → beats → scenes/shots in screenplay format → per-shot Image / Video / Negative prompts, formatted for the chosen tool, prompts in English always.
@@ -191,7 +191,7 @@ let lastMovieSpend = (() => { try { return JSON.parse(localStorage.getItem("ad_l
 const I18N = {
 en: {
   hero_title:"Turn any idea into a cinematic trailer",
-  hero_sub:"Type or dictate your idea. Easy Prompt builds the full movie package.",
+  hero_sub:"Type or dictate your idea. EZBot builds the full movie package.",
   idea_label:"Your idea", idea_placeholder:"Example: a rose that blooms in reverse while a city falls asleep…",
   dictate:"Dictate", mic_soon:"Voice dictation arrives in the next pass.",
   format:"Format", duration:"Duration", captions_on:"Captions ON (recommended)",
@@ -260,7 +260,7 @@ en: {
   eat_free:"FREE MODE: $0.00 — the subscription bridge did the work.",
   nav_prep:"Prep Room", nav_cut:"Cut Room", back_package:"Back to Package",
   prep_title:"Prep Room",
-  prep_sub:"Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
+  prep_sub:"EZBot reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.",
   prep_card_t:"Prep Room — photos for this movie",
   prep_card_d:"Slots from the script: faces, places, props. Upload once — every movie reuses them.",
   prep_open:"Open Prep Room",
@@ -331,7 +331,7 @@ en: {
   listen:"Listen", listen_stop:"Stop listening",
   listen_note:"Sound today: your phone's built-in voice reading the lines. Your real voices (ElevenLabs / MiniMax) plug into this same button with the render wiring.",
   calc_title:"Budget Calculator",
-  calc_sub:"Type what you want to spend. Easy Prompt makes the money work — engines, resolution and the look — before you spend a cent.",
+  calc_sub:"Type what you want to spend. EZBot makes the money work — engines, resolution and the look — before you spend a cent.",
   calc_spend:"I want to spend",
   calc_length:"Movie length (seconds)",
   calc_go:"Make my money work",
@@ -398,7 +398,7 @@ en: {
 },
 es: {
   hero_title:"Convierte cualquier idea en un tráiler de cine",
-  hero_sub:"Escribe o dicta tu idea. Easy Prompt construye el paquete completo de la película.",
+  hero_sub:"Escribe o dicta tu idea. EZBot construye el paquete completo de la película.",
   idea_label:"Tu idea", idea_placeholder:"Ejemplo: una rosa que florece al revés mientras una ciudad se duerme…",
   dictate:"Dictar", mic_soon:"El dictado por voz llega en la siguiente fase.",
   format:"Formato", duration:"Duración", captions_on:"Subtítulos ACTIVADOS (recomendado)",
@@ -467,7 +467,7 @@ es: {
   eat_free:"MODO GRATIS: $0.00 — el puente de suscripción hizo el trabajo.",
   nav_prep:"Preparación", nav_cut:"Sala de Corte", back_package:"Volver al Paquete",
   prep_title:"Preparación",
-  prep_sub:"Easy Prompt lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
+  prep_sub:"EZBot lee el guion y lista cada foto que esta película necesita. Llena cada espacio una vez — la película se construye con TUS fotos, no con imaginación.",
   prep_card_t:"Preparación — fotos para esta película",
   prep_card_d:"Espacios del guion: rostros, lugares, objetos. Sube una vez — cada película los reusa.",
   prep_open:"Abrir Preparación",
@@ -538,7 +538,7 @@ es: {
   listen:"Escuchar", listen_stop:"Parar de escuchar",
   listen_note:"Sonido hoy: la voz integrada de tu teléfono leyendo las líneas. Tus voces reales (ElevenLabs / MiniMax) se conectan a este mismo botón con la conexión de render.",
   calc_title:"Calculadora de Presupuesto",
-  calc_sub:"Escribe lo que quieres gastar. Easy Prompt hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
+  calc_sub:"Escribe lo que quieres gastar. EZBot hace rendir el dinero — motores, resolución y el look — antes de que gastes un centavo.",
   calc_spend:"Quiero gastar",
   calc_length:"Duración de la película (segundos)",
   calc_go:"Haz rendir mi dinero",
@@ -605,7 +605,7 @@ es: {
 },
 pt: {
   hero_title:"Transforme qualquer ideia em um trailer de cinema",
-  hero_sub:"Digite ou dite sua ideia. O Easy Prompt monta o pacote completo do filme.",
+  hero_sub:"Digite ou dite sua ideia. O EZBot monta o pacote completo do filme.",
   idea_label:"Sua ideia", idea_placeholder:"Exemplo: uma rosa que floresce ao contrário enquanto uma cidade adormece…",
   dictate:"Ditar", mic_soon:"O ditado por voz chega na próxima fase.",
   format:"Formato", duration:"Duração", captions_on:"Legendas LIGADAS (recomendado)",
@@ -674,7 +674,7 @@ pt: {
   eat_free:"MODO GRÁTIS: $0.00 — a ponte de assinatura fez o trabalho.",
   nav_prep:"Preparação", nav_cut:"Sala de Corte", back_package:"Voltar ao Pacote",
   prep_title:"Preparação",
-  prep_sub:"O Easy Prompt lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
+  prep_sub:"O EZBot lê o roteiro e lista cada foto que este filme precisa. Preencha cada espaço uma vez — o filme é construído com as SUAS fotos, não com imaginação.",
   prep_card_t:"Preparação — fotos para este filme",
   prep_card_d:"Espaços do roteiro: rostos, lugares, objetos. Envie uma vez — cada filme reutiliza.",
   prep_open:"Abrir Preparação",
@@ -745,7 +745,7 @@ pt: {
   listen:"Ouvir", listen_stop:"Parar de ouvir",
   listen_note:"Som hoje: a voz integrada do seu telefone lendo as falas. Suas vozes reais (ElevenLabs / MiniMax) se conectam a este mesmo botão com a conexão de renderização.",
   calc_title:"Calculadora de Orçamento",
-  calc_sub:"Digite quanto quer gastar. O Easy Prompt faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
+  calc_sub:"Digite quanto quer gastar. O EZBot faz o dinheiro render — motores, resolução e o visual — antes de você gastar um centavo.",
   calc_spend:"Quero gastar",
   calc_length:"Duração do filme (segundos)",
   calc_go:"Faça meu dinheiro render",
@@ -967,7 +967,7 @@ for (const L of Object.keys(I18N_JOURNEY)) { if (I18N[L]) Object.assign(I18N[L],
 const I18N_FREE = {
 en: {
   calc_img_free:"Pollinations (no key, $0) · Dreamina free (≈120 credits/day)",
-  ft_title:"Free Team — $0 tools", ft_sub:"Free tools that work with Easy Prompt. They open in the browser — nothing here costs money.",
+  ft_title:"Free Team — $0 tools", ft_sub:"Free tools that work with EZBot. They open in the browser — nothing here costs money.",
   ft_open:"Open", ft_free:"$0 FREE",
   pol_t:"Pollinations — AI photos, no key", pol_badge:"NO KEY NEEDED — PLUGS STRAIGHT IN",
   pol_d:"Open-source AI for images, text, audio and video. The free tier needs NO account and NO API key — Flux images are free.",
@@ -1017,7 +1017,7 @@ en: {
 },
 es: {
   calc_img_free:"Pollinations (sin clave, $0) · Dreamina gratis (≈120 créditos/día)",
-  ft_title:"Equipo Gratis — herramientas $0", ft_sub:"Herramientas gratis que funcionan con Easy Prompt. Se abren en el navegador — nada aquí cuesta dinero.",
+  ft_title:"Equipo Gratis — herramientas $0", ft_sub:"Herramientas gratis que funcionan con EZBot. Se abren en el navegador — nada aquí cuesta dinero.",
   ft_open:"Abrir", ft_free:"$0 GRATIS",
   pol_t:"Pollinations — fotos IA, sin clave", pol_badge:"SIN CLAVE — SE CONECTA DIRECTO",
   pol_d:"IA de código abierto para imágenes, texto, audio y video. El nivel gratis NO necesita cuenta NI clave API — las imágenes Flux son gratis.",
@@ -1067,7 +1067,7 @@ es: {
 },
 pt: {
   calc_img_free:"Pollinations (sem chave, $0) · Dreamina grátis (≈120 créditos/dia)",
-  ft_title:"Time Grátis — ferramentas $0", ft_sub:"Ferramentas grátis que funcionam com o Easy Prompt. Abrem no navegador — nada aqui custa dinheiro.",
+  ft_title:"Time Grátis — ferramentas $0", ft_sub:"Ferramentas grátis que funcionam com o EZBot. Abrem no navegador — nada aqui custa dinheiro.",
   ft_open:"Abrir", ft_free:"$0 GRÁTIS",
   pol_t:"Pollinations — fotos IA, sem chave", pol_badge:"SEM CHAVE — CONECTA DIRETO",
   pol_d:"IA de código aberto para imagens, texto, áudio e vídeo. O nível grátis NÃO precisa de conta NEM de chave API — as imagens Flux são grátis.",
@@ -2692,7 +2692,7 @@ function buildSteps() {
     steps.push({ icon: "clapper", label: t("step_shot").replace("{n}", i + 1), provider: free ? "Google Flow" : "ZZAI", why: t("why_shot"), cost: free ? 0 : 0.09 + (i % 3) * 0.03, shot: i });
   });
   steps.push({ icon: "music", label: t("step_music"), provider: prepState().musicPick ? t("mu_pick_lbl") + ": " + prepState().musicPick : free ? "Suno" : "Free library", why: t("why_music"), cost: 0, shot: -1 });
-  steps.push({ icon: "chat", label: t("step_captions"), provider: "Easy Prompt", why: t("why_captions"), cost: 0, shot: -1 });
+  steps.push({ icon: "chat", label: t("step_captions"), provider: "EZBot", why: t("why_captions"), cost: 0, shot: -1 });
   /* theater14: CHAIN FRAMES — with the toggle on, every clip after
      the first starts from the previous clip's last frame. The chain
      steps ride in the feed so he sees the law working. */
@@ -3806,7 +3806,7 @@ function clipFirstFrameText(clipIdx) {
 
 function clipPromptsText(clip, clipIdx) {
   const lines = [
-    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — Easy Prompt`,
+    `${t("chain_clip").replace("{n}", clipIdx + 1)} (${clip.start}–${clip.end}s) — EZBot`,
     t("chain_orders"),
     clipFirstFrameText(clipIdx) + ".",
     "",
@@ -4599,7 +4599,7 @@ function renderLibrary() {
     const text = rec.kind === "script" ? scriptText(rec.pkg || {})
       : rec.kind === "deck" ? deckText(rec.deck || {})
       : (rec.prompt || rec.title || "");
-    shareText(rec.title || "Easy Prompt", text, statusFor(rec.id));
+    shareText(rec.title || "EZBot", text, statusFor(rec.id));
   }));
   pWrap.querySelectorAll("[data-lib-use]").forEach(b => b.addEventListener("click", () => {
     const p = savedPrompts().find(x => x.id === b.dataset.libUse); if (!p) return;
@@ -4664,10 +4664,10 @@ function renderLibrary() {
 function enhancePromptText(txt) {
   const core = String(txt || "").trim().replace(/\s+/g, " ");
   if (!core) return "";
-  if (core.includes("Easy Prompt enhanced")) return core;
+  if (core.includes("EZBot enhanced")) return core;
   const cat = catDef();
   const noun = t("cat_" + cat.id).toLowerCase();
-  return core + " — Easy Prompt enhanced: a " + noun + " with one clear action per shot, a hook in the first 3 seconds, motivated light and shadow, shallow depth of field, one locked face per character, dialogue that fits each shot (seconds x 2.5 = max words), captions on, " +
+  return core + " — EZBot enhanced: a " + noun + " with one clear action per shot, a hook in the first 3 seconds, motivated light and shadow, shallow depth of field, one locked face per character, dialogue that fits each shot (seconds x 2.5 = max words), captions on, " +
     (cat.aspect === "9:16" ? "vertical 9:16 framing." : "cinematic 16:9 framing.");
 }
 function renderEnhanceCard() {
@@ -5705,7 +5705,7 @@ function makeDeckPDF(d) {
     const L = [{ t: s.heading || "", s: 21, b: true, g: 10 }];
     for (const b of (s.bullets || [])) for (const w of wrapText("- " + b, 92)) L.push({ t: w, s: 12.5, g: 4 });
     L.push({ t: "", s: 10, g: 16 });
-    L.push({ t: `${t("deck_slide")} ${i + 1} · ${t("deck_theme_" + d.options.theme)} · Easy Prompt`, s: 9.5, g: 2 });
+    L.push({ t: `${t("deck_slide")} ${i + 1} · ${t("deck_theme_" + d.options.theme)} · EZBot`, s: 9.5, g: 2 });
     return L;
   });
   downloadBlob(buildPDF(pages.length ? pages : [[{ t: d.title || "Deck", s: 20, b: true }]], 792, 612), slug(d.title) + "-deck.pdf");
@@ -5807,7 +5807,7 @@ document.getElementById("img-download").addEventListener("click", async () => {
   }
 });
 document.getElementById("img-share").addEventListener("click", () => {
-  if (currentImage) shareText("Easy Prompt", currentImage.prompt || "", document.getElementById("img-status"));
+  if (currentImage) shareText("EZBot", currentImage.prompt || "", document.getElementById("img-status"));
 });
 document.getElementById("img-again").addEventListener("click", () => go("home"));
 
@@ -6753,7 +6753,7 @@ en: {
   rf3_t:"Luma agents — models bundled into one workflow", rf3_w:"Agents that pick and chain models for you — worth watching for the Prep Room.",
   pri_breaking:"BREAKING", pri_daily:"DAILY", pri_monday:"MONDAY DIGEST", pri_breaking_d:"Pushes to your phone right away.", pri_daily_d:"Waits for the daily round-up in this feed.", pri_monday_d:"Waits for the Monday digest.",
   alerts_t:"Alerts — free web push", alerts_d:"The same free web push as Coach Pro and FJV: it works from the Home Screen install plus notification permission. Free, forever.",
-  alerts_enable:"Turn on notifications", alerts_test:"Send me a test alert", alerts_state_on:"Notifications are ON for this app.", alerts_state_off:"Notifications are not on yet — tap Turn on and allow.", alerts_state_denied:"Notifications are BLOCKED. Fix: Settings → Notifications → Easy Prompt → Allow.", alerts_state_no:"This browser cannot do notifications here — on your iPhone, from the Home Screen icon, it can.", alerts_test_title:"Easy Prompt — test alert", alerts_test_body:"It works. BREAKING Radar alerts will land like this.", alerts_breaking_note:"BREAKING Radar alerts use this push.",
+  alerts_enable:"Turn on notifications", alerts_test:"Send me a test alert", alerts_state_on:"Notifications are ON for this app.", alerts_state_off:"Notifications are not on yet — tap Turn on and allow.", alerts_state_denied:"Notifications are BLOCKED. Fix: Settings → Notifications → EZBot → Allow.", alerts_state_no:"This browser cannot do notifications here — on your iPhone, from the Home Screen icon, it can.", alerts_test_title:"EZBot — test alert", alerts_test_body:"It works. BREAKING Radar alerts will land like this.", alerts_breaking_note:"BREAKING Radar alerts use this push.",
   src_t:"News sources", src_official:"OFFICIAL — the army's own channels", src_press:"PRESS", src_news:"NEWSLETTERS", src_blog:"Blog",
   topics_t:"Alert me about", topic_models:"New models", topic_free:"Free-tier changes", topic_price:"Price drops", topic_tools:"New free tools",
   bell_t:"Alerts for this engine", bell_on:"Alerting", bell_off:"Alert me",
@@ -6789,7 +6789,7 @@ es: {
   rf3_t:"Agentes de Luma — modelos unidos en un flujo", rf3_w:"Agentes que eligen y encadenan modelos por ti — vale la pena vigilarlos para el Prep Room.",
   pri_breaking:"URGENTE", pri_daily:"DIARIO", pri_monday:"RESUMEN DEL LUNES", pri_breaking_d:"Llega a tu teléfono enseguida.", pri_daily_d:"Espera el resumen diario en este feed.", pri_monday_d:"Espera el resumen del lunes.",
   alerts_t:"Alertas — web push gratis", alerts_d:"El mismo web push gratis de Coach Pro y FJV: funciona desde el ícono en Pantalla de inicio más el permiso de notificaciones. Gratis, siempre.",
-  alerts_enable:"Activar notificaciones", alerts_test:"Enviarme una alerta de prueba", alerts_state_on:"Las notificaciones están ACTIVAS para esta app.", alerts_state_off:"Aún no están activas — toca Activar y permite.", alerts_state_denied:"Las notificaciones están BLOQUEADAS. Arreglo: Ajustes → Notificaciones → Easy Prompt → Permitir.", alerts_state_no:"Este navegador no puede notificar aquí — en tu iPhone, desde el ícono de inicio, sí puede.", alerts_test_title:"Easy Prompt — alerta de prueba", alerts_test_body:"Funciona. Las alertas URGENTES del Radar llegarán así.", alerts_breaking_note:"Las alertas URGENTES del Radar usan este push.",
+  alerts_enable:"Activar notificaciones", alerts_test:"Enviarme una alerta de prueba", alerts_state_on:"Las notificaciones están ACTIVAS para esta app.", alerts_state_off:"Aún no están activas — toca Activar y permite.", alerts_state_denied:"Las notificaciones están BLOQUEADAS. Arreglo: Ajustes → Notificaciones → EZBot → Permitir.", alerts_state_no:"Este navegador no puede notificar aquí — en tu iPhone, desde el ícono de inicio, sí puede.", alerts_test_title:"EZBot — alerta de prueba", alerts_test_body:"Funciona. Las alertas URGENTES del Radar llegarán así.", alerts_breaking_note:"Las alertas URGENTES del Radar usan este push.",
   src_t:"Fuentes de noticias", src_official:"OFICIAL — los canales del ejército", src_press:"PRENSA", src_news:"NEWSLETTERS", src_blog:"Blog",
   topics_t:"Avísame de", topic_models:"Modelos nuevos", topic_free:"Cambios en planes gratis", topic_price:"Bajas de precio", topic_tools:"Herramientas gratis nuevas",
   bell_t:"Alertas de este motor", bell_on:"Avisando", bell_off:"Avísame",
@@ -6825,7 +6825,7 @@ pt: {
   rf3_t:"Agentes Luma — modelos unidos num fluxo", rf3_w:"Agentes que escolhem e encadeiam modelos por você — vale vigiar para o Prep Room.",
   pri_breaking:"URGENTE", pri_daily:"DIÁRIO", pri_monday:"RESUMO DE SEGUNDA", pri_breaking_d:"Chega no seu telefone na hora.", pri_daily_d:"Espera o resumo diário neste feed.", pri_monday_d:"Espera o resumo de segunda.",
   alerts_t:"Alertas — web push grátis", alerts_d:"O mesmo web push grátis do Coach Pro e do FJV: funciona pelo ícone na Tela de Início mais a permissão de notificações. Grátis, sempre.",
-  alerts_enable:"Ativar notificações", alerts_test:"Me envie um alerta de teste", alerts_state_on:"As notificações estão ATIVAS para este app.", alerts_state_off:"Ainda não estão ativas — toque em Ativar e permita.", alerts_state_denied:"As notificações estão BLOQUEADAS. Correção: Ajustes → Notificações → Easy Prompt → Permitir.", alerts_state_no:"Este navegador não notifica aqui — no seu iPhone, pelo ícone da tela inicial, ele pode.", alerts_test_title:"Easy Prompt — alerta de teste", alerts_test_body:"Funciona. Os alertas URGENTES do Radar chegarão assim.", alerts_breaking_note:"Os alertas URGENTES do Radar usam este push.",
+  alerts_enable:"Ativar notificações", alerts_test:"Me envie um alerta de teste", alerts_state_on:"As notificações estão ATIVAS para este app.", alerts_state_off:"Ainda não estão ativas — toque em Ativar e permita.", alerts_state_denied:"As notificações estão BLOQUEADAS. Correção: Ajustes → Notificações → EZBot → Permitir.", alerts_state_no:"Este navegador não notifica aqui — no seu iPhone, pelo ícone da tela inicial, ele pode.", alerts_test_title:"EZBot — alerta de teste", alerts_test_body:"Funciona. Os alertas URGENTES do Radar chegarão assim.", alerts_breaking_note:"Os alertas URGENTES do Radar usam este push.",
   src_t:"Fontes de notícias", src_official:"OFICIAL — os canais do exército", src_press:"IMPRENSA", src_news:"NEWSLETTERS", src_blog:"Blog",
   topics_t:"Me avise sobre", topic_models:"Modelos novos", topic_free:"Mudanças em planos grátis", topic_price:"Quedas de preço", topic_tools:"Ferramentas grátis novas",
   bell_t:"Alertas deste motor", bell_on:"Avisando", bell_off:"Me avise",
@@ -6836,7 +6836,7 @@ const I18N_R2 = {
 en: {
   cap_t:"Captions", cap_pack:"Captions pack", cap_lang:"Caption language", cap_on_locked:"Captions ON — always (locked)", cap_clean:"Clean", cap_pop:"Animated pop",
   snd_t:"Sound", snd_amb:"Ambience", snd_mus:"Music", snd_sfx_ph:"e.g. door bell, scissors snip…",
-  consent_t:"Consent record", consent_line:"I agree — you can clone my voice and face in Easy Prompt.", consent_line_lbl:"The person reads this line out loud:", consent_rec:"Record their 'I agree'", consent_recording:"Recording their agreement…", consent_done:"Consent recorded — spoken 'I agree' on file", consent_self:"This is me — I attest", consent_self_q:"Your own voice/face? Attest once and it's on the record.", consent_self_done:"Owner attested — his own voice/face",
+  consent_t:"Consent record", consent_line:"I agree — you can clone my voice and face in EZBot.", consent_line_lbl:"The person reads this line out loud:", consent_rec:"Record their 'I agree'", consent_recording:"Recording their agreement…", consent_done:"Consent recorded — spoken 'I agree' on file", consent_self:"This is me — I attest", consent_self_q:"Your own voice/face? Attest once and it's on the record.", consent_self_done:"Owner attested — his own voice/face",
   c2pa_note:"Exports carry C2PA provenance tags, and AI-made media is disclosed — the law (EU AI Act) asks for both.",
   mu_title:"Music & SFX", mu_song_t:"Generate a song", mu_song_d:"Pick an engine, describe the song, and it lands on your Music & SFX shelf — ready to be any video's music pick.",
   mu_eng_ace:"ACE Music — free, unlimited, on the free team.", mu_eng_suno:"Suno — the bridge app; its free tier is not for commercial use.", mu_eng_mini:"MiniMax Music 2.6 — 500 free creations a day in beta; not for commercial use on free.",
@@ -6847,7 +6847,7 @@ en: {
 es: {
   cap_t:"Subtítulos", cap_pack:"Pack de subtítulos", cap_lang:"Idioma de subtítulos", cap_on_locked:"Subtítulos SIEMPRE activos (bloqueado)", cap_clean:"Limpio", cap_pop:"Animado pop",
   snd_t:"Sonido", snd_amb:"Ambiente", snd_mus:"Música", snd_sfx_ph:"ej. timbre, corte de tijera…",
-  consent_t:"Registro de consentimiento", consent_line:"Acepto — puedes clonar mi voz y mi rostro en Easy Prompt.", consent_line_lbl:"La persona lee esta línea en voz alta:", consent_rec:"Grabar su 'acepto'", consent_recording:"Grabando su acuerdo…", consent_done:"Consentimiento grabado — 'acepto' hablado en archivo", consent_self:"Soy yo — lo atestiguo", consent_self_q:"¿Tu propia voz/rostro? Atestígualo una vez y queda en el registro.", consent_self_done:"Dueño atestiguado — su propia voz/rostro",
+  consent_t:"Registro de consentimiento", consent_line:"Acepto — puedes clonar mi voz y mi rostro en EZBot.", consent_line_lbl:"La persona lee esta línea en voz alta:", consent_rec:"Grabar su 'acepto'", consent_recording:"Grabando su acuerdo…", consent_done:"Consentimiento grabado — 'acepto' hablado en archivo", consent_self:"Soy yo — lo atestiguo", consent_self_q:"¿Tu propia voz/rostro? Atestígualo una vez y queda en el registro.", consent_self_done:"Dueño atestiguado — su propia voz/rostro",
   c2pa_note:"Las exportaciones llevan etiquetas de procedencia C2PA, y el contenido hecho con IA se declara — la ley (EU AI Act) pide ambas cosas.",
   mu_title:"Música y SFX", mu_song_t:"Generar una canción", mu_song_d:"Elige un motor, describe la canción, y llega a tu estante de Música y SFX — lista para ser la música de cualquier video.",
   mu_eng_ace:"ACE Music — gratis, ilimitado, del equipo gratis.", mu_eng_suno:"Suno — la app puente; su plan gratis no es para uso comercial.", mu_eng_mini:"MiniMax Music 2.6 — 500 creaciones gratis al día en beta; sin uso comercial en gratis.",
@@ -6858,7 +6858,7 @@ es: {
 pt: {
   cap_t:"Legendas", cap_pack:"Pacote de legendas", cap_lang:"Idioma das legendas", cap_on_locked:"Legendas SEMPRE ligadas (travado)", cap_clean:"Limpo", cap_pop:"Animado pop",
   snd_t:"Som", snd_amb:"Ambiente", snd_mus:"Música", snd_sfx_ph:"ex. campainha, corte de tesoura…",
-  consent_t:"Registro de consentimento", consent_line:"Eu concordo — você pode clonar minha voz e meu rosto no Easy Prompt.", consent_line_lbl:"A pessoa lê esta linha em voz alta:", consent_rec:"Gravar o 'eu concordo' dela", consent_recording:"Gravando a concordância…", consent_done:"Consentimento gravado — 'eu concordo' falado em arquivo", consent_self:"Sou eu — eu atesto", consent_self_q:"Sua própria voz/rosto? Ative uma vez e fica no registro.", consent_self_done:"Dono atestou — sua própria voz/rosto",
+  consent_t:"Registro de consentimento", consent_line:"Eu concordo — você pode clonar minha voz e meu rosto no EZBot.", consent_line_lbl:"A pessoa lê esta linha em voz alta:", consent_rec:"Gravar o 'eu concordo' dela", consent_recording:"Gravando a concordância…", consent_done:"Consentimento gravado — 'eu concordo' falado em arquivo", consent_self:"Sou eu — eu atesto", consent_self_q:"Sua própria voz/rosto? Ative uma vez e fica no registro.", consent_self_done:"Dono atestou — sua própria voz/rosto",
   c2pa_note:"As exportações levam etiquetas de procedência C2PA, e mídia feita por IA é declarada — a lei (EU AI Act) pede os dois.",
   mu_title:"Música e SFX", mu_song_t:"Gerar uma música", mu_song_d:"Escolha um motor, descreva a música, e ela cai na sua prateleira de Música e SFX — pronta para ser a música de qualquer vídeo.",
   mu_eng_ace:"ACE Music — grátis, ilimitado, do time grátis.", mu_eng_suno:"Suno — o app ponte; o plano grátis não é para uso comercial.", mu_eng_mini:"MiniMax Music 2.6 — 500 criações grátis por dia em beta; sem uso comercial no grátis.",
@@ -7169,7 +7169,7 @@ function renderPdfRoad(prefill) {
     document.getElementById("pdf-title").value = rec.title || "";
   });
   document.getElementById("pdf-make").addEventListener("click", () => {
-    const title = (document.getElementById("pdf-title").value || "").trim() || "Easy Prompt";
+    const title = (document.getElementById("pdf-title").value || "").trim() || "EZBot";
     const text = document.getElementById("pdf-text").value.trim();
     const st = document.getElementById("pdf-status");
     if (!text) { st.textContent = t("pdf_need"); return; }
@@ -7539,7 +7539,7 @@ function distReframe(rec, aspect) {
     g.addColorStop(0, "#1b2a52"); g.addColorStop(1, "#241019");
     x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.fillStyle = "#eef2ff"; x.font = "bold 28px sans-serif"; x.textAlign = "center";
-    x.fillText((rec.title || "Easy Prompt").slice(0, 26), w / 2, h / 2);
+    x.fillText((rec.title || "EZBot").slice(0, 26), w / 2, h / 2);
     finish();
   }
 }
@@ -8200,19 +8200,31 @@ function ezListen(onHeard) {
       ez.recog = r;
       ez.listening = true;
       r.lang = ezEarLang();
-      r.interimResults = false;
+      r.interimResults = true; /* theater38: LIVE LETTERS — interim words show in the EZ bubble as he speaks */
       let got = false;
-      r.onresult = (e) => { got = true; ez.listening = false; const txt = (e.results[0] && e.results[0][0].transcript) || ""; ezOrb("thinking"); onHeard(txt); };
+      r.onresult = (e) => {
+        let interim = "", finalTxt = "";
+        for (let i = 0; i < e.results.length; i++) {
+          const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+          if (res.isFinal) finalTxt += tr; else interim += tr;
+        }
+        if (finalTxt) { got = true; ez.listening = false; try { t38EzHeard(finalTxt, true); } catch {} ezOrb("thinking"); onHeard(finalTxt); }
+        else if (interim) { try { t38EzHeard(interim, false); } catch {} }
+      };
       r.onend = () => { ez.listening = false; if (!got) { ezOrb("idle"); onHeard(null); } };
       r.onerror = (e) => {
         ez.listening = false;
-        if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) ez.micDenied = true;
+        if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
+          ez.micDenied = true; ez.earBlocked = true; /* theater38: the wake watcher opens the Command panel */
+          try { t38EzHeard(t("t38_ear_type"), true); } catch {}
+        }
         if (!got) { got = true; ezOrb("idle"); onHeard(null); }
       };
       r.start();
       return;
     } catch { /* fall through to the honest ear */ }
   }
+  ez.earBlocked = true; /* theater38: no recognition in this browser at all */
   /* No recognition in this browser: he "listens" briefly, hears
      nothing, and stays awake — the long-press "type instead" is
      the honest path in. Never fake-heard. */
@@ -8487,7 +8499,7 @@ function ezFabInit() {
     fab.classList.remove("dragging");
     if (lpFired) { lpFired = false; return; }
     if (!wasDrag) {
-      if (ezPos.parked) { ezPos.parked = false; ezFabPlace(); ezFabSave(); }
+      if (ezPos.parked) { ezPos.parked = false; ezFabPlace(); ezFabSave(); if (!ez.awake) ezWake(); /* theater38: a tap on the parked peek WAKES EZ too — a robot tap must always answer */ }
       else if (ez.awake) ezSleep(); else ezWake();
       return;
     }
@@ -10299,17 +10311,28 @@ function boardSend(root) {
 }
 function boardMic(btn, input, replyEl) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { if (replyEl) replyEl.textContent = "EZ: " + t("t25b_mic_na"); return; }
+  if (!SR) { if (replyEl) replyEl.textContent = "EZ: " + t("t38_ear_type"); return; }
   try {
     const rec = new SR();
     rec.lang = LISTEN_LANG[LANG] || "en-US";
-    rec.interimResults = false;
+    rec.interimResults = true; /* theater38: LIVE LETTERS in the box as he speaks */
     btn.classList.add("listening");
-    rec.onresult = (e) => { if (input) input.value = (e.results[0][0].transcript || ""); };
+    rec.onresult = (e) => {
+      let interim = "", finalTxt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) finalTxt += tr; else interim += tr;
+      }
+      if (input && (finalTxt || interim)) input.value = finalTxt || interim;
+    };
     rec.onend = () => btn.classList.remove("listening");
-    rec.onerror = () => btn.classList.remove("listening");
+    rec.onerror = (ev) => {
+      btn.classList.remove("listening");
+      /* theater38: a refused ear SAYS so — never a silent dead mic */
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && replyEl) replyEl.textContent = "EZ: " + t("t38_ear_type");
+    };
     rec.start();
-  } catch { if (replyEl) replyEl.textContent = "EZ: " + t("t25b_mic_na"); }
+  } catch { if (replyEl) replyEl.textContent = "EZ: " + t("t38_ear_type"); }
 }
 
 /* ----- Board export: Make PDF (the existing PDF machinery) ----- */
@@ -11165,7 +11188,7 @@ applyLang();
 const I18N_BRAIN = {
 en: {
   brain_title: "EZ's full brain",
-  brain_d: "Sign in with your Easy Prompt account and EZ stops guessing from a phrase list — he thinks with the real brain (DeepSeek drafts, Claude directs), remembers the conversation, and can edit any shot you name. Your keys never leave the server vault.",
+  brain_d: "Sign in with your EZBot account and EZ stops guessing from a phrase list — he thinks with the real brain (DeepSeek drafts, Claude directs), remembers the conversation, and can edit any shot you name. Your keys never leave the server vault.",
   brain_email_ph: "Email", brain_pass_ph: "Password",
   brain_signin: "Sign in", brain_signout: "Sign out",
   brain_on: "Full brain AWAKE — signed in as {email}. Talk to EZ in the draft board's change bar.",
@@ -11178,7 +11201,7 @@ en: {
 },
 es: {
   brain_title: "El cerebro completo de EZ",
-  brain_d: "Inicia sesión con tu cuenta de Easy Prompt y EZ deja de adivinar con una lista de frases: piensa con el cerebro real (DeepSeek redacta, Claude dirige), recuerda la conversación y puede editar cualquier toma que nombres. Tus claves nunca salen del cofre del servidor.",
+  brain_d: "Inicia sesión con tu cuenta de EZBot y EZ deja de adivinar con una lista de frases: piensa con el cerebro real (DeepSeek redacta, Claude dirige), recuerda la conversación y puede editar cualquier toma que nombres. Tus claves nunca salen del cofre del servidor.",
   brain_email_ph: "Correo", brain_pass_ph: "Contraseña",
   brain_signin: "Iniciar sesión", brain_signout: "Cerrar sesión",
   brain_on: "Cerebro completo DESPIERTO — sesión de {email}. Habla con EZ en la barra de cambios del tablero.",
@@ -11191,7 +11214,7 @@ es: {
 },
 pt: {
   brain_title: "O cérebro completo do EZ",
-  brain_d: "Entre com sua conta Easy Prompt e o EZ para de adivinhar com uma lista de frases — ele pensa com o cérebro de verdade (DeepSeek rascunha, Claude dirige), lembra da conversa e edita qualquer cena que você nomear. Suas chaves nunca saem do cofre do servidor.",
+  brain_d: "Entre com sua conta EZBot e o EZ para de adivinhar com uma lista de frases — ele pensa com o cérebro de verdade (DeepSeek rascunha, Claude dirige), lembra da conversa e edita qualquer cena que você nomear. Suas chaves nunca saem do cofre do servidor.",
   brain_email_ph: "E-mail", brain_pass_ph: "Senha",
   brain_signin: "Entrar", brain_signout: "Sair",
   brain_on: "Cérebro completo ACORDADO — você entrou como {email}. Fale com o EZ na barra de mudanças do quadro.",
@@ -11257,7 +11280,7 @@ function renderBrainCard() {
       const st = card.querySelector("#brain-status");
       const em = (card.querySelector("#brain-email").value || "").trim();
       const pw = card.querySelector("#brain-pass").value || "";
-      if (!em || !pw) return;
+      if (!em || !pw) { if (st) st.textContent = t("t38_brain_need"); return; } /* theater38: an empty tap must SAY what's missing — never silence */
       if (st) st.textContent = t("brain_signing");
       try {
         await sbSignIn(em, pw);
@@ -11649,20 +11672,30 @@ function pvHandleUpload(files) {
 }
 function pvMic(btn, input, statusEl) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { if (statusEl) statusEl.textContent = "EZ: " + t("t25b_mic_na"); return; }
+  if (!SR) { if (statusEl) statusEl.textContent = "EZ: " + t("t38_ear_type"); return; }
   try {
     const rec = new SR();
     rec.lang = LISTEN_LANG[LANG] || "en-US";
-    rec.interimResults = false;
+    rec.interimResults = true; /* theater38: LIVE LETTERS in the box as he speaks */
     btn.classList.add("listening");
     rec.onresult = (e) => {
-      const txt = (e.results[0][0].transcript || "").trim();
-      if (txt) { input.value = txt; pvState.scenario = txt; pvState.edited = true; pvSave(); }
+      let interim = "", finalTxt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) finalTxt += tr; else interim += tr;
+      }
+      if (finalTxt) {
+        const txt = finalTxt.trim();
+        if (txt) { input.value = txt; pvState.scenario = txt; pvState.edited = true; pvSave(); }
+      } else if (interim && input) input.value = interim; /* interim only paints the box — state saves on the final */
     };
     rec.onend = () => btn.classList.remove("listening");
-    rec.onerror = () => btn.classList.remove("listening");
+    rec.onerror = (ev) => {
+      btn.classList.remove("listening");
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && statusEl) statusEl.textContent = "EZ: " + t("t38_ear_type");
+    };
     rec.start();
-  } catch { if (statusEl) statusEl.textContent = "EZ: " + t("t25b_mic_na"); }
+  } catch { if (statusEl) statusEl.textContent = "EZ: " + t("t38_ear_type"); }
 }
 function pvSourcesHTML() {
   const lib = libraryItems().filter(r => r.kind === "image" && r.thumb);
@@ -12316,7 +12349,7 @@ async function t30SaveBoardPNG(board, statusEl) {
     pal.forEach(p => { ctx.fillStyle = p.hex; ctx.fillRect(px, y, 30, 30); ctx.strokeStyle = COL.line; ctx.strokeRect(px, y, 30, 30); px += 40; });
     text(F.small, COL.mut, mood.join(" · "), px + 8, y + 24);
     y += 60;
-    text(F.small, COL.mut, "Easy Prompt — Draft Board", PAD, y + 20);
+    text(F.small, COL.mut, "EZBot — Draft Board", PAD, y + 20);
     y += 20 + PAD;
     /* crop the sheet to the drawn content (the measure pass pads) */
     let out = cv;
@@ -15158,29 +15191,55 @@ function cmdStopEar() {
 function cmdListen() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = cmdEl("cmd-mic");
-  if (!SR) { cmdSetState(t("cmd_nomike")); return; }
+  /* theater38: HONEST EAR STATES — no ear in this browser: say it in
+     plain words on the panel and make the TYPE box the hero. Never a
+     silent dead mic (Rodrigo's phone report, 2026-12-15). */
+  if (!SR) { cmdSetState(t("t38_ear_blocked")); try { t38HeroCmdType(); } catch {} return; }
   if (cmdRecog) { cmdStopEar(); cmdSetState(t("cmd_tap_mic")); return; }
   try {
     const r = new SR();
     cmdRecog = r;
     r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
-    r.interimResults = false;
+    r.interimResults = true; /* theater38: LIVE LETTERS while he speaks */
     let got = false;
     if (mic) mic.classList.add("listening");
     cmdSetState(t("cmd_listening"));
     r.onresult = (e) => {
+      let interim = "", finalTxt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) finalTxt += tr; else interim += tr;
+      }
+      if (interim && !finalTxt) {
+        const h = cmdEl("cmd-heard");
+        if (h) { h.textContent = "“" + interim + "”"; h.classList.add("t38-writing"); }
+        return;
+      }
+      if (!finalTxt) return;
       got = true;
-      const txt = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+      const txt = finalTxt;
       cmdRecog = null;
       if (mic) mic.classList.remove("listening");
+      const h = cmdEl("cmd-heard");
+      if (h) h.classList.remove("t38-writing");
       if (typeof ezFollowSpeechLang === "function" && txt) { try { ezFollowSpeechLang(txt); } catch { /* language follow is a bonus */ } }
       if (txt) cmdRoute(txt, "voice");
       else { cmdSetState(t("cmd_nocatch")); }
     };
-    r.onend = () => { if (!got) { cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); } };
-    r.onerror = () => { if (!got) { got = true; cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); } };
+    r.onend = () => { if (!got) { cmdRecog = null; if (mic) mic.classList.remove("listening"); const h = cmdEl("cmd-heard"); if (h) h.classList.remove("t38-writing"); cmdSetState(t("cmd_nocatch")); } };
+    r.onerror = (ev) => {
+      const h = cmdEl("cmd-heard"); if (h) h.classList.remove("t38-writing");
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
+        /* theater38: the browser REFUSED the ear — plain words + type hero */
+        got = true; cmdRecog = null; if (mic) mic.classList.remove("listening");
+        cmdSetState(t("t38_ear_blocked"));
+        try { t38HeroCmdType(); } catch {}
+        return;
+      }
+      if (!got) { got = true; cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); }
+    };
     r.start();
-  } catch { cmdRecog = null; cmdSetState(t("cmd_nomike")); }
+  } catch { cmdRecog = null; cmdSetState(t("t38_ear_blocked")); try { t38HeroCmdType(); } catch {} }
 }
 function cmdOpenPanel() {
   const examples = [1, 2, 3, 4, 5, 6].map(i =>
@@ -15536,18 +15595,31 @@ function qkHandleFile(file) {
 function qkMic(btn) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const input = document.getElementById("qk-text");
-  if (!SR || !input) return;
+  const need = document.getElementById("qk-need");
+  /* theater38: no ear here — SAY so on the form instead of dying silently */
+  if (!SR) { if (need) { need.hidden = false; need.textContent = t("t38_ear_type"); } if (input) input.focus(); return; }
+  if (!input) return;
   try {
     const rec = new SR();
     rec.lang = LISTEN_LANG[LANG] || "en-US";
-    rec.interimResults = false;
+    rec.interimResults = true; /* theater38: LIVE LETTERS in the box as he speaks */
     btn.classList.add("listening");
     rec.onresult = (e) => {
-      const txt = (e.results[0][0].transcript || "").trim();
-      if (txt) { input.value = txt; qkState.text = txt; qkSave(); input.dispatchEvent(new Event("input")); }
+      let interim = "", finalTxt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) finalTxt += tr; else interim += tr;
+      }
+      if (finalTxt) {
+        const txt = finalTxt.trim();
+        if (txt) { input.value = txt; qkState.text = txt; qkSave(); input.dispatchEvent(new Event("input")); }
+      } else if (interim) input.value = interim; /* interim paints the box; the state saves on the final */
     };
     rec.onend = () => btn.classList.remove("listening");
-    rec.onerror = () => btn.classList.remove("listening");
+    rec.onerror = (ev) => {
+      btn.classList.remove("listening");
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed") && need) { need.hidden = false; need.textContent = t("t38_ear_type"); }
+    };
     rec.start();
   } catch { btn.classList.remove("listening"); }
 }
@@ -15986,27 +16058,27 @@ applyLang = function () {
 const I18N_T35 = {
   en: {
     t35_home_kicker: "SHOWCASE",
-    t35_home_title: "Every type Easy Prompt makes",
+    t35_home_title: "Every type EZBot makes",
     t35_home_sub: "Real footage · 0:36",
-    t35_home_tag: "SHOWCASE — every type Easy Prompt makes · real footage · 0:36",
+    t35_home_tag: "SHOWCASE — every type EZBot makes · real footage · 0:36",
     t35_badge: "SHOWCASE REEL — every type, real footage",
     t35_close: "Close player",
     t35_play_label: "Play the showcase reel",
   },
   es: {
     t35_home_kicker: "SHOWCASE",
-    t35_home_title: "Todos los tipos que Easy Prompt crea",
+    t35_home_title: "Todos los tipos que EZBot crea",
     t35_home_sub: "Imágenes reales · 0:36",
-    t35_home_tag: "SHOWCASE — todos los tipos que Easy Prompt crea · imágenes reales · 0:36",
+    t35_home_tag: "SHOWCASE — todos los tipos que EZBot crea · imágenes reales · 0:36",
     t35_badge: "SHOWCASE — todos los tipos, imágenes reales",
     t35_close: "Cerrar el reproductor",
     t35_play_label: "Reproducir el video showcase",
   },
   pt: {
     t35_home_kicker: "VITRINE",
-    t35_home_title: "Todos os tipos que o Easy Prompt faz",
+    t35_home_title: "Todos os tipos que o EZBot faz",
     t35_home_sub: "Imagens reais · 0:36",
-    t35_home_tag: "VITRINE — todos os tipos que o Easy Prompt faz · imagens reais · 0:36",
+    t35_home_tag: "VITRINE — todos os tipos que o EZBot faz · imagens reais · 0:36",
     t35_badge: "VITRINE — todos os tipos, imagens reais",
     t35_close: "Fechar o player",
     t35_play_label: "Tocar o vídeo de vitrine",
@@ -16410,19 +16482,26 @@ let rsRecog = null;
 function rsListen() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = rsEl("rs-mic-btn");
-  if (!SR) { rsSetStatus(t("cmd_nomike")); return; }
+  if (!SR) { rsSetStatus(t("t38_ear_blocked")); return; }
   if (rsRecog) { try { rsRecog.stop(); } catch { /* already stopped */ } rsRecog = null; if (mic) mic.classList.remove("listening"); return; }
   try {
     const r = new SR();
     rsRecog = r;
     r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
-    r.interimResults = false;
+    r.interimResults = true; /* theater38: LIVE LETTERS in the status line as he speaks */
     let got = false;
     if (mic) mic.classList.add("listening");
     rsSetStatus(t("rs_listening"));
     r.onresult = (e) => {
+      let interim = "", finalTxt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) finalTxt += tr; else interim += tr;
+      }
+      if (interim && !finalTxt) { rsSetStatus("“" + interim + " …”"); return; }
+      if (!finalTxt) return;
       got = true;
-      const txt = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "";
+      const txt = finalTxt;
       rsRecog = null;
       if (mic) mic.classList.remove("listening");
       if (txt) {
@@ -16432,9 +16511,13 @@ function rsListen() {
       }
     };
     r.onend = () => { if (!got) { rsRecog = null; if (mic) mic.classList.remove("listening"); } };
-    r.onerror = () => { rsRecog = null; if (mic) mic.classList.remove("listening"); };
+    r.onerror = (ev) => {
+      rsRecog = null; if (mic) mic.classList.remove("listening");
+      /* theater38: a refused ear SAYS so in plain words */
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) rsSetStatus(t("t38_ear_blocked"));
+    };
     r.start();
-  } catch { rsRecog = null; rsSetStatus(t("cmd_nomike")); }
+  } catch { rsRecog = null; rsSetStatus(t("t38_ear_blocked")); }
 }
 
 /* ---------- modes ---------- */
@@ -16637,3 +16720,124 @@ applyLang = function () {
 /* The rs strings merge at the end of this file — after the boot-time
    applyLang() already ran — so re-apply once now that they exist. */
 applyLang();
+
+/* ==================== theater38 — RODRIGO'S PHONE-TEST FIXES (2026-12-15) ====================
+   His iPhone report: (1) many taps felt dead, (2) no live letters
+   while speaking, (3) the ear didn't hear him in the command tab,
+   (4) tapping the robot did nothing. The tap audit (703 controls,
+   iPhone-emulated) proved the buttons answer; the SPEECH layer was
+   the silent part: every ear ran with interimResults=false (nothing
+   on screen while he spoke) and every recognition error was
+   swallowed (a refused ear looked exactly like a dead app).
+   This block adds, WITHOUT touching the theater32 sound chain:
+   - the EZ heard-bubble (live letters above the robot),
+   - the Command type-box hero (a blocked ear makes typing the star),
+   - the wake watcher: if EZ wakes and the ear turns out blocked in
+     this browser, the COMMAND PANEL opens by itself — a tap on the
+     robot ALWAYS lands somewhere useful. */
+
+try {
+  Object.assign(I18N.en, {
+    t38_ear_blocked: "This browser doesn't give EZ an ear — open EZBot in Safari, or type your command here.",
+    t38_ear_type: "EZ can't hear in this browser — type it instead.",
+    t38_brain_need: "Type your email and password first."
+  });
+  Object.assign(I18N.es, {
+    t38_ear_blocked: "Este navegador no le da oído a EZ — abre EZBot en Safari, o escribe tu comando aquí.",
+    t38_ear_type: "EZ no puede oír en este navegador — escríbelo mejor.",
+    t38_brain_need: "Escribe primero tu correo y tu contraseña."
+  });
+  Object.assign(I18N.pt, {
+    t38_ear_blocked: "Este navegador não dá ouvido ao EZ — abra o EZBot no Safari, ou digite seu comando aqui.",
+    t38_ear_type: "O EZ não consegue ouvir neste navegador — digite aqui.",
+    t38_brain_need: "Digite primeiro seu e-mail e sua senha."
+  });
+} catch { /* i18n merge is additive only */ }
+
+/* --- the heard-bubble: EZ's live letters float above the robot --- */
+function t38EzHeard(txt, final) {
+  try {
+    if (!txt) return;
+    let b = document.getElementById("t38-ez-heard");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "t38-ez-heard";
+      document.body.appendChild(b);
+    }
+    const fab = document.getElementById("ez-fab");
+    if (fab) {
+      const r = fab.getBoundingClientRect();
+      b.style.left = Math.max(8, Math.min(window.innerWidth - 268, r.left + r.width / 2 - 130)) + "px";
+      b.style.bottom = Math.max(8, window.innerHeight - r.top + 10) + "px";
+    }
+    b.textContent = "“" + txt + (final ? "”" : " …”");
+    b.classList.toggle("t38-writing", !final);
+    b.classList.add("show");
+    clearTimeout(b._t38t);
+    b._t38t = setTimeout(() => { b.classList.remove("show"); }, final ? 3400 : 6000);
+  } catch { /* the bubble is a bonus, never a blocker */ }
+}
+
+/* --- a blocked ear makes the Command type box the hero --- */
+function t38HeroCmdType() {
+  try {
+    const row = document.querySelector(".cmd-typerow");
+    if (row) row.classList.add("t38-hero");
+    const inp = document.getElementById("cmd-input");
+    if (inp) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch { try { inp.focus(); } catch {} } }, 120);
+  } catch { /* typing still works without the ring */ }
+}
+
+/* --- EZ TAP ALWAYS ANSWERS: the wake watcher --- */
+let t38Watch = null;
+function t38ArmWatch() {
+  clearTimeout(t38Watch);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let checks = 0;
+  const tick = () => {
+    checks++;
+    if (!ez.awake) return; /* he put EZ back to sleep — stand down */
+    if (ez.listening) return; /* the ear is alive — nothing to fix */
+    const stage = document.getElementById("ez-stage");
+    if (stage && !stage.classList.contains("hidden")) return; /* an action is playing — don't cover it */
+    const sheet = document.getElementById("ad-sheet");
+    if (sheet && !sheet.classList.contains("hidden")) return; /* something is already open */
+    const dead = !SR || ez.micDenied || ez.earBlocked;
+    if (dead) {
+      try {
+        cmdOpenPanel();
+        cmdSetState(t("t38_ear_blocked"));
+        t38HeroCmdType();
+      } catch { /* the panel is best-effort */ }
+      return;
+    }
+    if (checks < 9) t38Watch = setTimeout(tick, 650);
+  };
+  t38Watch = setTimeout(tick, 1500);
+}
+ezWake = (function (orig) {
+  return function () {
+    ez.earBlocked = false; /* every wake tries the ear fresh */
+    const r = orig.apply(this, arguments);
+    try { t38ArmWatch(); } catch { /* watcher is additive */ }
+    return r;
+  };
+})(ezWake);
+ezSleep = (function (orig) {
+  return function () {
+    clearTimeout(t38Watch);
+    const b = document.getElementById("t38-ez-heard");
+    if (b) b.classList.remove("show");
+    return orig.apply(this, arguments);
+  };
+})(ezSleep);
+
+/* --- press feedback on the robot: the tap is felt instantly --- */
+try {
+  const fabEl = document.getElementById("ez-fab");
+  if (fabEl) {
+    fabEl.addEventListener("pointerdown", () => fabEl.classList.add("t38-pressed"), true);
+    ["pointerup", "pointercancel", "pointerleave"].forEach(evName =>
+      fabEl.addEventListener(evName, () => setTimeout(() => fabEl.classList.remove("t38-pressed"), 130), true));
+  }
+} catch { /* feedback is a bonus */ }

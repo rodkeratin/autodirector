@@ -7,10 +7,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Easy Prompt">
+<meta name="apple-mobile-web-app-title" content="EZBot">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>Easy Prompt — Turn any idea into a cinematic trailer</title>
+<title>EZBot — Turn any idea into a cinematic trailer</title>
 <script>/* Chrome Orb theme: restore the saved choice before first paint. Dark (the logo's home — black chrome, cyan glow) is the default. */
 try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
@@ -29,7 +29,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
    escape the sticky stack). No transforms inside the bar, either.
    theater6: app.js-only fix — players rewind to frame 1 at natural
    end so Play / Listen replay instead of freezing on the last frame.
-   theater7: the app is renamed Easy Prompt — header brand is the
+   theater7: the app is renamed EZBot — header brand is the
    Chrome Orb logo (logo.webp) in a black rounded tile.
    theater8: the ENTIRE app takes the logo's look — black chrome and
    brushed-metal surfaces, silver-white type, one cyan-glow accent
@@ -77,15 +77,15 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater36">
+<link rel="stylesheet" href="styles.css?v=theater38">
 </head>
 <body>
 
 <div class="top-stack">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-logo" role="img" aria-label="Easy Prompt logo"></span>
-    <span class="brand-name">EASY<em>PROMPT</em></span>
+    <span class="brand-logo" role="img" aria-label="EZBot logo"></span>
+    <span class="brand-name">EZ<em>BOT</em></span>
   </div>
   <div class="top-right">
     <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle day / night mode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>
@@ -159,7 +159,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     </div>
     <div class="player-tag"><span data-i18n="home_preview">Latest preview</span> · Studio Window</div>
     <h1 class="hero-title" data-i18n="hero_title">Turn any idea into a cinematic trailer</h1>
-    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. Easy Prompt builds the full movie package.</p>
+    <p class="hero-sub" data-i18n="hero_sub">Type or dictate your idea. EZBot builds the full movie package.</p>
     <p class="ez-greet"><img class="ez-face sm" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true"> <span data-i18n="ez_greet">EZ here — tell me the idea, and I'll line up the engines, the faces and the free fuel.</span></p>
 
     <!-- DEEP RESEARCH (owner order 2026-12-15): one universal bar on
@@ -474,7 +474,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <!-- ============ SCREEN: PREP ROOM ============ -->
   <section class="screen" id="screen-prep">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 3.9 12 9.6M20 9.7l-6.2.6M18.9 17.4l-5.4-3.2M9.2 20.1 12 14.4M4 14.3l6.2-.6M5.1 6.6l5.4 3.2"/></svg> <span data-i18n="prep_title">Prep Room</span></h1>
-    <p class="hero-sub" data-i18n="prep_sub">Easy Prompt reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
+    <p class="hero-sub" data-i18n="prep_sub">EZBot reads the script and lists every photo this movie needs. Fill each slot once — the movie is built from YOUR photos, not imagination.</p>
     <!-- theater25 refinements 3+4: THE DRAFT BOARD — Step 3's default
          face. One sheet: characters, environment, floor plan,
          storyboard cuts, palette, continuity, and Talk-to-EZ. -->
@@ -709,7 +709,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
          Pollinations first — no account, no API key. Cards are
          built by renderFreeTeam() in app.js. -->
     <h2 class="section-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 18.6h18.4"/><path d="M6.6 18.6V9.8M17.4 18.6V9.8"/><path d="M6.6 9.8c2.8 3.4 8 3.4 10.8 0"/><path d="M2.8 12.4c1.3.7 2.6 1.1 3.8 1.2M17.4 13.6c1.2-.1 2.5-.5 3.8-1.2"/></svg> <span data-i18n="ft_title">Free Team — $0 tools</span></h2>
-    <p class="hero-sub" data-i18n="ft_sub">Free tools that work with Easy Prompt. They open in the browser — nothing here costs money.</p>
+    <p class="hero-sub" data-i18n="ft_sub">Free tools that work with EZBot. They open in the browser — nothing here costs money.</p>
     <!-- theater15: TODAY'S FREE FUEL — the thermometer board for
          every free engine, built by renderFreeGaugeBoard(). -->
     <!-- theater15: DIRECTOR'S RULES — his standing orders, as toggles. -->
@@ -756,7 +756,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 <div id="theater-full" class="tf-overlay hidden">
   <div class="tf-inner">
     <div class="tf-head">
-      <span class="tf-brand"><span class="brand-logo mini" role="img" aria-label="Easy Prompt logo"></span><span class="tf-title" id="tf-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> THE LAST ROSE</span></span>
+      <span class="tf-brand"><span class="brand-logo mini" role="img" aria-label="EZBot logo"></span><span class="tf-title" id="tf-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.2h17.2V18a1.8 1.8 0 0 1-1.8 1.8H5.2A1.8 1.8 0 0 1 3.4 18v-7.8Z"/><path d="m3.9 9.7 1-4.9 15.9 1.9-.9 3.5"/><path d="m8.6 5.4-.9 4.1M13.4 6l-.9 4M18.2 6.6l-.9 3.9"/></svg> THE LAST ROSE</span></span>
       <button id="tf-close" class="tf-close" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="player">
@@ -821,7 +821,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-t31mod="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater36"></script>
+<script src="app.js?v=theater38"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

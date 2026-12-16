@@ -1,4 +1,4 @@
-/* Easy Prompt — CHROME ORB (the logo look) reskin (preview)
+/* EZBot — CHROME ORB (the logo look) reskin (preview)
    The whole app wears Logo 1: a polished chrome orb with an
    electric cyan-blue glowing play triangle and a brushed-metal
    silver wordmark, on pure black. DARK is the logo's home and the
@@ -1146,7 +1146,7 @@ a.social-name{color:var(--cyan);text-decoration:none;font-weight:700}
 #th-poster .th-k{display:none}
 
 /* ================= theater21: header fits every screen =================
-   Rodrigo's screenshot (dark mode, phone): the EASY PROMPT title was
+   Rodrigo's screenshot (dark mode, phone): the EZBOT title was
    clipped and the theme toggle + EN/ES/PT pills squeezed off the right
    edge — the header had NO responsive breakpoints at all and only ~10px
    of slack at 360px. Now: phone widths compact the brand and controls;
@@ -1824,3 +1824,15 @@ body.t35-lock{overflow:hidden}
 .rs-saved-row .rs-saved-tx{flex:1; min-width:0}
 .rs-saved-row .rs-saved-q{display:block; font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .rs-saved-row .rs-saved-m{display:block; font-size:12px; color:var(--muted)}
+
+/* ==================== theater38 — speech visibility ====================
+   Live letters while he speaks + the blocked-ear states. The bubble
+   floats above the EZ robot; the writing style pulses softly; the
+   Command type box becomes the hero when the ear can't work. */
+#t38-ez-heard{position:fixed;width:260px;max-width:72vw;z-index:65;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .25s ease,transform .25s ease}
+#t38-ez-heard.show{opacity:1;transform:translateY(0)}
+#t38-ez-heard.t38-writing{color:var(--muted);font-style:italic}
+.cmd-heard.t38-writing{color:var(--muted);font-style:italic;animation:t38Pulse 1.1s ease-in-out infinite}
+@keyframes t38Pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.cmd-typerow.t38-hero{outline:2px solid rgba(53,196,255,.85);outline-offset:3px;border-radius:14px}
+#ez-fab.t38-pressed{filter:brightness(1.25)}
