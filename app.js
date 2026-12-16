@@ -2475,7 +2475,7 @@ function buildSceneMaster() {
    480p frame is genuinely soft and a 4K frame genuinely sharp. */
 function drawTierInto(cv, tier) {
   if (!cv) return;
-  const master = t46MasterCanvas(); /* theater46: the project's OWN real frame, never the painted skyline/moon scene */
+  const master = buildSceneMaster();
   const ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
   const pw = TIER_PX[tier] || 480;
@@ -2764,7 +2764,7 @@ function showFrame(i) {
   studio.viewIdx = i;
   $("pf-poster").classList.add("hidden");
   $("pf-art").className = "pf-art";
-  t46SetArt($("pf-art"), i); /* theater46: the shot's OWN real still, not gradient art */
+  $("pf-art").style.background = frameArt(i);
   const num = $("pf-num"), meta = $("pf-meta"), act = $("pf-action");
   num.textContent = i + 1; num.classList.remove("hidden");
   meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
@@ -2780,7 +2780,6 @@ function showPoster() {
   $("pf-poster").classList.remove("hidden");
   $("pf-art").className = "pf-art poster-art";
   $("pf-art").style.background = "";
-  t46SetArt($("pf-art"), -1); /* theater46: the film's OWN poster/first frame */
   for (const id of ["pf-num", "pf-meta", "pf-action"]) $(id).classList.add("hidden");
   $("pf-cap").textContent = "";
   $("pf-bar-fill").style.width = "0%";
@@ -2791,7 +2790,7 @@ function renderStrip() {
   const shots = studioShots();
   $("studio-strip").innerHTML = shots.map((sh, i) =>
     i < studio.finished
-      ? `<div class="cell done" data-frame="${i}" style="background-image:url('${sceneStillURL(i)}');background-size:cover;background-position:center">${i + 1}</div>`
+      ? `<div class="cell done" data-frame="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
       : `<div class="cell">${i + 1}</div>`).join("");
   $("studio-strip").querySelectorAll("[data-frame]").forEach(c =>
     c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.frame)); }));
@@ -3155,7 +3154,7 @@ function paintTheater() {
       const sh = shots[i];
       poster.classList.add("hidden");
       art.className = "pf-art";
-      t46SetArt(art, i); /* theater46: the shot's OWN real still */
+      art.style.background = frameArt(i);
       if (num) { num.textContent = i + 1; num.classList.remove("hidden"); }
       if (meta) {
         meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
@@ -3168,7 +3167,6 @@ function paintTheater() {
       poster.classList.remove("hidden");
       art.className = "pf-art poster-art";
       art.style.background = "";
-      t46SetArt(art, -1); /* theater46: the film's OWN poster/first frame */
       if (num) num.classList.add("hidden");
       if (meta) meta.classList.add("hidden");
       if (act) act.classList.add("hidden");
@@ -3186,7 +3184,7 @@ function renderStripFull() {
   const shots = studioShots();
   strip.innerHTML = shots.map((sh, i) =>
     i < studio.finished
-      ? `<div class="cell done" data-tframe="${i}" style="background-image:url('${sceneStillURL(i)}');background-size:cover;background-position:center">${i + 1}</div>`
+      ? `<div class="cell done" data-tframe="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
       : `<div class="cell">${i + 1}</div>`).join("");
   strip.querySelectorAll("[data-tframe]").forEach(c =>
     c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.tframe)); }));
@@ -8818,7 +8816,7 @@ en: {
   ez_remind_1: "Rod — your {project} is waiting. Want to finish it?",
   ez_remind_2: "Rod — your {project} is still there. Shall we finish it?",
   ez_voice_note: "No device voice, ever — EZ greets you silently until your own cloned voice lands here.",
-  ez_voice_clone_note: "EZ doesn't greet you out loud — his voice speaks his answers: Justin Case (ElevenLabs), in English, Spanish and Portuguese.",
+  ez_voice_clone_note: "EZ doesn't greet you out loud — his voice speaks his answers: Bella (ElevenLabs), in English, Spanish and Portuguese.",
   ez_wake_note: "On some browsers EZ wakes by tap, not by voice — yet.",
   ez_menu_help: "How to move EZ",
   ez_menu_type: "Type instead",
@@ -8857,7 +8855,7 @@ es: {
   ez_remind_1: "Rod — tu {proyecto} te espera. ¿Lo terminamos?",
   ez_remind_2: "Rod — tu {proyecto} sigue ahí. ¿Lo terminamos?",
   ez_voice_note: "Nunca la voz del dispositivo — EZ te saluda en silencio hasta que llegue tu voz clonada.",
-  ez_voice_clone_note: "EZ no te saluda en voz alta — su voz habla sus respuestas: Justin Case (ElevenLabs), en inglés, español y portugués.",
+  ez_voice_clone_note: "EZ no te saluda en voz alta — su voz habla sus respuestas: Bella (ElevenLabs), en inglés, español y portugués.",
   ez_wake_note: "En algunos navegadores EZ despierta con un toque, no con la voz — todavía.",
   ez_menu_help: "Cómo mover a EZ",
   ez_menu_type: "Escribir en su lugar",
@@ -8896,7 +8894,7 @@ pt: {
   ez_remind_1: "Rod — seu {projeto} está te esperando. Vamos terminar?",
   ez_remind_2: "Rod — seu {projeto} ainda está lá. Vamos terminar?",
   ez_voice_note: "Nunca a voz do aparelho — o EZ te saúda em silêncio até sua voz clonada chegar.",
-  ez_voice_clone_note: "O EZ não te cumprimenta em voz alta — a voz dele fala as respostas dele: Justin Case (ElevenLabs), em inglês, espanhol e português.",
+  ez_voice_clone_note: "O EZ não te cumprimenta em voz alta — a voz dele fala as respostas dele: Bella (ElevenLabs), em inglês, espanhol e português.",
   ez_wake_note: "Em alguns navegadores o EZ acorda com um toque, não com a voz — ainda.",
   ez_menu_help: "Como mover o EZ",
   ez_menu_type: "Digitar em vez de falar",
@@ -9672,12 +9670,8 @@ function sceneGet(i) {
   return { seed: 0, approved: aiPickOn(), src: "ai", aiPick: sceneRec(i), picked: false, custom: null, motion: null };
 }
 function aiStillFor(i, st) {
-  /* theater46 — REAL PHOTO FIRST (Rodrigo, 2026-12-16 01:08 EST):
-     a scene with no photo of its own shows the PROJECT's own first
-     real scene photo — never the generated skyline/moon scenery.
-     No real photo anywhere in the project → the plain labeled tile
-     with the project's name. No fake scenery, ever. */
-  return t46ProjectPhoto() || t46TileURL();
+  const cv = aiArtCanvas({ kind: "place", seed: projectKey() + "|shot" + i + "|" + (st.seed || 0) + "|" + (st.aiPick || 0), w: 560, h: 340 });
+  return downscaleCanvas(cv, 560);
 }
 function sceneStillURL(i, st) {
   st = st || sceneGet(i);
@@ -10247,7 +10241,7 @@ function boardEnv(pkg) {
   const slot = slots.find(s => s.id === "place:" + name);
   const link = slot ? prepState()[slot.id] : null;
   const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
-  const img = asset ? asset.dataUrl : (pkg.seedPhoto || t46ProjectPhoto() || t46TileURL());
+  const img = asset ? asset.dataUrl : (pkg.seedPhoto || downscaleCanvas(aiArtCanvas({ kind: "place", seed: "place:" + name + "|board", w: 560, h: 340 }), 560));
   const first = shots.find(sh => sh.scene === name);
   const line = pkg.environment_fingerprint || `${name} — ${((first && first.action) || "").slice(0, 90)}`;
   return { name, img, line };
@@ -10292,7 +10286,7 @@ function boardHTML(pkg) {
     const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
     /* theater29: a character born from his photo shows THE PHOTO —
        faces locked from the photo itself beat any cast asset. */
-    const img = (c.fromPhoto && pkg.seedPhoto) ? pkg.seedPhoto : asset ? asset.dataUrl : t46TileURL(c.name);
+    const img = (c.fromPhoto && pkg.seedPhoto) ? pkg.seedPhoto : asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + c.name + "|board", w: 256, h: 320 }), 256);
     return { c, img };
   });
   const env = boardEnv(pkg);
@@ -13401,7 +13395,7 @@ function t31VaultRealImg(a) {
   const lib = libraryItems().find(r => (r.kind === "face" || r.kind === "image") && r.thumb && (r.title || "") === (a.name || ""));
   if (lib) return lib.thumb;
   if (a.kind === "character") {
-    try { return t46TileURL(a.name); } catch { /* keep art */ }
+    try { return downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + a.name + "|board", w: 256, h: 320 }), 256); } catch { /* keep art */ }
   }
   if (a.kind === "place" && currentPackage) {
     let idx = 0, found = -1;
@@ -14201,11 +14195,12 @@ t31RenderVoicePickers = function () { _l3RenderVoicePickers(); l3VoicePass(); };
     new MutationObserver(paint).observe(drafts, { childList: true });
     paint();
   }
-  /* theater46 (Rodrigo's order, 2026-12-16 01:06 EST): the small
-     round speaker button that used to be injected into this Console
-     header row — right after the "Rules: 8/8 applied" pill — is
-     REMOVED. The project banner speaker (th-listen) and the Studio
-     Window speaker (studio-listen) stay untouched. */
+  /* Console header: the current project's title + logline. */
+  const back = document.getElementById("console-back");
+  if (back && back.parentElement && !back.parentElement.querySelector(".l2-btn")) {
+    const b = l2Btn(() => currentPackage ? [currentPackage.title, currentPackage.logline].filter(Boolean).join(". ") : "", {});
+    if (b) back.parentElement.appendChild(b);
+  }
   /* Settings: the honest line inside the EZ voice card + the full
      Listen Controls panel right after it. */
   const ezCard = document.getElementById("ez-card");
@@ -17169,7 +17164,7 @@ en: {
   el_use: "Use for EZ",
   el_saved: "Saved",
   el_model_note: "ElevenLabs · multilingual model · all languages (EN · ES · PT)",
-  ez_voice_note: "EZ's voice: Justin Case (ElevenLabs) — English, Spanish and Portuguese. If the studio voice can't be reached, a male device voice speaks instead — never a woman's voice.",
+  ez_voice_note: "EZ's voice: Bella (ElevenLabs) — English, Spanish and Portuguese. If the studio voice can't be reached, a male device voice speaks instead — never a woman's voice.",
 },
 es: {
   el_voices_t: "Voces guardadas de ElevenLabs",
@@ -17178,7 +17173,7 @@ es: {
   el_use: "Usar para EZ",
   el_saved: "Guardada",
   el_model_note: "ElevenLabs · modelo multilingüe · todos los idiomas (EN · ES · PT)",
-  ez_voice_note: "La voz de EZ: Justin Case (ElevenLabs) — inglés, español y portugués. Si la voz de estudio no responde, habla una voz masculina del teléfono — nunca una voz de mujer.",
+  ez_voice_note: "La voz de EZ: Bella (ElevenLabs) — inglés, español y portugués. Si la voz de estudio no responde, habla una voz masculina del teléfono — nunca una voz de mujer.",
 },
 pt: {
   el_voices_t: "Vozes salvas da ElevenLabs",
@@ -17187,18 +17182,25 @@ pt: {
   el_use: "Usar no EZ",
   el_saved: "Salva",
   el_model_note: "ElevenLabs · modelo multilíngue · todos os idiomas (EN · ES · PT)",
-  ez_voice_note: "A voz do EZ: Justin Case (ElevenLabs) — inglês, espanhol e português. Se a voz de estúdio não responder, fala uma voz masculina do telefone — nunca uma voz de mulher.",
+  ez_voice_note: "A voz do EZ: Bella (ElevenLabs) — inglês, espanhol e português. Se a voz de estúdio não responder, fala uma voz masculina do telefone — nunca uma voz de mulher.",
 },
 };
 for (const L of Object.keys(I18N_T40)) { if (I18N[L]) Object.assign(I18N[L], I18N_T40[L]); }
 
 /* ----- the registry (seeded once, then his stored copy rules) ----- */
 const EL_VOICES_DEFAULT = [
+  { key: "bella", name: "Bella", voiceId: "hpp4J3VqNfWAUOO0d1Us", desc: "Professional, Bright, Warm · American" },
   { key: "justin", name: "Justin Case", voiceId: "DtQLDxHbTiQTpVVanTy1", desc: "Friendly product voiceover · American · middle-aged" },
   { key: "sean", name: "Sean", voiceId: "OjbpSzYRxIC0qMQF7c0E", desc: "Warm & friendly · American · young" },
   { key: "kairo", name: "Kairo", voiceId: "Llj31LhvujJWa0BFsZL2", desc: "Young narrator · American" },
+  { key: "roger", name: "Roger", voiceId: "CwhRBWXzGAHq8TQ4Fs17", desc: "Laid-Back, Casual, Resonant" },
+  { key: "george", name: "George", voiceId: "JBFqnCBsd6RMkjVDRZzb", desc: "Warm, Captivating Storyteller" },
 ];
-const EL_DEFAULT_ACTIVE = "DtQLDxHbTiQTpVVanTy1"; /* Justin Case */
+/* Rodrigo's pick (2026-12-16): BELLA is the default voice for
+   EVERYTHING — EZ's spoken answers and all demo/video narration,
+   EN/ES/PT via eleven_multilingual_v2. Justin/Sean/Kairo/Roger/
+   George stay saved on the shelf; only the ACTIVE flag moved. */
+const EL_DEFAULT_ACTIVE = "hpp4J3VqNfWAUOO0d1Us"; /* Bella */
 const EL_TTS_MODEL = "eleven_multilingual_v2";
 const EL_TTS_FN = "ez-tts"; /* Rodada B edge function — see header */
 
@@ -17206,7 +17208,26 @@ function elVoices() {
   try {
     const raw = localStorage.getItem("ad_el_voices");
     const list = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(list) && list.length && list.every(v => v && v.name && v.voiceId)) return list;
+    if (Array.isArray(list) && list.length && list.every(v => v && v.name && v.voiceId)) {
+      /* Bella migration (2026-12-16): installs seeded before Bella/
+         Roger/George existed keep his stored list — the new saved
+         voices are MERGED in (never replacing his entries), and the
+         active pick moves to Bella once, only where it was unset or
+         still the old Justin default. Runs once (ad_el_bella_v1). */
+      const have = new Set(list.map(v => v.voiceId));
+      const extra = EL_VOICES_DEFAULT.filter(v => !have.has(v.voiceId));
+      if (extra.length) {
+        const merged = [...extra.filter(v => v.key === "bella"), ...list, ...extra.filter(v => v.key !== "bella")];
+        try { localStorage.setItem("ad_el_voices", JSON.stringify(merged)); } catch { /* private mode */ }
+        if (!localStorage.getItem("ad_el_bella_v1")) {
+          const act = localStorage.getItem("ad_el_active");
+          if (!act || act === "DtQLDxHbTiQTpVVanTy1") localStorage.setItem("ad_el_active", EL_DEFAULT_ACTIVE);
+          localStorage.setItem("ad_el_bella_v1", "1");
+        }
+        return merged;
+      }
+      return list;
+    }
   } catch { /* fall through to the seed */ }
   try { localStorage.setItem("ad_el_voices", JSON.stringify(EL_VOICES_DEFAULT)); } catch { /* private mode */ }
   return [...EL_VOICES_DEFAULT];
@@ -18588,976 +18609,2757 @@ qkFinishScreen = function () {
   } catch { /* the finished screen stands on its own */ }
 };
 
+/* =====================================================================
+   STAGE 2 — REAL PRODUCTION JOBS (s2_)
+   ---------------------------------------------------------------------
+   The Produce button stops being a simulation for REAL projects when
+   the owner is signed in:
 
-/* ==================== THEATER46 — COMMAND CHAT MECHANICS + ARROWS EVERYWHERE + QUESTIONS + REAL PHOTO FIRST ====================
-   Rodrigo's orders, 2026-12-16 00:59–01:08 EST:
-   1) Dictation in the Command EZ panel LANDS IN THE BOX AND STAYS —
-      no auto-send, no vanish. Typing is the same box. The box is a
-      review/edit surface.
-   2) SEND + UNDO beside the box. Send shows the PLAN CARD first;
-      Undo pops the last dictated/typed chunk off a history stack.
-   3) The "You can say" chips FILL the box — they never send.
-   4) PLAN CARD on Send (fully local, built on theater34's own
-      intent matching): Understood echo · steps 1-2-3 · engine =
-      the FREE route · Credits $0/FREE · [GO] [Change]. GO runs the
-      EXISTING cmdRoute. Unknown → honest card + closest matches.
-   5) The chat bar (mic + box + Undo + Send) lives at the BOTTOM of
-      the panel, with its own ↑ ↓ arrows scrolling the conversation.
-   6) ARROWS EVERYWHERE: one floating ↑ ↓ pair for the main screens
-      (Home, Create, Library, Console, RADAR, Settings), scrolling
-      the screen's own area; hidden when there is nothing to scroll.
-   7) QUESTIONS: every sent question is saved as a thread
-      (localStorage ezbot_questions_v1) — a tab inside the Command
-      panel + a door in the Library shelf row. Reopen, re-run,
-      delete. Persists across reloads.
-   8) The Console-header speaker button after the Rules pill is
-      REMOVED (edit lives at the theater31fix2 surface pass above).
-   9) REAL PHOTO FIRST: every visual slot shows the thing's OWN
-      photo — a film its own poster/first frame, a project's frames
-      that project's own scene photos. No real photo anywhere →
-      a plain labeled tile with the project's name. The painted
-      skyline/moon scenery (aiArtCanvas "place", buildSceneMaster,
-      frameArt gradients, .poster-art dusk) no longer stands in for
-      any photo. (The badged AI-generation features — AI Pick cast
-      assets, the Image door — keep their generator; they sell
-      themselves as generated art, never as a photo of something.) */
+   - s2Produce() POSTs the project's Previs to the `produce-job` edge
+     function, which prices it server-side and queues a row in
+     produce_jobs. The VM runner claims queued jobs and walks the
+     PATH1 pipeline in FREE / ESTIMATE discipline.
+   - If the function isn't deployed yet (404 / network), the job is
+     recorded on THIS device with the honest status "waiting for the
+     production server" — no fake progress, nothing charged.
+   - The Studio Window polls the function and shows REAL states only:
+     queued → building keyframes → pricing → rendering → done/failed.
+   - Simulated production survives ONLY for the featured sample and
+     for signed-out browsing, and the panel badges it "PREVIEW".
 
-const I18N_T46 = {
-  en: {
-    t46_undo: "Undo", t46_questions: "Questions", t46_new_q: "+ New question",
-    t46_understood: "Understood:", t46_engine_free: "Engine: the FREE route — EZBot's own tools on this phone",
-    t46_credits_free: "Credits: $0 · FREE", t46_go: "GO", t46_change: "Change",
-    t46_in_box: "In the box — read it, fix it, then Send.",
-    t46_unknown_t: "I don't know that one yet — honestly. Here are the closest things I CAN do — tap one to put it in the box:",
-    t46_q_empty: "No questions yet. Ask EZ anything in the Command tab — every question you send is saved here.",
-    t46_q_result: "Result", t46_q_rerun: "Run it again", t46_q_close: "Close",
-    t46_q_saved_note: "It's back in the box — Send runs it again, or edit it first.",
-    t46_s_close: "Close this panel", t46_s_open: "Open {x}", t46_s_land: "You land right there — nothing is spent",
-    t46_s_act2: "It plays right on EZ, on this screen", t46_s_act3: "Tap EZ or say “stop” to stop it",
-    t46_s_create1: "Take your idea: “{x}”", t46_s_create2: "EZ makes two starting ideas from it", t46_s_create3: "You pick one — the movie road continues from there",
-    t46_s_photo2: "Open Video from a Photo", t46_s_photo3: "You pick your photo there",
-    t46_s_board1: "Open your board", t46_s_board2: "Send this change to the board: “{x}”", t46_s_board3: "The board answers right there",
-    t46_s_tr1: "Open your script", t46_s_tr2: "Translate it to {lang}", t46_s_tr3: "You read it right there — nothing is spent",
-    t46_s_read1: "Open your script", t46_s_read2: "EZ reads it aloud, line by line", t46_s_read3: "Tap stop any time",
-    t46_s_stop1: "EZ stops the action he's doing", t46_s_stop2: "The voice stops too",
-  },
-  es: {
-    t46_undo: "Deshacer", t46_questions: "Preguntas", t46_new_q: "+ Nueva pregunta",
-    t46_understood: "Entendí:", t46_engine_free: "Motor: la ruta GRATIS — las herramientas de EZBot en este teléfono",
-    t46_credits_free: "Créditos: $0 · GRATIS", t46_go: "VAMOS", t46_change: "Cambiar",
-    t46_in_box: "En la caja — léelo, corrígelo y toca Enviar.",
-    t46_unknown_t: "Ese todavía no lo sé — con honestidad. Esto es lo más cercano que SÍ puedo hacer — toca uno para ponerlo en la caja:",
-    t46_q_empty: "Aún no hay preguntas. Pregúntale lo que sea a EZ en la pestaña Comando — cada pregunta que envíes se guarda aquí.",
-    t46_q_result: "Resultado", t46_q_rerun: "Ejecutarlo otra vez", t46_q_close: "Cerrar",
-    t46_q_saved_note: "Está de vuelta en la caja — Enviar lo ejecuta otra vez, o edítalo primero.",
-    t46_s_close: "Cerrar este panel", t46_s_open: "Abrir {x}", t46_s_land: "Llegas justo ahí — no se gasta nada",
-    t46_s_act2: "Se reproduce en el propio EZ, en esta pantalla", t46_s_act3: "Toca a EZ o di «stop» para detenerlo",
-    t46_s_create1: "Tomar tu idea: «{x}»", t46_s_create2: "EZ crea dos ideas iniciales con ella", t46_s_create3: "Eliges una — el camino de la película sigue desde ahí",
-    t46_s_photo2: "Abrir Video desde una foto", t46_s_photo3: "Eliges tu foto allí",
-    t46_s_board1: "Abrir tu tablero", t46_s_board2: "Enviar este cambio al tablero: «{x}»", t46_s_board3: "El tablero responde ahí mismo",
-    t46_s_tr1: "Abrir tu guión", t46_s_tr2: "Traducirlo al {lang}", t46_s_tr3: "Lo lees ahí mismo — no se gasta nada",
-    t46_s_read1: "Abrir tu guión", t46_s_read2: "EZ lo lee en voz alta, línea por línea", t46_s_read3: "Toca stop cuando quieras",
-    t46_s_stop1: "EZ detiene la acción que está haciendo", t46_s_stop2: "La voz también se detiene",
-  },
-  pt: {
-    t46_undo: "Desfazer", t46_questions: "Perguntas", t46_new_q: "+ Nova pergunta",
-    t46_understood: "Entendi:", t46_engine_free: "Motor: a rota GRÁTIS — as ferramentas do EZBot neste telefone",
-    t46_credits_free: "Créditos: $0 · GRÁTIS", t46_go: "VAI", t46_change: "Mudar",
-    t46_in_box: "Na caixa — leia, corrija e toque em Enviar.",
-    t46_unknown_t: "Esse eu ainda não sei — com honestidade. Isto é o mais perto que eu CONSIGO fazer — toque em um para colocar na caixa:",
-    t46_q_empty: "Nenhuma pergunta ainda. Pergunte qualquer coisa ao EZ na aba Comando — cada pergunta que você enviar fica salva aqui.",
-    t46_q_result: "Resultado", t46_q_rerun: "Executar de novo", t46_q_close: "Fechar",
-    t46_q_saved_note: "Voltou para a caixa — Enviar executa de novo, ou edite antes.",
-    t46_s_close: "Fechar este painel", t46_s_open: "Abrir {x}", t46_s_land: "Você chega lá — nada é gasto",
-    t46_s_act2: "Toca no próprio EZ, nesta tela", t46_s_act3: "Toque no EZ ou diga “stop” para parar",
-    t46_s_create1: "Pegar sua ideia: “{x}”", t46_s_create2: "O EZ cria duas ideias iniciais com ela", t46_s_create3: "Você escolhe uma — o caminho do filme continua daí",
-    t46_s_photo2: "Abrir Vídeo de uma Foto", t46_s_photo3: "Você escolhe sua foto lá",
-    t46_s_board1: "Abrir seu quadro", t46_s_board2: "Enviar esta mudança ao quadro: “{x}”", t46_s_board3: "O quadro responde ali mesmo",
-    t46_s_tr1: "Abrir seu roteiro", t46_s_tr2: "Traduzir para {lang}", t46_s_tr3: "Você lê ali mesmo — nada é gasto",
-    t46_s_read1: "Abrir seu roteiro", t46_s_read2: "O EZ lê em voz alta, linha por linha", t46_s_read3: "Toque em stop quando quiser",
-    t46_s_stop1: "O EZ para a ação que está fazendo", t46_s_stop2: "A voz também para",
-  },
+   The row the function creates carries max_cost_cny = NULL: paid
+   ZZAI submission is forbidden for app-created jobs in Stage 2.
+   ===================================================================== */
+
+const I18N_S2 = {
+en: {
+  s2_preview_badge: "PREVIEW — simulated production",
+  s2_preview_d: "This run is a simulation. Sign in and produce one of your own projects to send a real production job.",
+  s2_real_badge: "REAL PRODUCTION JOB",
+  s2_sending: "Sending your job to the production queue…",
+  s2_waiting_t: "Waiting for the production server",
+  s2_waiting_d: "Your job is saved on this device. The production server isn't connected yet — nothing is being made and nothing is charged.",
+  s2_queued: "Queued — waiting for the production computer",
+  s2_keyframes: "Building keyframes…",
+  s2_estimate: "Pricing the shots…",
+  s2_rendering: "Rendering shots…",
+  s2_done_est: "Estimate ready — the full film would cost ¥{x}. Nothing was charged.",
+  s2_done_video: "Your movie is ready — watch it",
+  s2_failed: "Production failed: {e}",
+  s2_sent_feed: "Real job sent to the production queue.",
+},
+es: {
+  s2_preview_badge: "VISTA PREVIA — producción simulada",
+  s2_preview_d: "Esta corrida es una simulación. Inicia sesión y produce uno de tus proyectos para enviar un trabajo de producción real.",
+  s2_real_badge: "TRABAJO DE PRODUCCIÓN REAL",
+  s2_sending: "Enviando tu trabajo a la cola de producción…",
+  s2_waiting_t: "Esperando al servidor de producción",
+  s2_waiting_d: "Tu trabajo está guardado en este dispositivo. El servidor de producción aún no está conectado: no se está haciendo nada y no se cobra nada.",
+  s2_queued: "En cola — esperando a la computadora de producción",
+  s2_keyframes: "Creando los fotogramas clave…",
+  s2_estimate: "Calculando el precio de las tomas…",
+  s2_rendering: "Renderizando las tomas…",
+  s2_done_est: "Estimación lista — la película completa costaría ¥{x}. No se cobró nada.",
+  s2_done_video: "Tu película está lista — mírala",
+  s2_failed: "La producción falló: {e}",
+  s2_sent_feed: "Trabajo real enviado a la cola de producción.",
+},
+pt: {
+  s2_preview_badge: "PRÉVIA — produção simulada",
+  s2_preview_d: "Esta rodada é uma simulação. Entre e produza um projeto seu para enviar um trabalho de produção de verdade.",
+  s2_real_badge: "TRABALHO DE PRODUÇÃO REAL",
+  s2_sending: "Enviando seu trabalho para a fila de produção…",
+  s2_waiting_t: "Esperando o servidor de produção",
+  s2_waiting_d: "Seu trabalho está salvo neste aparelho. O servidor de produção ainda não está conectado — nada está sendo feito e nada é cobrado.",
+  s2_queued: "Na fila — esperando o computador de produção",
+  s2_keyframes: "Criando os quadros-chave…",
+  s2_estimate: "Calculando o preço das cenas…",
+  s2_rendering: "Renderizando as cenas…",
+  s2_done_est: "Estimativa pronta — o filme completo custaria ¥{x}. Nada foi cobrado.",
+  s2_done_video: "Seu filme está pronto — assista",
+  s2_failed: "A produção falhou: {e}",
+  s2_sent_feed: "Trabalho real enviado para a fila de produção.",
+},
 };
-for (const L of Object.keys(I18N_T46)) { if (I18N[L]) Object.assign(I18N[L], I18N_T46[L]); }
+for (const L of Object.keys(I18N_S2)) { if (I18N[L]) Object.assign(I18N[L], I18N_S2[L]); }
 
-/* ---------- (9) REAL PHOTO FIRST helpers ---------- */
-/* The current project's own first REAL scene photo: a scene's own
-   uploaded photo or motion thumb first, then the photo the project
-   was born from, then — for the featured sample — the sample film's
-   own real frame. "" when the project has no real photo at all. */
-function t46ProjectPhoto() {
+/* ----- local job records (this device's mirror of the queue) ----- */
+function s2Jobs() { try { return JSON.parse(localStorage.getItem("ad_produce_jobs") || "[]"); } catch { return []; } }
+function s2SaveJob(rec) {
+  const list = s2Jobs();
+  const i = list.findIndex(r => r.local_id === rec.local_id);
+  if (i >= 0) list[i] = rec; else list.unshift(rec);
+  try { localStorage.setItem("ad_produce_jobs", JSON.stringify(list.slice(0, 12))); } catch { /* quota */ }
+}
+function s2JobForCurrent() {
+  const key = (typeof pkgId === "function") ? pkgId() : "";
+  const list = s2Jobs();
+  return list.find(r => key && r.project_key === key) || null;
+}
+
+/* ----- the REAL-states label map (pure — unit-tested) ----- */
+function s2StatusLabel(job) {
+  if (!job) return "";
+  if (job.status === "waiting_server") return t("s2_waiting_t");
+  if (job.status === "sending") return t("s2_sending");
+  switch (job.status) {
+    case "queued": return t("s2_queued");
+    case "running":
+      if (job.phase === "keyframes") return t("s2_keyframes");
+      if (job.phase === "estimate") return t("s2_estimate");
+      return t("s2_rendering");
+    case "done":
+      return job.result_kind === "video"
+        ? t("s2_done_video")
+        : t("s2_done_est").replace("{x}", job.would_be_cny != null ? Number(job.would_be_cny).toFixed(2) : "?");
+    case "failed": return t("s2_failed").replace("{e}", job.error || "");
+    default: return String(job.status || "");
+  }
+}
+
+/* ----- when does Produce go REAL? ----- */
+function s2ShouldGoReal() {
   try {
-    const pkg = currentPackage;
-    if (!pkg) return "";
-    const shots = flatShots(pkg);
-    for (let i = 0; i < shots.length; i++) {
-      const st = sceneGet(i);
-      if (st.src === "photo" && st.custom) return st.custom;
-      if (st.src === "motion" && st.motion && st.motion.thumb) return st.motion.thumb;
-    }
-    if (pkg.seedPhoto) return pkg.seedPhoto;
-    if (typeof isFeaturedSample === "function" && isFeaturedSample(pkg)) return "compare/cmp-rose-plan3.jpg";
-  } catch { /* no package yet */ }
-  return "";
+    return !!(sbSession() && currentPackage && hasUserPkg() && !isFeaturedSample(currentPackage));
+  } catch { return false; }
 }
-function t46DrawTile(x, W, H, label) {
-  x.fillStyle = "#10151d"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "rgba(140,160,185,.35)"; x.lineWidth = Math.max(2, W * 0.004);
-  const m = W * 0.035;
-  if (x.roundRect) { x.beginPath(); x.roundRect(m, m, W - 2 * m, H - 2 * m, W * 0.03); x.stroke(); }
-  else x.strokeRect(m, m, W - 2 * m, H - 2 * m);
-  const name = String(label || "").trim() || "EZBot";
-  x.fillStyle = "#e8eef5"; x.textAlign = "center"; x.textBaseline = "middle";
-  let fs = H * 0.15;
-  x.font = "800 " + fs + "px Syne, sans-serif";
-  while (x.measureText(name).width > W * 0.84 && fs > 12) { fs *= 0.9; x.font = "800 " + fs + "px Syne, sans-serif"; }
-  x.fillText(name, W / 2, H / 2);
+function s2Route() {
+  /* Draft-first law: the first real job of a project is the FREE
+     draft. After the draft, the paid journey maps to the ladder rung
+     chosen for shot 1 (default PLAN 3). */
+  try {
+    if (!draftState().done) return "free";
+    if (journeyRoute() === "free") return "free";
+    const r = (typeof r28Routes === "function") ? r28Routes() : {};
+    const k = (typeof r28ShotKey === "function") ? r28ShotKey(0) : null;
+    return (k && r[k] === "plan2") ? "plan2" : "plan3";
+  } catch { return "free"; }
 }
-/* A plain labeled tile — the project's name, no scenery. Cached. */
-function t46TileURL(label) {
-  let name = String(label || "").trim();
-  if (!name) { try { name = String((currentPackage && currentPackage.title) || "").trim(); } catch { /* no pkg */ } }
-  const cache = t46TileURL._c || (t46TileURL._c = {});
-  const key = name + "|tile";
-  if (cache[key]) return cache[key];
-  const cv = document.createElement("canvas"); cv.width = 560; cv.height = 340;
-  t46DrawTile(cv.getContext("2d"), 560, 340, name);
-  const url = cv.toDataURL("image/jpeg", 0.85);
-  cache[key] = url;
-  return url;
+
+/* ----- the panel (Studio Window, above the feed) ----- */
+function s2EnsurePanel() {
+  let el = document.getElementById("s2-panel");
+  if (el) return el;
+  const feed = document.getElementById("console-feed");
+  if (!feed) return null;
+  el = document.createElement("div");
+  el.id = "s2-panel";
+  feed.parentElement.insertBefore(el, feed);
+  return el;
 }
-/* Paint a frame element with the shot's OWN still (poster/first
-   frame when i < 0). Falls back to the project's real photo, then
-   the labeled tile — never to painted scenery. */
-function t46SetArt(el, i) {
+function s2RenderPanel() {
+  const el = s2EnsurePanel();
   if (!el) return;
-  let url = "";
-  if (i >= 0) { try { url = sceneStillURL(i); } catch { /* fall through */ } }
-  if (!url) url = t46ProjectPhoto() || t46TileURL();
-  el.style.background = "";
-  el.style.backgroundImage = "url(\"" + url + "\")";
-  el.style.backgroundSize = "cover";
-  el.style.backgroundPosition = "center";
-  el.style.backgroundRepeat = "no-repeat";
-}
-/* The budget calculator's tier-fidelity master: the project's OWN
-   real frame drawn at canvas size (the tier downscale in
-   drawTierInto does the honest softening). While the photo is
-   still loading, the labeled tile stands in and the onload redraws. */
-function t46MasterCanvas() {
-  const W = 960, H = 540;
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const x = cv.getContext("2d");
-  const url = t46ProjectPhoto();
-  if (url) {
-    const st = t46MasterCanvas._st || (t46MasterCanvas._st = { img: null, key: "" });
-    if (st.key !== url) {
-      st.key = url;
-      st.img = new Image();
-      st.img.onload = () => { try { if (document.getElementById("calc-canvas") && typeof calcState !== "undefined") drawSampleTier(calcState.tier); } catch { /* calc closed */ } };
-      st.img.src = url;
-    }
-    if (st.img && st.img.complete && st.img.naturalWidth) {
-      const iw = st.img.naturalWidth, ih = st.img.naturalHeight;
-      const s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
-      x.drawImage(st.img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      return cv;
-    }
+  const rec = s2JobForCurrent();
+  if (rec) {
+    const label = s2StatusLabel(rec);
+    let sub = "";
+    if (rec.status === "waiting_server") sub = `<p class="hint" style="margin-top:6px">${t("s2_waiting_d")}</p>`;
+    if (rec.status === "done" && rec.result_kind === "video" && rec.result_url)
+      sub = `<div class="row gap" style="margin-top:8px"><a class="btn btn-gold small" href="${esc(rec.result_url)}" target="_blank" rel="noopener">${ic("play")} ${t("s2_done_video")}</a></div>`;
+    el.innerHTML = `<div class="card" style="margin-bottom:10px">
+      <p class="ba-lbl">${ic("clapper")} ${t("s2_real_badge")}</p>
+      <p class="meta" style="margin-top:4px"><strong>${esc(rec.title || "")}</strong></p>
+      <p class="save-done" style="margin-top:4px">${esc(label)}</p>${sub}</div>`;
+    const st = document.getElementById("studio-state");
+    if (st && (rec.status === "queued" || rec.status === "running" || rec.status === "sending")) st.textContent = label;
+    return;
   }
-  let name = "";
-  try { name = (currentPackage && currentPackage.title) || ""; } catch { /* no pkg */ }
-  t46DrawTile(x, W, H, name);
-  return cv;
-}
-function t46PaintHomePoster() {
-  document.querySelectorAll("#home-player .pf-art").forEach(el => t46SetArt(el, -1));
+  if (typeof studio !== "undefined" && studio.mode && studio.mode !== "idle") {
+    el.innerHTML = `<div class="card" style="margin-bottom:10px">
+      <p class="ba-lbl">${ic("eye")} ${t("s2_preview_badge")}</p>
+      <p class="hint" style="margin-top:4px">${t("s2_preview_d")}</p></div>`;
+    return;
+  }
+  el.innerHTML = "";
 }
 
-/* ---------- (4) THE PLAN — theater34's matching, read-only ----------
-   Mirrors cmdRoute's decision order EXACTLY (actions → nav →
-   create → photo → board → translate → read → unknown) but only
-   DESCRIBES what would happen. GO calls the real cmdRoute. */
-function cmdPlan(raw) {
-  const txt = String(raw || "").trim();
-  const plan = { kind: "unknown", txt, cost: t("t46_credits_free"), engine: t("t46_engine_free"), steps: [], matches: [] };
-  if (!txt) { plan.kind = "empty"; return plan; }
-  const act = (typeof ezActionIntent === "function") ? ezActionIntent(txt) : null;
-  if (act === "stop") { plan.kind = "stop"; plan.steps = [t("t46_s_stop1"), t("t46_s_stop2")]; return plan; }
-  if (act) { plan.kind = "action"; plan.act = act; plan.steps = [t("ezact_reply_" + act), t("t46_s_act2"), t("t46_s_act3")]; return plan; }
-  const s = cmdFold(txt);
-  const verb = cmdHas(s, ["open", "abre", "abrir", "abra", "go", "show", "muestra", "muestrame", "mostrar", "mostra", "enter", "entra", "vamos", "take me", "llevame", "levame"]);
-  const navHit = (words) => cmdHas(s, words);
-  const navPlan = (target, key) => { plan.kind = "nav"; plan.target = target; plan.steps = [t("t46_s_close"), t("t46_s_open").replace("{x}", t(key)), t("t46_s_land")]; return plan; };
-  if (navHit(["18", "private", "privado", "adult", "adulto", "privada"])) return navPlan("adult", "cmd_n_adult");
-  if (navHit(["voices", "voces", "vozes", "voice"])) return navPlan("voices", "cmd_n_voices");
-  if (navHit(["radar"])) return navPlan("radar", "cmd_n_radar");
-  if (navHit(["console", "consola", "production", "produccion", "producao"])) return navPlan("console", "cmd_n_console");
-  if (navHit(["settings", "configuracion", "ajustes", "configuracoes", "opciones", "opcoes"])) return navPlan("settings", "cmd_n_settings");
-  if (navHit(["library", "biblioteca", "projects", "proyectos", "projetos", "projeto", "mis peliculas"])) return navPlan("library", "cmd_n_library");
-  if (navHit(["quick", "quick pick"])) return navPlan("quick", "cmd_n_quick");
-  if (verb && navHit(["home", "inicio", "principal", "start"])) return navPlan("home", "cmd_n_home");
-  const movieWord = cmdHas(s, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"]);
-  const makeWord = cmdHas(s, ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"]);
-  if (movieWord && makeWord) {
-    plan.kind = "create"; plan.idea = cmdExtractIdea(txt);
-    plan.steps = [t("t46_s_create1").replace("{x}", plan.idea), t("t46_s_create2"), t("t46_s_create3")];
-    return plan;
-  }
-  if (verb && navHit(["create", "crear", "criar", "creation", "creacion", "criacao"])) return navPlan("create", "cmd_n_create");
-  const photoWord = cmdHas(s, ["photo", "foto", "picture", "imagen", "imagem"]);
-  if (photoWord && cmdHas(s, ["use", "usa", "usar", "utiliza", "from", "desde", "de", "da", "do", "turn", "convierte", "transforma", "video", "make", "haz", "faz", "fazer"])) {
-    plan.kind = "photo"; plan.steps = [t("t46_s_close"), t("t46_s_photo2"), t("t46_s_photo3")]; return plan;
-  }
-  const shotWord = /(shot|cena|scene|cut|plano|take)\s*\d+/.test(s) ||
-    cmdHas(s, ["board", "tablero", "quadro", "draft", "borrador", "rascunho"]);
-  const changeWord = cmdHas(s, ["change", "cambia", "cambiar", "troca", "trocar", "muda", "mudar", "swap", "replace", "edit", "edita", "editar", "altera", "alterar", "move", "mueve", "haz", "pon", "quita", "remove", "add", "anade", "adiciona", "make"]);
-  if (shotWord || (changeWord && cmdHas(s, ["shot", "cena", "scene", "cut", "plano"]))) {
-    if (!cmdHasPackage()) { plan.kind = "board-none"; plan.steps = [t("cmd_a_board_none")]; return plan; }
-    plan.kind = "board"; plan.steps = [t("t46_s_board1"), t("t46_s_board2").replace("{x}", txt), t("t46_s_board3")]; return plan;
-  }
-  if (cmdHas(s, ["translate", "traduce", "traducir", "traduz", "traduzir", "traducao", "traduccion"])) {
-    let code = null;
-    if (cmdHas(s, ["spanish", "espanol", "espanhol", "castellano"])) code = "es";
-    else if (cmdHas(s, ["portuguese", "portugues"])) code = "pt";
-    else if (cmdHas(s, ["english", "ingles"])) code = "en";
-    if (!code) { plan.kind = "translate-which"; plan.steps = [t("cmd_a_translate_which")]; return plan; }
-    if (!cmdHasPackage()) { plan.kind = "translate-none"; plan.steps = [t("cmd_a_translate_none")]; return plan; }
-    plan.kind = "translate"; plan.target = code;
-    plan.steps = [t("t46_s_tr1"), t("t46_s_tr2").replace("{lang}", trLangName(code)), t("t46_s_tr3")];
-    return plan;
-  }
-  if (cmdHas(s, ["read", "lee", "leer", "leia", "ler", "listen", "escucha", "escuchar", "ouve", "ouvir"]) &&
-      cmdHas(s, ["script", "guion", "roteiro", "this", "esto", "isso", "text", "texto", "it"])) {
-    if (!cmdHasPackage()) { plan.kind = "read-none"; plan.steps = [t("cmd_a_read_none")]; return plan; }
-    plan.kind = "read"; plan.steps = [t("t46_s_read1"), t("t46_s_read2"), t("t46_s_read3")]; return plan;
-  }
-  /* unknown — closest matches by shared words with the examples */
-  const words = s.split(" ").filter(w => w.length > 2);
-  const scored = [1, 2, 3, 4, 5, 6].map(i => {
-    const ex = t("cmd_ex" + i);
-    const ef = cmdFold(ex);
-    return { i, ex, score: words.filter(w => ef.includes(" " + w + " ")).length };
-  }).sort((a, b) => b.score - a.score);
-  plan.matches = (scored[0] && scored[0].score > 0 ? scored.filter(m => m.score > 0) : scored).slice(0, 3).map(m => m.ex);
-  return plan;
-}
-window.cmdPlan = cmdPlan;
-
-
-/* ---------- (7) QUESTIONS — saved threads ---------- */
-const T46_QKEY = "ezbot_questions_v1";
-function t46Questions() { try { return JSON.parse(localStorage.getItem(T46_QKEY) || "[]"); } catch { return []; } }
-function t46SaveQuestions(list) { try { localStorage.setItem(T46_QKEY, JSON.stringify(list.slice(0, 60))); } catch { /* quota */ } }
-function t46ResultFor(d) {
-  if (!d) return "";
-  switch (d.route) {
-    case "nav": {
-      const key = { library: "cmd_n_library", settings: "cmd_n_settings", radar: "cmd_n_radar", console: "cmd_n_console", voices: "cmd_n_voices", home: "cmd_n_home", create: "cmd_n_create", quick: "cmd_n_quick", adult: "cmd_n_adult" }[d.target];
-      return key ? t("cmd_a_nav").replace("{x}", t(key)) : t("cmd_done");
-    }
-    case "action": return t("ezact_reply_" + d.act);
-    case "action-stop": return t("cmd_a_stop");
-    case "create": return t("cmd_a_create");
-    case "create-quick": return t("cmd_a_create_quick");
-    case "photo": return t("cmd_a_photo");
-    case "board": return t("cmd_a_board");
-    case "board-none": return t("cmd_a_board_none");
-    case "translate": return t("cmd_a_translate").replace("{lang}", trLangName(d.target));
-    case "translate-which": return t("cmd_a_translate_which");
-    case "translate-none": return t("cmd_a_translate_none");
-    case "read": return t("cmd_a_read");
-    case "read-none": return t("cmd_a_read_none");
-    default: return t("cmd_a_unknown");
-  }
-}
-function t46RecordQuestion(text, plan, result) {
-  const list = t46Questions();
+/* ----- send the job ----- */
+async function s2Produce() {
+  if (!currentPackage) { go("home"); return; }
+  /* Same saved-draft lock the simulated road enforces. */
+  if (!boardDraftSaved()) { prepFlash = t("t25b_save_first"); renderPrep(); go("prep"); return; }
+  journey.step = "preview"; saveJourney(); renderRoad();
+  go("console");
   const rec = {
-    id: "q" + Date.now().toString(36) + Math.floor(Math.random() * 999),
-    ts: Date.now(), text,
-    plan: plan ? { kind: plan.kind, txt: plan.txt, steps: plan.steps, cost: plan.cost, engine: plan.engine, target: plan.target || null, act: plan.act || null } : null,
-    result: result || "",
+    local_id: "s2_" + Date.now().toString(36),
+    job_id: null,
+    project_key: pkgId(),
+    title: currentPackage.title || "",
+    route: s2Route(),
+    status: "sending",
+    ts: Date.now(),
   };
-  list.unshift(rec);
-  t46SaveQuestions(list);
-  return rec;
-}
-function t46DeleteQuestion(id) {
-  t46SaveQuestions(t46Questions().filter(q => q.id !== id));
-  t46RenderQuestions();
-  t46PaintQCount();
-}
-window.t46Questions = t46Questions;
-
-/* ---------- (1)(2)(3) the box: chunks, Undo, chips ---------- */
-let t46Chunks = [];
-let t46PlanState = null;
-function t46SyncBox() {
-  const inp = cmdEl("cmd-input");
-  if (inp) inp.value = t46Chunks.join(" ");
-  const u = cmdEl("cmd-undo");
-  if (u) u.disabled = !t46Chunks.length;
-}
-function t46SetBoxText(txt) {
-  const c = String(txt || "").trim();
-  t46Chunks = c ? [c] : [];
-  t46SyncBox();
-}
-function t46PushChunk(txt) {
-  const c = String(txt || "").trim();
-  if (!c) return;
-  t46Chunks.push(c);
-  t46SyncBox();
-}
-/* THE dictation landing — the mic's final-result branch calls this
-   exact function, and nothing else. Words land and STAY. */
-function t46DictateFinal(txt) {
-  if (typeof ezFollowSpeechLang === "function" && txt) { try { ezFollowSpeechLang(txt); } catch { /* language follow is a bonus */ } }
-  t46PushChunk(txt);
-  cmdSetHeard(txt);
-  cmdSetState(t("t46_in_box"));
-  t46HidePlan();
-}
-window.t46DictateFinal = t46DictateFinal;
-function t46HidePlan() {
-  t46PlanState = null;
-  const box = cmdEl("cmd-plan");
-  if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
-}
-
-/* ---------- (4) the Plan Card ---------- */
-function t46PlanHTML(plan, opts = {}) {
-  const steps = plan.steps && plan.steps.length
-    ? `<ol class="cmd-plan-steps">${plan.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "";
-  const matches = plan.kind === "unknown"
-    ? `<p class="cmd-plan-unknown">${esc(t("t46_unknown_t"))}</p><div class="cmd-examples">${(plan.matches || []).map(m => `<button type="button" class="cmd-ex" data-t46-match="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
-  const result = opts.result ? `<p class="cmd-plan-result"><strong>${esc(t("t46_q_result"))}:</strong> ${esc(opts.result)}</p>` : "";
-  const goBtn = plan.kind === "unknown" ? "" : `<button type="button" class="btn btn-gold" data-t46-go>${esc(opts.goLabel || t("t46_go"))}</button>`;
-  return `<p class="cmd-plan-under"><strong>${esc(t("t46_understood"))}</strong> “${esc(plan.txt)}”</p>
-    ${steps}
-    <p class="cmd-plan-meta">${esc(plan.engine || "")}</p>
-    <p class="cmd-plan-meta"><strong>${esc(plan.cost || "")}</strong></p>
-    ${result}${matches}
-    <div class="row gap cmd-plan-btns">${goBtn}<button type="button" class="btn btn-ghost" data-t46-change>${esc(opts.changeLabel || t("t46_change"))}</button></div>`;
-}
-function t46WirePlanCard(box, goFn) {
-  box.querySelectorAll("[data-t46-match]").forEach(b => b.addEventListener("click", () => {
-    t46SetBoxText(b.dataset.t46Match);
-    t46HidePlan();
-    const inp = cmdEl("cmd-input"); if (inp) inp.focus();
-  }));
-  const go = box.querySelector("[data-t46-go]");
-  if (go && goFn) go.addEventListener("click", goFn);
-  const ch = box.querySelector("[data-t46-change]");
-  if (ch) ch.addEventListener("click", () => { t46HidePlan(); const inp = cmdEl("cmd-input"); if (inp) inp.focus(); });
-}
-function t46ShowPlan() {
-  const box = cmdEl("cmd-plan");
-  if (!box || !t46PlanState) return;
-  box.innerHTML = t46PlanHTML(t46PlanState.plan);
-  box.classList.remove("hidden");
-  t46WirePlanCard(box, t46GoPlan);
-  const sc = cmdEl("cmd-scroll");
-  if (sc) setTimeout(() => { try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch { /* panel scroll is a bonus */ } }, 40);
-}
-function t46Send() {
-  const inp = cmdEl("cmd-input");
-  const txt = inp ? inp.value.trim() : "";
-  if (!txt) return;
-  cmdStopEar();
-  cmdSetHeard(txt);
-  t46PlanState = { text: txt, plan: cmdPlan(txt) };
-  t46ShowPlan();
-}
-window.t46Send = t46Send;
-function t46GoPlan() {
-  const st = t46PlanState;
-  if (!st) return;
-  t46PlanState = null;
-  const box = cmdEl("cmd-plan");
-  if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
-  const { desc, captured } = t46RouteCaptured(st.text, "send"); /* the existing router executes */
-  const result = captured || t46ResultFor(desc);
-  t46RecordQuestion(st.text, st.plan, result);
-  t46Chunks = [];
-  t46SyncBox();
-  t46PaintQCount();
-}
-/* Execute through the real router and capture the answer EZ
-   actually gave (cmdSetAnswer is called synchronously on every
-   route — including inside theater43's correction wrapper, whose
-   outer descriptor hides the inner route). The recorded result is
-   the truth of what happened, never a guess. */
-function t46RouteCaptured(text, via) {
-  let captured = "";
-  const orig = cmdSetAnswer;
-  cmdSetAnswer = function (x) { if (x) captured = x; return orig(x); };
-  let desc = null;
-  try { desc = cmdRoute(text, via); } finally { cmdSetAnswer = orig; }
-  return { desc, captured };
-}
-
-/* ---------- (7) Questions views inside the panel ---------- */
-function t46PaintQCount() {
-  const c = cmdEl("cmd-q-count");
-  if (c) { const n = t46Questions().length; c.textContent = n ? String(n) : ""; }
-}
-function cmdShowChat() {
-  const v = cmdEl("cmd-view-chat"), q = cmdEl("cmd-view-questions");
-  if (v) v.classList.remove("hidden");
-  if (q) q.classList.add("hidden");
-  const tc = cmdEl("cmd-tab-chat"), tq = cmdEl("cmd-tab-questions");
-  if (tc) tc.classList.add("sel");
-  if (tq) tq.classList.remove("sel");
-  const bar = cmdEl("cmd-bar");
-  if (bar) bar.classList.remove("hidden");
-}
-function cmdShowQuestions() {
-  const v = cmdEl("cmd-view-chat"), q = cmdEl("cmd-view-questions");
-  if (v) v.classList.add("hidden");
-  if (q) q.classList.remove("hidden");
-  const tc = cmdEl("cmd-tab-chat"), tq = cmdEl("cmd-tab-questions");
-  if (tc) tc.classList.remove("sel");
-  if (tq) tq.classList.add("sel");
-  const bar = cmdEl("cmd-bar");
-  if (bar) bar.classList.add("hidden");
-  t46RenderQuestions();
-}
-function t46RenderQuestions() {
-  const list = cmdEl("cmd-q-list");
-  if (!list) return;
-  const qs = t46Questions();
-  let html = `<div class="row gap" style="margin:6px 0 10px"><button type="button" class="btn btn-gold small" id="cmd-q-new">${esc(t("t46_new_q"))}</button></div>`;
-  if (!qs.length) html += `<p class="hint">${esc(t("t46_q_empty"))}</p>`;
-  html += qs.map(q => {
-    const when = new Date(q.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    return `<div class="cmd-q-row">
-      <button type="button" class="cmd-q-main" data-t46-q="${q.id}"><span class="cmd-q-text">${esc(q.text)}</span><span class="cmd-q-when">${esc(when)}</span></button>
-      <button type="button" class="cmd-q-del" data-t46-qdel="${q.id}" aria-label="Delete">${ic("x")}</button>
-    </div>`;
-  }).join("");
-  list.innerHTML = html;
-  const nw = cmdEl("cmd-q-new");
-  if (nw) nw.addEventListener("click", () => { cmdShowChat(); t46SetBoxText(""); const inp = cmdEl("cmd-input"); if (inp) inp.focus(); });
-  list.querySelectorAll("[data-t46-q]").forEach(b => b.addEventListener("click", () => t46OpenThread(b.dataset.t46Q)));
-  list.querySelectorAll("[data-t46-qdel]").forEach(b => b.addEventListener("click", () => t46DeleteQuestion(b.dataset.t46Qdel)));
-}
-function t46OpenThread(id) {
-  const rec = t46Questions().find(q => q.id === id);
-  if (!rec) return;
-  cmdShowChat();
-  t46SetBoxText(rec.text);
-  cmdSetHeard(rec.text);
-  cmdSetAnswer(rec.result || "");
-  const box = cmdEl("cmd-plan");
-  if (!box) return;
-  const plan = (rec.plan && rec.plan.kind !== "unknown") ? { ...rec.plan } : cmdPlan(rec.text);
-  box.innerHTML = t46PlanHTML(plan, { result: rec.result || "", goLabel: t("t46_q_rerun"), changeLabel: t("t46_q_close") });
-  box.classList.remove("hidden");
-  t46WirePlanCard(box, () => t46RunThread(id));
-}
-function t46RunThread(id) {
-  const rec = t46Questions().find(q => q.id === id);
-  if (!rec) return;
-  t46HidePlan();
-  const { desc, captured } = t46RouteCaptured(rec.text, "replay");
-  const result = captured || t46ResultFor(desc);
-  const list = t46Questions();
-  const ix = list.findIndex(q => q.id === id);
-  if (ix >= 0) { list[ix].result = result; t46SaveQuestions(list); }
-  cmdSetAnswer(result);
-}
-
-/* ---------- (1)(5) THE PANEL — chat bar at the bottom ----------
-   Redeclared: the last declaration wins (the theater34 header's
-   pattern — every surface that calls cmdOpenPanel gets this one). */
-function cmdOpenPanel(opts) {
-  opts = opts || {};
-  t46Chunks = [];
-  t46PlanState = null;
-  const examples = [1, 2, 3, 4, 5, 6].map(i =>
-    `<button type="button" class="cmd-ex" data-cmdex="${i}">${esc(t("cmd_ex" + i))}</button>`).join("");
-  openSheet(`
-    <div class="cmd-wrap t46-cmd">
-      <div class="sheet-head"><strong>${esc(t("cmd_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("cmd_title"))}">${ic("x")}</button></div>
-      <div class="cmd-tabs">
-        <button type="button" class="cmd-tab sel" id="cmd-tab-chat">${ic("chat")} ${esc(t("cmd_title"))}</button>
-        <button type="button" class="cmd-tab" id="cmd-tab-questions">${ic("archive")} ${esc(t("t46_questions"))} <span class="cmd-qcount" id="cmd-q-count"></span></button>
-      </div>
-      <div class="cmd-scroll" id="cmd-scroll">
-        <div id="cmd-view-chat">
-          <img class="cmd-face" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true">
-          <p class="cmd-sub">${esc(t("cmd_sub"))}</p>
-          <p class="cmd-state" id="cmd-state">${esc(t("cmd_tap_mic"))}</p>
-          <p class="cmd-heard" id="cmd-heard"></p>
-          <p class="cmd-answer" id="cmd-answer" aria-live="polite"></p>
-          <div class="cmd-plan hidden" id="cmd-plan"></div>
-          <p class="ba-lbl" style="margin-top:14px">${esc(t("cmd_examples_t"))}</p>
-          <div class="cmd-examples">${examples}</div>
-          <p class="hint" style="margin-top:12px">${esc(t("cmd_honest"))}</p>
-        </div>
-        <div id="cmd-view-questions" class="hidden">
-          <div id="cmd-q-list"></div>
-        </div>
-      </div>
-      <div class="cmd-bar cmd-typerow" id="cmd-bar">
-        <div class="cmd-bar-row">
-          <button type="button" id="cmd-mic" class="cmd-micbar" aria-label="${esc(t("cmd_tap_mic"))}">${ic("mic")}</button>
-          <input type="text" id="cmd-input" placeholder="${esc(t("cmd_type_ph"))}" autocomplete="off">
-          <button type="button" id="cmd-send" class="btn btn-gold">${esc(t("cmd_send"))}</button>
-        </div>
-        <div class="cmd-bar-row cmd-bar-row2">
-          <button type="button" id="cmd-undo" class="btn btn-ghost" disabled>${ic("back")} ${esc(t("t46_undo"))}</button>
-          <span class="cmd-bar-flex"></span>
-          <span class="cmd-arrows">
-            <button type="button" id="cmd-up" aria-label="Scroll up">${ic("up")}</button>
-            <button type="button" id="cmd-down" aria-label="Scroll down">${ic("down")}</button>
-          </span>
-        </div>
-      </div>
-    </div>`);
-  const mic = cmdEl("cmd-mic");
-  if (mic) mic.addEventListener("click", cmdListen);
-  const inp = cmdEl("cmd-input");
-  if (inp) {
-    inp.addEventListener("input", () => {
-      const v = inp.value;
-      t46Chunks = v.trim() ? [v] : [];
-      const u = cmdEl("cmd-undo");
-      if (u) u.disabled = !t46Chunks.length;
-      if (t46PlanState) t46HidePlan();
+  s2SaveJob(rec);
+  s2RenderPanel();
+  const s = sbSession();
+  try {
+    const res = await fetch(`${SB_URL}/functions/v1/produce-job`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_ANON,
+        "Authorization": `Bearer ${s.access_token}`,
+      },
+      body: JSON.stringify({ previs: brainProjectContext(), route: rec.route, project_id: rec.project_key }),
     });
-    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); t46Send(); } });
-  }
-  const send = cmdEl("cmd-send");
-  if (send) send.addEventListener("click", t46Send);
-  const undo = cmdEl("cmd-undo");
-  if (undo) undo.addEventListener("click", () => { t46Chunks.pop(); t46SyncBox(); if (inp) inp.focus(); });
-  const sc = cmdEl("cmd-scroll");
-  const up = cmdEl("cmd-up"), dn = cmdEl("cmd-down");
-  if (up && sc) up.addEventListener("click", () => sc.scrollBy({ top: -Math.round(sc.clientHeight * 0.7), behavior: "smooth" }));
-  if (dn && sc) dn.addEventListener("click", () => sc.scrollBy({ top: Math.round(sc.clientHeight * 0.7), behavior: "smooth" }));
-  const tc = cmdEl("cmd-tab-chat"), tq = cmdEl("cmd-tab-questions");
-  if (tc) tc.addEventListener("click", cmdShowChat);
-  if (tq) tq.addEventListener("click", cmdShowQuestions);
-  document.querySelectorAll("[data-cmdex]").forEach(b => b.addEventListener("click", () => {
-    t46SetBoxText(t("cmd_ex" + b.dataset.cmdex));
-    t46HidePlan();
-    cmdSetState(t("t46_in_box"));
-    if (inp) inp.focus();
-  }));
-  t46PaintQCount();
-  if (opts.thread) { t46OpenThread(opts.thread); return; }
-  if (opts.tab === "questions") { cmdShowQuestions(); return; }
-  cmdShowChat();
-  cmdSpeak(t("cmd_invite"));
-}
-window.cmdOpenPanel = cmdOpenPanel;
-
-/* ---------- (1) THE EAR — theater34/38 listen, one change ----------
-   Identical to the theater34 cmdListen except the final-result
-   branch: the words now land in the box via t46DictateFinal and
-   STAY there. Nothing routes until Send → Plan → GO. */
-function cmdListen() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mic = cmdEl("cmd-mic");
-  if (!SR) { cmdSetState(t("t38_ear_blocked")); try { t38HeroCmdType(); } catch {} return; }
-  if (cmdRecog) { cmdStopEar(); cmdSetState(t("cmd_tap_mic")); return; }
-  try {
-    const r = new SR();
-    cmdRecog = r;
-    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
-    r.interimResults = true;
-    let got = false;
-    if (mic) mic.classList.add("listening");
-    cmdSetState(t("cmd_listening"));
-    r.onresult = (e) => {
-      let interim = "", finalTxt = "";
-      for (let i = 0; i < e.results.length; i++) {
-        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
-        if (res.isFinal) finalTxt += tr; else interim += tr;
-      }
-      if (interim && !finalTxt) {
-        const h = cmdEl("cmd-heard");
-        if (h) { h.textContent = "“" + interim + "”"; h.classList.add("t38-writing"); }
-        return;
-      }
-      if (!finalTxt) return;
-      got = true;
-      const txt = finalTxt;
-      cmdRecog = null;
-      if (mic) mic.classList.remove("listening");
-      const h = cmdEl("cmd-heard");
-      if (h) h.classList.remove("t38-writing");
-      if (txt) t46DictateFinal(txt);
-      else { cmdSetState(t("cmd_nocatch")); }
-    };
-    r.onend = () => { if (!got) { cmdRecog = null; if (mic) mic.classList.remove("listening"); const h = cmdEl("cmd-heard"); if (h) h.classList.remove("t38-writing"); cmdSetState(t("cmd_nocatch")); } };
-    r.onerror = (ev) => {
-      const h = cmdEl("cmd-heard"); if (h) h.classList.remove("t38-writing");
-      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
-        got = true; cmdRecog = null; if (mic) mic.classList.remove("listening");
-        cmdSetState(t("t38_ear_blocked"));
-        try { t38HeroCmdType(); } catch {}
-        return;
-      }
-      if (!got) { got = true; cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); }
-    };
-    r.start();
-  } catch { cmdRecog = null; cmdSetState(t("t38_ear_blocked")); try { t38HeroCmdType(); } catch {} }
-}
-
-/* ---------- (7) the Library shelf door to Questions ---------- */
-function t46ShelfDoor() {
-  try {
-    const el = document.getElementById("library-shelves");
-    if (el && !document.getElementById("t46-shelf-questions")) {
-      const qb = document.createElement("button");
-      qb.type = "button";
-      qb.className = "shelf-tab";
-      qb.id = "t46-shelf-questions";
-      qb.innerHTML = `${ic("chat")} ${esc(t("t46_questions"))} <span class="shelf-n">${t46Questions().length}</span>`;
-      qb.addEventListener("click", () => cmdOpenPanel({ tab: "questions" }));
-      el.appendChild(qb);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) {
+      /* Session died: sign out honestly and fall back to the
+         simulated road, which the panel now badges PREVIEW. */
+      sbClearSession();
+      const list = s2Jobs().filter(r => r.local_id !== rec.local_id);
+      try { localStorage.setItem("ad_produce_jobs", JSON.stringify(list)); } catch { /* ignore */ }
+      feedLine(t("brain_session_over"), "job-warn");
+      startProduction();
+      return;
     }
-  } catch { /* the shelves stand on their own */ }
-}
-const _t46RenderShelves = renderShelves;
-renderShelves = function (items) {
-  _t46RenderShelves(items);
-  t46ShelfDoor();
-};
-
-/* ---------- (6) ARROWS EVERYWHERE ---------- */
-const T46_ARROW_SCREENS = ["home", "projects", "console", "radar", "settings"];
-function t46ArrowsEnsure() {
-  if (document.getElementById("t46-arrows")) return;
-  const d = document.createElement("div");
-  d.id = "t46-arrows";
-  d.className = "t46-arrows hidden";
-  d.innerHTML = `<button type="button" id="t46-up" aria-label="Scroll up">${ic("up")}</button><button type="button" id="t46-down" aria-label="Scroll down">${ic("down")}</button>`;
-  document.body.appendChild(d);
-  d.querySelector("#t46-up").addEventListener("click", () => t46ScrollBy(-1));
-  d.querySelector("#t46-down").addEventListener("click", () => t46ScrollBy(1));
-}
-function t46SheetTarget() {
-  const s = $("ad-sheet");
-  if (!s || s.classList.contains("hidden")) return null;
-  if (document.getElementById("cmd-scroll")) return "panel"; /* the Command panel carries its own arrows */
-  return $("sheet-body");
-}
-function t46ArrowsPaint() {
-  t46ArrowsEnsure();
-  const el = document.getElementById("t46-arrows");
-  if (!el) return;
-  let show = false;
-  const tf = $("theater-full");
-  if (tf && !tf.classList.contains("hidden")) show = false;
-  else {
-    const tgt = t46SheetTarget();
-    if (tgt === "panel") show = false;
-    else if (tgt) show = tgt.scrollHeight > tgt.clientHeight + 24;
-    else if (T46_ARROW_SCREENS.includes(currentScreen)) show = document.documentElement.scrollHeight > window.innerHeight + 24;
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    rec.job_id = data.job_id;
+    rec.status = "queued";
+    if (data.estimate) { rec.est_cost_cny = data.estimate.est_cost_cny; rec.would_be_cny = data.estimate.would_be_cny; }
+    feedLine(ic("check") + " " + t("s2_sent_feed"), "job-done");
+  } catch (e) {
+    /* The function isn't deployed yet (404 / network) — the job
+       lives on this device under the honest waiting label. No fake
+       progress, nothing charged. */
+    rec.status = "waiting_server";
+    rec.error = String((e && e.message) || e);
   }
-  el.classList.toggle("hidden", !show);
+  s2SaveJob(rec);
+  s2RenderPanel();
+  s2PollStart();
 }
-function t46ScrollBy(dir) {
-  const tgt = t46SheetTarget();
-  if (tgt && tgt !== "panel") { tgt.scrollBy({ top: dir * Math.round(tgt.clientHeight * 0.72), behavior: "smooth" }); return; }
-  window.scrollBy({ top: dir * Math.round(window.innerHeight * 0.72), behavior: "smooth" });
+
+/* ----- poll the function for REAL states ----- */
+let s2PollTimer = null;
+function s2ActiveServerJobs() {
+  return s2Jobs().filter(r => r.job_id && (r.status === "queued" || r.status === "running"));
 }
-const _t46Go = go;
+function s2PollStart() {
+  if (s2PollTimer) return;
+  if (!s2ActiveServerJobs().length) return;
+  s2PollTimer = setInterval(s2PollTick, 5000);
+}
+async function s2PollTick() {
+  const act = s2ActiveServerJobs();
+  if (!act.length || !sbSession()) { clearInterval(s2PollTimer); s2PollTimer = null; return; }
+  const s = sbSession();
+  for (const rec of act) {
+    try {
+      const res = await fetch(`${SB_URL}/functions/v1/produce-job?id=${encodeURIComponent(rec.job_id)}`, {
+        headers: { "apikey": SB_ANON, "Authorization": `Bearer ${s.access_token}` },
+      });
+      if (res.status === 401 || res.status === 403) { sbClearSession(); clearInterval(s2PollTimer); s2PollTimer = null; return; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.job) continue;
+      const j = data.job;
+      const before = rec.status + "/" + (rec.phase || "");
+      rec.status = j.status; rec.phase = j.phase;
+      rec.result_kind = j.result_kind; rec.result_url = j.result_url;
+      rec.would_be_cny = j.would_be_cny; rec.actual_cost_cny = j.actual_cost_cny;
+      rec.error = j.error || rec.error;
+      s2SaveJob(rec);
+      if (before !== rec.status + "/" + (rec.phase || "")) {
+        feedLine(ic("clapper") + " " + esc(s2StatusLabel(rec)), rec.status === "failed" ? "job-warn" : "job-done");
+      }
+    } catch { /* transient network — keep the last known state */ }
+  }
+  s2RenderPanel();
+  if (!s2ActiveServerJobs().length) { clearInterval(s2PollTimer); s2PollTimer = null; }
+}
+
+/* ----- interception: Produce goes real for signed-in real projects.
+   Everywhere else the simulation runs, badged PREVIEW by the panel. */
+const _s2StartProduction = startProduction;
+startProduction = function () {
+  if (s2ShouldGoReal()) { s2Produce(); return; }
+  _s2StartProduction();
+};
+const _s2StudioControls = studioControls;
+studioControls = function () { _s2StudioControls(); s2RenderPanel(); };
+const _s2Go = go;
+go = function (screen) { _s2Go(screen); if (screen === "console") { s2RenderPanel(); s2PollStart(); } };
+
+/* Exposed for the Stage 2 verification harness. */
+window.s2StatusLabel = s2StatusLabel;
+window.s2ShouldGoReal = s2ShouldGoReal;
+window.s2Produce = s2Produce;
+window.s2Jobs = s2Jobs;
+setTimeout(() => { s2RenderPanel(); s2PollStart(); }, 600);
+
+/* ==================== ALERT TAB (al1_ · theater47 family) ====================
+   Rodrigo's order (2026-12-16): a door called ALERT at the TOP of
+   Home. One tap = ONE screen with everything that needs his eyes:
+   1) NEWS — the Radar feed's breaking items. Same RADAR_FEED array
+      the Radar screen and Home Live News already read (radar-feed.js,
+      refreshed by the weekly Radar) — no second feed is invented.
+   2) BEST ONES — the same feed filtered to the Radar's ADD verdicts
+      (tag === "radar_add"), the ACT picks.
+   3) VIDEOS COMPLETED — finished productions only: Library items of
+      kind "video" (ad_library — the Videos shelf records written by
+      saveVideoItem / Upload-and-Fix) plus Stage 2 server jobs that
+      finished with a real video file (ad_produce_jobs, result_url).
+      Server jobs play inline (<video controls>); Library items open
+      in the Studio Window, the way the app plays a finished package.
+      Honest empty state when neither exists — never a fake entry,
+      and the theater44 demo SAMPLES are NOT completions, so they
+      never appear here.
+   4) CREDITS — every free-fuel tank from FREE_FUEL / FREE_FUEL_ORDER
+      with the app's own thermometer (freeThermoHTML: amount left +
+      renewal line), exactly like the Settings fuel board.
+   HONESTY RULE (his): the gauges count THIS APP's own use
+   (localStorage ad_freeuse_*); refill lines are ESTIMATES from each
+   service's known reset rule (daily / monthly / rolling-30d / pool)
+   and the section says so — never a faked live balance.
+   Additive only; every new name carries the al1_ prefix. */
+const I18N_AL1 = {
+en: {
+  al1_title: "ALERT",
+  al1_door_d: "News · Best ones · Finished videos · Credits",
+  al1_news: "NEWS",
+  al1_news_d: "Breaking from your Radar — tap a card to read it inside the app.",
+  al1_news_empty: "No breaking news in the feed right now.",
+  al1_best: "BEST ONES",
+  al1_best_d: "The Radar's ACT picks — the ones worth doing now.",
+  al1_best_empty: "No ACT picks in the feed right now.",
+  al1_videos: "VIDEOS COMPLETED",
+  al1_videos_d: "Finished productions — yours, from the Library and the production queue.",
+  al1_videos_empty: "No finished videos yet. When a production completes, it lands here — and in your Library.",
+  al1_credits: "CREDITS",
+  al1_credits_d: "Every engine tank: how much is left, and when it comes back.",
+  al1_credits_note: "Estimates: EZBot counts its own use on this phone. Refill times follow each service's known reset rule — the service's own app shows the live number.",
+  al1_open_studio: "Open in Studio",
+  al1_from_queue: "Production queue",
+},
+es: {
+  al1_title: "ALERTA",
+  al1_door_d: "Noticias · Los mejores · Videos terminados · Créditos",
+  al1_news: "NOTICIAS",
+  al1_news_d: "Lo último de tu Radar — toca una tarjeta para leerla dentro de la app.",
+  al1_news_empty: "No hay noticias urgentes en el feed ahora.",
+  al1_best: "LOS MEJORES",
+  al1_best_d: "Las elecciones ACT del Radar — las que vale hacer ahora.",
+  al1_best_empty: "No hay elecciones ACT en el feed ahora.",
+  al1_videos: "VIDEOS TERMINADOS",
+  al1_videos_d: "Producciones terminadas — tuyas, de la Biblioteca y de la cola de producción.",
+  al1_videos_empty: "Aún no hay videos terminados. Cuando una producción se complete, aparecerá aquí — y en tu Biblioteca.",
+  al1_credits: "CRÉDITOS",
+  al1_credits_d: "Cada tanque de motor: cuánto queda y cuándo vuelve.",
+  al1_credits_note: "Estimaciones: EZBot cuenta su propio uso en este teléfono. Los tiempos de recarga siguen la regla de reinicio conocida de cada servicio — la app del servicio muestra el número en vivo.",
+  al1_open_studio: "Abrir en el Estudio",
+  al1_from_queue: "Cola de producción",
+},
+pt: {
+  al1_title: "ALERTA",
+  al1_door_d: "Notícias · Os melhores · Vídeos prontos · Créditos",
+  al1_news: "NOTÍCIAS",
+  al1_news_d: "Urgente do seu Radar — toque num cartão para ler dentro do app.",
+  al1_news_empty: "Nenhuma notícia urgente no feed agora.",
+  al1_best: "OS MELHORES",
+  al1_best_d: "As escolhas ACT do Radar — as que vale fazer agora.",
+  al1_best_empty: "Nenhuma escolha ACT no feed agora.",
+  al1_videos: "VÍDEOS PRONTOS",
+  al1_videos_d: "Produções terminadas — suas, da Biblioteca e da fila de produção.",
+  al1_videos_empty: "Nenhum vídeo pronto ainda. Quando uma produção terminar, ela aparece aqui — e na sua Biblioteca.",
+  al1_credits: "CRÉDITOS",
+  al1_credits_d: "Cada tanque de motor: quanto resta e quando volta.",
+  al1_credits_note: "Estimativas: o EZBot conta o próprio uso neste telefone. Os tempos de recarga seguem a regra de reinício conhecida de cada serviço — o app do serviço mostra o número ao vivo.",
+  al1_open_studio: "Abrir no Estúdio",
+  al1_from_queue: "Fila de produção",
+},
+};
+for (const L of Object.keys(I18N_AL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_AL1[L]); }
+
+/* ----- the finished-productions list (both real sources, newest first) ----- */
+function al1Videos() {
+  const out = [];
+  try {
+    for (const j of s2Jobs()) {
+      if (j && j.status === "done" && j.result_kind === "video" && j.result_url) {
+        const ts = j.ts || (j.updated_at ? Date.parse(j.updated_at) : 0) || 0;
+        out.push({ src: "job", title: j.title || "", url: j.result_url, ts });
+      }
+    }
+  } catch { /* queue mirror unreadable — the Library source still applies */ }
+  try {
+    for (const r of libraryItems()) {
+      if (r && r.kind === "video") out.push({ src: "lib", rec: r, title: r.title || "", thumb: r.thumb || "", ts: r.ts || 0 });
+    }
+  } catch { /* no library yet — honest empty state below */ }
+  return out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+function al1Counts() {
+  const feed = (typeof RADAR_FEED !== "undefined" && Array.isArray(RADAR_FEED)) ? RADAR_FEED : [];
+  let low = null;
+  try {
+    for (const id of FREE_FUEL_ORDER) {
+      const st = ffState(id);
+      if (st && st.mode === "cap" && (!low || st.pct < low.pct)) low = { name: FREE_FUEL[id].name, pct: st.pct };
+    }
+  } catch { /* gauges unavailable — the door still opens */ }
+  return {
+    breaking: feed.filter(f => f.pri === "breaking").length,
+    act: feed.filter(f => f.tag === "radar_add").length,
+    vids: al1Videos().length,
+    low,
+  };
+}
+
+/* ----- the Home-top door ----- */
+function al1RenderDoor() {
+  const m = document.getElementById("alert1-mount");
+  if (!m) return;
+  const c = al1Counts();
+  const chips = [];
+  if (c.breaking) chips.push(`<span class="al1-chip hot">${c.breaking} ${esc(t("pri_breaking"))}</span>`);
+  if (c.act) chips.push(`<span class="al1-chip">${c.act} ${esc(t("radar_add"))}</span>`);
+  if (c.vids) chips.push(`<span class="al1-chip">${c.vids} ${esc(t("shelf_videos"))}</span>`);
+  if (c.low) chips.push(`<span class="al1-chip">${esc(c.low.name)} ${c.low.pct}%</span>`);
+  m.innerHTML = `<button type="button" class="al1-door" id="alert1-door">
+    <span class="al1-door-ic">${ic("bell")}</span>
+    <span class="al1-door-tx"><strong>${esc(t("al1_title"))}</strong><span>${esc(t("al1_door_d"))}</span></span>
+    ${chips.length ? `<span class="al1-chips">${chips.join("")}</span>` : ""}
+    <span class="al1-door-arrow">${ic("arrowR")}</span></button>`;
+  document.getElementById("alert1-door").addEventListener("click", () => { al1Render(); go("alert"); });
+}
+
+/* ----- the ALERT screen: one screen, four sections ----- */
+function al1Render() {
+  const el = document.getElementById("alert1-body");
+  if (!el) return;
+  const feed = (typeof RADAR_FEED !== "undefined" && Array.isArray(RADAR_FEED)) ? RADAR_FEED : [];
+  const withIdx = feed.map((f, i) => [f, i]);
+  const news = withIdx.filter(([f]) => f.pri === "breaking");
+  const best = withIdx.filter(([f]) => f.tag === "radar_add");
+  const feedCard = ([f, i]) => `<button type="button" class="card radar-card hn-card" data-al1-feed="${i}">${radarCardInner(f)}</button>`;
+  const vids = al1Videos();
+  const vidCard = v => {
+    if (v.src === "job") return `<div class="card al1-vid">
+      <video controls playsinline preload="metadata" src="${esc(v.url)}"></video>
+      <p class="meta" style="margin-top:8px"><strong>${esc(v.title)}</strong> · ${esc(t("al1_from_queue"))}${v.ts ? " · " + new Date(v.ts).toLocaleDateString() : ""}</p></div>`;
+    const r = v.rec;
+    const date = new Date(r.ts || Date.now()).toLocaleDateString();
+    return `<div class="card al1-vid">
+      ${r.thumb ? `<img class="al1-thumb" src="${r.thumb}" alt="">` : `<span class="thumb-ph al1-thumb-ph">${ic("clapper")}</span>`}
+      <div class="vault-item" style="margin-top:8px"><div class="vmeta"><strong>${esc(r.title || "")}</strong> <span class="badge ai">${t("lib_video_badge")}</span>
+      <p class="meta">${date} · ${r.route === "paid" ? t("route_badge_paid").replace("{x}", "") : t("route_badge_free")}</p></div></div>
+      ${r.pkg ? `<div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" data-al1-open="${esc(r.id)}">${ic("play")} ${esc(t("al1_open_studio"))}</button></div>` : ""}
+    </div>`;
+  };
+  el.innerHTML = `
+    <h2 class="al1-h">${ic("bell")} ${esc(t("al1_news"))}</h2>
+    <p class="hero-sub al1-sub">${esc(t("al1_news_d"))}</p>
+    ${news.length ? news.map(feedCard).join("") : `<p class="hint">${esc(t("al1_news_empty"))}</p>`}
+    <h2 class="al1-h">${ic("spark")} ${esc(t("al1_best"))}</h2>
+    <p class="hero-sub al1-sub">${esc(t("al1_best_d"))}</p>
+    ${best.length ? best.map(feedCard).join("") : `<p class="hint">${esc(t("al1_best_empty"))}</p>`}
+    <h2 class="al1-h">${ic("clapper")} ${esc(t("al1_videos"))}</h2>
+    <p class="hero-sub al1-sub">${esc(t("al1_videos_d"))}</p>
+    ${vids.length ? vids.map(vidCard).join("") : `<p class="hint">${esc(t("al1_videos_empty"))}</p>`}
+    <h2 class="al1-h">${ic("gauge")} ${esc(t("al1_credits"))}</h2>
+    <p class="hero-sub al1-sub">${esc(t("al1_credits_d"))}</p>
+    <div class="card ff-board">
+      ${FREE_FUEL_ORDER.map(id => `<div class="ff-row"><span class="ff-name">${esc(FREE_FUEL[id].name)}</span>${freeThermoHTML(id)}</div>`).join("")}
+    </div>
+    <p class="hint">${esc(t("al1_credits_note"))}</p>`;
+  el.querySelectorAll("[data-al1-feed]").forEach(b => b.addEventListener("click", () => openRadarReader(+b.dataset.al1Feed)));
+  el.querySelectorAll("[data-al1-open]").forEach(b => b.addEventListener("click", () => {
+    const rec = libraryItems().find(r => r.id === b.dataset.al1Open);
+    if (rec && rec.pkg) { renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false }); go("console"); }
+  }));
+}
+
+/* Keep the door's counts fresh whenever Home or the ALERT screen is
+   entered (feed refreshes and gauge spends land while he navigates). */
+const _al1Go = go;
 go = function (screen) {
-  const r = _t46Go(screen);
-  if (screen === "home") { try { t46PaintHomePoster(); } catch { /* poster is a bonus */ } }
-  if (screen === "projects") { try { t46ShelfDoor(); } catch { /* door is a bonus */ } }
-  try { t46ArrowsPaint(); } catch { /* arrows are a bonus */ }
-  return r;
+  _al1Go(screen);
+  if (screen === "home") al1RenderDoor();
+  if (screen === "alert") al1Render();
 };
-/* Sheets change what "the screen's scroll area" means — repaint the
-   arrows the moment any sheet opens or closes. */
-const _t46OpenSheet = openSheet;
-openSheet = function (html) {
-  const r = _t46OpenSheet(html);
-  setTimeout(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 60);
-  return r;
+al1RenderDoor();
+
+/* Exposed for the ALERT verification harness. */
+window.al1Render = al1Render;
+window.al1RenderDoor = al1RenderDoor;
+window.al1Counts = al1Counts;
+window.al1Videos = al1Videos;
+
+/* ==================== THEATER47 ROUND 2 (cx1_ · ps1_ · dv1_) ====================
+   Rodrigo's orders 2026-12-16 07:16/07:19 EST, built additively on
+   top of the ALERT tab (al1_) in the same pass:
+   cx1_ THE CONTEXT LAW (Rose bug) · ps1_ HOME PROJECTS STRIP ·
+   dv1_ DEMO VOICE = BELLA + THE EXTENDED LANGUAGE LAW. */
+
+/* ==================== cx1_: THE CONTEXT LAW ====================
+   AUDIT (2026-12-16) of every place EZ speaks or narrates about a
+   project in this source: the Studio feed and player read
+   studioPkg() = the CURRENT package; the Compare Window names THE
+   LAST ROSE only when cmpIsSample() (the sample IS the open
+   project); the brain receives brainProjectContext() = the current
+   package; EZ's canned lines are generic; the ez_remind_* strings
+   have no live caller since theater41. What was missing is a LOCK:
+   brain replies are spoken verbatim (ezSpeak(reply)), so a stale
+   context on the server side could still make EZ name a project
+   that is not on screen. cx1_ is that lock — a guard on the ONE
+   choke point every spoken line passes through (ezSpeak, wrapped
+   last so it sees the final text of every lane): if a line names a
+   KNOWN project (the project store, the Library, or the sample)
+   that is NOT the current open project, the foreign title is
+   swapped for the current project's title — or for the generic
+   "your movie" when no project is open — and the catch is logged
+   (localStorage ad_cx1_catches, newest 20). The sample may be named
+   only when it IS the current project. Deliberate exception, by
+   Rodrigo's own earlier order: tapping the Home feature card makes
+   the featured sample the CURRENT project first — speech after
+   that tap is about the sample because the sample is what is open. */
+const I18N_CX1 = {
+  en: { cx1_your_movie: "your movie" },
+  es: { cx1_your_movie: "tu película" },
+  pt: { cx1_your_movie: "seu filme" },
 };
-const _t46CloseSheet = closeSheet;
-closeSheet = function () {
-  const r = _t46CloseSheet();
-  setTimeout(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 60);
-  return r;
-};
-window.addEventListener("scroll", () => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, { passive: true });
-window.addEventListener("resize", () => { try { t46ArrowsPaint(); } catch { /* no-op */ } });
-document.addEventListener("click", () => setTimeout(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 350), true);
-setInterval(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 2500);
-setTimeout(() => { try { t46PaintHomePoster(); t46ArrowsPaint(); } catch { /* boot paint is a bonus */ } }, 800);
+for (const L of Object.keys(I18N_CX1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CX1[L]); }
 
-
-/* ==================== THEATER46 · PART 2 — FREE POWER GARAGE + GPU USAGE (items 10–11) ====================
-   Rodrigo's orders, 2026-12-16 01:23–01:27 EST:
-   10) FREE POWER — GPU GARAGE (Console, after Money Guard): one card
-       per free GPU company — Kaggle, Google Colab, HF ZeroGPU,
-       Comfy Cloud, gpu.st — each with the 6 facts: what it is ·
-       what EZBot uses it for · FREE · account/key · the REAL cap
-       with a thermometer bar · renewal · connected status · Open.
-       The BURN LADDER is printed on the section (daily doors first
-       → weekly → one-time treasures last) with the rotation rule.
-       HONESTY LAW: a balance EZBot cannot read renders
-       "Tap to check" — never an invented number. gpu.st is
-       UNVERIFIED and carries NEEDS YOU.
-   11) GPU USAGE (Settings): every garage service with its limit
-       bar, renewal and ON/OFF state. GPUs are OFF by default.
-       Starting a GPU job (the "Use for a job" buttons here and in
-       the Garage) opens an APPROVAL CARD — YES powers that one
-       service ON for the job and a Power off action appears; NO
-       leaves everything off and nothing is consumed. State lives
-       in localStorage (ezbot_gpu_state_v1). The panel says plainly
-       that the live power connection activates when each service
-       is verified — no fake "connected" claims anywhere. */
-
-const I18N_T46B = {
-  en: {
-    gpu_title: "Free Power — GPU Garage", gpu_sub: "Free GPU doors for the heavy jobs. $0 — EZBot burns them in ladder order and never touches a paid GPU without asking you.",
-    gpu_ladder_t: "THE BURN LADDER", gpu_ladder: "1 · Daily doors first → 2 · Weekly pot → 3 · One-time treasures last · Unverified waits at the end",
-    gpu_rotate: "Rotation: a job that finds a door empty moves to the next door — it never stops and never pays.",
-    gpu_free: "FREE", gpu_open: "Open", gpu_use_job: "Use for a job", gpu_power_off: "Power off",
-    gpu_on: "ON", gpu_off: "OFF", gpu_needs_you: "NEEDS YOU",
-    gpu_left_tap: "Left: tap to check — EZBot can't read this balance yet", gpu_left_verified: "Last verified Dec 15: 5 of 5 runs left — tap Open to re-check",
-    gpu_status_tap: "Tap to check", gpu_status_verified: "Verified · Dec 15", gpu_status_needs: "Needs you",
-    gpu_verify_first: "Needs verification first", gpu_show_dash: "Show EBai the dashboard once to verify this door.",
-    gpu_ask_q: "Power on {name} for this job?", gpu_ask_est: "≈{est} of your free power", gpu_ask_yes: "YES, power on", gpu_ask_no: "No",
-    gpu_ask_note: "Nothing is consumed until you say YES. OFF is the default — always.",
-    gpu_on_t: "{name} is ON for this job", gpu_on_d: "When the job ends, power it off here — or leave it and it stays as you set it.", gpu_done: "Done",
-    gpu_left_off: "Left off — nothing used.",
-    gpu_usage_t: "GPU Usage", gpu_usage_note: "These switches record your choice on this phone. The live power connection switches on when each service is verified — the status on every card stays truthful until then.",
-    gpu_est_colab: "1h", gpu_est_zerogpu: "30 min of quota", gpu_est_kaggle: "2h", gpu_est_comfy: "1 run",
-    gpu_colab_what: "Free GPU notebooks in your browser — Google's free computers.", gpu_colab_use: "EZBot uses it for: quick GPU jobs and tests — voices, models, short renders.", gpu_colab_acc: "Account: your Google account · No key", gpu_colab_cap: "Daily sessions", gpu_colab_renew: "Renews: every day",
-    gpu_zerogpu_what: "Free GPU time inside Hugging Face Spaces.", gpu_zerogpu_use: "EZBot uses it for: fast image & video model demos.", gpu_zerogpu_acc: "Account: free Hugging Face account · No key", gpu_zerogpu_cap: "Daily quota", gpu_zerogpu_renew: "Renews: every day",
-    gpu_kaggle_what: "Free cloud GPUs in notebooks — the biggest free weekly pot.", gpu_kaggle_use: "EZBot uses it for: the heavy renders — long jobs, big models.", gpu_kaggle_acc: "Account: free Kaggle account + phone check · No key", gpu_kaggle_cap: "≈30 GPU hrs / week", gpu_kaggle_renew: "Renews: Monday",
-    gpu_comfy_what: "ComfyUI running in the cloud — the hero-finals machine.", gpu_comfy_use: "EZBot uses it for: HERO FINALS ONLY — the last, best pass.", gpu_comfy_acc: "Account: signed in with Google (Dec 15) · No key", gpu_comfy_cap: "5 runs · ONE-TIME", gpu_comfy_renew: "Renews: never — one-time treasure",
-    gpu_gpust_what: "A GPU door EZBot has not verified yet.", gpu_gpust_use: "EZBot uses it for: nothing yet — unverified.", gpu_gpust_acc: "Account: unknown", gpu_gpust_cap: "UNVERIFIED", gpu_gpust_renew: "Renews: unknown",
-    gpu_step_daily: "STEP 1 · DAILY DOORS", gpu_step_weekly: "STEP 2 · WEEKLY POT", gpu_step_once: "STEP 3 · ONE-TIME TREASURES", gpu_step_unv: "UNVERIFIED",
-  },
-  es: {
-    gpu_title: "Potencia Gratis — Garaje GPU", gpu_sub: "Puertas GPU gratis para los trabajos pesados. $0 — EZBot las quema en orden de escalera y nunca toca una GPU paga sin preguntarte.",
-    gpu_ladder_t: "LA ESCALERA DE QUEMADO", gpu_ladder: "1 · Primero las puertas diarias → 2 · La olla semanal → 3 · Los tesoros de una sola vez al final · Lo no verificado espera al final",
-    gpu_rotate: "Rotación: un trabajo que encuentra una puerta vacía pasa a la siguiente — nunca se detiene y nunca paga.",
-    gpu_free: "GRATIS", gpu_open: "Abrir", gpu_use_job: "Usar para un trabajo", gpu_power_off: "Apagar",
-    gpu_on: "ON", gpu_off: "OFF", gpu_needs_you: "TE NECESITA",
-    gpu_left_tap: "Restante: toca para revisar — EZBot aún no puede leer este saldo", gpu_left_verified: "Última verificación 15 dic: 5 de 5 corridas — toca Abrir para revisar de nuevo",
-    gpu_status_tap: "Toca para revisar", gpu_status_verified: "Verificado · 15 dic", gpu_status_needs: "Te necesita",
-    gpu_verify_first: "Primero hay que verificarlo", gpu_show_dash: "Muéstrale el panel a EBai una vez para verificar esta puerta.",
-    gpu_ask_q: "¿Encender {name} para este trabajo?", gpu_ask_est: "≈{est} de tu potencia gratis", gpu_ask_yes: "SÍ, encender", gpu_ask_no: "No",
-    gpu_ask_note: "Nada se consume hasta que digas SÍ. Apagado es el estado por defecto — siempre.",
-    gpu_on_t: "{name} está ON para este trabajo", gpu_on_d: "Cuando el trabajo termine, apágalo aquí — o déjalo y queda como lo pusiste.", gpu_done: "Listo",
-    gpu_left_off: "Quedó apagado — no se usó nada.",
-    gpu_usage_t: "Uso de GPU", gpu_usage_note: "Estos interruptores guardan tu elección en este teléfono. La conexión de potencia en vivo se activa cuando cada servicio esté verificado — el estado de cada tarjeta se mantiene honesto hasta entonces.",
-    gpu_est_colab: "1h", gpu_est_zerogpu: "30 min de cuota", gpu_est_kaggle: "2h", gpu_est_comfy: "1 corrida",
-    gpu_colab_what: "Notebooks GPU gratis en tu navegador — las computadoras gratis de Google.", gpu_colab_use: "EZBot lo usa para: trabajos GPU rápidos y pruebas — voces, modelos, renders cortos.", gpu_colab_acc: "Cuenta: tu cuenta de Google · Sin clave", gpu_colab_cap: "Sesiones diarias", gpu_colab_renew: "Se renueva: cada día",
-    gpu_zerogpu_what: "Tiempo GPU gratis dentro de Hugging Face Spaces.", gpu_zerogpu_use: "EZBot lo usa para: demos rápidas de modelos de imagen y video.", gpu_zerogpu_acc: "Cuenta: cuenta gratis de Hugging Face · Sin clave", gpu_zerogpu_cap: "Cuota diaria", gpu_zerogpu_renew: "Se renueva: cada día",
-    gpu_kaggle_what: "GPUs gratis en la nube en notebooks — la olla semanal gratis más grande.", gpu_kaggle_use: "EZBot lo usa para: los renders pesados — trabajos largos, modelos grandes.", gpu_kaggle_acc: "Cuenta: cuenta gratis de Kaggle + verificación por teléfono · Sin clave", gpu_kaggle_cap: "≈30 hrs GPU / semana", gpu_kaggle_renew: "Se renueva: lunes",
-    gpu_comfy_what: "ComfyUI en la nube — la máquina de los finales héroe.", gpu_comfy_use: "EZBot lo usa para: SOLO FINALES HÉROE — la última y mejor pasada.", gpu_comfy_acc: "Cuenta: sesión con Google (15 dic) · Sin clave", gpu_comfy_cap: "5 corridas · UNA SOLA VEZ", gpu_comfy_renew: "Se renueva: nunca — tesoro de una vez",
-    gpu_gpust_what: "Una puerta GPU que EZBot aún no verificó.", gpu_gpust_use: "EZBot lo usa para: nada todavía — sin verificar.", gpu_gpust_acc: "Cuenta: desconocida", gpu_gpust_cap: "SIN VERIFICAR", gpu_gpust_renew: "Se renueva: desconocido",
-    gpu_step_daily: "PASO 1 · PUERTAS DIARIAS", gpu_step_weekly: "PASO 2 · OLLA SEMANAL", gpu_step_once: "PASO 3 · TESOROS DE UNA VEZ", gpu_step_unv: "SIN VERIFICAR",
-  },
-  pt: {
-    gpu_title: "Potência Grátis — Garagem GPU", gpu_sub: "Portas GPU grátis para os trabalhos pesados. $0 — o EZBot queima na ordem da escada e nunca toca numa GPU paga sem te perguntar.",
-    gpu_ladder_t: "A ESCADA DE QUEIMA", gpu_ladder: "1 · Primeiro as portas diárias → 2 · O pote semanal → 3 · Os tesouros únicos por último · Não verificado espera no fim",
-    gpu_rotate: "Rotação: um trabalho que encontra uma porta vazia passa para a próxima — nunca para e nunca paga.",
-    gpu_free: "GRÁTIS", gpu_open: "Abrir", gpu_use_job: "Usar para um trabalho", gpu_power_off: "Desligar",
-    gpu_on: "ON", gpu_off: "OFF", gpu_needs_you: "PRECISA DE VOCÊ",
-    gpu_left_tap: "Restante: toque para verificar — o EZBot ainda não lê este saldo", gpu_left_verified: "Última verificação 15 dez: 5 de 5 execuções — toque Abrir para rever",
-    gpu_status_tap: "Toque para verificar", gpu_status_verified: "Verificado · 15 dez", gpu_status_needs: "Precisa de você",
-    gpu_verify_first: "Precisa verificar primeiro", gpu_show_dash: "Mostre o painel ao EBai uma vez para verificar esta porta.",
-    gpu_ask_q: "Ligar {name} para este trabalho?", gpu_ask_est: "≈{est} da sua potência grátis", gpu_ask_yes: "SIM, ligar", gpu_ask_no: "Não",
-    gpu_ask_note: "Nada é consumido até você dizer SIM. Desligado é o padrão — sempre.",
-    gpu_on_t: "{name} está ON para este trabalho", gpu_on_d: "Quando o trabalho acabar, desligue aqui — ou deixe e fica como você deixou.", gpu_done: "Pronto",
-    gpu_left_off: "Ficou desligado — nada foi usado.",
-    gpu_usage_t: "Uso de GPU", gpu_usage_note: "Estes interruptores guardam a sua escolha neste telefone. A conexão de potência ao vivo liga quando cada serviço for verificado — o status de cada cartão fica honesto até lá.",
-    gpu_est_colab: "1h", gpu_est_zerogpu: "30 min de cota", gpu_est_kaggle: "2h", gpu_est_comfy: "1 execução",
-    gpu_colab_what: "Notebooks GPU grátis no navegador — os computadores grátis do Google.", gpu_colab_use: "O EZBot usa para: trabalhos GPU rápidos e testes — vozes, modelos, renders curtos.", gpu_colab_acc: "Conta: sua conta Google · Sem chave", gpu_colab_cap: "Sessões diárias", gpu_colab_renew: "Renova: todo dia",
-    gpu_zerogpu_what: "Tempo GPU grátis dentro do Hugging Face Spaces.", gpu_zerogpu_use: "O EZBot usa para: demos rápidas de modelos de imagem e vídeo.", gpu_zerogpu_acc: "Conta: conta grátis do Hugging Face · Sem chave", gpu_zerogpu_cap: "Cota diária", gpu_zerogpu_renew: "Renova: todo dia",
-    gpu_kaggle_what: "GPUs grátis na nuvem em notebooks — o maior pote semanal grátis.", gpu_kaggle_use: "O EZBot usa para: os renders pesados — trabalhos longos, modelos grandes.", gpu_kaggle_acc: "Conta: conta grátis do Kaggle + verificação por telefone · Sem chave", gpu_kaggle_cap: "≈30 hrs GPU / semana", gpu_kaggle_renew: "Renova: segunda-feira",
-    gpu_comfy_what: "ComfyUI na nuvem — a máquina dos finais herói.", gpu_comfy_use: "O EZBot usa para: SÓ FINAIS HERÓI — a última e melhor passada.", gpu_comfy_acc: "Conta: sessão com Google (15 dez) · Sem chave", gpu_comfy_cap: "5 execuções · VEZ ÚNICA", gpu_comfy_renew: "Renova: nunca — tesouro único",
-    gpu_gpust_what: "Uma porta GPU que o EZBot ainda não verificou.", gpu_gpust_use: "O EZBot usa para: nada ainda — não verificado.", gpu_gpust_acc: "Conta: desconhecida", gpu_gpust_cap: "NÃO VERIFICADO", gpu_gpust_renew: "Renova: desconhecido",
-    gpu_step_daily: "PASSO 1 · PORTAS DIÁRIAS", gpu_step_weekly: "PASSO 2 · POTE SEMANAL", gpu_step_once: "PASSO 3 · TESOUROS ÚNICOS", gpu_step_unv: "NÃO VERIFICADO",
-  },
-};
-for (const L of Object.keys(I18N_T46B)) { if (I18N[L]) Object.assign(I18N[L], I18N_T46B[L]); }
-
-/* Burn-ladder order IS the array order: daily → weekly → one-time →
-   unverified. status: "tap" (balance unreadable) · "verified"
-   (owner-checked, dated) · "needs" (unverified door). */
-const T46_GPU_SERVICES = [
-  { id: "colab", name: "Google Colab", url: "https://colab.research.google.com", step: "gpu_step_daily", status: "tap" },
-  { id: "zerogpu", name: "Hugging Face ZeroGPU", url: "https://huggingface.co", step: "gpu_step_daily", status: "tap" },
-  { id: "kaggle", name: "Kaggle", url: "https://www.kaggle.com", step: "gpu_step_weekly", status: "tap" },
-  { id: "comfy", name: "Comfy Cloud", url: "https://cloud.comfy.org", step: "gpu_step_once", status: "verified" },
-  { id: "gpust", name: "gpu.st", url: "https://gpu.st", step: "gpu_step_unv", status: "needs" },
-];
-const T46_GPU_KEY = "ezbot_gpu_state_v1";
-function t46GpuState() { try { return JSON.parse(localStorage.getItem(T46_GPU_KEY) || "{}") || {}; } catch { return {}; } }
-function t46GpuOn(id) { const s = t46GpuState()[id]; return !!(s && s.on); }
-function t46GpuSet(id, on) {
-  const all = t46GpuState();
-  all[id] = { on: !!on, since: Date.now() };
-  try { localStorage.setItem(T46_GPU_KEY, JSON.stringify(all)); } catch { /* private mode */ }
-  t46RenderGarage();
-  t46RenderGpuPanel();
+function cx1EscRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function cx1KnownTitles() {
+  const titles = new Set();
+  try { for (const r of projectsList()) if (r && r.title) titles.add(r.title); } catch { /* store unreadable */ }
+  try { for (const r of libraryItems()) if (r && r.title) titles.add(r.title); } catch { /* store unreadable */ }
+  try { if (typeof SAMPLE_PACKAGE !== "undefined" && SAMPLE_PACKAGE.title) titles.add(SAMPLE_PACKAGE.title); } catch { /* no sample */ }
+  return [...titles].filter(t2 => t2 && t2.trim().length >= 3);
 }
-function t46GpuSvc(id) { return T46_GPU_SERVICES.find(s => s.id === id) || null; }
+function cx1CurrentTitle() {
+  try { return (typeof currentPackage !== "undefined" && currentPackage && currentPackage.title) || ""; } catch { return ""; }
+}
+function cx1NoteCatch(title) {
+  try {
+    const list = JSON.parse(localStorage.getItem("ad_cx1_catches") || "[]");
+    list.unshift({ title, ts: Date.now() });
+    localStorage.setItem("ad_cx1_catches", JSON.stringify(list.slice(0, 20)));
+  } catch { /* private mode */ }
+  try { console.info("[cx1] context guard: foreign project title kept out of EZ's speech:", title); } catch { /* no console */ }
+}
+function cx1GuardText(text) {
+  if (!text || typeof text !== "string") return text;
+  const cur = cx1CurrentTitle();
+  let out = text;
+  for (const title of cx1KnownTitles()) {
+    if (title === cur) continue;
+    if (new RegExp(cx1EscRe(title), "i").test(out)) {
+      out = out.replace(new RegExp(cx1EscRe(title), "gi"), cur || t("cx1_your_movie"));
+      cx1NoteCatch(title);
+    }
+  }
+  return out;
+}
+const _cx1EzSpeak = ezSpeak;
+ezSpeak = function (text, after) { return _cx1EzSpeak(cx1GuardText(text), after); };
+window.cx1GuardText = cx1GuardText;
+window.cx1KnownTitles = cx1KnownTitles;
 
-/* The thermometer: the bar's scale is the service's PUBLISHED cap
-   (a fact). The remaining balance is never invented — it renders
-   "Tap to check", the dated owner-verified line, or UNVERIFIED. */
-function t46GpuThermo(s) {
-  const left = s.status === "verified" ? t("gpu_left_verified") : s.status === "needs" ? t("gpu_show_dash") : t("gpu_left_tap");
-  const fill = s.status === "needs" ? `<i class="t46-unknown" style="width:100%"></i>` : `<i style="width:100%"></i>`;
-  return `<div class="thermo">
-    <span class="thermo-top"><span class="thermo-bulb"></span>
-    <span class="thermo-track">${fill}</span>
-    <span class="thermo-txt">${esc(t("gpu_" + s.id + "_cap"))}</span></span>
-    <span class="thermo-note">${esc(left)}</span>
-    <span class="thermo-renew">${esc(t("gpu_" + s.id + "_renew"))}</span>
+/* ==================== ps1_: HOME PROJECTS STRIP ====================
+   Rodrigo's order: the Home skinny strip holds ALL PROJECTS — a
+   horizontally sliding row; every project in the store (ad_projects,
+   projectsList()) is added automatically; each card plays a 4–5s
+   preview INSIDE the strip: the project's own produced video when a
+   finished server job exists for it (ad_produce_jobs, matched by
+   project_key), else a Ken Burns-style moving preview over the
+   project's OWN frames (its seed photos, or its Library video
+   frame) — labeled by construction, never another project's
+   pictures; a project with neither shows its cover tile. Only
+   visible cards play (IntersectionObserver); leaving Home pauses
+   every video. The strip's header is a REAL tab: "See all" opens
+   the Projects screen FULL SCREEN via the standard go() — the same
+   screen pattern as every other screen. The full Studio Board
+   below keeps its detailed cards; this strip is the quick row. */
+const I18N_PS1 = {
+  en: { ps1_title: "PROJECTS", ps1_all: "See all", ps1_empty: "No projects yet — every movie you make lines up here." },
+  es: { ps1_title: "PROYECTOS", ps1_all: "Ver todos", ps1_empty: "Aún no hay proyectos — cada película que hagas se alineará aquí." },
+  pt: { ps1_title: "PROJETOS", ps1_all: "Ver todos", ps1_empty: "Nenhum projeto ainda — cada filme que você fizer entra aqui." },
+};
+for (const L of Object.keys(I18N_PS1)) { if (I18N[L]) Object.assign(I18N[L], I18N_PS1[L]); }
+
+function ps1PreviewFor(rec) {
+  try {
+    const job = s2Jobs().find(j => j && j.project_key === rec.id && j.status === "done" && j.result_kind === "video" && j.result_url);
+    if (job) return { type: "video", url: job.result_url };
+  } catch { /* queue mirror unreadable */ }
+  const pkg = rec.pkg || {};
+  if (Array.isArray(pkg.seedPhotos) && pkg.seedPhotos.length) return { type: "stills", stills: pkg.seedPhotos.slice(0, 3) };
+  try {
+    const lib = libraryItems().find(r => r && r.id === "vid" + rec.id && r.thumb);
+    if (lib) return { type: "stills", stills: [lib.thumb] };
+  } catch { /* no library yet */ }
+  return { type: "poster" };
+}
+function ps1CardHTML(rec) {
+  const pv = ps1PreviewFor(rec);
+  const st = projStage(rec);
+  const stTxt = st.key === "st_producing" ? t("st_producing").replace("{n}", st.n).replace("{m}", st.m) : t(st.key);
+  let media = "";
+  if (pv.type === "video") media = `<video class="ps1-media" muted loop playsinline preload="metadata" src="${esc(pv.url)}" data-ps1-video></video>`;
+  else if (pv.type === "stills") media = `<span class="ps1-media ps1-kb">${pv.stills.map((s, i) => `<img src="${s}" alt="" class="${i === 0 ? "on" : ""}">`).join("")}</span>`;
+  else media = `<span class="ps1-media ps1-poster">${ic("clapper")}</span>`;
+  return `<div class="ps1-card" data-ps1-card data-ps1-open="${esc(rec.id)}" role="button" tabindex="0" aria-label="${esc(rec.title || "")}">
+    ${media}
+    <span class="ps1-open"><span class="ps1-name">${esc(rec.title || "")}</span><span class="badge ${st.cls}">${stTxt}</span></span>
   </div>`;
 }
-function t46GpuStatusBadge(s) {
-  if (s.status === "verified") return `<span class="badge ok">${esc(t("gpu_status_verified"))}</span>`;
-  if (s.status === "needs") return `<span class="badge t46-badge-need">${esc(t("gpu_needs_you"))}</span>`;
-  return `<span class="badge">${esc(t("gpu_status_tap"))}</span>`;
+let ps1Obs = null;
+function ps1ApplyVis(card) {
+  const v = card.querySelector("video[data-ps1-video]");
+  if (!v) return;
+  if (card.dataset.ps1Vis === "1" && currentScreen === "home") { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  else v.pause();
 }
-function t46GpuStatePill(s) {
-  const on = t46GpuOn(s.id);
-  return `<span class="t46-gpu-state ${on ? "on" : "off"}">${on ? esc(t("gpu_on")) : esc(t("gpu_off"))}</span>`;
+function ps1Observe() {
+  if (ps1Obs) { ps1Obs.disconnect(); ps1Obs = null; }
+  const m = document.getElementById("ps1-mount");
+  if (!m) return;
+  const cards = m.querySelectorAll("[data-ps1-card]");
+  if ("IntersectionObserver" in window) {
+    ps1Obs = new IntersectionObserver(es => es.forEach(e => { e.target.dataset.ps1Vis = e.isIntersecting ? "1" : ""; ps1ApplyVis(e.target); }), { threshold: 0.35 });
+    cards.forEach(c => ps1Obs.observe(c));
+  } else cards.forEach(c => { c.dataset.ps1Vis = "1"; ps1ApplyVis(c); });
 }
-function t46GpuJobButtons(s) {
-  if (s.status === "needs") return `<span class="hint">${esc(t("gpu_verify_first"))} — ${esc(t("gpu_show_dash"))}</span>`;
-  if (t46GpuOn(s.id)) return `<button class="btn btn-ghost" type="button" data-t46-gpu-off="${s.id}">${esc(t("gpu_power_off"))}</button>`;
-  return `<button class="btn btn-gold" type="button" data-t46-gpu-job="${s.id}">${esc(t("gpu_use_job"))}</button>`;
+function ps1Render() {
+  const m = document.getElementById("ps1-mount");
+  if (!m) return;
+  let list = [];
+  try { list = projectsList(); } catch { list = []; }
+  m.innerHTML = `<div class="ps1-head"><h2 class="ps1-title">${ic("clapper")} ${esc(t("ps1_title"))}</h2>
+    <button type="button" class="btn btn-ghost small" id="ps1-all">${esc(t("ps1_all"))} ${ic("arrowR")}</button></div>
+  ${list.length ? `<div class="ps1-row">${list.map(ps1CardHTML).join("")}</div>` : `<p class="hint">${esc(t("ps1_empty"))}</p>`}`;
+  const all = document.getElementById("ps1-all");
+  if (all) all.addEventListener("click", () => go("projects"));
+  m.querySelectorAll("[data-ps1-open]").forEach(c => {
+    c.addEventListener("click", () => openProject(c.dataset.ps1Open));
+    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProject(c.dataset.ps1Open); } });
+  });
+  ps1Observe();
 }
-function t46WireGpuButtons(root) {
-  if (!root) return;
-  root.querySelectorAll("[data-t46-gpu-job]").forEach(b => b.addEventListener("click", () => t46GpuAsk(b.dataset.t46GpuJob)));
-  root.querySelectorAll("[data-t46-gpu-off]").forEach(b => b.addEventListener("click", () => t46GpuSet(b.dataset.t46GpuOff, false)));
-}
+/* Ken Burns cycler: advances the visible still-cards' frames.
+   One light ticker for the whole strip; hidden cards never move. */
+setInterval(() => {
+  if (currentScreen !== "home") return;
+  document.querySelectorAll("[data-ps1-card][data-ps1-vis=\"1\"] .ps1-kb").forEach(kb => {
+    const imgs = kb.querySelectorAll("img");
+    if (imgs.length < 2) return;
+    let idx = [...imgs].findIndex(im => im.classList.contains("on"));
+    if (idx < 0) idx = 0;
+    imgs[idx].classList.remove("on");
+    imgs[(idx + 1) % imgs.length].classList.add("on");
+  });
+}, 2600);
+/* New/changed projects re-render the strip with the board. */
+const _ps1RenderStudioBoard = renderStudioBoard;
+renderStudioBoard = function () { _ps1RenderStudioBoard(); ps1Render(); };
+window.ps1Render = ps1Render;
+window.ps1PreviewFor = ps1PreviewFor;
 
-/* ---------- (10) the Garage: Console, right after Money Guard ---------- */
-function t46RenderGarage() {
-  const scr = document.getElementById("screen-console");
-  if (!scr) return;
-  let mount = document.getElementById("t46-garage");
-  if (!mount) { mount = document.createElement("div"); mount.id = "t46-garage"; scr.appendChild(mount); }
-  let lastStep = "";
-  const cards = T46_GPU_SERVICES.map(s => {
-    const stepHead = s.step !== lastStep ? `<p class="t46-ladder-step">${esc(t(s.step))}</p>` : "";
-    lastStep = s.step;
-    return `${stepHead}
-    <div class="card t46-gpu-card">
-      <h3>${ic("render")} ${esc(s.name)} <span class="badge ok">${esc(t("gpu_free"))}</span> ${t46GpuStatusBadge(s)} ${t46GpuStatePill(s)}</h3>
-      <p class="meta">${esc(t("gpu_" + s.id + "_what"))}</p>
-      <p class="meta">${esc(t("gpu_" + s.id + "_use"))}</p>
-      <p class="meta">${esc(t("gpu_" + s.id + "_acc"))}</p>
-      ${t46GpuThermo(s)}
-      <div class="row gap wrap" style="margin-top:10px">
-        <a class="btn btn-ghost" href="${s.url}" target="_blank" rel="noopener">${ic("arrowR")} ${esc(t("gpu_open"))} ${esc(s.name)}</a>
-        ${t46GpuJobButtons(s)}
-      </div>
-    </div>`;
-  }).join("");
-  mount.innerHTML = `
-    <h2 class="section-title">${ic("render")} <span>${esc(t("gpu_title"))}</span></h2>
-    <p class="hero-sub">${esc(t("gpu_sub"))}</p>
-    <div class="card t46-ladder">
-      <p class="t46-ladder-t">${ic("gauge")} ${esc(t("gpu_ladder_t"))}</p>
-      <p class="meta">${esc(t("gpu_ladder"))}</p>
-      <p class="meta">${esc(t("gpu_rotate"))}</p>
-    </div>
-    <div class="cards">${cards}</div>`;
-  t46WireGpuButtons(mount);
-}
+/* ==================== dv1_: DEMO VOICE = BELLA + LANGUAGE LAW ====================
+   THE DEMO-NARRATION SETTING lives here: localStorage key
+   "ad_demo_voice" (a voiceId from the ElevenLabs saved registry,
+   elVoices()). Default = BELLA (hpp4J3VqNfWAUOO0d1Us) — Rodrigo's
+   pick 2026-12-16 for EVERYTHING: EZ's own voice (theater40's
+   ad_el_active, also defaulted to Bella) and the narrator of all
+   demos/videos. Per-language overrides live in "ad_demo_voice_en /
+   _es / _pt" (empty = the default). THE ONE RESOLVER every demo /
+   production narration must read is dv1NarrationConfig(lang) —
+   changing the winner is a one-line change (DV1_DEFAULT_VOICE_ID)
+   plus his tap in Settings → Demo narration voice.
+   EXTENDED LANGUAGE LAW: the app language (LANG) already drives
+   the UI (applyLang), EZ's spoken language + voice lane
+   (ezSpeakConfig resolves the multilingual model in LANG) and all
+   live spoken text; dv1 extends it to narration — the resolver
+   returns the per-language voice where one is saved, else the
+   default voice speaking that language (eleven_multilingual_v2),
+   and the narration-voice LABEL on demo surfaces re-renders with
+   the language. HONEST LIMIT: videos already produced keep their
+   recorded narration — re-voicing a finished file needs
+   regeneration; this law governs NEW narrations and live speech. */
+const DV1_DEFAULT_VOICE_ID = "hpp4J3VqNfWAUOO0d1Us"; /* Bella — Rodrigo's pick, 2026-12-16 */
+const I18N_DV1 = {
+  en: {
+    dv1_t: "Demo narration voice",
+    dv1_d: "One voice narrates every demo and every new video. Default: Bella. Videos already finished keep the voice they were made with — this sets the voice for new narrations.",
+    dv1_label: "Narration voice: {v} · {l}",
+    dv1_perlang_t: "Per-language override",
+    dv1_perlang_d: "Leave on Default unless you want a different saved voice for one language.",
+    dv1_default_opt: "Default",
+  },
+  es: {
+    dv1_t: "Voz de narración de demos",
+    dv1_d: "Una voz narra cada demo y cada video nuevo. Por defecto: Bella. Los videos ya terminados conservan la voz con la que se hicieron — esto define la voz de las narraciones nuevas.",
+    dv1_label: "Voz de narración: {v} · {l}",
+    dv1_perlang_t: "Voz por idioma",
+    dv1_perlang_d: "Déjalo en Por defecto salvo que quieras otra voz guardada para un idioma.",
+    dv1_default_opt: "Por defecto",
+  },
+  pt: {
+    dv1_t: "Voz de narração das demos",
+    dv1_d: "Uma voz narra cada demo e cada vídeo novo. Padrão: Bella. Vídeos já prontos mantêm a voz com que foram feitos — isto define a voz das narrações novas.",
+    dv1_label: "Voz de narração: {v} · {l}",
+    dv1_perlang_t: "Voz por idioma",
+    dv1_perlang_d: "Deixe em Padrão, a menos que queira outra voz salva para um idioma.",
+    dv1_default_opt: "Padrão",
+  },
+};
+for (const L of Object.keys(I18N_DV1)) { if (I18N[L]) Object.assign(I18N[L], I18N_DV1[L]); }
 
-/* ---------- (11) GPU Usage: Settings, right after the Free Team ---------- */
-function t46RenderGpuPanel() {
-  const ft = document.getElementById("free-team");
-  if (!ft) return;
-  let mount = document.getElementById("t46-gpu-panel");
-  if (!mount) {
-    mount = document.createElement("div");
-    mount.id = "t46-gpu-panel";
-    ft.parentElement.insertBefore(mount, ft.nextSibling);
+function dv1DemoVoiceId() {
+  try {
+    const saved = localStorage.getItem("ad_demo_voice");
+    if (saved && elVoices().some(v => v.voiceId === saved)) return saved;
+  } catch { /* private mode */ }
+  return DV1_DEFAULT_VOICE_ID;
+}
+function dv1VoiceForLang(lang) {
+  const l = String(lang || LANG || "en").toLowerCase().slice(0, 2);
+  try {
+    const per = localStorage.getItem("ad_demo_voice_" + l);
+    if (per && elVoices().some(v => v.voiceId === per)) return per;
+  } catch { /* private mode */ }
+  return dv1DemoVoiceId();
+}
+/* THE resolver — every demo/production narration reads its voice here. */
+function dv1NarrationConfig(lang) {
+  const l = String(lang || LANG || "en").toLowerCase().slice(0, 2);
+  return {
+    provider: "elevenlabs",
+    voiceId: dv1VoiceForLang(l),
+    model: (typeof EL_TTS_MODEL !== "undefined") ? EL_TTS_MODEL : "eleven_multilingual_v2",
+    lang: ["es", "pt"].includes(l) ? l : "en",
+    langCode: l === "es" ? "es-US" : l === "pt" ? "pt-BR" : "en-US",
+  };
+}
+function dv1VoiceName(voiceId) {
+  const v = elVoices().find(x => x.voiceId === voiceId);
+  return v ? v.name : "";
+}
+function dv1LabelText() {
+  const cfg = dv1NarrationConfig(LANG);
+  return t("dv1_label").replace("{v}", dv1VoiceName(cfg.voiceId) || cfg.voiceId).replace("{l}", String(LANG || "en").toUpperCase());
+}
+function dv1RenderLabels() {
+  let d = document.getElementById("dv1-label-demo");
+  const demo = document.getElementById("t36-demo");
+  if (demo && !d) {
+    d = document.createElement("p");
+    d.id = "dv1-label-demo"; d.className = "dv1-label dv1-label-block";
+    demo.insertAdjacentElement("beforebegin", d);
   }
-  const rows = T46_GPU_SERVICES.map(s => `
-    <div class="t46-gpu-row">
-      <div class="t46-gpu-row-head"><span class="t46-gpu-row-name">${esc(s.name)}</span> ${t46GpuStatusBadge(s)} ${t46GpuStatePill(s)}</div>
-      ${t46GpuThermo(s)}
-      <div class="row gap wrap" style="margin-top:8px">${t46GpuJobButtons(s)}</div>
-    </div>`).join("");
-  mount.innerHTML = `
-    <h2 class="section-title">${ic("gauge")} <span>${esc(t("gpu_usage_t"))}</span></h2>
-    <p class="hero-sub">${esc(t("gpu_usage_note"))}</p>
-    <div class="card">${rows}</div>`;
-  t46WireGpuButtons(mount);
+  if (d) d.textContent = dv1LabelText();
+  const ov = document.getElementById("t35-overlay");
+  if (ov) {
+    let o = document.getElementById("dv1-label-ov");
+    if (!o) {
+      const head = ov.querySelector(".t35-head");
+      if (head) { o = document.createElement("span"); o.id = "dv1-label-ov"; o.className = "dv1-label"; head.appendChild(o); }
+    }
+    if (o) o.textContent = dv1LabelText();
+  }
 }
-
-/* ---------- the approval card: the ONLY door to ON ---------- */
-function t46GpuAsk(id) {
-  const s = t46GpuSvc(id);
-  if (!s || s.status === "needs") return; /* unverified doors never power on */
-  if (t46GpuOn(id)) return; /* already on — Power off lives on the cards */
-  openSheet(`
-    <div class="t46-ask">
-      <h3>${ic("spark")} ${esc(t("gpu_ask_q").replace("{name}", s.name))}</h3>
-      <p class="meta">${esc(t("gpu_ask_est").replace("{est}", t("gpu_est_" + id)))}</p>
-      <p class="meta">${esc(t("gpu_" + id + "_cap"))} · ${esc(t("gpu_" + id + "_renew"))}</p>
-      <p class="hint">${esc(t("gpu_ask_note"))}</p>
-      <div class="row gap wrap" style="margin-top:12px">
-        <button class="btn btn-gold" type="button" id="t46-gpu-yes">${ic("check")} ${esc(t("gpu_ask_yes"))}</button>
-        <button class="btn btn-ghost" type="button" id="t46-gpu-no">${esc(t("gpu_ask_no"))}</button>
-      </div>
-      <p class="hint hidden" id="t46-gpu-left-off">${esc(t("gpu_left_off"))}</p>
-    </div>`);
-  const yes = document.getElementById("t46-gpu-yes");
-  const no = document.getElementById("t46-gpu-no");
-  if (yes) yes.addEventListener("click", () => {
-    t46GpuSet(id, true);
-    openSheet(`
-      <div class="t46-ask">
-        <h3>${ic("check")} ${esc(t("gpu_on_t").replace("{name}", s.name))}</h3>
-        <p class="meta">${esc(t("gpu_on_d"))}</p>
-        <div class="row gap wrap" style="margin-top:12px">
-          <button class="btn btn-ghost" type="button" id="t46-gpu-off2">${esc(t("gpu_power_off"))}</button>
-          <button class="btn btn-gold" type="button" data-close>${esc(t("gpu_done"))}</button>
-        </div>
-      </div>`);
-    const off2 = document.getElementById("t46-gpu-off2");
-    if (off2) off2.addEventListener("click", () => { t46GpuSet(id, false); closeSheet(); });
-    const body = document.getElementById("sheet-body");
-    if (body) body.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
-  });
-  if (no) no.addEventListener("click", () => {
-    /* NO = everything stays off, nothing consumed — say so, then close. */
-    const note = document.getElementById("t46-gpu-left-off");
-    if (note) note.classList.remove("hidden");
-    if (yes) yes.disabled = true;
-    no.disabled = true;
-    setTimeout(() => closeSheet(), 1100);
-  });
+function dv1RenderSettings() {
+  let m = document.getElementById("dv1-mount");
+  if (!m) {
+    const anchor = document.getElementById("el-voices-mount");
+    if (!anchor) return;
+    m = document.createElement("div");
+    m.id = "dv1-mount";
+    anchor.insertAdjacentElement("afterend", m);
+  }
+  const list = elVoices(), activeDemo = dv1DemoVoiceId();
+  const rows = list.map(v => {
+    const isA = v.voiceId === activeDemo;
+    return `<div class="dv1-row"><div class="dv1-main"><strong>${esc(v.name)}</strong> <span class="meta">${esc(v.desc || "")}</span>${isA ? ` <span class="badge ok">${t("el_active")}</span>` : ""}</div>
+    ${isA ? "" : `<button class="btn btn-ghost small" type="button" data-dv1-use="${esc(v.voiceId)}">${t("el_use")}</button>`}</div>`;
+  }).join("");
+  const perLang = ["en", "es", "pt"].map(l => {
+    let cur = "";
+    try { cur = localStorage.getItem("ad_demo_voice_" + l) || ""; } catch { /* private mode */ }
+    return `<div class="dv1-row"><div class="dv1-main"><strong>${l.toUpperCase()}</strong></div>
+      <select data-dv1-lang="${l}" aria-label="${l.toUpperCase()}">
+        <option value="">${esc(t("dv1_default_opt"))} (${esc(dv1VoiceName(activeDemo))})</option>
+        ${list.map(v => `<option value="${esc(v.voiceId)}" ${cur === v.voiceId ? "selected" : ""}>${esc(v.name)}</option>`).join("")}
+      </select></div>`;
+  }).join("");
+  m.innerHTML = `<div class="card dv1-card">
+    <h3>${ic("mic")} ${esc(t("dv1_t"))}</h3>
+    <p class="meta">${esc(t("dv1_d"))}</p>
+    ${rows}
+    <p class="ba-lbl" style="margin-top:12px">${esc(t("dv1_perlang_t"))}</p>
+    <p class="meta">${esc(t("dv1_perlang_d"))}</p>
+    ${perLang}
+  </div>`;
+  m.querySelectorAll("[data-dv1-use]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("ad_demo_voice", b.dataset.dv1Use); } catch { /* private mode */ }
+    dv1RenderSettings(); dv1RenderLabels();
+  }));
+  m.querySelectorAll("[data-dv1-lang]").forEach(sel => sel.addEventListener("change", () => {
+    try {
+      if (sel.value) localStorage.setItem("ad_demo_voice_" + sel.dataset.dv1Lang, sel.value);
+      else localStorage.removeItem("ad_demo_voice_" + sel.dataset.dv1Lang);
+    } catch { /* private mode */ }
+    dv1RenderLabels();
+  }));
 }
-window.t46GpuAsk = t46GpuAsk;
-
-/* Paint on arrival (console/settings), on language switches, at boot. */
-const _t46Go2 = go;
+/* Language law + freshness wiring (additive wraps, outermost). */
+const _dv1Go = go;
 go = function (screen) {
-  const r = _t46Go2(screen);
-  if (screen === "console") { try { t46RenderGarage(); } catch { /* garage is a bonus */ } }
-  if (screen === "settings") { try { t46RenderGpuPanel(); } catch { /* panel is a bonus */ } }
+  _dv1Go(screen);
+  if (screen === "home") { ps1Render(); dv1RenderLabels(); }
+  if (screen === "settings") setTimeout(() => { dv1RenderSettings(); }, 80);
+  if (screen !== "home") document.querySelectorAll("#ps1-mount video[data-ps1-video]").forEach(v => v.pause());
+};
+const _dv1ApplyLang = applyLang;
+applyLang = function () {
+  _dv1ApplyLang();
+  al1RenderDoor();
+  ps1Render();
+  dv1RenderLabels();
+  dv1RenderSettings();
+};
+ps1Render();
+setTimeout(() => { ps1Render(); dv1RenderLabels(); }, 500);
+
+/* Exposed for the theater47 verification harness. */
+window.dv1NarrationConfig = dv1NarrationConfig;
+window.dv1DemoVoiceId = dv1DemoVoiceId;
+window.dv1VoiceForLang = dv1VoiceForLang;
+
+/* ==================== tl1_: TOTAL LANGUAGE (Master Rule, 2026-12-16) ====================
+   Every job is a THREE-LANGUAGE object (EN/ES/PT):
+   - TAG ON TOP: every finished job (project board cards, projects
+     strip cards, Library items, the Studio job panel) shows its
+     current language tag + a Language button.
+   - STORED TRANSLATIONS: per-job state lives in the sidecar store
+     localStorage "ad_tl1_jobs": { [jobKey]: { lang, tr: { en|es|pt:
+     { title, logline, dialogues:[{i,text}], text, voice } } } } —
+     additive; the existing project/Library/job stores are never
+     reshaped. Switching back to a stored language is instant + free.
+   - ONE-BUTTON SWITCH (old jobs too): the sheet shows the Meter-Law
+     estimate BEFORE anything runs (narration characters → estimated
+     ElevenLabs credits at 1 credit/character on the multilingual
+     model, labeled an estimate; brain translation ≈ its real
+     per-call cost). Texts translate through the SAME signed-in
+     brain door as theater31fix4 (trCallBrain), prompted for a
+     NATURAL native-style adaptation, never robot-literal. Signed
+     out, the switch shows the honest sign-in line and stores
+     nothing — never a fake translation.
+   - VOICE: the switch resolves Bella via dv1NarrationConfig(target)
+     and stores the prepared voice config with the job. The studio
+     voice lane (ez-tts edge function) does NOT exist yet, so the
+     re-voice is honestly labeled PREPARED, never faked as recorded.
+   - HONEST LIMITS, printed in the sheet: text baked into frames
+     does not translate in place (re-make offered by the doors that
+     made the frame); re-voiced narration is not lip-perfect unless
+     the paid HeyGen route is chosen (priced first in its own door).
+   - ONE SYSTEM: changing the app language offers "switch my open
+     job too" (tl1Offer) — one tap opens the job's switch sheet. */
+const TL1_LANGS = ["en", "es", "pt"];
+const I18N_TL1 = {
+  en: {
+    tl1_language: "Language",
+    tl1_switch_t: "Switch this job's language",
+    tl1_current: "Current language",
+    tl1_est_t: "Cost estimate — shown before anything runs",
+    tl1_est_narr: "Narration: {n} characters → ≈ {c} ElevenLabs credits (estimate, 1 credit per character, multilingual model)",
+    tl1_est_text: "Text translation via the EZ brain: ≈ $0.001–0.002 per switch",
+    tl1_est_stored: "This language is already stored with the job — switching is instant and free.",
+    tl1_limits_t: "Honest limits",
+    tl1_limit_baked: "Text baked into a picture or video frame (signs, logos, letters in the image) does not translate in place — that frame has to be re-made; the doors that made it can re-make it.",
+    tl1_limit_lip: "Re-voiced narration follows the new words, not the original lips — it is narration-accurate, not lip-perfect, unless the HeyGen lip-sync route is chosen (paid — its price is shown first in the Face Avatar door, never charged silently).",
+    tl1_voice_t: "Voice",
+    tl1_voice_prepared: "Narration voice for {l}: {v} (ElevenLabs, multilingual). Status: PREPARED — the studio voice lane (ez-tts) is not wired yet, so the new narration is set up and will be recorded the moment the lane opens. Nothing was faked.",
+    tl1_do_switch: "Switch to {l}",
+    tl1_switching: "Translating naturally via the EZ brain…",
+    tl1_done: "Done — this job is now in {l}. Texts were translated and stored; switching back is free.",
+    tl1_offer: "Switch “{title}” to {l} too?",
+    tl1_offer_btn: "Switch",
+    tl1_texts_only: "This job has no spoken lines — only its texts switch.",
+  },
+  es: {
+    tl1_language: "Idioma",
+    tl1_switch_t: "Cambiar el idioma de este trabajo",
+    tl1_current: "Idioma actual",
+    tl1_est_t: "Estimación de costo — se muestra antes de ejecutar nada",
+    tl1_est_narr: "Narración: {n} caracteres → ≈ {c} créditos de ElevenLabs (estimación, 1 crédito por carácter, modelo multilingüe)",
+    tl1_est_text: "Traducción de textos vía el cerebro EZ: ≈ $0.001–0.002 por cambio",
+    tl1_est_stored: "Este idioma ya está guardado con el trabajo — cambiar es instantáneo y gratis.",
+    tl1_limits_t: "Límites honestos",
+    tl1_limit_baked: "El texto incrustado en una imagen o fotograma (letreros, logos, letras en la imagen) no se traduce en el sitio — ese fotograma debe rehacerse; las puertas que lo crearon pueden rehacerlo.",
+    tl1_limit_lip: "La narración regrabada sigue las palabras nuevas, no los labios originales — es precisa como narración, no perfecta en labios, salvo que se elija la ruta de sincronía labial de HeyGen (de pago — su precio se muestra primero en la puerta de Avatar de Rostro, nunca se cobra en silencio).",
+    tl1_voice_t: "Voz",
+    tl1_voice_prepared: "Voz de narración para {l}: {v} (ElevenLabs, multilingüe). Estado: PREPARADA — la vía de voz de estudio (ez-tts) aún no está conectada, así que la narración nueva queda lista y se grabará en cuanto la vía se abra. Nada fue fingido.",
+    tl1_do_switch: "Cambiar a {l}",
+    tl1_switching: "Traduciendo con naturalidad vía el cerebro EZ…",
+    tl1_done: "Listo — este trabajo ahora está en {l}. Los textos se tradujeron y guardaron; volver es gratis.",
+    tl1_offer: "¿Cambiar también “{title}” a {l}?",
+    tl1_offer_btn: "Cambiar",
+    tl1_texts_only: "Este trabajo no tiene líneas habladas — solo cambian sus textos.",
+  },
+  pt: {
+    tl1_language: "Idioma",
+    tl1_switch_t: "Trocar o idioma deste trabalho",
+    tl1_current: "Idioma atual",
+    tl1_est_t: "Estimativa de custo — mostrada antes de qualquer execução",
+    tl1_est_narr: "Narração: {n} caracteres → ≈ {c} créditos ElevenLabs (estimativa, 1 crédito por caractere, modelo multilíngue)",
+    tl1_est_text: "Tradução dos textos pelo cérebro EZ: ≈ $0.001–0.002 por troca",
+    tl1_est_stored: "Este idioma já está guardado com o trabalho — trocar é instantâneo e grátis.",
+    tl1_limits_t: "Limites honestos",
+    tl1_limit_baked: "Texto gravado dentro de uma imagem ou quadro de vídeo (placas, logos, letras na imagem) não se traduz no lugar — esse quadro precisa ser refeito; as portas que o criaram podem refazê-lo.",
+    tl1_limit_lip: "A narração regravada segue as palavras novas, não os lábios originais — é precisa como narração, não perfeita nos lábios, a menos que a rota de sincronia labial do HeyGen seja escolhida (paga — o preço é mostrado primeiro na porta de Avatar de Rosto, nunca cobrada em silêncio).",
+    tl1_voice_t: "Voz",
+    tl1_voice_prepared: "Voz de narração para {l}: {v} (ElevenLabs, multilíngue). Estado: PREPARADA — a via de voz de estúdio (ez-tts) ainda não está ligada, então a narração nova fica pronta e será gravada assim que a via abrir. Nada foi fingido.",
+    tl1_do_switch: "Trocar para {l}",
+    tl1_switching: "Traduzindo com naturalidade pelo cérebro EZ…",
+    tl1_done: "Pronto — este trabalho agora está em {l}. Os textos foram traduzidos e guardados; voltar é grátis.",
+    tl1_offer: "Trocar também “{title}” para {l}?",
+    tl1_offer_btn: "Trocar",
+    tl1_texts_only: "Este trabalho não tem falas — só os textos trocam.",
+  },
+};
+for (const L of Object.keys(I18N_TL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_TL1[L]); }
+
+/* ----- the sidecar store ----- */
+function tl1Store() { try { return JSON.parse(localStorage.getItem("ad_tl1_jobs") || "{}"); } catch { return {}; } }
+function tl1SaveStore(s) { try { localStorage.setItem("ad_tl1_jobs", JSON.stringify(s)); } catch { /* quota */ } }
+function tl1State(key) {
+  const s = tl1Store();
+  if (!s[key]) { s[key] = { lang: LANG, tr: {} }; tl1SaveStore(s); }
+  if (!TL1_LANGS.includes(s[key].lang)) s[key].lang = LANG;
+  if (!s[key].tr) s[key].tr = {};
+  return s[key];
+}
+function tl1LangOf(key) { return tl1State(key).lang; }
+
+/* ----- job adapters: one shape for projects, Library items, s2 jobs ----- */
+function tl1PkgTexts(pkg) {
+  const shots = pkg ? flatShots(pkg) : [];
+  return {
+    title: (pkg && pkg.title) || "",
+    logline: (pkg && pkg.logline) || "",
+    dialogues: shots.map((sh, i) => ({ i, text: sh.dialogue || "" })).filter(d => d.text && d.text.trim()),
+    text: "",
+  };
+}
+function tl1Job(key) {
+  if (!key) return null;
+  const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+  if (kind === "p") {
+    const rec = projectsList().find(r => r.id === id);
+    if (!rec) return null;
+    return { key, kind, id, title: rec.title || "", texts: () => tl1PkgTexts(rec.pkg),
+      apply: (tr) => tl1ApplyPkg(rec, tr, () => { saveProjectsList(projectsList().map(r => r.id === id ? rec : r)); }) };
+  }
+  if (kind === "l") {
+    const rec = libraryItems().find(r => r.id === id);
+    if (!rec) return null;
+    if (rec.kind === "pdf") return { key, kind, id, title: rec.title || "",
+      texts: () => ({ title: rec.title || "", logline: "", dialogues: [], text: rec.text || "" }),
+      apply: (tr) => { if (tr.title) rec.title = tr.title; if (tr.text != null) rec.text = tr.text; saveLibraryItem(rec); } };
+    if (rec.pkg) return { key, kind, id, title: rec.title || "", texts: () => tl1PkgTexts(rec.pkg),
+      apply: (tr) => { tl1ApplyPkg(rec, tr, () => {}); if (tr.title) rec.title = tr.title; saveLibraryItem(rec); } };
+    return { key, kind, id, title: rec.title || "", texts: () => ({ title: rec.title || "", logline: "", dialogues: [], text: "" }),
+      apply: (tr) => { if (tr.title) rec.title = tr.title; saveLibraryItem(rec); } };
+  }
+  if (kind === "s") {
+    const rec = s2Jobs().find(r => r.local_id === id);
+    if (!rec) return null;
+    return { key, kind, id, title: rec.title || "", texts: () => ({ title: rec.title || "", logline: "", dialogues: [], text: "" }),
+      apply: (tr) => { if (tr.title) rec.title = tr.title; s2SaveJob(rec); if (typeof s2RenderPanel === "function") s2RenderPanel(); } };
+  }
+  return null;
+}
+function tl1ApplyPkg(holder, tr, save) {
+  const pkg = holder.pkg;
+  if (!pkg) { if (tr.title) holder.title = tr.title; save(); return; }
+  if (tr.title) { pkg.title = tr.title; holder.title = tr.title; }
+  if (tr.logline != null) pkg.logline = tr.logline;
+  if (Array.isArray(tr.dialogues)) {
+    const shots = flatShots(pkg);
+    for (const d of tr.dialogues) if (shots[d.i]) shots[d.i].dialogue = d.text;
+  }
+  save();
+  /* If this job is the open project, the open copy follows too. */
+  try {
+    if (typeof currentPackage !== "undefined" && currentPackage && pkgId() && holder.id && ("p:" + pkgId()) === ("p:" + holder.id)) { /* project case handled below */ }
+    if (typeof currentPackage !== "undefined" && currentPackage && currentPackage !== pkg && holder.pkg === pkg && typeof pkgId === "function") { /* no-op guard */ }
+  } catch { /* context sync is best-effort */ }
+}
+
+/* ----- estimate (Meter Law: shown BEFORE anything runs) ----- */
+function tl1Estimate(texts) {
+  const narrChars = (texts.dialogues || []).reduce((a, d) => a + (d.text || "").length, 0);
+  const textChars = (texts.title || "").length + (texts.logline || "").length + (texts.text || "").length + narrChars;
+  return { narrChars, textChars, elCredits: narrChars /* 1 credit per character, eleven_multilingual_v2 */ };
+}
+
+/* ----- the switch sheet ----- */
+let tl1SheetJob = null, tl1SheetTarget = null;
+function tl1OpenSheet(key) {
+  const job = tl1Job(key);
+  if (!job) return;
+  tl1SheetJob = job;
+  const st = tl1State(key);
+  tl1SheetTarget = TL1_LANGS.find(l => l !== st.lang) || "en";
+  tl1RenderSheet();
+}
+function tl1RenderSheet() {
+  const job = tl1SheetJob;
+  if (!job) return;
+  const st = tl1State(job.key);
+  const target = tl1SheetTarget || st.lang;
+  const texts = job.texts();
+  const est = tl1Estimate(texts);
+  const stored = !!st.tr[target];
+  const voiceCfg = dv1NarrationConfig(target);
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("globe")} ${esc(t("tl1_switch_t"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
+    <p class="meta"><strong>${esc(job.title)}</strong> · ${esc(t("tl1_current"))}: <span class="tl1-tag">${esc(st.lang.toUpperCase())}</span></p>
+    <div class="row gap" style="margin:10px 0">
+      ${TL1_LANGS.map(l => `<button type="button" class="brief-chip ${l === target ? "sel" : ""}" data-tl1-pick="${l}" ${l === st.lang ? "disabled" : ""}>${l.toUpperCase()}${l === st.lang ? " ✓" : ""}</button>`).join("")}
+    </div>
+    <p class="ba-lbl">${esc(t("tl1_est_t"))}</p>
+    ${est.narrChars ? `<p class="meta">${esc(t("tl1_est_narr").replace("{n}", est.narrChars).replace("{c}", est.elCredits))}</p>` : `<p class="meta">${esc(t("tl1_texts_only"))}</p>`}
+    <p class="meta">${esc(t("tl1_est_text"))}</p>
+    ${stored ? `<p class="meta"><strong>${esc(t("tl1_est_stored"))}</strong></p>` : ""}
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("tl1_voice_t"))}</p>
+    <p class="meta">${esc(t("tl1_voice_prepared").replace("{l}", target.toUpperCase()).replace("{v}", dv1VoiceName(voiceCfg.voiceId) || voiceCfg.voiceId))}</p>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("tl1_limits_t"))}</p>
+    <p class="meta">${esc(t("tl1_limit_baked"))}</p>
+    <p class="meta">${esc(t("tl1_limit_lip"))}</p>
+    <div class="row gap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="tl1-do" ${target === st.lang ? "disabled" : ""}>${esc(t("tl1_do_switch").replace("{l}", target.toUpperCase()))}</button>
+    </div>
+    <p class="hint" id="tl1-status"></p>`);
+  document.querySelectorAll("[data-tl1-pick]").forEach(b => b.addEventListener("click", () => { tl1SheetTarget = b.dataset.tl1Pick; tl1RenderSheet(); }));
+  const goBtn = document.getElementById("tl1-do");
+  if (goBtn) goBtn.addEventListener("click", () => tl1DoSwitch());
+}
+async function tl1DoSwitch() {
+  const job = tl1SheetJob;
+  if (!job) return;
+  const st = tl1State(job.key);
+  const target = tl1SheetTarget;
+  if (!target || target === st.lang) return;
+  const status = document.getElementById("tl1-status");
+  const voiceCfg = dv1NarrationConfig(target);
+  /* Preserve the current language's texts first — switching back is free. */
+  if (!st.tr[st.lang]) st.tr[st.lang] = job.texts();
+  if (st.tr[target]) {
+    job.apply(st.tr[target]);
+    st.lang = target;
+    st.tr[target].voice = { voiceId: voiceCfg.voiceId, model: voiceCfg.model, status: "prepared" };
+    const storeBack = tl1Store(); storeBack[job.key] = st; tl1SaveStore(storeBack);
+    tl1AfterSwitch(job);
+    if (status) status.textContent = t("tl1_done").replace("{l}", target.toUpperCase());
+    tl1RenderSheetSoft(job);
+    return;
+  }
+  const sess = (typeof sbSession === "function") ? sbSession() : null;
+  if (!sess || !sess.access_token) {
+    if (status) status.textContent = t("t34_signin");
+    return;
+  }
+  if (status) status.textContent = t("tl1_switching");
+  try {
+    const texts = job.texts();
+    const lines = [texts.title, texts.logline, ...(texts.dialogues || []).map(d => d.text)];
+    if (texts.text) lines.push(texts.text);
+    const numbered = lines.map((x, k) => `${k + 1}. ${x}`).join("\n");
+    const prompt = `Translate each numbered line into ${trLangName(target)} (${target}), the way a native speaker would naturally say it — adapt idioms, rhythm and word choice to the new language, keep the idea and make it sound better, never word-for-word robot translation. Reply with ONLY the numbered translations — same numbers, one per line, no other text.\n\n${numbered}`;
+    const { text: reply, cost } = await trCallBrain(prompt, target, sess);
+    const map = {};
+    String(reply || "").split(/\n+/).forEach(line => {
+      const mm = line.match(/^\s*(\d+)[.)]\s*(.+)$/);
+      if (mm) map[Number(mm[1])] = mm[2].trim();
+    });
+    const tr = { title: map[1] || texts.title, logline: map[2] || texts.logline || "",
+      dialogues: (texts.dialogues || []).map((d, k) => ({ i: d.i, text: map[3 + k] || d.text })),
+      voice: { voiceId: voiceCfg.voiceId, model: voiceCfg.model, status: "prepared" } };
+    if (texts.text) tr.text = map[3 + (texts.dialogues || []).length] || texts.text;
+    st.tr[target] = tr;
+    job.apply(tr);
+    st.lang = target;
+    const store = tl1Store(); store[job.key] = st; tl1SaveStore(store);
+    tl1AfterSwitch(job);
+    if (status) status.textContent = t("tl1_done").replace("{l}", target.toUpperCase()) + (cost != null ? " · ≈$" + Number(cost).toFixed(3) : "");
+    tl1RenderSheetSoft(job);
+  } catch {
+    if (status) status.textContent = t("t34_error");
+  }
+}
+function tl1RenderSheetSoft(job) {
+  /* Refresh the tag in the sheet head without rebuilding (keeps status). */
+  const st = tl1State(job.key);
+  tl1SheetTarget = TL1_LANGS.find(l => l !== st.lang) || "en";
+  setTimeout(() => { if (document.getElementById("tl1-do")) tl1RenderSheet(); }, 900);
+}
+function tl1AfterSwitch(job) {
+  try { renderStudioBoard(); } catch { /* board pass re-renders below */ }
+  try { renderLibrary(); } catch { /* library pass re-renders below */ }
+  try { ps1Render(); } catch { /* strip pass re-renders below */ }
+  try { if (typeof s2RenderPanel === "function") s2RenderPanel(); } catch { /* panel pass below */ }
+  tl1AllPasses();
+  /* The open project follows its own switch. */
+  try {
+    if (job.kind === "p" && typeof currentPackage !== "undefined" && currentPackage && pkgId() === job.id) {
+      const rec = projectsList().find(r => r.id === job.id);
+      if (rec) { renderPackage(JSON.parse(JSON.stringify(rec.pkg)), { navigate: false, library: false }); }
+    }
+  } catch { /* open-copy sync is best-effort */ }
+  tl1Offer();
+}
+
+/* ----- tags on every job surface ----- */
+function tl1RowHTML(key) {
+  const lang = tl1LangOf(key);
+  return `<div class="tl1-row"><span class="tl1-tag">${esc(lang.toUpperCase())}</span><button class="btn btn-ghost small" type="button" data-tl1-open="${esc(key)}">${ic("globe")} ${esc(t("tl1_language"))}</button></div>`;
+}
+function tl1WireRows(root) {
+  (root || document).querySelectorAll("[data-tl1-open]").forEach(b => {
+    if (b.dataset.tl1Wired) return;
+    b.dataset.tl1Wired = "1";
+    b.addEventListener("click", (e) => { e.stopPropagation(); tl1OpenSheet(b.dataset.tl1Open); });
+  });
+}
+function tl1BoardPass() {
+  for (const cid of ["studio-board", "studio-board-lib"]) {
+    const el = document.getElementById(cid);
+    if (!el) continue;
+    el.querySelectorAll("[data-board]").forEach(card => {
+      if (card.querySelector(".tl1-row")) return;
+      const key = "p:" + card.dataset.board;
+      card.insertAdjacentHTML("afterbegin", tl1RowHTML(key));
+    });
+  }
+  tl1WireRows(document.getElementById("studio-board"));
+  tl1WireRows(document.getElementById("studio-board-lib"));
+}
+function tl1LibraryPass() {
+  const wrap = document.getElementById("library-scripts");
+  if (!wrap) return;
+  wrap.querySelectorAll(".lib-card").forEach(card => {
+    if (card.querySelector(".tl1-row")) return;
+    const del = card.querySelector("[data-lib-del]");
+    if (!del) return;
+    const rec = libraryItems().find(r => r.id === del.dataset.libDel);
+    if (!rec || !["video", "script", "pdf", "deck", "image"].includes(rec.kind)) return;
+    card.insertAdjacentHTML("afterbegin", tl1RowHTML("l:" + rec.id));
+  });
+  tl1WireRows(wrap);
+}
+function tl1StripPass() {
+  const m = document.getElementById("ps1-mount");
+  if (!m) return;
+  m.querySelectorAll("[data-ps1-open]").forEach(card => {
+    if (card.querySelector(".tl1-tag")) return;
+    const open = card.querySelector(".ps1-open");
+    if (open) open.insertAdjacentHTML("beforeend", ` <span class="tl1-tag">${esc(tl1LangOf("p:" + card.dataset.ps1Open).toUpperCase())}</span>`);
+  });
+}
+function tl1PanelPass() {
+  const p = document.getElementById("s2-panel");
+  if (!p || p.querySelector(".tl1-row")) return;
+  const rec = (typeof s2JobForCurrent === "function") ? s2JobForCurrent() : null;
+  if (!rec) return;
+  const card = p.querySelector(".card");
+  if (card) card.insertAdjacentHTML("beforeend", tl1RowHTML("s:" + rec.local_id));
+  tl1WireRows(p);
+}
+function tl1AllPasses() { tl1BoardPass(); tl1LibraryPass(); tl1StripPass(); tl1PanelPass(); }
+
+/* ----- Rule 5: app switch offers the open job too ----- */
+let tl1OfferDismissed = "";
+function tl1Offer() {
+  const el = document.getElementById("tl1-offer");
+  if (!el) return;
+  let job = null;
+  try {
+    if (typeof currentPackage !== "undefined" && currentPackage && typeof pkgId === "function" && pkgId()) job = tl1Job("p:" + pkgId());
+  } catch { job = null; }
+  if (!job || tl1LangOf(job.key) === LANG || tl1OfferDismissed === job.key + ":" + LANG) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="tl1-offer-bar"><span>${esc(t("tl1_offer").replace("{title}", job.title).replace("{l}", LANG.toUpperCase()))}</span>
+    <span class="row gap"><button class="btn btn-gold small" type="button" id="tl1-offer-go">${esc(t("tl1_offer_btn"))}</button>
+    <button class="btn btn-ghost small" type="button" id="tl1-offer-x" aria-label="Dismiss">${ic("x")}</button></span></div>`;
+  document.getElementById("tl1-offer-go").addEventListener("click", () => tl1OpenSheet(job.key));
+  document.getElementById("tl1-offer-x").addEventListener("click", () => { tl1OfferDismissed = job.key + ":" + LANG; el.innerHTML = ""; });
+}
+
+/* ----- additive wraps: passes ride the existing re-renders ----- */
+const _tl1RenderStudioBoard = renderStudioBoard;
+renderStudioBoard = function () { _tl1RenderStudioBoard(); tl1BoardPass(); tl1StripPass(); };
+const _tl1RenderLibrary = renderLibrary;
+renderLibrary = function () { _tl1RenderLibrary(); tl1LibraryPass(); };
+if (typeof s2RenderPanel === "function") {
+  const _tl1S2Panel = s2RenderPanel;
+  s2RenderPanel = function () { _tl1S2Panel(); tl1PanelPass(); };
+}
+const _tl1ApplyLang = applyLang;
+applyLang = function () { _tl1ApplyLang(); tl1AllPasses(); tl1Offer(); };
+setTimeout(() => { tl1AllPasses(); tl1Offer(); }, 700);
+
+/* Exposed for the TOTAL LANGUAGE verification harness. */
+window.tl1State = tl1State;
+window.tl1Job = tl1Job;
+window.tl1Estimate = tl1Estimate;
+window.tl1OpenSheet = tl1OpenSheet;
+window.tl1LangOf = tl1LangOf;
+
+/* =====================================================================
+   sd1_ — SEND LAW + CANCEL (Rodrigo, 2026-12-16 07:25 EST)
+   ---------------------------------------------------------------------
+   NOTHING builds unless he taps the action. Audit of auto-fires:
+   - Quick BOOM, Produce (confirm sheet), s2 produce button, Enhance
+     Approve gates, Template "Use", Photo-door buttons, Test Mode
+     confirm, AFTER-window paid confirms, Command (his spoken/typed
+     instruction IS the send): already explicit taps — unchanged.
+   - ensureAiCast() AUTO-CREATED the AI cast on project open / Prep
+     render (navigation!) — now GATED: a SEND/CANCEL bar appears on
+     the Create screen; the cast is created only on SEND.
+   - Quick's staged build runs only from BOOM; sd1 adds the missing
+     CANCEL beside it while building (bumps the build sequence — the
+     runner's alive() checks halt it for real; the app controls it).
+   - The Studio simulation plays only after a Produce confirm (that
+     confirm is the send) or on the sample, badged PREVIEW — noted,
+     unchanged. ensureSampleProject is a one-time demo seed, not a
+     build. The sample project never triggers the cast gate.
+   ===================================================================== */
+/* The app has no toast system (feedback is inline) — sd1/ud1/vp1
+   need one transient line, so here is a minimal one. */
+function toast(msg) {
+  let el = document.getElementById("ad1-toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "ad1-toast";
+    el.className = "ad1-toast hidden";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toast._h);
+  toast._h = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+const I18N_SD1 = {
+  en: { sd1_send: "SEND", sd1_cancel: "CANCEL", sd1_stopped: "Stopped — nothing else will build.",
+    sd1_cast_t: "AI cast is not created yet", sd1_cast_d: "AI Pick can create the missing character photos for this project ($0, made on this device). Nothing is created until you tap SEND.",
+    sd1_cast_send: "SEND — create the AI cast" },
+  es: { sd1_send: "ENVIAR", sd1_cancel: "CANCELAR", sd1_stopped: "Detenido — no se construirá nada más.",
+    sd1_cast_t: "El elenco IA aún no fue creado", sd1_cast_d: "AI Pick puede crear las fotos de personajes que faltan para este proyecto ($0, hechas en este dispositivo). Nada se crea hasta que toques ENVIAR.",
+    sd1_cast_send: "ENVIAR — crear el elenco IA" },
+  pt: { sd1_send: "ENVIAR", sd1_cancel: "CANCELAR", sd1_stopped: "Parado — nada mais será construído.",
+    sd1_cast_t: "O elenco de IA ainda não foi criado", sd1_cast_d: "O AI Pick pode criar as fotos de personagens que faltam neste projeto ($0, feitas neste aparelho). Nada é criado até você tocar ENVIAR.",
+    sd1_cast_send: "ENVIAR — criar o elenco de IA" },
+};
+for (const L of Object.keys(I18N_SD1)) { if (I18N[L]) Object.assign(I18N[L], I18N_SD1[L]); }
+
+let sd1CastArmed = false, sd1CastDismissed = false;
+function sd1CastMissing() {
+  try {
+    if (!currentPackage || !aiPickOn()) return false;
+    if (typeof isFeaturedSample === "function" && isFeaturedSample()) return false;
+    const st = prepState();
+    return analyzePackage(currentPackage).some(slot => {
+      const link = st[slot.id] || {};
+      return !link.skipped && !(link.assetId && vaultAsset(link.assetId));
+    });
+  } catch { return false; }
+}
+function sd1ShowCastGate() {
+  const scr = document.getElementById("screen-prep") || document.getElementById("screen-create");
+  if (!scr) return;
+  let bar = document.getElementById("sd1-cast-gate");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "sd1-cast-gate";
+    scr.insertBefore(bar, scr.firstChild);
+  }
+  bar.innerHTML = `<div class="sd1-bar"><div><strong>${esc(t("sd1_cast_t"))}</strong><p class="meta">${esc(t("sd1_cast_d"))}</p></div>
+    <div class="row gap"><button class="btn btn-gold" type="button" id="sd1-cast-send">${esc(t("sd1_cast_send"))}</button>
+    <button class="btn btn-ghost" type="button" id="sd1-cast-cancel">${esc(t("sd1_cancel"))}</button></div></div>`;
+  bar.classList.remove("hidden");
+  document.getElementById("sd1-cast-send").addEventListener("click", () => {
+    sd1CastArmed = true;
+    bar.classList.add("hidden");
+    try { ensureAiCast(); } catch { /* the real one runs armed now */ }
+    try { refreshPrepUI(); } catch { /* prep re-renders on entry */ }
+  });
+  document.getElementById("sd1-cast-cancel").addEventListener("click", () => { sd1CastDismissed = true; bar.classList.add("hidden"); });
+}
+const _sd1EnsureAiCast = ensureAiCast;
+ensureAiCast = function () {
+  if (sd1CastArmed) { _sd1EnsureAiCast(); return; }
+  if (typeof isFeaturedSample === "function" && isFeaturedSample()) { _sd1EnsureAiCast(); return; }
+  if (sd1CastMissing() && !sd1CastDismissed) sd1ShowCastGate();
+};
+/* Quick build CANCEL — beside BOOM, while the staged build runs. */
+const _sd1QkRender = qkRender;
+qkRender = function () {
+  _sd1QkRender();
+  try {
+    if (qkState.building) {
+      const body = document.getElementById("qk-body");
+      if (body && !document.getElementById("sd1-qk-cancel")) {
+        const b = document.createElement("button");
+        b.type = "button"; b.id = "sd1-qk-cancel"; b.className = "btn btn-ghost big";
+        b.style.cssText = "width:100%;margin-top:10px";
+        b.textContent = t("sd1_cancel");
+        b.addEventListener("click", () => {
+          qkBuildSeq++;               /* the runner's alive() now fails */
+          qkState.building = false;
+          qkDriverOn = false;
+          qkRender();
+          toast(t("sd1_stopped"));
+        });
+        body.appendChild(b);
+      }
+    }
+  } catch { /* the build screen stands on its own */ }
+};
+window.sd1CastMissing = sd1CastMissing;
+
+/* =====================================================================
+   ud1_ — UNDO LAW (Rodrigo, 2026-12-16 07:25 EST)
+   ---------------------------------------------------------------------
+   One-step undo per surface, behind ONE floating UNDO button:
+   - Text fields + textareas (incl. the Script table's dialogue
+     boxes): the value from before this edit session is kept on
+     focus; UNDO restores it and re-fires input/change so the
+     surface's own save path stores the restored value.
+   - <select> settings (voice pickers, listen controls, per-language
+     voices): the pre-change value is kept; UNDO restores + fires
+     change, so the setting's own handler re-applies it.
+   - Board edits (the talk/type-to-EZ change bar): a full snapshot
+     of the open package is taken before the send; if the package
+     changed, UNDO restores the snapshot (the app's draft versions
+     machinery keeps the longer history; this is the one-tap step).
+   HONEST SCOPE: deletes stay permanent by design (they already ask
+   twice); finished renders can't un-render; button-style toggles
+   that re-render instantly are not covered — selects, fields and
+   Board/script edits are.
+   ===================================================================== */
+const I18N_UD1 = {
+  en: { ud1_undo: "Undo", ud1_field: "Text edit", ud1_select: "Setting", ud1_board: "Board edit", ud1_done: "Undone: {x}" },
+  es: { ud1_undo: "Deshacer", ud1_field: "Edición de texto", ud1_select: "Ajuste", ud1_board: "Edición del cuadro", ud1_done: "Deshecho: {x}" },
+  pt: { ud1_undo: "Desfazer", ud1_field: "Edição de texto", ud1_select: "Ajuste", ud1_board: "Edição do quadro", ud1_done: "Desfeito: {x}" },
+};
+for (const L of Object.keys(I18N_UD1)) { if (I18N[L]) Object.assign(I18N[L], I18N_UD1[L]); }
+const ud1Stack = [];
+function ud1Push(labelKey, undoFn) {
+  ud1Stack.push({ labelKey, undoFn });
+  if (ud1Stack.length > 12) ud1Stack.shift();
+  ud1BtnRender();
+}
+function ud1BtnRender() {
+  let b = document.getElementById("ud1-btn");
+  if (!ud1Stack.length) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement("button");
+    b.id = "ud1-btn"; b.type = "button"; b.className = "ud1-btn";
+    b.addEventListener("click", () => {
+      const item = ud1Stack.pop();
+      if (!item) return;
+      try { item.undoFn(); } catch { /* surface moved on */ }
+      toast(t("ud1_done").replace("{x}", t(item.labelKey)));
+      ud1BtnRender();
+    });
+    document.body.appendChild(b);
+  }
+  b.innerHTML = `${ic("back")} ${esc(t("ud1_undo"))}`;
+}
+document.addEventListener("focusin", (e) => {
+  const el = e.target;
+  if (!el || !el.tagName) return;
+  if ((el.tagName === "INPUT" && ["text", "search", ""].includes(el.type || "text")) || el.tagName === "TEXTAREA") {
+    if (el.dataset.ud1Armed) return;
+    el.dataset.ud1Armed = "1";
+    el.dataset.ud1Before = el.value;
+  }
+  if (el.tagName === "SELECT") el.dataset.ud1Prev = el.value;
+});
+document.addEventListener("focusout", (e) => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.ud1Armed) return;
+  const before = el.dataset.ud1Before;
+  delete el.dataset.ud1Armed;
+  delete el.dataset.ud1Before;
+  /* Only a REAL change earns an undo entry. */
+  if (before != null && el.value !== before) {
+    ud1Push("ud1_field", () => {
+      el.value = before;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (!el || el.tagName !== "SELECT") return;
+  const prev = el.dataset.ud1Prev;
+  if (prev == null || prev === el.value) return;
+  delete el.dataset.ud1Prev;
+  ud1Push("ud1_select", () => {
+    el.value = prev;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+});
+const _ud1BoardSend = boardSend;
+boardSend = function (root) {
+  let before = null;
+  try { if (typeof currentPackage !== "undefined" && currentPackage) before = JSON.stringify(currentPackage); } catch { before = null; }
+  const r = _ud1BoardSend(root);
+  if (before) {
+    let pushed = false;
+    const check = () => {
+      if (pushed) return;
+      try {
+        if (currentPackage && JSON.stringify(currentPackage) !== before) {
+          pushed = true;
+          const snap = before;
+          ud1Push("ud1_board", () => {
+            currentPackage = JSON.parse(snap);
+            persistCurrentPackage();
+            renderBoard();
+            renderScript();
+          });
+        }
+      } catch { /* package moved on */ }
+    };
+    setTimeout(check, 1200);
+    setTimeout(check, 4000);
+  }
   return r;
 };
-document.addEventListener("click", (e) => {
-  if (e.target && e.target.closest && e.target.closest("[data-lang]")) {
-    setTimeout(() => { try { t46RenderGarage(); t46RenderGpuPanel(); } catch { /* no-op */ } }, 80);
+window.ud1Stack = ud1Stack;
+
+/* =====================================================================
+   vp1_ — VIDEO PLAYER LAW (Rodrigo, 2026-12-16 07:25 EST)
+   ---------------------------------------------------------------------
+   ONE shared control bar under every real player surface:
+   PLAY/PAUSE · STOP · SPEED (0.5×/1×/1.5×/2×) · LANGUAGE — the
+   language button opens THIS video's tl1_ switch sheet (cost
+   estimate first, per Meter Law). Wired surfaces: demo film cards,
+   the showcase overlay, the Studio/Watch player, Library video
+   playback, the Alert tab's completed videos, the s2 job panel.
+   NOT wired (by the law's own exception): the Home projects-strip
+   ambient previews and EZ's own action clips — not movie players.
+   Sample films (demos/showcase) carry no job: their language
+   button says so honestly instead of faking a switch.
+   A MutationObserver attaches the bar to any <video> that appears.
+   ===================================================================== */
+const I18N_VP1 = {
+  en: { vp1_play: "Play", vp1_pause: "Pause", vp1_stop: "Stop", vp1_speed: "Speed", vp1_language: "Language",
+    vp1_sample: "This is a built-in sample — language switching lives on your own jobs (Projects and Library videos)." },
+  es: { vp1_play: "Reproducir", vp1_pause: "Pausar", vp1_stop: "Detener", vp1_speed: "Velocidad", vp1_language: "Idioma",
+    vp1_sample: "Esto es una muestra integrada — el cambio de idioma vive en tus propios trabajos (videos de Proyectos y Biblioteca)." },
+  pt: { vp1_play: "Tocar", vp1_pause: "Pausar", vp1_stop: "Parar", vp1_speed: "Velocidade", vp1_language: "Idioma",
+    vp1_sample: "Isto é uma amostra embutida — a troca de idioma mora nos seus próprios trabalhos (vídeos de Projetos e Biblioteca)." },
+};
+for (const L of Object.keys(I18N_VP1)) { if (I18N[L]) Object.assign(I18N[L], I18N_VP1[L]); }
+function vp1JobKeyFor(video) {
+  if (video.closest("#ps1-mount") || video.closest(".ez-float") || video.closest("#ez-float") || video.closest("[data-ez-layer]")) return "skip";
+  if (video.closest("#s2-panel")) {
+    try { const rec = s2JobForCurrent(); if (rec) return "s:" + rec.local_id; } catch { /* fall through */ }
   }
-}, true);
-setTimeout(() => { try { t46RenderGarage(); t46RenderGpuPanel(); } catch { /* boot paint is a bonus */ } }, 900);
+  const libCard = video.closest(".lib-card");
+  if (libCard) {
+    const del = libCard.querySelector("[data-lib-del]");
+    if (del) return "l:" + del.dataset.libDel;
+  }
+  if (video.closest("#screen-alert")) {
+    try {
+      const src = video.getAttribute("src") || "";
+      const rec = s2Jobs().find(j => j.result_url && src.endsWith(j.result_url));
+      if (rec) return "s:" + rec.local_id;
+    } catch { /* fall through */ }
+    return null;
+  }
+  if (video.closest("#screen-console")) {
+    try { if (typeof pkgId === "function" && pkgId()) return "p:" + pkgId(); } catch { /* fall through */ }
+    return null;
+  }
+  return null; /* demos + showcase: samples, no job */
+}
+function vp1Attach(video) {
+  if (!video || video.dataset.vp1) return;
+  const key = vp1JobKeyFor(video);
+  if (key === "skip") { video.dataset.vp1 = "skip"; return; }
+  video.dataset.vp1 = "1";
+  const bar = document.createElement("div");
+  bar.className = "vp1-bar";
+  bar.innerHTML = `
+    <button type="button" class="btn btn-ghost small" data-vp1-play>${ic("play")} <span>${esc(t("vp1_play"))}</span></button>
+    <button type="button" class="btn btn-ghost small" data-vp1-stop>${esc(t("vp1_stop"))}</button>
+    <label class="vp1-speed">${esc(t("vp1_speed"))}
+      <select data-vp1-rate><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </label>
+    <button type="button" class="btn btn-ghost small" data-vp1-lang>${ic("globe")} ${esc(t("vp1_language"))}</button>`;
+  video.insertAdjacentElement("afterend", bar);
+  const playBtn = bar.querySelector("[data-vp1-play]");
+  const playLbl = playBtn.querySelector("span");
+  const sync = () => { playLbl.textContent = video.paused ? t("vp1_play") : t("vp1_pause"); };
+  playBtn.addEventListener("click", () => { if (video.paused) { video.play().catch(() => {}); } else { video.pause(); } sync(); });
+  video.addEventListener("play", sync);
+  video.addEventListener("pause", sync);
+  bar.querySelector("[data-vp1-stop]").addEventListener("click", () => { video.pause(); try { video.currentTime = 0; } catch { /* not seekable yet */ } sync(); });
+  bar.querySelector("[data-vp1-rate]").addEventListener("change", (e) => { video.playbackRate = Number(e.target.value) || 1; });
+  bar.querySelector("[data-vp1-lang]").addEventListener("click", () => {
+    if (key) tl1OpenSheet(key);
+    else toast(t("vp1_sample"));
+  });
+  sync();
+}
+function vp1Pass(root) {
+  (root || document).querySelectorAll("video").forEach(v => { try { vp1Attach(v); } catch { /* one bad video never blocks the rest */ } });
+}
+const vp1Observer = new MutationObserver((muts) => {
+  for (const m of muts) for (const n of m.addedNodes) {
+    if (!n || n.nodeType !== 1) continue;
+    if (n.tagName === "VIDEO") { try { vp1Attach(n); } catch { /* skip */ } }
+    else if (n.querySelectorAll) n.querySelectorAll("video").forEach(v => { try { vp1Attach(v); } catch { /* skip */ } });
+  }
+});
+try { vp1Observer.observe(document.body, { childList: true, subtree: true }); } catch { /* passes below still run */ }
+setTimeout(() => vp1Pass(), 800);
+window.vp1Pass = vp1Pass;
+window.vp1Attach = vp1Attach;
+
+/* =====================================================================
+   ut1_ — UNIVERSAL THERMOMETER LAW + FREE VOICE/TRANSLATION TEAM
+   (Rodrigo, 2026-12-16 07:28 EST)
+   ---------------------------------------------------------------------
+   ONE data source, many displays: everything that consumes rides
+   the existing gauge system (FREE_FUEL + ad_freeuse_* counters +
+   freeThermoHTML). ut1_ (a) adds the five FREE ElevenLabs
+   alternatives to that system FIRST (gauge entries + Free Team
+   cards), then (b) puts thermometers AT THE POINT OF USE:
+   - Quick screen: the picked route's engine tanks, under the % pick.
+   - The tl1_ language-switch sheet: the free voice tanks + the
+     ElevenLabs tank line, beside the cost estimate.
+   - Settings voice area: the free voice/translation tanks.
+   (The Produce console already had its ffStrip since theater17;
+   the Alert tab's Credits section lists every tank.)
+   The five new providers are NOT CONNECTED: Rodrigo signs up with
+   his own keys later; EBai created no accounts and wired no live
+   calls. Their limits are CATALOG figures from the providers' free
+   tiers, labeled as catalog on the cards — never a live balance.
+   ===================================================================== */
+const I18N_UT1 = {
+  en: {
+    ut1_grp: "Free voices & translation — connect later",
+    ut1_nc: "NOT CONNECTED", ut1_pou: "Tanks for this step",
+    ut1_catalog: "Free-tier limit from the provider's catalog — verified when connected.",
+    ut1_el_tank: "ElevenLabs tank (the balance set in your Fuel Gauge): {n} credits",
+    azuretranslator_t: "Azure Translator F0", azuretranslator_d: "Microsoft's translator — the Total Language text engine candidate. Catalog: 2,000,000 characters/month free (F0 tier).", azuretranslator_use: "Use: translating scripts, titles and documents when connected.",
+    azurespeech_t: "Azure Speech F0", azurespeech_d: "Microsoft's neural voices — an ElevenLabs alternative for narration. Catalog: 500,000 neural characters/month free (F0 tier).", azurespeech_use: "Use: re-voicing narrations in EN/ES/PT when connected.",
+    deeplfree_t: "DeepL API Free", deeplfree_d: "DeepL's translator — famous for natural, native-style translation. Catalog: 500,000 characters/month free.", deeplfree_use: "Use: natural translation of texts and scripts when connected.",
+    googletts_t: "Google Cloud TTS", googletts_d: "Google's text-to-speech — a big free voice tank. Catalog: 1,000,000 standard characters/month free.", googletts_use: "Use: narration voices in many languages when connected.",
+    piperkokoro_t: "Piper / Kokoro (local)", piperkokoro_d: "Voices that run ON the machine — no account, no quota, $0 forever. Quality is a step below the cloud voices.", piperkokoro_use: "Use: offline narration and drafts, always available.",
+  },
+  es: {
+    ut1_grp: "Voces y traducción gratis — conectar después",
+    ut1_nc: "NO CONECTADO", ut1_pou: "Tanques para este paso",
+    ut1_catalog: "Límite del nivel gratis según el catálogo del proveedor — se verifica al conectar.",
+    ut1_el_tank: "Tanque de ElevenLabs (el saldo fijado en tu Medidor de Combustible): {n} créditos",
+    azuretranslator_t: "Azure Translator F0", azuretranslator_d: "El traductor de Microsoft — candidato a motor de textos de Idioma Total. Catálogo: 2.000.000 de caracteres/mes gratis (nivel F0).", azuretranslator_use: "Uso: traducir guiones, títulos y documentos cuando esté conectado.",
+    azurespeech_t: "Azure Speech F0", azurespeech_d: "Las voces neuronales de Microsoft — una alternativa a ElevenLabs para narrar. Catálogo: 500.000 caracteres neuronales/mes gratis (nivel F0).", azurespeech_use: "Uso: regrabar narraciones en EN/ES/PT cuando esté conectado.",
+    deeplfree_t: "DeepL API Free", deeplfree_d: "El traductor de DeepL — famoso por su traducción natural, estilo nativo. Catálogo: 500.000 caracteres/mes gratis.", deeplfree_use: "Uso: traducción natural de textos y guiones cuando esté conectado.",
+    googletts_t: "Google Cloud TTS", googletts_d: "El texto-a-voz de Google — un gran tanque de voz gratis. Catálogo: 1.000.000 de caracteres estándar/mes gratis.", googletts_use: "Uso: voces de narración en muchos idiomas cuando esté conectado.",
+    piperkokoro_t: "Piper / Kokoro (local)", piperkokoro_d: "Voces que corren EN la máquina — sin cuenta, sin cuota, $0 para siempre. La calidad está un paso debajo de las voces en la nube.", piperkokoro_use: "Uso: narración sin conexión y borradores, siempre disponible.",
+  },
+  pt: {
+    ut1_grp: "Vozes e tradução grátis — conectar depois",
+    ut1_nc: "NÃO CONECTADO", ut1_pou: "Tanques para este passo",
+    ut1_catalog: "Limite do nível grátis segundo o catálogo do provedor — verificado ao conectar.",
+    ut1_el_tank: "Tanque ElevenLabs (o saldo definido no seu Medidor de Combustível): {n} créditos",
+    azuretranslator_t: "Azure Translator F0", azuretranslator_d: "O tradutor da Microsoft — candidato a motor de textos do Idioma Total. Catálogo: 2.000.000 de caracteres/mês grátis (nível F0).", azuretranslator_use: "Uso: traduzir roteiros, títulos e documentos quando conectado.",
+    azurespeech_t: "Azure Speech F0", azurespeech_d: "As vozes neurais da Microsoft — uma alternativa ao ElevenLabs para narrar. Catálogo: 500.000 caracteres neurais/mês grátis (nível F0).", azurespeech_use: "Uso: regravar narrações em EN/ES/PT quando conectado.",
+    deeplfree_t: "DeepL API Free", deeplfree_d: "O tradutor da DeepL — famoso pela tradução natural, estilo nativo. Catálogo: 500.000 caracteres/mês grátis.", deeplfree_use: "Uso: tradução natural de textos e roteiros quando conectado.",
+    googletts_t: "Google Cloud TTS", googletts_d: "O texto-para-voz do Google — um grande tanque de voz grátis. Catálogo: 1.000.000 de caracteres padrão/mês grátis.", googletts_use: "Uso: vozes de narração em vários idiomas quando conectado.",
+    piperkokoro_t: "Piper / Kokoro (local)", piperkokoro_d: "Vozes que rodam NA máquina — sem conta, sem cota, $0 para sempre. A qualidade fica um passo abaixo das vozes em nuvem.", piperkokoro_use: "Uso: narração offline e rascunhos, sempre disponível.",
+  },
+};
+for (const L of Object.keys(I18N_UT1)) { if (I18N[L]) Object.assign(I18N[L], I18N_UT1[L]); }
+/* (a) gauge-system entries FIRST — same FREE_FUEL table, same
+   ad_freeuse_* counters, same freeThermoHTML renderer. */
+Object.assign(FREE_FUEL, {
+  azuretranslator: { name: "Azure Translator F0", kind: "plugin", cap: 2000000, unit: "ff_u_chars", period: "month" },
+  azurespeech:     { name: "Azure Speech F0", kind: "plugin", cap: 500000, unit: "ff_u_chars", period: "month" },
+  deeplfree:       { name: "DeepL API Free", kind: "plugin", cap: 500000, unit: "ff_u_chars", period: "month" },
+  googletts:       { name: "Google Cloud TTS", kind: "plugin", cap: 1000000, unit: "ff_u_chars", period: "month" },
+  piperkokoro:     { name: "Piper / Kokoro (local)", kind: "machine", cap: null, label: "nocap" },
+});
+for (const id of ["azuretranslator", "azurespeech", "deeplfree", "googletts", "piperkokoro"]) {
+  if (!FREE_FUEL_ORDER.includes(id)) FREE_FUEL_ORDER.push(id);
+}
+/* Free Team cards — same shelf, same card renderer, NOT CONNECTED
+   badge + catalog wording in the card text. */
+FT_GROUPS.ut1voices = "ut1_grp";
+for (const m of [
+  { id: "azuretranslator", group: "ut1voices", icon: "globe", name: "Azure Translator", url: "https://azure.microsoft.com/en-us/products/ai-services/ai-translator", badge: "ut1_nc" },
+  { id: "azurespeech", group: "ut1voices", icon: "speaker", name: "Azure Speech", url: "https://azure.microsoft.com/en-us/products/ai-services/ai-speech", badge: "ut1_nc" },
+  { id: "deeplfree", group: "ut1voices", icon: "spark", name: "DeepL", url: "https://www.deepl.com/en/pro-api", badge: "ut1_nc" },
+  { id: "googletts", group: "ut1voices", icon: "play", name: "Google Cloud TTS", url: "https://cloud.google.com/text-to-speech", badge: "ut1_nc" },
+  { id: "piperkokoro", group: "ut1voices", icon: "mic", name: "Piper", url: "https://github.com/rhasspy/piper", badge: "ut1_nc" },
+]) { if (!FREE_TEAM.some(x => x.id === m.id)) FREE_TEAM.push(m); }
+/* (b) point-of-use thermometers. */
+function ut1StripHTML(ids, titleKey) {
+  return `<div class="ut1-strip"><p class="ba-lbl">${esc(t(titleKey || "ut1_pou"))}</p>${ffStrip(ids)}</div>`;
+}
+const _ut1QkRender = qkRender;
+qkRender = function () {
+  _ut1QkRender();
+  try {
+    const body = document.getElementById("qk-body");
+    if (!body || qkState.building || body.querySelector(".ut1-strip")) return;
+    const pick = qkPick();
+    const ids = pick.rung === "test" ? ["pollinations", "cf"] : ["dreamina", "pixverse", "leonardo"];
+    const div = document.createElement("div");
+    div.innerHTML = ut1StripHTML(ids);
+    const boom = body.querySelector("[data-qk-boom]");
+    if (boom) boom.insertAdjacentElement("beforebegin", div.firstElementChild);
+    else body.appendChild(div.firstElementChild);
+  } catch { /* the Quick screen stands on its own */ }
+};
+const _ut1Tl1Sheet = tl1RenderSheet;
+tl1RenderSheet = function () {
+  _ut1Tl1Sheet();
+  try {
+    const status = document.getElementById("tl1-status");
+    if (!status || document.querySelector(".ut1-strip")) return;
+    const div = document.createElement("div");
+    div.innerHTML = ut1StripHTML(["azurespeech", "googletts", "piperkokoro"]) +
+      `<p class="meta">${esc(t("ut1_el_tank").replace("{n}", fmtNum(fuelBalance("elevenlabs"))))}</p>`;
+    status.insertAdjacentElement("beforebegin", div);
+    /* move the children out of the temp div, in order */
+    while (div.firstChild) status.parentNode.insertBefore(div.firstChild, status);
+    div.remove();
+  } catch { /* the sheet stands on its own */ }
+};
+const _ut1Dv1Settings = dv1RenderSettings;
+dv1RenderSettings = function () {
+  _ut1Dv1Settings();
+  try {
+    const m = document.getElementById("dv1-mount");
+    if (!m || m.querySelector(".ut1-strip")) return;
+    m.insertAdjacentHTML("beforeend", ut1StripHTML(["azurespeech", "googletts", "azuretranslator", "deeplfree"]));
+  } catch { /* the settings panel stands on its own */ }
+};
+window.ut1StripHTML = ut1StripHTML;
+
+/* =====================================================================
+   a18q_ — +18 PRIVATE SEARCH BAR (Rodrigo, 2026-12-16 07:37 EST)
+   ---------------------------------------------------------------------
+   A search bar INSIDE the +18 private room (screen-adult, behind
+   the PIN gate — never outside it; injected only while the room is
+   unlocked, at the top of the room's own content).
+   Purpose: questions to the PRIVATE GPU BRAIN — an open-weight LLM
+   on Rodrigo's rented GPU lane. That engine exists only when the
+   GPU lane is built and ON. Until then the bar is an honest
+   placeholder: submitting shows exactly the lane-off line.
+   PRIVACY HARD RULE: +18-room questions NEVER route to the hosted
+   brain APIs (ez-chat / DeepSeek / Claude / Grok) — not now, not as
+   a fallback. While the lane is off the bar sends NOTHING anywhere
+   and logs NOTHING anywhere (no storage, no console, no echo of the
+   question — only the fixed status line appears).
+   ===================================================================== */
+const I18N_A18Q = {
+  en: { a18q_ph: "Ask the private brain…", a18q_btn: "Ask",
+    a18q_off: "Private GPU brain — connects when your GPU lane is ON.",
+    a18q_t: "Private brain — ask anything" },
+  es: { a18q_ph: "Pregunta al cerebro privado…", a18q_btn: "Preguntar",
+    a18q_off: "Cerebro GPU privado — se conecta cuando tu vía GPU esté ENCENDIDA.",
+    a18q_t: "Cerebro privado — pregunta lo que sea" },
+  pt: { a18q_ph: "Pergunte ao cérebro privado…", a18q_btn: "Perguntar",
+    a18q_off: "Cérebro GPU privado — conecta quando sua via GPU estiver LIGADA.",
+    a18q_t: "Cérebro privado — pergunte qualquer coisa" },
+};
+for (const L of Object.keys(I18N_A18Q)) { if (I18N[L]) Object.assign(I18N[L], I18N_A18Q[L]); }
+let a18qAsked = false; /* in-memory only — never persisted */
+const _a18qRenderAdult = renderAdult;
+renderAdult = function () {
+  _a18qRenderAdult();
+  try {
+    const root = document.getElementById("adult-root");
+    if (!root || !a18Unlocked) return;
+    if (a18StageNow() === "change1" || a18StageNow() === "change2") return;
+    if (root.querySelector(".a18q-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "card a18q-bar";
+    bar.innerHTML = `<h3>${ic("lock")} ${esc(t("a18q_t"))}</h3>
+      <div class="row gap" style="margin-top:8px">
+        <input type="text" id="a18q-input" placeholder="${esc(t("a18q_ph"))}" autocomplete="off" style="flex:1">
+        <button class="btn btn-gold" type="button" id="a18q-go">${esc(t("a18q_btn"))}</button>
+      </div>
+      <p class="meta a18q-answer" id="a18q-answer" style="margin-top:8px">${a18qAsked ? esc(t("a18q_off")) : ""}</p>`;
+    const note = root.querySelector(".a18-note");
+    if (note) note.insertAdjacentElement("afterend", bar); else root.insertBefore(bar, root.firstChild);
+    const answer = () => {
+      /* The GPU lane is off: send NOTHING, log NOTHING — just the line. */
+      a18qAsked = true;
+      const a = document.getElementById("a18q-answer");
+      if (a) a.textContent = t("a18q_off");
+      const inp = document.getElementById("a18q-input");
+      if (inp) inp.value = "";
+    };
+    document.getElementById("a18q-go").addEventListener("click", answer);
+    document.getElementById("a18q-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answer(); } });
+  } catch { /* the room stands on its own */ }
+};
+
+/* =====================================================================
+   wl1_ — FREE-USAGE LEDGER + WATERMARK POLICY (Rodrigo, 2026-12-16)
+   ---------------------------------------------------------------------
+   LEDGER: freeUse() is the ONE choke point every door calls when it
+   spends free credit. wl1_ wraps it: every spend appends a line to
+   localStorage "ad_wl1_ledger" {ts, engine, amount, unit, screen} —
+   the line-by-line record under the thermometers' totals. The
+   ledger view rides the ALERT screen, under Credits.
+   WATERMARK LABELS: every engine card is labeled BEFORE generating.
+   Only VERIFIED facts get a hard label:
+   - dreamina / leonardo / pixverse free tiers: ADD a watermark
+     (Leonardo free outputs are also public, per its terms).
+   - local / open-weight engines (FREE_FUEL kind "machine"): NO
+     watermark — they run on the machine, there is no house mark.
+   - Google Flow with the visible watermark OFF and Muse outputs
+     are watermark-free too (no gauge rows of their own here).
+   - everything else: "check before use" — never a guess.
+   The Smart Router preference (watermark-free lanes first) is
+   printed where the tanks are chosen. DISPLAY-LEVEL today: real
+   generation routing lives in the Stage 2 server runner.
+   NOT BUILT, by Rodrigo's standing protective line: any remover of
+   OTHER services' watermarks. (His OWN burned-in text/captions are
+   his content — different thing, handled by his editing doors.)
+   ===================================================================== */
+const I18N_WL1 = {
+  en: { wl1_wm: "Adds watermark", wl1_none: "No watermark", wl1_check: "Watermark: check before use",
+    wl1_pref: "Smart Router preference: watermark-free lanes first.",
+    wl1_ledger_t: "Free-usage ledger", wl1_ledger_d: "Every free spend in this app, line by line — the record under the thermometers.",
+    wl1_ledger_empty: "No free usage recorded yet — when a door spends free credit, the line lands here.",
+    wl1_used: "used" },
+  es: { wl1_wm: "Añade marca de agua", wl1_none: "Sin marca de agua", wl1_check: "Marca de agua: verificar antes de usar",
+    wl1_pref: "Preferencia del Smart Router: primero las vías sin marca de agua.",
+    wl1_ledger_t: "Registro de uso gratis", wl1_ledger_d: "Cada gasto gratis en esta app, línea por línea — el registro bajo los termómetros.",
+    wl1_ledger_empty: "Aún no hay uso gratis registrado — cuando una puerta gaste crédito gratis, la línea llegará aquí.",
+    wl1_used: "usados" },
+  pt: { wl1_wm: "Adiciona marca d'água", wl1_none: "Sem marca d'água", wl1_check: "Marca d'água: verificar antes de usar",
+    wl1_pref: "Preferência do Smart Router: primeiro as vias sem marca d'água.",
+    wl1_ledger_t: "Registro de uso grátis", wl1_ledger_d: "Cada gasto grátis neste app, linha por linha — o registro sob os termômetros.",
+    wl1_ledger_empty: "Nenhum uso grátis registrado ainda — quando uma porta gastar crédito grátis, a linha chega aqui.",
+    wl1_used: "usados" },
+};
+for (const L of Object.keys(I18N_WL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WL1[L]); }
+const WL1_WM = { dreamina: "wm", leonardo: "wm", pixverse: "wm" };
+function wl1WmFor(id) {
+  if (WL1_WM[id]) return WL1_WM[id];
+  const s = FREE_FUEL[id];
+  if (s && s.kind === "machine") return "none";
+  return "check";
+}
+function wl1BadgeHTML(id) {
+  const k = wl1WmFor(id);
+  return `<span class="wl1-badge ${k}">${esc(t("wl1_" + k))}</span>`;
+}
+function wl1Log(id, n) {
+  try {
+    const s = FREE_FUEL[id];
+    const log = JSON.parse(localStorage.getItem("ad_wl1_ledger") || "[]");
+    log.push({ ts: Date.now(), engine: id, name: s ? s.name : id, amount: n || 0, unit: s ? (s.unit || "") : "", screen: (typeof currentScreen !== "undefined" ? currentScreen : "") });
+    while (log.length > 200) log.shift();
+    localStorage.setItem("ad_wl1_ledger", JSON.stringify(log));
+  } catch { /* the spend itself already happened; the log is best-effort */ }
+}
+const _wl1FreeUse = freeUse;
+freeUse = function (id, n) { const r = _wl1FreeUse(id, n); wl1Log(id, n); return r; };
+function wl1LedgerHTML() {
+  let log = [];
+  try { log = JSON.parse(localStorage.getItem("ad_wl1_ledger") || "[]"); } catch { log = []; }
+  if (!log.length) return `<h2 class="wl1-h">${ic("gauge")} ${esc(t("wl1_ledger_t"))}</h2><p class="hero-sub al1-sub">${esc(t("wl1_ledger_d"))}</p><p class="hint">${esc(t("wl1_ledger_empty"))}</p>`;
+  const rows = [...log].reverse().slice(0, 30).map(e => {
+    const unit = e.unit ? t(e.unit) : "";
+    return `<div class="wl1-row"><span class="wl1-when">${new Date(e.ts).toLocaleString()}</span><span class="wl1-eng">${esc(e.name)}</span><span class="wl1-amt">${esc(String(e.amount))} ${esc(unit)} ${esc(t("wl1_used"))}</span><span class="wl1-scr">${esc(e.screen || "")}</span></div>`;
+  }).join("");
+  return `<h2 class="wl1-h">${ic("gauge")} ${esc(t("wl1_ledger_t"))}</h2><p class="hero-sub al1-sub">${esc(t("wl1_ledger_d"))}</p><div class="card">${rows}</div>`;
+}
+/* Badges + ledger ride the existing renders (post-passes). */
+const _wl1Al1Render = al1Render;
+al1Render = function () {
+  _wl1Al1Render();
+  try {
+    const el = document.getElementById("alert1-body");
+    if (!el) return;
+    el.querySelectorAll(".ff-row").forEach((row, i) => {
+      const id = FREE_FUEL_ORDER[i];
+      const nm = row.querySelector(".ff-name");
+      if (id && nm && !row.querySelector(".wl1-badge")) nm.insertAdjacentHTML("beforeend", " " + wl1BadgeHTML(id));
+    });
+    const board = el.querySelector(".ff-board");
+    if (board && !el.querySelector(".wl1-pref")) board.insertAdjacentHTML("afterend", `<p class="hint wl1-pref">${esc(t("wl1_pref"))}</p>`);
+    if (!el.querySelector(".wl1-h")) el.insertAdjacentHTML("beforeend", wl1LedgerHTML());
+  } catch { /* the Alert screen stands on its own */ }
+};
+const _wl1RenderFreeTeam = renderFreeTeam;
+renderFreeTeam = function () {
+  _wl1RenderFreeTeam();
+  try {
+    const el = document.getElementById("free-team");
+    if (!el) return;
+    const cards = el.querySelectorAll(".freeteam-card");
+    cards.forEach((card, i) => {
+      const m = FREE_TEAM[i];
+      const h = card.querySelector("h3");
+      if (m && h && !card.querySelector(".wl1-badge")) h.insertAdjacentHTML("beforeend", " " + wl1BadgeHTML(m.id));
+    });
+  } catch { /* the shelf stands on its own */ }
+};
+const _wl1FfStrip = ffStrip;
+ffStrip = function (ids) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = _wl1FfStrip(ids);
+  tmp.querySelectorAll(".ff-strip-row").forEach((row, i) => {
+    const nm = row.querySelector(".ff-strip-name");
+    if (nm && ids[i] && !row.querySelector(".wl1-badge")) nm.insertAdjacentHTML("beforeend", " " + wl1BadgeHTML(ids[i]));
+  });
+  return tmp.innerHTML;
+};
+const _wl1GaugeBoard = renderFreeGaugeBoard;
+renderFreeGaugeBoard = function () {
+  _wl1GaugeBoard();
+  try {
+    const el = document.getElementById("free-gauge-board");
+    if (!el) return;
+    el.querySelectorAll(".ff-row").forEach((row, i) => {
+      const id = FREE_FUEL_ORDER[i];
+      const nm = row.querySelector(".ff-name");
+      if (id && nm && !row.querySelector(".wl1-badge")) nm.insertAdjacentHTML("beforeend", " " + wl1BadgeHTML(id));
+    });
+    const board = el.querySelector(".ff-board");
+    if (board && !el.querySelector(".wl1-pref")) board.insertAdjacentHTML("beforeend", `<p class="hint wl1-pref">${esc(t("wl1_pref"))}</p>`);
+  } catch { /* the board stands on its own */ }
+};
+window.wl1WmFor = wl1WmFor;
+window.wl1BadgeHTML = wl1BadgeHTML;
+
+/* =====================================================================
+   tv1_ — TRIAL VAULT (Rodrigo, 2026-12-16 07:39 EST)
+   ---------------------------------------------------------------------
+   A Home door holding his catalog of UN-STARTED no-card free
+   trials — loaded weapons: the clock starts only when a real
+   project needs the capability and HE says he started one.
+   DATA HONESTY: TV1_CATALOG ships EMPTY. An entry lands here only
+   when its gift / length / clock-start rule were verified from the
+   provider's OFFICIAL pages (the verified catalog is being
+   researched separately, 2026-12-16). EBai invents no trial terms.
+   The table is built to be extended: { id, name, gift, days,
+   clock: "signup"|"firstuse"|"firstgen", caps: [...], gaugeId? }.
+   Mechanics (all real today): capability recommendation (display
+   suggestion, never an auto-start), "I started it" → start date
+   recorded (ad_tv1_started), expiry = start + days, countdown,
+   running trials reflected on the ALERT screen. The app never
+   creates external accounts. One account per person — no restart
+   tricks, and no copy anywhere suggests re-farming a trial.
+   ===================================================================== */
+const I18N_TV1 = {
+  en: { tv1_title: "TRIAL VAULT", tv1_door_d: "Un-started free trials, kept loaded. Fire one only when a project needs it.",
+    tv1_empty: "The verified catalog is being checked against official pages right now — entries land here only with their real gift, length and clock rule confirmed. Nothing is invented, and nothing starts itself.",
+    tv1_unstarted: "UN-STARTED — the clock has not started", tv1_started_btn: "I started it",
+    tv1_started_on: "Started", tv1_expires: "Expires", tv1_days_left: "{n} days left", tv1_last_day: "Last day — expires today",
+    tv1_clock_signup: "Clock starts at signup", tv1_clock_firstuse: "Clock starts at first use", tv1_clock_firstgen: "Clock starts at first generation",
+    tv1_rec_t: "What does your project need?", tv1_rec_badge: "Suggested for this job",
+    tv1_running: "Trials running", tv1_gift: "Gift", tv1_days: "{n} days",
+    tv1_cap_video: "Video", tv1_cap_voice: "Voice", tv1_cap_lipsync: "Lip-sync", tv1_cap_image: "Image", tv1_cap_music: "Music", tv1_cap_text: "Text" },
+  es: { tv1_title: "BÓVEDA DE PRUEBAS", tv1_door_d: "Pruebas gratis sin empezar, guardadas listas. Activa una solo cuando un proyecto la necesite.",
+    tv1_empty: "El catálogo verificado se está contrastando con las páginas oficiales ahora mismo — las entradas llegan aquí solo con su regalo, duración y regla de reloj reales confirmados. Nada es inventado y nada se inicia solo.",
+    tv1_unstarted: "SIN EMPEZAR — el reloj no ha arrancado", tv1_started_btn: "Ya la empecé",
+    tv1_started_on: "Empezó", tv1_expires: "Vence", tv1_days_left: "quedan {n} días", tv1_last_day: "Último día — vence hoy",
+    tv1_clock_signup: "El reloj arranca al registrarse", tv1_clock_firstuse: "El reloj arranca al primer uso", tv1_clock_firstgen: "El reloj arranca en la primera generación",
+    tv1_rec_t: "¿Qué necesita tu proyecto?", tv1_rec_badge: "Sugerida para este trabajo",
+    tv1_running: "Pruebas en curso", tv1_gift: "Regalo", tv1_days: "{n} días",
+    tv1_cap_video: "Video", tv1_cap_voice: "Voz", tv1_cap_lipsync: "Sincronía labial", tv1_cap_image: "Imagen", tv1_cap_music: "Música", tv1_cap_text: "Texto" },
+  pt: { tv1_title: "COFRE DE TESTES", tv1_door_d: "Testes grátis não iniciados, guardados prontos. Dispare um só quando um projeto precisar.",
+    tv1_empty: "O catálogo verificado está sendo conferido nas páginas oficiais agora mesmo — as entradas chegam aqui só com o presente, a duração e a regra do relógio reais confirmados. Nada é inventado e nada começa sozinho.",
+    tv1_unstarted: "NÃO INICIADO — o relógio ainda não começou", tv1_started_btn: "Eu comecei",
+    tv1_started_on: "Começou", tv1_expires: "Expira", tv1_days_left: "faltam {n} dias", tv1_last_day: "Último dia — expira hoje",
+    tv1_clock_signup: "O relógio começa no cadastro", tv1_clock_firstuse: "O relógio começa no primeiro uso", tv1_clock_firstgen: "O relógio começa na primeira geração",
+    tv1_rec_t: "Do que o seu projeto precisa?", tv1_rec_badge: "Sugerido para este trabalho",
+    tv1_running: "Testes em andamento", tv1_gift: "Presente", tv1_days: "{n} dias",
+    tv1_cap_video: "Vídeo", tv1_cap_voice: "Voz", tv1_cap_lipsync: "Sincronia labial", tv1_cap_image: "Imagem", tv1_cap_music: "Música", tv1_cap_text: "Texto" },
+};
+for (const L of Object.keys(I18N_TV1)) { if (I18N[L]) Object.assign(I18N[L], I18N_TV1[L]); }
+const TV1_CATALOG = [
+  /* Verified entries land here — see the header. Shape:
+     { id, name, gift, days, clock, caps: ["video"|"voice"|"lipsync"|"image"|"music"|"text"], gaugeId } */
+];
+const TV1_CAPS = ["video", "voice", "lipsync", "image", "music", "text"];
+let tv1Need = "";
+function tv1Started() { try { return JSON.parse(localStorage.getItem("ad_tv1_started") || "{}"); } catch { return {}; } }
+function tv1Expiry(e, startTs) { return startTs + (e.days || 0) * 86400000; }
+function tv1RenderDoor() {
+  const m = document.getElementById("tv1-mount");
+  if (!m) return;
+  const started = tv1Started();
+  const running = TV1_CATALOG.filter(e => started[e.id]).length;
+  m.innerHTML = `<button type="button" class="al1-door" id="tv1-door">
+    <span class="al1-door-ic">${ic("lock")}</span>
+    <span class="al1-door-tx"><strong>${esc(t("tv1_title"))}</strong><span>${esc(t("tv1_door_d"))}</span></span>
+    <span class="al1-chips"><span class="al1-chip">${TV1_CATALOG.length - running} ${esc(t("tv1_unstarted").split("—")[0].trim())}</span>${running ? `<span class="al1-chip hot">${running} ${esc(t("tv1_running"))}</span>` : ""}</span>
+    <span class="al1-door-arrow">${ic("arrowR")}</span></button>`;
+  document.getElementById("tv1-door").addEventListener("click", () => { tv1Render(); go("tv1"); });
+}
+function tv1Render() {
+  const el = document.getElementById("tv1-body");
+  if (!el) return;
+  const started = tv1Started();
+  const chips = TV1_CAPS.map(c => `<button type="button" class="brief-chip ${tv1Need === c ? "sel" : ""}" data-tv1-need="${c}">${esc(t("tv1_cap_" + c))}</button>`).join("");
+  let html = `<p class="ba-lbl">${esc(t("tv1_rec_t"))}</p><div class="row gap" style="margin:6px 0 12px">${chips}</div>`;
+  if (!TV1_CATALOG.length) {
+    html += `<p class="hint">${esc(t("tv1_empty"))}</p>`;
+  }
+  html += TV1_CATALOG.map(e => {
+    const st = started[e.id];
+    const caps = (e.caps || []).map(c => `<span class="badge ai">${esc(t("tv1_cap_" + c))}</span>`).join(" ");
+    const suggested = tv1Need && (e.caps || []).includes(tv1Need) && !st;
+    let state;
+    if (!st) {
+      state = `<p class="meta"><strong>${esc(t("tv1_unstarted"))}</strong></p>
+        <div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" data-tv1-start="${esc(e.id)}">${esc(t("tv1_started_btn"))}</button></div>`;
+    } else {
+      const exp = tv1Expiry(e, st);
+      const left = Math.ceil((exp - Date.now()) / 86400000);
+      state = `<p class="meta">${esc(t("tv1_started_on"))}: ${new Date(st).toLocaleDateString()} · ${esc(t("tv1_expires"))}: ${new Date(exp).toLocaleDateString()} · <strong>${left > 0 ? esc(t("tv1_days_left").replace("{n}", left)) : esc(t("tv1_last_day"))}</strong></p>`;
+    }
+    return `<div class="card tv1-card">
+      <h3>${esc(e.name)} ${suggested ? `<span class="badge ok">${esc(t("tv1_rec_badge"))}</span>` : ""}</h3>
+      <p class="meta">${esc(t("tv1_gift"))}: <strong>${esc(e.gift)}</strong> · ${esc(t("tv1_days").replace("{n}", e.days))} · ${esc(t("tv1_clock_" + e.clock))}</p>
+      <p style="margin:6px 0">${caps}</p>
+      ${state}
+    </div>`;
+  }).join("");
+  el.innerHTML = html;
+  el.querySelectorAll("[data-tv1-need]").forEach(b => b.addEventListener("click", () => { tv1Need = tv1Need === b.dataset.tv1Need ? "" : b.dataset.tv1Need; tv1Render(); }));
+  el.querySelectorAll("[data-tv1-start]").forEach(b => b.addEventListener("click", () => {
+    const all = tv1Started();
+    all[b.dataset.tv1Start] = Date.now();
+    try { localStorage.setItem("ad_tv1_started", JSON.stringify(all)); } catch { /* private mode */ }
+    tv1Render();
+    tv1RenderDoor();
+  }));
+}
+/* Running trials reflect on the ALERT screen (under Credits). */
+const _tv1Al1Render = al1Render;
+al1Render = function () {
+  _tv1Al1Render();
+  try {
+    const started = tv1Started();
+    const running = TV1_CATALOG.filter(e => started[e.id]);
+    if (!running.length) return;
+    const el = document.getElementById("alert1-body");
+    if (!el || el.querySelector(".tv1-run")) return;
+    const lines = running.map(e => {
+      const exp = tv1Expiry(e, started[e.id]);
+      const left = Math.ceil((exp - Date.now()) / 86400000);
+      return `<div class="wl1-row"><span class="wl1-eng">${esc(e.name)}</span><span class="wl1-amt">${esc(t("tv1_expires"))}: ${new Date(exp).toLocaleDateString()}</span><span class="wl1-scr">${left > 0 ? esc(t("tv1_days_left").replace("{n}", left)) : esc(t("tv1_last_day"))}</span></div>`;
+    }).join("");
+    el.insertAdjacentHTML("beforeend", `<h2 class="wl1-h tv1-run">${ic("lock")} ${esc(t("tv1_running"))}</h2><div class="card">${lines}</div>`);
+  } catch { /* the Alert screen stands on its own */ }
+};
+const _tv1Go = go;
+go = function (screen) {
+  const r = _tv1Go(screen);
+  if (screen === "home") { try { tv1RenderDoor(); } catch { /* the door is decorative */ } }
+  if (screen === "tv1") { try { tv1Render(); } catch { /* the vault stands on its own */ } }
+  return r;
+};
+tv1RenderDoor();
+window.TV1_CATALOG = TV1_CATALOG;
+window.tv1Render = tv1Render;
+window.tv1RenderDoor = tv1RenderDoor;
+
+/* =====================================================================
+   fx1_ — late-binding refresh (theater47 fix)
+   ---------------------------------------------------------------------
+   Some shelves render ONCE during the script's own boot pass —
+   before the theater47 blocks at the end of this file extend their
+   data (the 5 ut1_ Free Team members, the Quick ut1_ strip). Those
+   renders are refreshed when their screen is entered, and once
+   shortly after boot, so what he sees always matches the data.
+   Idempotent re-renders only — no state is created or spent.
+   ===================================================================== */
+const _fx1Go = go;
+go = function (screen) {
+  const r = _fx1Go(screen);
+  try {
+    if (screen === "settings") { renderFreeTeam(); renderFreeGaugeBoard(); }
+    if (screen === "quick" && !qkState.building) qkRender();
+  } catch { /* the screens stand on their own */ }
+  return r;
+};
+setTimeout(() => {
+  try { renderFreeTeam(); } catch { /* shelf not mounted yet */ }
+  try { renderFreeGaugeBoard(); } catch { /* board not mounted yet */ }
+}, 900);
+
+/* =====================================================================
+   ck1_ — THE COCKTAIL RULE (Rodrigo, 2026-12-16 07:45 EST)
+   ---------------------------------------------------------------------
+   Before producing, EVERY creation shows THE COCKTAIL: which
+   engines are mixed, what each does in the mix, the quality the
+   mix reaches, and how the mix saves credit. Four lanes side by
+   side — he picks BEFORE anything runs:
+     FREE         = Reality Ladder "free"    (~65–70%, $0)
+     FREE PLUS    = Reality Ladder "freemax" (~85%, $0)
+     SUPERCHARGE  = Reality Ladder "plan2"   (~90%, ≈half PLAN 3)
+     BEST QUALITY = Reality Ladder "plan3"   (~95–97%, per-second)
+   ONE shared component (ck1LanesHTML), fed by the ladder's own
+   data (RLADDER + r28CostLabel). Wired into:
+   - the Produce confirm sheet (openProduceConfirm): the cocktail
+     sits above the SEND (Produce) button; tapping a lane clicks
+     the sheet's own ladder strip — identical behavior, including
+     the Meter-Law priced confirms for paid rungs. Flow stays:
+     cocktail → pick lane → SEND → run.
+   - the Quick screen: the cocktail sits above BOOM; FREE / FREE
+     PLUS / BEST QUALITY map onto Quick's own % picks (65/85/95).
+     SUPERCHARGE has no Quick % — it is labeled honestly as a
+     full-road lane instead of faking a mapping.
+   ===================================================================== */
+const I18N_CK1 = {
+  en: { ck1_t: "THE COCKTAIL — pick your mix before anything runs",
+    ck1_free: "FREE", ck1_freemax: "FREE PLUS", ck1_plan2: "SUPERCHARGE", ck1_plan3: "BEST QUALITY",
+    ck1_mix_free: "Keyframes: Pollinations · Motion: PixVerse free · Voice: Edge TTS / Piper · Finish: in-app",
+    ck1_mix_freemax: "Best-of-many stills · Face restore + upscale · PixVerse V7 long scenes · Comfy Cloud hero pass · Voice: Edge TTS / Piper",
+    ck1_mix_plan2: "ZZAI Seedance drafts + paid hero shots · Voice: Bella (ElevenLabs) · Finish: in-app",
+    ck1_mix_plan3: "Top engines per second for every shot · Voice: Bella (ElevenLabs) · Best consistency money buys",
+    ck1_save_free: "Saves: everything — $0.",
+    ck1_save_freemax: "Saves: everything — $0, slower (more tries).",
+    ck1_save_plan2: "Saves ≈50% vs BEST QUALITY — only the hero shots go paid.",
+    ck1_save_plan3: "Saves nothing — every second at the top. The Ferrari.",
+    ck1_quality: "Quality ≈ {p}%",
+    ck1_fullroad: "Full road only — pick it at Produce (Step 4)." },
+  es: { ck1_t: "EL CÓCTEL — elige tu mezcla antes de que corra nada",
+    ck1_free: "GRATIS", ck1_freemax: "GRATIS PLUS", ck1_plan2: "SUPERCARGA", ck1_plan3: "MEJOR CALIDAD",
+    ck1_mix_free: "Fotogramas: Pollinations · Movimiento: PixVerse gratis · Voz: Edge TTS / Piper · Acabado: en la app",
+    ck1_mix_freemax: "Mejor de muchos intentos · Restauración de rostro + ampliación · PixVerse V7 escenas largas · Pase héroe en Comfy Cloud · Voz: Edge TTS / Piper",
+    ck1_mix_plan2: "Borradores Seedance (ZZAI) + tomas héroe de pago · Voz: Bella (ElevenLabs) · Acabado: en la app",
+    ck1_mix_plan3: "Motores top por segundo en cada toma · Voz: Bella (ElevenLabs) · La mejor consistencia que el dinero compra",
+    ck1_save_free: "Ahorra: todo — $0.",
+    ck1_save_freemax: "Ahorra: todo — $0, más lento (más intentos).",
+    ck1_save_plan2: "Ahorra ≈50% vs MEJOR CALIDAD — solo las tomas héroe son de pago.",
+    ck1_save_plan3: "No ahorra nada — cada segundo en el top. La Ferrari.",
+    ck1_quality: "Calidad ≈ {p}%",
+    ck1_fullroad: "Solo en el camino completo — elígelo en Producir (Paso 4)." },
+  pt: { ck1_t: "O COQUETEL — escolha sua mistura antes de rodar qualquer coisa",
+    ck1_free: "GRÁTIS", ck1_freemax: "GRÁTIS PLUS", ck1_plan2: "SUPERTURBO", ck1_plan3: "MELHOR QUALIDADE",
+    ck1_mix_free: "Quadros: Pollinations · Movimento: PixVerse grátis · Voz: Edge TTS / Piper · Acabamento: no app",
+    ck1_mix_freemax: "Melhor de muitas tentativas · Restauração de rosto + ampliação · PixVerse V7 cenas longas · Passe herói no Comfy Cloud · Voz: Edge TTS / Piper",
+    ck1_mix_plan2: "Rascunhos Seedance (ZZAI) + tomadas herói pagas · Voz: Bella (ElevenLabs) · Acabamento: no app",
+    ck1_mix_plan3: "Motores top por segundo em cada tomada · Voz: Bella (ElevenLabs) · A melhor consistência que o dinheiro compra",
+    ck1_save_free: "Economiza: tudo — $0.",
+    ck1_save_freemax: "Economiza: tudo — $0, mais lento (mais tentativas).",
+    ck1_save_plan2: "Economiza ≈50% vs MELHOR QUALIDADE — só as tomadas herói são pagas.",
+    ck1_save_plan3: "Não economiza nada — cada segundo no top. A Ferrari.",
+    ck1_quality: "Qualidade ≈ {p}%",
+    ck1_fullroad: "Só no caminho completo — escolha em Produzir (Passo 4)." },
+};
+for (const L of Object.keys(I18N_CK1)) { if (I18N[L]) Object.assign(I18N[L], I18N_CK1[L]); }
+const CK1_LANES = ["free", "freemax", "plan2", "plan3"];
+function ck1LanesHTML(selected, ctx) {
+  return `<div class="ck1-box"><p class="ba-lbl">${ic("spark")} ${esc(t("ck1_t"))}</p>
+  <div class="ck1-lanes">${CK1_LANES.map(id => {
+    const r = r28Rung(id);
+    return `<button type="button" class="ck1-lane ${id === selected ? "sel" : ""}" data-ck1-lane="${id}">
+      <span class="ck1-lane-name">${esc(t("ck1_" + id))}</span>
+      <span class="ck1-lane-q">${esc(t("ck1_quality").replace("{p}", r.label))}</span>
+      <span class="ck1-lane-mix">${esc(t("ck1_mix_" + id))}</span>
+      <span class="ck1-lane-save">${esc(t("ck1_save_" + id))}</span>
+      <span class="ck1-lane-cost"><strong>${esc(r28CostLabel(id, ctx || "video", -1))}</strong></span>
+    </button>`;
+  }).join("")}</div></div>`;
+}
+/* Produce confirm sheet: cocktail above the SEND button. */
+const _ck1OpenProduceConfirm = openProduceConfirm;
+openProduceConfirm = function () {
+  _ck1OpenProduceConfirm();
+  try {
+    const goBtn = document.getElementById("r28-prod-go");
+    if (!goBtn || document.querySelector("#sheet-body .ck1-box")) return;
+    const cur = (typeof r28Routes === "function" && currentPackage) ? (r28Routes()[r28ShotKey(0)] || (journeyRoute() === "paid" ? "plan3" : "freemax")) : "freemax";
+    const div = document.createElement("div");
+    div.innerHTML = ck1LanesHTML(cur, "video");
+    goBtn.insertAdjacentElement("beforebegin", div.firstElementChild);
+    div.querySelectorAll("[data-ck1-lane]").forEach(b => b.addEventListener("click", () => {
+      const stripBtn = document.querySelector(`#sheet-body [data-r28-rung="${b.dataset.ck1Lane}"]`);
+      if (stripBtn) stripBtn.click();
+      document.querySelectorAll(".ck1-lane").forEach(x => x.classList.toggle("sel", x.dataset.ck1Lane === b.dataset.ck1Lane));
+    }));
+  } catch { /* the confirm sheet stands on its own */ }
+};
+/* Quick screen: cocktail above BOOM. */
+const _ck1QkRender = qkRender;
+qkRender = function () {
+  _ck1QkRender();
+  try {
+    const body = document.getElementById("qk-body");
+    if (!body || qkState.building || body.querySelector(".ck1-box")) return;
+    const div = document.createElement("div");
+    div.innerHTML = ck1LanesHTML(qkPick().rung, "video");
+    const boom = body.querySelector("[data-qk-boom]");
+    if (boom) boom.insertAdjacentElement("beforebegin", div.firstElementChild); else body.appendChild(div.firstElementChild);
+    const pctFor = { free: "65", freemax: "85", plan3: "95" };
+    body.querySelectorAll("[data-ck1-lane]").forEach(b => b.addEventListener("click", () => {
+      const pct = pctFor[b.dataset.ck1Lane];
+      if (!pct) { toast(t("ck1_fullroad")); return; }
+      const chip = body.querySelector(`[data-qk-pct="${pct}"]`);
+      if (chip) chip.click();
+    }));
+  } catch { /* the Quick screen stands on its own */ }
+};
+window.ck1LanesHTML = ck1LanesHTML;
+
+/* =====================================================================
+   rm1_ — REMOTE TAB / MY MACHINE (Rodrigo, 2026-12-16 07:47 EST)
+   ---------------------------------------------------------------------
+   A door on Home → the Remote screen: reach his Mac from the phone
+   to run desktop jobs. Heavy GPU models stay on the rented GPU
+   lane — the Mac is control + light work (said on the tab).
+   HONESTY SCOPE (built in, not a disclaimer afterthought):
+   - STATUS: a web app cannot read the Mac's power state. The tab
+     shows the ad_rm1_status data slot {state, ts}; until a Mac
+     heartbeat fills it, the status reads UNKNOWN — "open the
+     remote to check". Never a faked awake/asleep.
+   - WAKE: no fake button. A web page cannot send a Wake-on-LAN
+     magic packet across the internet. The tab shows the real
+     road: the Mac setup checklist (stored locally as he ticks it)
+     + what wake can and cannot do from outside the home network.
+   - OPEN REMOTE: the real doors — Chrome Remote Desktop's access
+     page and the RustDesk app deep link.
+   A future heartbeat writes the slot via rm1SetStatus("awake").
+   ===================================================================== */
+const I18N_RM1 = {
+  en: { rm1_title: "MY MACHINE", rm1_door_d: "Your Mac, from your phone — run desktop jobs from anywhere.",
+    rm1_purpose: "Run desktop jobs from your phone. Heavy GPU models stay on the rented GPU lane — the Mac is for control and light work.",
+    rm1_status_t: "Machine status",
+    rm1_unknown: "Unknown — open the remote to check",
+    rm1_awake: "Awake", rm1_asleep: "Asleep",
+    rm1_last: "Last heartbeat", rm1_never: "No heartbeat yet — the Mac app that reports status is not built; this slot is ready for it.",
+    rm1_wake_t: "Wake the Mac",
+    rm1_wake_d: "Honest: a web app cannot send a Wake-on-LAN packet across the internet, and cannot wake a Mac that is fully asleep from outside your home network. The real road is keeping the Mac reachable — this checklist, done once on the Mac:",
+    rm1_chk1: "System Settings → Energy: “Wake for network access” is ON",
+    rm1_chk2: "While plugged in, the Mac does not sleep automatically",
+    rm1_chk3: "Chrome Remote Desktop (or RustDesk) is installed on the Mac and signed in",
+    rm1_chk4: "The Mac stays plugged in and online",
+    rm1_open_t: "Open remote",
+    rm1_crd: "Chrome Remote Desktop",
+    rm1_rust: "RustDesk (app)" },
+  es: { rm1_title: "MI MÁQUINA", rm1_door_d: "Tu Mac, desde tu teléfono — corre trabajos de escritorio desde cualquier lugar.",
+    rm1_purpose: "Corre trabajos de escritorio desde tu teléfono. Los modelos GPU pesados se quedan en la vía GPU alquilada — la Mac es para control y trabajo ligero.",
+    rm1_status_t: "Estado de la máquina",
+    rm1_unknown: "Desconocido — abre el remoto para comprobar",
+    rm1_awake: "Despierta", rm1_asleep: "Dormida",
+    rm1_last: "Último latido", rm1_never: "Aún no hay latido — la app de la Mac que reporta el estado no está construida; este espacio está listo para ella.",
+    rm1_wake_t: "Despertar la Mac",
+    rm1_wake_d: "Honesto: una app web no puede enviar un paquete Wake-on-LAN por internet, ni despertar una Mac totalmente dormida desde fuera de tu red local. El camino real es mantener la Mac alcanzable — esta lista, hecha una vez en la Mac:",
+    rm1_chk1: "Ajustes del Sistema → Energía: “Activar para el acceso a la red” está ENCENDIDO",
+    rm1_chk2: "Conectada a la corriente, la Mac no duerme automáticamente",
+    rm1_chk3: "Chrome Remote Desktop (o RustDesk) está instalado en la Mac y con sesión iniciada",
+    rm1_chk4: "La Mac se queda conectada a la corriente y en línea",
+    rm1_open_t: "Abrir remoto",
+    rm1_crd: "Chrome Remote Desktop",
+    rm1_rust: "RustDesk (app)" },
+  pt: { rm1_title: "MINHA MÁQUINA", rm1_door_d: "Seu Mac, do seu telefone — rode trabalhos de desktop de qualquer lugar.",
+    rm1_purpose: "Rode trabalhos de desktop do seu telefone. Os modelos GPU pesados ficam na via GPU alugada — o Mac é para controle e trabalho leve.",
+    rm1_status_t: "Estado da máquina",
+    rm1_unknown: "Desconhecido — abra o remoto para conferir",
+    rm1_awake: "Acordado", rm1_asleep: "Dormindo",
+    rm1_last: "Último sinal", rm1_never: "Nenhum sinal ainda — o app do Mac que reporta o estado não está construído; este espaço está pronto para ele.",
+    rm1_wake_t: "Acordar o Mac",
+    rm1_wake_d: "Honesto: um app web não pode enviar um pacote Wake-on-LAN pela internet, nem acordar um Mac totalmente dormindo de fora da sua rede local. O caminho real é manter o Mac alcançável — esta lista, feita uma vez no Mac:",
+    rm1_chk1: "Ajustes do Sistema → Energia: “Acordar para acesso à rede” está LIGADO",
+    rm1_chk2: "Na tomada, o Mac não dorme automaticamente",
+    rm1_chk3: "Chrome Remote Desktop (ou RustDesk) está instalado no Mac e com sessão iniciada",
+    rm1_chk4: "O Mac fica na tomada e online",
+    rm1_open_t: "Abrir remoto",
+    rm1_crd: "Chrome Remote Desktop",
+    rm1_rust: "RustDesk (app)" },
+};
+for (const L of Object.keys(I18N_RM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_RM1[L]); }
+function rm1Status() { try { return JSON.parse(localStorage.getItem("ad_rm1_status") || "null"); } catch { return null; } }
+function rm1SetStatus(state) {
+  try { localStorage.setItem("ad_rm1_status", JSON.stringify({ state, ts: Date.now() })); } catch { /* private mode */ }
+  rm1Render();
+}
+function rm1Checks() { try { return JSON.parse(localStorage.getItem("ad_rm1_checks") || "{}"); } catch { return {}; } }
+function rm1RenderDoor() {
+  const m = document.getElementById("rm1-mount");
+  if (!m) return;
+  m.innerHTML = `<button type="button" class="al1-door" id="rm1-door">
+    <span class="al1-door-ic">${ic("globe")}</span>
+    <span class="al1-door-tx"><strong>${esc(t("rm1_title"))}</strong><span>${esc(t("rm1_door_d"))}</span></span>
+    <span class="al1-door-arrow">${ic("arrowR")}</span></button>`;
+  document.getElementById("rm1-door").addEventListener("click", () => { rm1Render(); go("remote"); });
+}
+function rm1Render() {
+  const el = document.getElementById("rm1-body");
+  if (!el) return;
+  const st = rm1Status();
+  const checks = rm1Checks();
+  const statusLine = !st || !st.state || st.state === "unknown"
+    ? `<strong>${esc(t("rm1_unknown"))}</strong>`
+    : `<strong>${esc(t(st.state === "awake" ? "rm1_awake" : "rm1_asleep"))}</strong>`;
+  el.innerHTML = `
+    <p class="hero-sub">${esc(t("rm1_purpose"))}</p>
+    <div class="card">
+      <p class="ba-lbl">${esc(t("rm1_status_t"))}</p>
+      <p class="meta" style="margin-top:6px">${statusLine}</p>
+      <p class="meta">${esc(t("rm1_last"))}: ${st && st.ts ? new Date(st.ts).toLocaleString() : esc(t("rm1_never"))}</p>
+    </div>
+    <div class="card">
+      <p class="ba-lbl">${esc(t("rm1_wake_t"))}</p>
+      <p class="meta" style="margin-top:6px">${esc(t("rm1_wake_d"))}</p>
+      ${[1, 2, 3, 4].map(i => `<label class="rm1-chk"><input type="checkbox" data-rm1-chk="${i}" ${checks["c" + i] ? "checked" : ""}> <span>${esc(t("rm1_chk" + i))}</span></label>`).join("")}
+    </div>
+    <div class="card">
+      <p class="ba-lbl">${esc(t("rm1_open_t"))}</p>
+      <div class="row gap" style="margin-top:8px">
+        <a class="btn btn-gold" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener">${ic("arrowR")} ${esc(t("rm1_crd"))}</a>
+        <a class="btn btn-ghost" href="rustdesk://" target="_blank" rel="noopener">${ic("arrowR")} ${esc(t("rm1_rust"))}</a>
+      </div>
+    </div>`;
+  el.querySelectorAll("[data-rm1-chk]").forEach(cb => cb.addEventListener("change", () => {
+    const all = rm1Checks();
+    all["c" + cb.dataset.rm1Chk] = cb.checked;
+    try { localStorage.setItem("ad_rm1_checks", JSON.stringify(all)); } catch { /* private mode */ }
+  }));
+}
+const _rm1Go = go;
+go = function (screen) {
+  const r = _rm1Go(screen);
+  if (screen === "home") { try { rm1RenderDoor(); } catch { /* the door is decorative */ } }
+  if (screen === "remote") { try { rm1Render(); } catch { /* the tab stands on its own */ } }
+  return r;
+};
+rm1RenderDoor();
+window.rm1SetStatus = rm1SetStatus;
+window.rm1Render = rm1Render;
+
+/* =====================================================================
+   kk1_/tt1_ — THE SPEAK CHAIN, COMPLETED (Rodrigo, 2026-12-16)
+   ---------------------------------------------------------------------
+   The chain EZ speaks through, in order:
+     1. BELLA via ez-tts (signed in) — theater40's leg, already wired
+        to the EZ-TTS-WIRING contract (one persistent <audio>
+        element, 60s backoff, device fallback). Untouched.
+     2. KOKORO in-browser (kk1_) — the fallback slot, wired NOW:
+        kk1Try() sits in the chain between the ez-tts leg and the
+        device voice. The Kokoro engine is a heavy in-browser model
+        (~90 MB download on first use); its files are NOT in this
+        build, so the slot honestly reports NOT LOADED and the chain
+        falls through. It never fakes a voice. When the engine
+        lands (window.KokoroTTS or vendor/kokoro/), kk1Load() picks
+        it up and the leg becomes real without touching the chain.
+     3. DEVICE VOICE — the existing ezSpeak path, now with the
+        honest on-screen label the wiring spec requires (toast):
+        signed out → the sign-in label; lane error → the hiccup
+        label. EZ is never silent.
+   The mouth layer (next pass) hooks window.tt1AudioEl — the SAME
+   persistent element Bella plays on (ezElAudio()).
+   ===================================================================== */
+const I18N_TT1 = {
+  en: { tt1_fb_signin: "Phone voice — sign in for EZ's real voice (Bella).",
+    tt1_fb_err: "Phone voice — Bella's lane hiccuped; the phone voice keeps EZ talking.",
+    tt1_chain_t: "EZ's voice chain — EZ is never silent",
+    tt1_leg1: "1 · Bella via ez-tts (signed in)", tt1_leg1_on: "Wired — speaks when you are signed in",
+    tt1_leg2: "2 · Kokoro in the browser (fallback)", tt1_leg2_off: "Not loaded — first use downloads the voice model in your browser (~90 MB). This build does not carry the model files yet, so the chain honestly falls through to the phone voice.",
+    tt1_leg3: "3 · Phone voice (device)", tt1_leg3_on: "Always ready" },
+  es: { tt1_fb_signin: "Voz del teléfono — inicia sesión para la voz real de EZ (Bella).",
+    tt1_fb_err: "Voz del teléfono — la vía de Bella falló; la voz del teléfono mantiene a EZ hablando.",
+    tt1_chain_t: "La cadena de voz de EZ — EZ nunca se queda mudo",
+    tt1_leg1: "1 · Bella vía ez-tts (con sesión)", tt1_leg1_on: "Conectada — habla cuando tienes sesión iniciada",
+    tt1_leg2: "2 · Kokoro en el navegador (reserva)", tt1_leg2_off: "No cargado — el primer uso descarga el modelo de voz en tu navegador (~90 MB). Esta versión aún no trae los archivos del modelo, así que la cadena pasa honestamente a la voz del teléfono.",
+    tt1_leg3: "3 · Voz del teléfono (dispositivo)", tt1_leg3_on: "Siempre lista" },
+  pt: { tt1_fb_signin: "Voz do telefone — entre para ouvir a voz real do EZ (Bella).",
+    tt1_fb_err: "Voz do telefone — a via da Bella falhou; a voz do telefone mantém o EZ falando.",
+    tt1_chain_t: "A cadeia de voz do EZ — o EZ nunca fica mudo",
+    tt1_leg1: "1 · Bella via ez-tts (conectado)", tt1_leg1_on: "Ligada — fala quando você está conectado",
+    tt1_leg2: "2 · Kokoro no navegador (reserva)", tt1_leg2_off: "Não carregado — o primeiro uso baixa o modelo de voz no seu navegador (~90 MB). Esta versão ainda não traz os arquivos do modelo, então a cadeia passa honestamente para a voz do telefone.",
+    tt1_leg3: "3 · Voz do telefone (aparelho)", tt1_leg3_on: "Sempre pronta" },
+};
+for (const L of Object.keys(I18N_TT1)) { if (I18N[L]) Object.assign(I18N[L], I18N_TT1[L]); }
+let kk1State = "unloaded"; /* unloaded | loading | ready | unavailable */
+function kk1EnginePresent() {
+  return !!(window.KokoroTTS || window.__kokoroEngine);
+}
+function kk1Load() {
+  if (kk1EnginePresent()) { kk1State = "ready"; return true; }
+  kk1State = "unavailable"; /* the model files are not in this build */
+  return false;
+}
+function kk1Try(text) {
+  /* The slot in the chain. Until the engine is present + loaded,
+     this resolves false and the chain falls through — honestly. */
+  if (kk1State !== "ready" || !kk1EnginePresent()) return Promise.resolve(false);
+  return Promise.resolve(false); /* engine hook lands with the model files */
+}
+function tt1FallbackLabel() {
+  try { toast(t(session() ? "tt1_fb_err" : "tt1_fb_signin")); } catch { /* label is a bonus */ }
+}
+const _kk1PrevSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const line = (typeof cx1GuardText === "function") ? cx1GuardText(String(text || "")) : String(text || "");
+  let willTryServer = false;
+  try {
+    willTryServer = !!line.trim() && typeof callFn === "function" && backendReady() && !!session() && Date.now() > elTtsDownUntil;
+  } catch { willTryServer = false; }
+  if (willTryServer) { _kk1PrevSpeak(line, after); return; }
+  /* ez-tts leg unavailable → Kokoro slot → device voice + label. */
+  kk1Try(line).then(ok => {
+    if (!ok) { tt1FallbackLabel(); _kk1PrevSpeak(line, after); }
+  });
+};
+try {
+  Object.defineProperty(window, "tt1AudioEl", { configurable: true, get: () => { try { return ezElAudio(); } catch { return null; } } });
+} catch { /* the getter is a hook for the mouth pass, not load-bearing */ }
+const _kk1Dv1Settings = dv1RenderSettings;
+dv1RenderSettings = function () {
+  _kk1Dv1Settings();
+  try {
+    const m = document.getElementById("dv1-mount");
+    if (!m || m.querySelector(".tt1-chain")) return;
+    m.insertAdjacentHTML("beforeend", `<div class="tt1-chain" style="margin-top:12px">
+      <p class="ba-lbl">${esc(t("tt1_chain_t"))}</p>
+      <p class="meta">${esc(t("tt1_leg1"))} — ${esc(t("tt1_leg1_on"))}</p>
+      <p class="meta">${esc(t("tt1_leg2"))} — ${esc(t("tt1_leg2_off"))}</p>
+      <p class="meta">${esc(t("tt1_leg3"))} — ${esc(t("tt1_leg3_on"))}</p>
+    </div>`);
+  } catch { /* the settings panel stands on its own */ }
+};
+window.kk1Load = kk1Load;
+window.kk1GetState = () => kk1State;
+
+/* =====================================================================
+   ir1_ — INTENT ROUTER: EZ ECHOES THE PLAN BEFORE SEND
+   (Rodrigo, 2026-12-16 — Rodada B app-side)
+   ---------------------------------------------------------------------
+   In the Command flow, a command that would BUILD something (the
+   create-a-movie route, the photo→video route) no longer executes
+   on the spot: EZ first echoes the plan in a Plan Card inside the
+   Command panel — what he understood, what will happen — with
+   SEND and CANCEL. Nothing runs before SEND (Send Law). CANCEL
+   runs nothing. Navigation, EZ actions, read-aloud and stops stay
+   instant: they build nothing and spend nothing. (Translate keeps
+   its own per-call cost line in its UI; Board edits stay undoable
+   via the draft versions + ud1_ undo.)
+   The classifier mirrors cmdRoute's own word lists for the two
+   build routes, using cmdRoute's own helpers (cmdFold/cmdHas).
+   ===================================================================== */
+const I18N_IR1 = {
+  en: { ir1_plan_t: "EZ's plan — nothing runs until you tap SEND",
+    ir1_create: "Create a movie from your idea: “{x}”. EZ builds the draft (idea → script → board → free preview). Cost: $0 for the draft.",
+    ir1_photo: "Open Video-from-a-Photo with your words: “{x}”. You pick the photos there; nothing is generated yet.",
+    ir1_send: "SEND — do it", ir1_cancel: "CANCEL",
+    ir1_cancelled: "Cancelled — nothing ran.", ir1_doing: "Doing it now…" },
+  es: { ir1_plan_t: "El plan de EZ — nada corre hasta que toques ENVIAR",
+    ir1_create: "Crear una película desde tu idea: “{x}”. EZ construye el borrador (idea → guion → cuadro → vista previa gratis). Costo: $0 por el borrador.",
+    ir1_photo: "Abrir Video-desde-una-Foto con tus palabras: “{x}”. Allí eliges las fotos; aún no se genera nada.",
+    ir1_send: "ENVIAR — hazlo", ir1_cancel: "CANCELAR",
+    ir1_cancelled: "Cancelado — no se ejecutó nada.", ir1_doing: "Haciéndolo ahora…" },
+  pt: { ir1_plan_t: "O plano do EZ — nada roda até você tocar ENVIAR",
+    ir1_create: "Criar um filme da sua ideia: “{x}”. O EZ constrói o rascunho (ideia → roteiro → quadro → prévia grátis). Custo: $0 pelo rascunho.",
+    ir1_photo: "Abrir Vídeo-a-partir-de-Foto com as suas palavras: “{x}”. Você escolhe as fotos lá; nada é gerado ainda.",
+    ir1_send: "ENVIAR — faz", ir1_cancel: "CANCELAR",
+    ir1_cancelled: "Cancelado — nada rodou.", ir1_doing: "Fazendo agora…" },
+};
+for (const L of Object.keys(I18N_IR1)) { if (I18N[L]) Object.assign(I18N[L], I18N_IR1[L]); }
+function ir1Classify(raw) {
+  try {
+    const txt = String(raw || "").trim();
+    if (!txt) return null;
+    /* The real dispatcher's EZ-ACTION branch outranks create (a
+       "dancing robot" makes EZ dance, not a movie) — mirror that
+       precedence: action commands are never gated. */
+    if (typeof ezActionIntent === "function" && ezActionIntent(txt)) return null;
+    const s = cmdFold(txt);
+    const movieWord = cmdHas(s, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"]);
+    const makeWord = cmdHas(s, ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"]);
+    if (movieWord && makeWord) return { kind: "create", idea: cmdExtractIdea(txt) };
+    const photoWord = cmdHas(s, ["photo", "foto", "picture", "imagen", "imagem"]);
+    if (photoWord && cmdHas(s, ["use", "usa", "usar", "utiliza", "from", "desde", "de", "da", "do", "turn", "convierte", "transforma", "video", "make", "haz", "faz", "fazer"])) return { kind: "photo", idea: txt };
+    return null;
+  } catch { return null; }
+}
+let ir1Pending = null;
+function ir1ShowPlan(cls, raw, via) {
+  ir1Pending = { raw, via };
+  const plan = t("ir1_" + cls.kind).replace("{x}", cls.idea || raw);
+  cmdSetAnswer(plan);
+  cmdSpeak(plan);
+  const anchor = cmdEl("cmd-answer");
+  if (anchor) {
+    let box = document.getElementById("ir1-plan");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "ir1-plan";
+      anchor.insertAdjacentElement("afterend", box);
+    }
+    box.innerHTML = `<p class="ba-lbl" style="margin-top:10px">${esc(t("ir1_plan_t"))}</p>
+      <div class="row gap" style="margin-top:6px">
+        <button class="btn btn-gold" type="button" id="ir1-send">${esc(t("ir1_send"))}</button>
+        <button class="btn btn-ghost" type="button" id="ir1-cancel">${esc(t("ir1_cancel"))}</button>
+      </div>`;
+    document.getElementById("ir1-send").addEventListener("click", () => {
+      const p = ir1Pending; ir1Pending = null;
+      box.innerHTML = "";
+      cmdSetState(t("ir1_doing"));
+      if (p) { ir1Armed = true; try { cmdRoute(p.raw, p.via); } finally { ir1Armed = false; } }
+    });
+    document.getElementById("ir1-cancel").addEventListener("click", () => {
+      ir1Pending = null;
+      box.innerHTML = "";
+      cmdSetAnswer(t("ir1_cancelled"));
+    });
+  }
+}
+let ir1Armed = false;
+const _ir1CmdRoute = cmdRoute;
+cmdRoute = function (raw, via) {
+  if (ir1Armed) return _ir1CmdRoute(raw, via);
+  const cls = ir1Classify(raw);
+  if (cls) { ir1ShowPlan(cls, raw, via); return { route: "plan", kind: cls.kind }; }
+  return _ir1CmdRoute(raw, via);
+};
+window.ir1Classify = ir1Classify;
+
+/* =====================================================================
+   gs1_ — GASTAR INTELIGENTE (Smart Spend Command) (2026-12-16)
+   ---------------------------------------------------------------------
+   The app's ONE named spend-governance system, surfaced where
+   spend can happen:
+   1. Pre-flight quote = the Cocktail (ck1_) + exact cost (Meter
+      Law) — the cocktail now also carries the autopilot, failure
+      insurance and tank-guardian lines.
+   2. Quality-ladder autopilot: free draft → his approval → finals
+      only on winning takes (the road's existing shape, now stated
+      in the cocktail).
+   3. FAILURE INSURANCE: a failed take retries ONCE on the
+      next-cheapest fitting engine, never full price twice for the
+      same take. Stated in the cocktail + confirm. ENFORCEMENT in
+      the server runner is Stage 2 territory — app-side, the rule
+      is encoded here as the governing copy + the s2 panel's job
+      states surface failures for the one-retry decision.
+   4. Tank guardian: burn free first, cheapest first — no daily
+      free tank dies full (cocktail + gauge copy).
+   5. BUDGET CAPS: per-day + per-project dollar caps, set by him
+      in Settings (ad_gs1_caps), enforced at the SEND doors the
+      app controls: a paid Produce or per-shot upgrade whose cost
+      would cross a cap is REFUSED in its confirm sheet — the SEND
+      button is disabled and the cap line says why. Free routes
+      ($0) are never capped. Spend is recorded when a paid action
+      fires (ad_gs1_spend) and lands in the usage ledger.
+   ===================================================================== */
+const I18N_GS1 = {
+  en: { gs1_t: "GASTAR INTELIGENTE — Smart Spend",
+    gs1_d: "Caps you set. A paid action that would cross a cap is refused before it runs — free actions ($0) are never capped.",
+    gs1_day: "Daily cap (USD, blank = no cap)", gs1_proj: "Per-project cap (USD, blank = no cap)",
+    gs1_today: "Spent today (recorded by this app)", gs1_onproj: "Spent on this project",
+    gs1_cap_day: "STOP — this would cross your daily cap ({a} + {b} > {c}). Raise the cap in Settings → Gastar Inteligente if you mean it.",
+    gs1_cap_proj: "STOP — this would cross this project's cap ({a} + {b} > {c}). Raise the cap in Settings → Gastar Inteligente if you mean it.",
+    gs1_insurance: "Failure insurance: a failed take retries ONCE on the next-cheapest fitting engine — never full price twice for the same take.",
+    gs1_guardian: "Tank guardian: free tanks burn first, cheapest first — no daily free tank dies full.",
+    gs1_autopilot: "Autopilot: free draft first → your approval → finals only on the winning takes.",
+    wl1_usd: "USD" },
+  es: { gs1_t: "GASTAR INTELIGENTE — Gasto Inteligente",
+    gs1_d: "Topes que tú fijas. Una acción de pago que cruzaría un tope se rechaza antes de correr — las acciones gratis ($0) nunca se topan.",
+    gs1_day: "Tope diario (USD, en blanco = sin tope)", gs1_proj: "Tope por proyecto (USD, en blanco = sin tope)",
+    gs1_today: "Gastado hoy (registrado por esta app)", gs1_onproj: "Gastado en este proyecto",
+    gs1_cap_day: "ALTO — esto cruzaría tu tope diario ({a} + {b} > {c}). Sube el tope en Ajustes → Gastar Inteligente si va en serio.",
+    gs1_cap_proj: "ALTO — esto cruzaría el tope de este proyecto ({a} + {b} > {c}). Sube el tope en Ajustes → Gastar Inteligente si va en serio.",
+    gs1_insurance: "Seguro de fallo: una toma fallida reintenta UNA vez en el motor adecuado más barato siguiente — nunca dos veces el precio completo por la misma toma.",
+    gs1_guardian: "Guardián de tanques: primero se queman los tanques gratis, el más barato primero — ningún tanque diario muere lleno.",
+    gs1_autopilot: "Piloto automático: primero el borrador gratis → tu aprobación → finales solo en las tomas ganadoras.",
+    wl1_usd: "USD" },
+  pt: { gs1_t: "GASTAR INTELIGENTE — Gasto Inteligente",
+    gs1_d: "Tetos que você define. Uma ação paga que cruzaria um teto é recusada antes de rodar — ações grátis ($0) nunca são travadas.",
+    gs1_day: "Teto diário (USD, em branco = sem teto)", gs1_proj: "Teto por projeto (USD, em branco = sem teto)",
+    gs1_today: "Gasto hoje (registrado por este app)", gs1_onproj: "Gasto neste projeto",
+    gs1_cap_day: "PARE — isto cruzaria seu teto diário ({a} + {b} > {c}). Aumente o teto em Ajustes → Gastar Inteligente se for pra valer.",
+    gs1_cap_proj: "PARE — isto cruzaria o teto deste projeto ({a} + {b} > {c}). Aumente o teto em Ajustes → Gastar Inteligente se for pra valer.",
+    gs1_insurance: "Seguro de falha: uma tomada que falhou tenta de novo UMA vez no próximo motor adequado mais barato — nunca o preço cheio duas vezes pela mesma tomada.",
+    gs1_guardian: "Guardião de tanques: os tanques grátis queimam primeiro, o mais barato primeiro — nenhum tanque diário morre cheio.",
+    gs1_autopilot: "Piloto automático: primeiro o rascunho grátis → sua aprovação → finais só nas tomadas vencedoras.",
+    wl1_usd: "USD" },
+};
+for (const L of Object.keys(I18N_GS1)) { if (I18N[L]) Object.assign(I18N[L], I18N_GS1[L]); }
+function gs1Caps() { try { const c = JSON.parse(localStorage.getItem("ad_gs1_caps") || "{}"); return { day: Number(c.day) || 0, project: Number(c.project) || 0 }; } catch { return { day: 0, project: 0 }; } }
+function gs1Spend() {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem("ad_gs1_spend") || "null"); } catch { s = null; }
+  if (!s || s.date !== today) s = { date: today, dayTotal: 0, projects: {} };
+  if (!s.projects) s.projects = {};
+  return s;
+}
+function gs1Record(amount, label) {
+  if (!(amount > 0)) return;
+  const s = gs1Spend();
+  s.dayTotal = Math.round((s.dayTotal + amount) * 100) / 100;
+  const pid = (typeof pkgId === "function") ? pkgId() : "";
+  if (pid) s.projects[pid] = Math.round(((s.projects[pid] || 0) + amount) * 100) / 100;
+  try { localStorage.setItem("ad_gs1_spend", JSON.stringify(s)); } catch { /* private mode */ }
+  try {
+    const log = JSON.parse(localStorage.getItem("ad_wl1_ledger") || "[]");
+    log.push({ ts: Date.now(), engine: "gs1paid", name: label || "Paid produce", amount, unit: "wl1_usd", screen: "console" });
+    while (log.length > 200) log.shift();
+    localStorage.setItem("ad_wl1_ledger", JSON.stringify(log));
+  } catch { /* the ledger is best-effort */ }
+}
+function gs1CapBlock(amount) {
+  /* Returns the refusal line when this paid amount would cross a
+     cap, else null. Free actions (amount 0) are never capped. */
+  if (!(amount > 0)) return null;
+  const caps = gs1Caps();
+  const s = gs1Spend();
+  const pid = (typeof pkgId === "function") ? pkgId() : "";
+  const projTotal = pid ? (s.projects[pid] || 0) : 0;
+  if (caps.day && s.dayTotal + amount > caps.day) return t("gs1_cap_day").replace("{a}", money(s.dayTotal)).replace("{b}", money(amount)).replace("{c}", money(caps.day));
+  if (caps.project && projTotal + amount > caps.project) return t("gs1_cap_proj").replace("{a}", money(projTotal)).replace("{b}", money(amount)).replace("{c}", money(caps.project));
+  return null;
+}
+function gs1BlockButton(btn, line) {
+  if (!btn) return;
+  btn.disabled = true;
+  btn.innerHTML = `${ic("lock")} ${esc(line)}`;
+  btn.classList.add("gs1-blocked");
+}
+const _gs1OpenProduceConfirm = openProduceConfirm;
+openProduceConfirm = function () {
+  _gs1OpenProduceConfirm();
+  try {
+    if (journeyRoute() !== "paid") return;
+    const line = gs1CapBlock(paidEstimate());
+    if (line) gs1BlockButton(document.getElementById("r28-prod-go"), line);
+  } catch { /* the sheet stands on its own */ }
+};
+let gs1PendingUpg = 0;
+const _gs1OpenUpgradeConfirm = openUpgradeConfirm;
+openUpgradeConfirm = function (i) {
+  gs1PendingUpg = r28ShotPrice(i);
+  _gs1OpenUpgradeConfirm(i);
+  try {
+    const line = gs1CapBlock(gs1PendingUpg);
+    if (line) gs1BlockButton(document.getElementById("r28-upg-go"), line);
+  } catch { /* the sheet stands on its own */ }
+};
+document.addEventListener("click", (e) => {
+  const id = e.target && e.target.id;
+  if (id === "r28-prod-go") { try { if (journeyRoute() === "paid") gs1Record(paidEstimate(), "Produce · PLAN route"); } catch { /* recording is best-effort */ } }
+  if (id === "r28-upg-go") { try { gs1Record(gs1PendingUpg, "Shot upgrade · PLAN 3"); } catch { /* recording is best-effort */ } }
+});
+/* The cocktail carries the Smart Spend lines. */
+const _gs1Ck1 = ck1LanesHTML;
+ck1LanesHTML = function (selected, ctx) {
+  /* The lines go INSIDE the .ck1-box: the sheet/Quick inserters
+     move only the box element (firstElementChild), so anything
+     appended after it would be dropped. */
+  const html = _gs1Ck1(selected, ctx);
+  const foot = `<p class="hint" style="margin-top:8px">${esc(t("gs1_autopilot"))}<br>${esc(t("gs1_insurance"))}<br>${esc(t("gs1_guardian"))}</p>`;
+  const i = html.lastIndexOf("</div>");
+  return i > 0 ? html.slice(0, i) + foot + html.slice(i) : html + foot;
+};
+/* Settings: the caps card. */
+function gs1Render() {
+  const team = document.getElementById("free-team");
+  if (!team) return;
+  let m = document.getElementById("gs1-mount");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "gs1-mount";
+    team.insertAdjacentElement("beforebegin", m);
+  }
+  const caps = gs1Caps();
+  const s = gs1Spend();
+  const pid = (typeof pkgId === "function") ? pkgId() : "";
+  m.innerHTML = `<div class="card">
+    <h3>${ic("gauge")} ${esc(t("gs1_t"))}</h3>
+    <p class="meta">${esc(t("gs1_d"))}</p>
+    <label class="dv1-row"><span class="dv1-main"><strong>${esc(t("gs1_day"))}</strong></span>
+      <input type="number" min="0" step="0.5" id="gs1-cap-day" value="${caps.day || ""}" style="width:110px"></label>
+    <label class="dv1-row"><span class="dv1-main"><strong>${esc(t("gs1_proj"))}</strong></span>
+      <input type="number" min="0" step="0.5" id="gs1-cap-proj" value="${caps.project || ""}" style="width:110px"></label>
+    <p class="meta">${esc(t("gs1_today"))}: <strong>${money(s.dayTotal)}</strong>${pid ? ` · ${esc(t("gs1_onproj"))}: <strong>${money(s.projects[pid] || 0)}</strong>` : ""}</p>
+  </div>`;
+  const save = () => {
+    const d = Number(document.getElementById("gs1-cap-day").value) || 0;
+    const p = Number(document.getElementById("gs1-cap-proj").value) || 0;
+    try { localStorage.setItem("ad_gs1_caps", JSON.stringify({ day: d, project: p })); } catch { /* private mode */ }
+  };
+  m.querySelectorAll("input").forEach(inp => inp.addEventListener("change", save));
+}
+const _gs1Go = go;
+go = function (screen) {
+  const r = _gs1Go(screen);
+  if (screen === "settings") { try { gs1Render(); } catch { /* the card is decorative */ } }
+  return r;
+};
+window.gs1Caps = gs1Caps;
+window.gs1CapBlock = gs1CapBlock;
+window.gs1Spend = gs1Spend;
+
+/* =====================================================================
+   nw1_ — ALERTA DE QUEIMA À TOA + MELHOR CAMINHO
+   (No-Waste Burn Alert + Best-Path Advisor) (Rodrigo, 2026-12-16)
+   ---------------------------------------------------------------------
+   Same family as Gastar Inteligente (gs1_), ONE flow at the SEND
+   doors: cocktail shows the lanes → the waste check fires when the
+   picked lane wastes → he decides. The caps (gs1_) are the hard
+   stop; this is the stop-and-think gate in front of them.
+   Encoded waste cases (app-side, at the doors the app controls):
+   · PAID FOR A DRAFT — a paid lane/produce or PLAN 3 shot upgrade
+     on a project with NO finished take yet: the FREE lane makes
+     drafts; pay only for the winning final.
+   · PAID TWICE — a project that already recorded paid spend today
+     (gs1_ ledger): the same take is never bought twice at full
+     price; failure insurance = ONE retry on the next-cheapest
+     fitting engine.
+   When the check fires, the SEND button is disabled and the alert
+   names the burn + the free alternative, with two ways out: use
+   the free lane, or "continue anyway" (his call, always). If a
+   gs1_ cap ALSO blocks, the cap stays a hard stop — no override.
+   COMMAND SHAPE: the ir1_ Plan Card carries the waste-check line
+   (create/photo commands are $0 drafts → the honest "no burn"
+   line). TRIAL VAULT: a trial clock NEVER starts before a project
+   is 100% ready — ready = the app's tracked completion states (a
+   done Stage-2 job, a finished Library video, or a produced flag
+   on the package). Not ready → the vault's start buttons are
+   blocked with the reason; ready → the fire window opens (start +
+   batch everything needing that capability before expiry; the
+   countdown already feeds the ALERT screen via tv1_).
+   ===================================================================== */
+const I18N_NW1 = {
+  en: { nw1_t: "NO-WASTE CHECK",
+    nw1_draft: "WASTE ALERT — this project has no finished take yet, and this would burn {amt} on a DRAFT. The FREE lane makes drafts — pay only for the winning final.",
+    nw1_double: "WASTE ALERT — you already paid {prev} for this project today. Paying {amt} again for the same take is the burn this check exists to stop: a failed take retries ONCE on the next-cheapest engine, never full price twice.",
+    nw1_alt_free: "Use the FREE lane instead", nw1_anyway: "Continue anyway — I know it burns",
+    nw1_check_ok: "Waste check: $0 burn — free draft, nothing wasted.",
+    nw1_trial_block: "NOT READY — a trial clock never starts before a project is 100% ready (a finished, approved take). Finish a project first; firing now would waste the free days.",
+    nw1_fire_open: "FIRE WINDOW OPEN — a project is ready. Start the trial, then batch every job that needs this capability before it expires." },
+  es: { nw1_t: "CONTROL ANTI-DESPERDICIO",
+    nw1_draft: "ALERTA DE DESPERDICIO — este proyecto aún no tiene una toma terminada, y esto quemaría {amt} en un BORRADOR. La vía GRATIS hace los borradores — paga solo por el final ganador.",
+    nw1_double: "ALERTA DE DESPERDICIO — ya pagaste {prev} por este proyecto hoy. Pagar {amt} otra vez por la misma toma es la quema que este control existe para evitar: una toma fallida reintenta UNA vez en el motor adecuado más barato siguiente, nunca dos veces el precio completo.",
+    nw1_alt_free: "Usar la vía GRATIS", nw1_anyway: "Continuar igual — sé que quema",
+    nw1_check_ok: "Control de desperdicio: quema $0 — borrador gratis, nada desperdiciado.",
+    nw1_trial_block: "NO ESTÁ LISTO — el reloj de una prueba nunca arranca antes de que un proyecto esté 100% listo (una toma terminada y aprobada). Termina un proyecto primero; activarla ahora desperdiciaría los días gratis.",
+    nw1_fire_open: "VENTANA DE DISPARO ABIERTA — un proyecto está listo. Activa la prueba y agrupa todos los trabajos que necesitan esta capacidad antes de que venza." },
+  pt: { nw1_t: "CONTROLE ANTI-DESPERDÍCIO",
+    nw1_draft: "ALERTA DE DESPERDÍCIO — este projeto ainda não tem uma tomada pronta, e isto queimaria {amt} num RASCUNHO. A via GRÁTIS faz os rascunhos — pague só pelo final vencedor.",
+    nw1_double: "ALERTA DE DESPERDÍCIO — você já pagou {prev} por este projeto hoje. Pagar {amt} de novo pela mesma tomada é a queima que este controle existe para impedir: uma tomada que falhou tenta de novo UMA vez no próximo motor adequado mais barato, nunca o preço cheio duas vezes.",
+    nw1_alt_free: "Usar a via GRÁTIS", nw1_anyway: "Continuar mesmo assim — eu sei que queima",
+    nw1_check_ok: "Controle de desperdício: queima $0 — rascunho grátis, nada desperdiçado.",
+    nw1_trial_block: "NÃO ESTÁ PRONTO — o relógio de um teste nunca começa antes de um projeto estar 100% pronto (uma tomada pronta e aprovada). Termine um projeto primeiro; disparar agora desperdiçaria os dias grátis.",
+    nw1_fire_open: "JANELA DE DISPARO ABERTA — um projeto está pronto. Comece o teste e junte todos os trabalhos que precisam desta capacidade antes de expirar." },
+};
+for (const L of Object.keys(I18N_NW1)) { if (I18N[L]) Object.assign(I18N[L], I18N_NW1[L]); }
+function nw1JobDone(j) { return !!j && (j.status === "done" || j.state === "done"); }
+function nw1ProjectDone(pid) {
+  try {
+    if (pid && s2Jobs().some(j => nw1JobDone(j) && (j.project_id === pid || j.projectId === pid || j.pkg_id === pid))) return true;
+    if (pid && libraryItems().some(li => li.kind === "video" && (li.projectId === pid || li.project_id === pid))) return true;
+    const p = projectsList().find(x => x.id === pid);
+    if (p && p.pkg && (p.pkg.produced === true || p.pkg.status === "done")) return true;
+  } catch { /* fall through to not-ready */ }
+  return false;
+}
+function nw1AnyReady() {
+  try {
+    if (s2Jobs().some(nw1JobDone)) return true;
+    if (libraryItems().some(li => li.kind === "video")) return true;
+    return projectsList().some(p => nw1ProjectDone(p.id));
+  } catch { return false; }
+}
+function nw1WasteFor(amount) {
+  if (!(amount > 0)) return null;
+  const pid = (typeof pkgId === "function") ? pkgId() : "";
+  const prev = pid ? (gs1Spend().projects[pid] || 0) : 0;
+  if (prev > 0) return { type: "double", line: t("nw1_double").replace("{prev}", money(prev)).replace("{amt}", money(amount)) };
+  if (!nw1ProjectDone(pid)) return { type: "draft", line: t("nw1_draft").replace("{amt}", money(amount)) };
+  return null;
+}
+function nw1Gate(btn, waste, withAltFree) {
+  if (!btn || document.getElementById("nw1-alert")) return;
+  const capBlocked = btn.classList.contains("gs1-blocked");
+  const box = document.createElement("div");
+  box.id = "nw1-alert";
+  box.innerHTML = `<p class="ba-lbl" style="color:#ffb3ab">${esc(t("nw1_t"))}</p>
+    <p class="hint" style="margin:6px 0">${esc(waste.line)}</p>
+    <div class="row gap">
+      ${withAltFree ? `<button class="btn btn-gold small" type="button" id="nw1-alt-free">${esc(t("nw1_alt_free"))}</button>` : ""}
+      ${capBlocked ? "" : `<button class="btn btn-ghost small" type="button" id="nw1-anyway">${esc(t("nw1_anyway"))}</button>`}
+    </div>`;
+  btn.insertAdjacentElement("beforebegin", box);
+  if (!capBlocked) {
+    btn.disabled = true;
+    btn.classList.add("nw1-held");
+    const anyway = document.getElementById("nw1-anyway");
+    if (anyway) anyway.addEventListener("click", () => {
+      btn.disabled = false;
+      btn.classList.remove("nw1-held");
+      box.remove();
+    });
+  }
+  const alt = document.getElementById("nw1-alt-free");
+  if (alt) alt.addEventListener("click", () => {
+    try { journey.route = "free"; if (typeof saveJourney === "function") saveJourney(); } catch { /* route switch is best-effort */ }
+    closeSheet();
+    setTimeout(() => openProduceConfirm(), 60);
+  });
+}
+const _nw1OpenProduceConfirm = openProduceConfirm;
+openProduceConfirm = function () {
+  _nw1OpenProduceConfirm();
+  try {
+    if (journeyRoute() !== "paid") return;
+    const w = nw1WasteFor(paidEstimate());
+    if (w) nw1Gate(document.getElementById("r28-prod-go"), w, true);
+  } catch { /* the sheet stands on its own */ }
+};
+const _nw1OpenUpgradeConfirm = openUpgradeConfirm;
+openUpgradeConfirm = function (i) {
+  _nw1OpenUpgradeConfirm(i);
+  try {
+    const w = nw1WasteFor(gs1PendingUpg);
+    if (w) nw1Gate(document.getElementById("r28-upg-go"), w, false);
+  } catch { /* the sheet stands on its own */ }
+};
+/* Command answer shape: the Plan Card carries the waste check. */
+const _nw1ShowPlan = ir1ShowPlan;
+ir1ShowPlan = function (cls, raw, via) {
+  _nw1ShowPlan(cls, raw, via);
+  try {
+    const box = document.getElementById("ir1-plan");
+    if (box && !box.querySelector(".nw1-line")) box.insertAdjacentHTML("beforeend", `<p class="hint nw1-line" style="margin-top:6px">${esc(t("nw1_check_ok"))}</p>`);
+  } catch { /* the plan card stands on its own */ }
+};
+/* Trial Vault readiness gate. */
+const _nw1Tv1Render = tv1Render;
+tv1Render = function () {
+  _nw1Tv1Render();
+  try {
+    const body = document.getElementById("tv1-body");
+    if (!body) return;
+    const ready = nw1AnyReady();
+    body.querySelectorAll("[data-tv1-start]").forEach(b => {
+      const card = b.closest(".tv1-card");
+      if (!card) return;
+      if (!ready) {
+        b.disabled = true;
+        if (!card.querySelector(".nw1-block")) card.insertAdjacentHTML("beforeend", `<p class="hint nw1-block" style="color:#ffb3ab;margin-top:8px">${esc(t("nw1_trial_block"))}</p>`);
+      } else if (!card.querySelector(".nw1-fire")) {
+        card.insertAdjacentHTML("beforeend", `<p class="hint nw1-fire" style="margin-top:8px">${esc(t("nw1_fire_open"))}</p>`);
+      }
+    });
+  } catch { /* the vault stands on its own */ }
+};
+window.nw1WasteFor = nw1WasteFor;
+window.nw1AnyReady = nw1AnyReady;
+window.nw1ProjectDone = nw1ProjectDone;

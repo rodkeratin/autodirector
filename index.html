@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=t45radar">
+<link rel="stylesheet" href="styles.css?v=alert1">
 </head>
 <body>
 
@@ -136,6 +136,33 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
          Instagram + TikTok, one tap away, plus the RADAR door.
          Built by renderSocialBar(). -->
     <div id="social-bar"></div>
+
+    <!-- al1 (theater47 family, Rodrigo 2026-12-16): the ALERT door —
+         the very TOP of Home. One tap opens the ALERT screen: News,
+         Best Ones, Videos Completed and every Credits tank. Built by
+         al1RenderDoor() at the end of app.js. -->
+    <div id="alert1-mount"></div>
+
+    <!-- ps1 (theater47 family, Rodrigo 2026-12-16): the HOME PROJECTS
+         STRIP — a sliding row holding ALL projects, each card playing
+         a short preview (its own produced video, or a Ken Burns move
+         over its own frames). The strip's header opens the Projects
+         screen FULL SCREEN. Built by ps1Render() at the end of app.js. -->
+    <div id="ps1-mount"></div>
+
+    <!-- tl1 (TOTAL LANGUAGE, Rodrigo 2026-12-16): when the app
+         language changes and the open job is in another language,
+         a one-tap offer appears here — switch the open job too
+         (its sheet shows the cost first). Built by tl1Offer(). -->
+    <div id="tl1-offer"></div>
+
+    <!-- tv1 (TRIAL VAULT, Rodrigo 2026-12-16): the Trial Vault door.
+         Filled by tv1RenderDoor(). -->
+    <div id="tv1-mount"></div>
+
+    <!-- rm1 (REMOTE TAB / MY MACHINE, Rodrigo 2026-12-16): the
+         Remote door. Filled by rm1RenderDoor(). -->
+    <div id="rm1-mount"></div>
 
     <!-- theater45: LIVE NEWS — the latest Radar items at the TOP of
          Home, with their own Refresh button. Tapping a card opens the
@@ -697,6 +724,37 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
+  <!-- ============ SCREEN: ALERT (al1, theater47 family) ============
+       One screen, four sections: News (Radar breaking), Best Ones
+       (Radar ADD picks), Videos Completed (Library + real production
+       jobs), Credits (every free-fuel thermometer). Built by
+       al1Render() at the end of app.js. -->
+  <section class="screen" id="screen-alert">
+    <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 1 1 12 0c0 4 1.4 5.6 2.2 6.5H3.8C4.6 15.1 6 13.5 6 9.5Z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/></svg> <span data-i18n="al1_title">ALERT</span></h1>
+    <div id="alert1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ================= TRIAL VAULT (tv1_) =================
+       Catalog of UN-STARTED no-card free trials. Entries render from
+       TV1_CATALOG (app.js) — only trials whose gift / length /
+       clock-start rule were verified from official pages get in. -->
+  <section class="screen" id="screen-tv1">
+    <h1 class="screen-title"><span data-i18n="tv1_title">TRIAL VAULT</span></h1>
+    <div id="tv1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
+  <!-- ================= REMOTE TAB / MY MACHINE (rm1_) =================
+       Honest remote door: status is UNKNOWN unless a Mac heartbeat
+       fills the ad_rm1_status slot; WAKE shows the real options and
+       the Mac setup checklist; OPEN REMOTE fires the real deep links. -->
+  <section class="screen" id="screen-remote">
+    <h1 class="screen-title"><span data-i18n="rm1_title">MY MACHINE</span></h1>
+    <div id="rm1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
   <!-- ============ SCREEN: SETTINGS ============ -->
   <section class="screen" id="screen-settings">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg> <span data-i18n="nav_settings">Settings</span></h1>
@@ -831,8 +889,8 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-t31mod="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="radar-feed.js?v=t45radar"></script>
-<script src="app.js?v=t45radar"></script>
+<script src="radar-feed.js?v=alert1"></script>
+<script src="app.js?v=alert1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>
