@@ -2475,7 +2475,7 @@ function buildSceneMaster() {
    480p frame is genuinely soft and a 4K frame genuinely sharp. */
 function drawTierInto(cv, tier) {
   if (!cv) return;
-  const master = buildSceneMaster();
+  const master = t46MasterCanvas(); /* theater46: the project's OWN real frame, never the painted skyline/moon scene */
   const ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
   const pw = TIER_PX[tier] || 480;
@@ -2764,7 +2764,7 @@ function showFrame(i) {
   studio.viewIdx = i;
   $("pf-poster").classList.add("hidden");
   $("pf-art").className = "pf-art";
-  $("pf-art").style.background = frameArt(i);
+  t46SetArt($("pf-art"), i); /* theater46: the shot's OWN real still, not gradient art */
   const num = $("pf-num"), meta = $("pf-meta"), act = $("pf-action");
   num.textContent = i + 1; num.classList.remove("hidden");
   meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
@@ -2780,6 +2780,7 @@ function showPoster() {
   $("pf-poster").classList.remove("hidden");
   $("pf-art").className = "pf-art poster-art";
   $("pf-art").style.background = "";
+  t46SetArt($("pf-art"), -1); /* theater46: the film's OWN poster/first frame */
   for (const id of ["pf-num", "pf-meta", "pf-action"]) $(id).classList.add("hidden");
   $("pf-cap").textContent = "";
   $("pf-bar-fill").style.width = "0%";
@@ -2790,7 +2791,7 @@ function renderStrip() {
   const shots = studioShots();
   $("studio-strip").innerHTML = shots.map((sh, i) =>
     i < studio.finished
-      ? `<div class="cell done" data-frame="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
+      ? `<div class="cell done" data-frame="${i}" style="background-image:url('${sceneStillURL(i)}');background-size:cover;background-position:center">${i + 1}</div>`
       : `<div class="cell">${i + 1}</div>`).join("");
   $("studio-strip").querySelectorAll("[data-frame]").forEach(c =>
     c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.frame)); }));
@@ -3154,7 +3155,7 @@ function paintTheater() {
       const sh = shots[i];
       poster.classList.add("hidden");
       art.className = "pf-art";
-      art.style.background = frameArt(i);
+      t46SetArt(art, i); /* theater46: the shot's OWN real still */
       if (num) { num.textContent = i + 1; num.classList.remove("hidden"); }
       if (meta) {
         meta.textContent = `${t("step_shot").replace("{n}", i + 1)} · ${sh.scene || ""} · ${sh.duration || ""}s`;
@@ -3167,6 +3168,7 @@ function paintTheater() {
       poster.classList.remove("hidden");
       art.className = "pf-art poster-art";
       art.style.background = "";
+      t46SetArt(art, -1); /* theater46: the film's OWN poster/first frame */
       if (num) num.classList.add("hidden");
       if (meta) meta.classList.add("hidden");
       if (act) act.classList.add("hidden");
@@ -3184,7 +3186,7 @@ function renderStripFull() {
   const shots = studioShots();
   strip.innerHTML = shots.map((sh, i) =>
     i < studio.finished
-      ? `<div class="cell done" data-tframe="${i}" style="background:linear-gradient(160deg, hsl(${frameHue(i)},45%,34%), hsl(${frameHue(i) + 30},45%,20%))">${i + 1}</div>`
+      ? `<div class="cell done" data-tframe="${i}" style="background-image:url('${sceneStillURL(i)}');background-size:cover;background-position:center">${i + 1}</div>`
       : `<div class="cell">${i + 1}</div>`).join("");
   strip.querySelectorAll("[data-tframe]").forEach(c =>
     c.addEventListener("click", () => { stopPlayback(); showFrame(Number(c.dataset.tframe)); }));
@@ -9670,8 +9672,12 @@ function sceneGet(i) {
   return { seed: 0, approved: aiPickOn(), src: "ai", aiPick: sceneRec(i), picked: false, custom: null, motion: null };
 }
 function aiStillFor(i, st) {
-  const cv = aiArtCanvas({ kind: "place", seed: projectKey() + "|shot" + i + "|" + (st.seed || 0) + "|" + (st.aiPick || 0), w: 560, h: 340 });
-  return downscaleCanvas(cv, 560);
+  /* theater46 — REAL PHOTO FIRST (Rodrigo, 2026-12-16 01:08 EST):
+     a scene with no photo of its own shows the PROJECT's own first
+     real scene photo — never the generated skyline/moon scenery.
+     No real photo anywhere in the project → the plain labeled tile
+     with the project's name. No fake scenery, ever. */
+  return t46ProjectPhoto() || t46TileURL();
 }
 function sceneStillURL(i, st) {
   st = st || sceneGet(i);
@@ -10241,7 +10247,7 @@ function boardEnv(pkg) {
   const slot = slots.find(s => s.id === "place:" + name);
   const link = slot ? prepState()[slot.id] : null;
   const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
-  const img = asset ? asset.dataUrl : (pkg.seedPhoto || downscaleCanvas(aiArtCanvas({ kind: "place", seed: "place:" + name + "|board", w: 560, h: 340 }), 560));
+  const img = asset ? asset.dataUrl : (pkg.seedPhoto || t46ProjectPhoto() || t46TileURL());
   const first = shots.find(sh => sh.scene === name);
   const line = pkg.environment_fingerprint || `${name} — ${((first && first.action) || "").slice(0, 90)}`;
   return { name, img, line };
@@ -10286,7 +10292,7 @@ function boardHTML(pkg) {
     const asset = link && link.assetId ? vaultAssets().find(a => a.id === link.assetId) : null;
     /* theater29: a character born from his photo shows THE PHOTO —
        faces locked from the photo itself beat any cast asset. */
-    const img = (c.fromPhoto && pkg.seedPhoto) ? pkg.seedPhoto : asset ? asset.dataUrl : downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + c.name + "|board", w: 256, h: 320 }), 256);
+    const img = (c.fromPhoto && pkg.seedPhoto) ? pkg.seedPhoto : asset ? asset.dataUrl : t46TileURL(c.name);
     return { c, img };
   });
   const env = boardEnv(pkg);
@@ -13395,7 +13401,7 @@ function t31VaultRealImg(a) {
   const lib = libraryItems().find(r => (r.kind === "face" || r.kind === "image") && r.thumb && (r.title || "") === (a.name || ""));
   if (lib) return lib.thumb;
   if (a.kind === "character") {
-    try { return downscaleCanvas(aiArtCanvas({ kind: "character", seed: "char:" + a.name + "|board", w: 256, h: 320 }), 256); } catch { /* keep art */ }
+    try { return t46TileURL(a.name); } catch { /* keep art */ }
   }
   if (a.kind === "place" && currentPackage) {
     let idx = 0, found = -1;
@@ -14195,12 +14201,11 @@ t31RenderVoicePickers = function () { _l3RenderVoicePickers(); l3VoicePass(); };
     new MutationObserver(paint).observe(drafts, { childList: true });
     paint();
   }
-  /* Console header: the current project's title + logline. */
-  const back = document.getElementById("console-back");
-  if (back && back.parentElement && !back.parentElement.querySelector(".l2-btn")) {
-    const b = l2Btn(() => currentPackage ? [currentPackage.title, currentPackage.logline].filter(Boolean).join(". ") : "", {});
-    if (b) back.parentElement.appendChild(b);
-  }
+  /* theater46 (Rodrigo's order, 2026-12-16 01:06 EST): the small
+     round speaker button that used to be injected into this Console
+     header row — right after the "Rules: 8/8 applied" pill — is
+     REMOVED. The project banner speaker (th-listen) and the Studio
+     Window speaker (studio-listen) stay untouched. */
   /* Settings: the honest line inside the EZ voice card + the full
      Listen Controls panel right after it. */
   const ezCard = document.getElementById("ez-card");
@@ -18582,3 +18587,977 @@ qkFinishScreen = function () {
     t44BuildAfter(box);
   } catch { /* the finished screen stands on its own */ }
 };
+
+
+/* ==================== THEATER46 — COMMAND CHAT MECHANICS + ARROWS EVERYWHERE + QUESTIONS + REAL PHOTO FIRST ====================
+   Rodrigo's orders, 2026-12-16 00:59–01:08 EST:
+   1) Dictation in the Command EZ panel LANDS IN THE BOX AND STAYS —
+      no auto-send, no vanish. Typing is the same box. The box is a
+      review/edit surface.
+   2) SEND + UNDO beside the box. Send shows the PLAN CARD first;
+      Undo pops the last dictated/typed chunk off a history stack.
+   3) The "You can say" chips FILL the box — they never send.
+   4) PLAN CARD on Send (fully local, built on theater34's own
+      intent matching): Understood echo · steps 1-2-3 · engine =
+      the FREE route · Credits $0/FREE · [GO] [Change]. GO runs the
+      EXISTING cmdRoute. Unknown → honest card + closest matches.
+   5) The chat bar (mic + box + Undo + Send) lives at the BOTTOM of
+      the panel, with its own ↑ ↓ arrows scrolling the conversation.
+   6) ARROWS EVERYWHERE: one floating ↑ ↓ pair for the main screens
+      (Home, Create, Library, Console, RADAR, Settings), scrolling
+      the screen's own area; hidden when there is nothing to scroll.
+   7) QUESTIONS: every sent question is saved as a thread
+      (localStorage ezbot_questions_v1) — a tab inside the Command
+      panel + a door in the Library shelf row. Reopen, re-run,
+      delete. Persists across reloads.
+   8) The Console-header speaker button after the Rules pill is
+      REMOVED (edit lives at the theater31fix2 surface pass above).
+   9) REAL PHOTO FIRST: every visual slot shows the thing's OWN
+      photo — a film its own poster/first frame, a project's frames
+      that project's own scene photos. No real photo anywhere →
+      a plain labeled tile with the project's name. The painted
+      skyline/moon scenery (aiArtCanvas "place", buildSceneMaster,
+      frameArt gradients, .poster-art dusk) no longer stands in for
+      any photo. (The badged AI-generation features — AI Pick cast
+      assets, the Image door — keep their generator; they sell
+      themselves as generated art, never as a photo of something.) */
+
+const I18N_T46 = {
+  en: {
+    t46_undo: "Undo", t46_questions: "Questions", t46_new_q: "+ New question",
+    t46_understood: "Understood:", t46_engine_free: "Engine: the FREE route — EZBot's own tools on this phone",
+    t46_credits_free: "Credits: $0 · FREE", t46_go: "GO", t46_change: "Change",
+    t46_in_box: "In the box — read it, fix it, then Send.",
+    t46_unknown_t: "I don't know that one yet — honestly. Here are the closest things I CAN do — tap one to put it in the box:",
+    t46_q_empty: "No questions yet. Ask EZ anything in the Command tab — every question you send is saved here.",
+    t46_q_result: "Result", t46_q_rerun: "Run it again", t46_q_close: "Close",
+    t46_q_saved_note: "It's back in the box — Send runs it again, or edit it first.",
+    t46_s_close: "Close this panel", t46_s_open: "Open {x}", t46_s_land: "You land right there — nothing is spent",
+    t46_s_act2: "It plays right on EZ, on this screen", t46_s_act3: "Tap EZ or say “stop” to stop it",
+    t46_s_create1: "Take your idea: “{x}”", t46_s_create2: "EZ makes two starting ideas from it", t46_s_create3: "You pick one — the movie road continues from there",
+    t46_s_photo2: "Open Video from a Photo", t46_s_photo3: "You pick your photo there",
+    t46_s_board1: "Open your board", t46_s_board2: "Send this change to the board: “{x}”", t46_s_board3: "The board answers right there",
+    t46_s_tr1: "Open your script", t46_s_tr2: "Translate it to {lang}", t46_s_tr3: "You read it right there — nothing is spent",
+    t46_s_read1: "Open your script", t46_s_read2: "EZ reads it aloud, line by line", t46_s_read3: "Tap stop any time",
+    t46_s_stop1: "EZ stops the action he's doing", t46_s_stop2: "The voice stops too",
+  },
+  es: {
+    t46_undo: "Deshacer", t46_questions: "Preguntas", t46_new_q: "+ Nueva pregunta",
+    t46_understood: "Entendí:", t46_engine_free: "Motor: la ruta GRATIS — las herramientas de EZBot en este teléfono",
+    t46_credits_free: "Créditos: $0 · GRATIS", t46_go: "VAMOS", t46_change: "Cambiar",
+    t46_in_box: "En la caja — léelo, corrígelo y toca Enviar.",
+    t46_unknown_t: "Ese todavía no lo sé — con honestidad. Esto es lo más cercano que SÍ puedo hacer — toca uno para ponerlo en la caja:",
+    t46_q_empty: "Aún no hay preguntas. Pregúntale lo que sea a EZ en la pestaña Comando — cada pregunta que envíes se guarda aquí.",
+    t46_q_result: "Resultado", t46_q_rerun: "Ejecutarlo otra vez", t46_q_close: "Cerrar",
+    t46_q_saved_note: "Está de vuelta en la caja — Enviar lo ejecuta otra vez, o edítalo primero.",
+    t46_s_close: "Cerrar este panel", t46_s_open: "Abrir {x}", t46_s_land: "Llegas justo ahí — no se gasta nada",
+    t46_s_act2: "Se reproduce en el propio EZ, en esta pantalla", t46_s_act3: "Toca a EZ o di «stop» para detenerlo",
+    t46_s_create1: "Tomar tu idea: «{x}»", t46_s_create2: "EZ crea dos ideas iniciales con ella", t46_s_create3: "Eliges una — el camino de la película sigue desde ahí",
+    t46_s_photo2: "Abrir Video desde una foto", t46_s_photo3: "Eliges tu foto allí",
+    t46_s_board1: "Abrir tu tablero", t46_s_board2: "Enviar este cambio al tablero: «{x}»", t46_s_board3: "El tablero responde ahí mismo",
+    t46_s_tr1: "Abrir tu guión", t46_s_tr2: "Traducirlo al {lang}", t46_s_tr3: "Lo lees ahí mismo — no se gasta nada",
+    t46_s_read1: "Abrir tu guión", t46_s_read2: "EZ lo lee en voz alta, línea por línea", t46_s_read3: "Toca stop cuando quieras",
+    t46_s_stop1: "EZ detiene la acción que está haciendo", t46_s_stop2: "La voz también se detiene",
+  },
+  pt: {
+    t46_undo: "Desfazer", t46_questions: "Perguntas", t46_new_q: "+ Nova pergunta",
+    t46_understood: "Entendi:", t46_engine_free: "Motor: a rota GRÁTIS — as ferramentas do EZBot neste telefone",
+    t46_credits_free: "Créditos: $0 · GRÁTIS", t46_go: "VAI", t46_change: "Mudar",
+    t46_in_box: "Na caixa — leia, corrija e toque em Enviar.",
+    t46_unknown_t: "Esse eu ainda não sei — com honestidade. Isto é o mais perto que eu CONSIGO fazer — toque em um para colocar na caixa:",
+    t46_q_empty: "Nenhuma pergunta ainda. Pergunte qualquer coisa ao EZ na aba Comando — cada pergunta que você enviar fica salva aqui.",
+    t46_q_result: "Resultado", t46_q_rerun: "Executar de novo", t46_q_close: "Fechar",
+    t46_q_saved_note: "Voltou para a caixa — Enviar executa de novo, ou edite antes.",
+    t46_s_close: "Fechar este painel", t46_s_open: "Abrir {x}", t46_s_land: "Você chega lá — nada é gasto",
+    t46_s_act2: "Toca no próprio EZ, nesta tela", t46_s_act3: "Toque no EZ ou diga “stop” para parar",
+    t46_s_create1: "Pegar sua ideia: “{x}”", t46_s_create2: "O EZ cria duas ideias iniciais com ela", t46_s_create3: "Você escolhe uma — o caminho do filme continua daí",
+    t46_s_photo2: "Abrir Vídeo de uma Foto", t46_s_photo3: "Você escolhe sua foto lá",
+    t46_s_board1: "Abrir seu quadro", t46_s_board2: "Enviar esta mudança ao quadro: “{x}”", t46_s_board3: "O quadro responde ali mesmo",
+    t46_s_tr1: "Abrir seu roteiro", t46_s_tr2: "Traduzir para {lang}", t46_s_tr3: "Você lê ali mesmo — nada é gasto",
+    t46_s_read1: "Abrir seu roteiro", t46_s_read2: "O EZ lê em voz alta, linha por linha", t46_s_read3: "Toque em stop quando quiser",
+    t46_s_stop1: "O EZ para a ação que está fazendo", t46_s_stop2: "A voz também para",
+  },
+};
+for (const L of Object.keys(I18N_T46)) { if (I18N[L]) Object.assign(I18N[L], I18N_T46[L]); }
+
+/* ---------- (9) REAL PHOTO FIRST helpers ---------- */
+/* The current project's own first REAL scene photo: a scene's own
+   uploaded photo or motion thumb first, then the photo the project
+   was born from, then — for the featured sample — the sample film's
+   own real frame. "" when the project has no real photo at all. */
+function t46ProjectPhoto() {
+  try {
+    const pkg = currentPackage;
+    if (!pkg) return "";
+    const shots = flatShots(pkg);
+    for (let i = 0; i < shots.length; i++) {
+      const st = sceneGet(i);
+      if (st.src === "photo" && st.custom) return st.custom;
+      if (st.src === "motion" && st.motion && st.motion.thumb) return st.motion.thumb;
+    }
+    if (pkg.seedPhoto) return pkg.seedPhoto;
+    if (typeof isFeaturedSample === "function" && isFeaturedSample(pkg)) return "compare/cmp-rose-plan3.jpg";
+  } catch { /* no package yet */ }
+  return "";
+}
+function t46DrawTile(x, W, H, label) {
+  x.fillStyle = "#10151d"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(140,160,185,.35)"; x.lineWidth = Math.max(2, W * 0.004);
+  const m = W * 0.035;
+  if (x.roundRect) { x.beginPath(); x.roundRect(m, m, W - 2 * m, H - 2 * m, W * 0.03); x.stroke(); }
+  else x.strokeRect(m, m, W - 2 * m, H - 2 * m);
+  const name = String(label || "").trim() || "EZBot";
+  x.fillStyle = "#e8eef5"; x.textAlign = "center"; x.textBaseline = "middle";
+  let fs = H * 0.15;
+  x.font = "800 " + fs + "px Syne, sans-serif";
+  while (x.measureText(name).width > W * 0.84 && fs > 12) { fs *= 0.9; x.font = "800 " + fs + "px Syne, sans-serif"; }
+  x.fillText(name, W / 2, H / 2);
+}
+/* A plain labeled tile — the project's name, no scenery. Cached. */
+function t46TileURL(label) {
+  let name = String(label || "").trim();
+  if (!name) { try { name = String((currentPackage && currentPackage.title) || "").trim(); } catch { /* no pkg */ } }
+  const cache = t46TileURL._c || (t46TileURL._c = {});
+  const key = name + "|tile";
+  if (cache[key]) return cache[key];
+  const cv = document.createElement("canvas"); cv.width = 560; cv.height = 340;
+  t46DrawTile(cv.getContext("2d"), 560, 340, name);
+  const url = cv.toDataURL("image/jpeg", 0.85);
+  cache[key] = url;
+  return url;
+}
+/* Paint a frame element with the shot's OWN still (poster/first
+   frame when i < 0). Falls back to the project's real photo, then
+   the labeled tile — never to painted scenery. */
+function t46SetArt(el, i) {
+  if (!el) return;
+  let url = "";
+  if (i >= 0) { try { url = sceneStillURL(i); } catch { /* fall through */ } }
+  if (!url) url = t46ProjectPhoto() || t46TileURL();
+  el.style.background = "";
+  el.style.backgroundImage = "url(\"" + url + "\")";
+  el.style.backgroundSize = "cover";
+  el.style.backgroundPosition = "center";
+  el.style.backgroundRepeat = "no-repeat";
+}
+/* The budget calculator's tier-fidelity master: the project's OWN
+   real frame drawn at canvas size (the tier downscale in
+   drawTierInto does the honest softening). While the photo is
+   still loading, the labeled tile stands in and the onload redraws. */
+function t46MasterCanvas() {
+  const W = 960, H = 540;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const url = t46ProjectPhoto();
+  if (url) {
+    const st = t46MasterCanvas._st || (t46MasterCanvas._st = { img: null, key: "" });
+    if (st.key !== url) {
+      st.key = url;
+      st.img = new Image();
+      st.img.onload = () => { try { if (document.getElementById("calc-canvas") && typeof calcState !== "undefined") drawSampleTier(calcState.tier); } catch { /* calc closed */ } };
+      st.img.src = url;
+    }
+    if (st.img && st.img.complete && st.img.naturalWidth) {
+      const iw = st.img.naturalWidth, ih = st.img.naturalHeight;
+      const s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
+      x.drawImage(st.img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      return cv;
+    }
+  }
+  let name = "";
+  try { name = (currentPackage && currentPackage.title) || ""; } catch { /* no pkg */ }
+  t46DrawTile(x, W, H, name);
+  return cv;
+}
+function t46PaintHomePoster() {
+  document.querySelectorAll("#home-player .pf-art").forEach(el => t46SetArt(el, -1));
+}
+
+/* ---------- (4) THE PLAN — theater34's matching, read-only ----------
+   Mirrors cmdRoute's decision order EXACTLY (actions → nav →
+   create → photo → board → translate → read → unknown) but only
+   DESCRIBES what would happen. GO calls the real cmdRoute. */
+function cmdPlan(raw) {
+  const txt = String(raw || "").trim();
+  const plan = { kind: "unknown", txt, cost: t("t46_credits_free"), engine: t("t46_engine_free"), steps: [], matches: [] };
+  if (!txt) { plan.kind = "empty"; return plan; }
+  const act = (typeof ezActionIntent === "function") ? ezActionIntent(txt) : null;
+  if (act === "stop") { plan.kind = "stop"; plan.steps = [t("t46_s_stop1"), t("t46_s_stop2")]; return plan; }
+  if (act) { plan.kind = "action"; plan.act = act; plan.steps = [t("ezact_reply_" + act), t("t46_s_act2"), t("t46_s_act3")]; return plan; }
+  const s = cmdFold(txt);
+  const verb = cmdHas(s, ["open", "abre", "abrir", "abra", "go", "show", "muestra", "muestrame", "mostrar", "mostra", "enter", "entra", "vamos", "take me", "llevame", "levame"]);
+  const navHit = (words) => cmdHas(s, words);
+  const navPlan = (target, key) => { plan.kind = "nav"; plan.target = target; plan.steps = [t("t46_s_close"), t("t46_s_open").replace("{x}", t(key)), t("t46_s_land")]; return plan; };
+  if (navHit(["18", "private", "privado", "adult", "adulto", "privada"])) return navPlan("adult", "cmd_n_adult");
+  if (navHit(["voices", "voces", "vozes", "voice"])) return navPlan("voices", "cmd_n_voices");
+  if (navHit(["radar"])) return navPlan("radar", "cmd_n_radar");
+  if (navHit(["console", "consola", "production", "produccion", "producao"])) return navPlan("console", "cmd_n_console");
+  if (navHit(["settings", "configuracion", "ajustes", "configuracoes", "opciones", "opcoes"])) return navPlan("settings", "cmd_n_settings");
+  if (navHit(["library", "biblioteca", "projects", "proyectos", "projetos", "projeto", "mis peliculas"])) return navPlan("library", "cmd_n_library");
+  if (navHit(["quick", "quick pick"])) return navPlan("quick", "cmd_n_quick");
+  if (verb && navHit(["home", "inicio", "principal", "start"])) return navPlan("home", "cmd_n_home");
+  const movieWord = cmdHas(s, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"]);
+  const makeWord = cmdHas(s, ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"]);
+  if (movieWord && makeWord) {
+    plan.kind = "create"; plan.idea = cmdExtractIdea(txt);
+    plan.steps = [t("t46_s_create1").replace("{x}", plan.idea), t("t46_s_create2"), t("t46_s_create3")];
+    return plan;
+  }
+  if (verb && navHit(["create", "crear", "criar", "creation", "creacion", "criacao"])) return navPlan("create", "cmd_n_create");
+  const photoWord = cmdHas(s, ["photo", "foto", "picture", "imagen", "imagem"]);
+  if (photoWord && cmdHas(s, ["use", "usa", "usar", "utiliza", "from", "desde", "de", "da", "do", "turn", "convierte", "transforma", "video", "make", "haz", "faz", "fazer"])) {
+    plan.kind = "photo"; plan.steps = [t("t46_s_close"), t("t46_s_photo2"), t("t46_s_photo3")]; return plan;
+  }
+  const shotWord = /(shot|cena|scene|cut|plano|take)\s*\d+/.test(s) ||
+    cmdHas(s, ["board", "tablero", "quadro", "draft", "borrador", "rascunho"]);
+  const changeWord = cmdHas(s, ["change", "cambia", "cambiar", "troca", "trocar", "muda", "mudar", "swap", "replace", "edit", "edita", "editar", "altera", "alterar", "move", "mueve", "haz", "pon", "quita", "remove", "add", "anade", "adiciona", "make"]);
+  if (shotWord || (changeWord && cmdHas(s, ["shot", "cena", "scene", "cut", "plano"]))) {
+    if (!cmdHasPackage()) { plan.kind = "board-none"; plan.steps = [t("cmd_a_board_none")]; return plan; }
+    plan.kind = "board"; plan.steps = [t("t46_s_board1"), t("t46_s_board2").replace("{x}", txt), t("t46_s_board3")]; return plan;
+  }
+  if (cmdHas(s, ["translate", "traduce", "traducir", "traduz", "traduzir", "traducao", "traduccion"])) {
+    let code = null;
+    if (cmdHas(s, ["spanish", "espanol", "espanhol", "castellano"])) code = "es";
+    else if (cmdHas(s, ["portuguese", "portugues"])) code = "pt";
+    else if (cmdHas(s, ["english", "ingles"])) code = "en";
+    if (!code) { plan.kind = "translate-which"; plan.steps = [t("cmd_a_translate_which")]; return plan; }
+    if (!cmdHasPackage()) { plan.kind = "translate-none"; plan.steps = [t("cmd_a_translate_none")]; return plan; }
+    plan.kind = "translate"; plan.target = code;
+    plan.steps = [t("t46_s_tr1"), t("t46_s_tr2").replace("{lang}", trLangName(code)), t("t46_s_tr3")];
+    return plan;
+  }
+  if (cmdHas(s, ["read", "lee", "leer", "leia", "ler", "listen", "escucha", "escuchar", "ouve", "ouvir"]) &&
+      cmdHas(s, ["script", "guion", "roteiro", "this", "esto", "isso", "text", "texto", "it"])) {
+    if (!cmdHasPackage()) { plan.kind = "read-none"; plan.steps = [t("cmd_a_read_none")]; return plan; }
+    plan.kind = "read"; plan.steps = [t("t46_s_read1"), t("t46_s_read2"), t("t46_s_read3")]; return plan;
+  }
+  /* unknown — closest matches by shared words with the examples */
+  const words = s.split(" ").filter(w => w.length > 2);
+  const scored = [1, 2, 3, 4, 5, 6].map(i => {
+    const ex = t("cmd_ex" + i);
+    const ef = cmdFold(ex);
+    return { i, ex, score: words.filter(w => ef.includes(" " + w + " ")).length };
+  }).sort((a, b) => b.score - a.score);
+  plan.matches = (scored[0] && scored[0].score > 0 ? scored.filter(m => m.score > 0) : scored).slice(0, 3).map(m => m.ex);
+  return plan;
+}
+window.cmdPlan = cmdPlan;
+
+
+/* ---------- (7) QUESTIONS — saved threads ---------- */
+const T46_QKEY = "ezbot_questions_v1";
+function t46Questions() { try { return JSON.parse(localStorage.getItem(T46_QKEY) || "[]"); } catch { return []; } }
+function t46SaveQuestions(list) { try { localStorage.setItem(T46_QKEY, JSON.stringify(list.slice(0, 60))); } catch { /* quota */ } }
+function t46ResultFor(d) {
+  if (!d) return "";
+  switch (d.route) {
+    case "nav": {
+      const key = { library: "cmd_n_library", settings: "cmd_n_settings", radar: "cmd_n_radar", console: "cmd_n_console", voices: "cmd_n_voices", home: "cmd_n_home", create: "cmd_n_create", quick: "cmd_n_quick", adult: "cmd_n_adult" }[d.target];
+      return key ? t("cmd_a_nav").replace("{x}", t(key)) : t("cmd_done");
+    }
+    case "action": return t("ezact_reply_" + d.act);
+    case "action-stop": return t("cmd_a_stop");
+    case "create": return t("cmd_a_create");
+    case "create-quick": return t("cmd_a_create_quick");
+    case "photo": return t("cmd_a_photo");
+    case "board": return t("cmd_a_board");
+    case "board-none": return t("cmd_a_board_none");
+    case "translate": return t("cmd_a_translate").replace("{lang}", trLangName(d.target));
+    case "translate-which": return t("cmd_a_translate_which");
+    case "translate-none": return t("cmd_a_translate_none");
+    case "read": return t("cmd_a_read");
+    case "read-none": return t("cmd_a_read_none");
+    default: return t("cmd_a_unknown");
+  }
+}
+function t46RecordQuestion(text, plan, result) {
+  const list = t46Questions();
+  const rec = {
+    id: "q" + Date.now().toString(36) + Math.floor(Math.random() * 999),
+    ts: Date.now(), text,
+    plan: plan ? { kind: plan.kind, txt: plan.txt, steps: plan.steps, cost: plan.cost, engine: plan.engine, target: plan.target || null, act: plan.act || null } : null,
+    result: result || "",
+  };
+  list.unshift(rec);
+  t46SaveQuestions(list);
+  return rec;
+}
+function t46DeleteQuestion(id) {
+  t46SaveQuestions(t46Questions().filter(q => q.id !== id));
+  t46RenderQuestions();
+  t46PaintQCount();
+}
+window.t46Questions = t46Questions;
+
+/* ---------- (1)(2)(3) the box: chunks, Undo, chips ---------- */
+let t46Chunks = [];
+let t46PlanState = null;
+function t46SyncBox() {
+  const inp = cmdEl("cmd-input");
+  if (inp) inp.value = t46Chunks.join(" ");
+  const u = cmdEl("cmd-undo");
+  if (u) u.disabled = !t46Chunks.length;
+}
+function t46SetBoxText(txt) {
+  const c = String(txt || "").trim();
+  t46Chunks = c ? [c] : [];
+  t46SyncBox();
+}
+function t46PushChunk(txt) {
+  const c = String(txt || "").trim();
+  if (!c) return;
+  t46Chunks.push(c);
+  t46SyncBox();
+}
+/* THE dictation landing — the mic's final-result branch calls this
+   exact function, and nothing else. Words land and STAY. */
+function t46DictateFinal(txt) {
+  if (typeof ezFollowSpeechLang === "function" && txt) { try { ezFollowSpeechLang(txt); } catch { /* language follow is a bonus */ } }
+  t46PushChunk(txt);
+  cmdSetHeard(txt);
+  cmdSetState(t("t46_in_box"));
+  t46HidePlan();
+}
+window.t46DictateFinal = t46DictateFinal;
+function t46HidePlan() {
+  t46PlanState = null;
+  const box = cmdEl("cmd-plan");
+  if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+}
+
+/* ---------- (4) the Plan Card ---------- */
+function t46PlanHTML(plan, opts = {}) {
+  const steps = plan.steps && plan.steps.length
+    ? `<ol class="cmd-plan-steps">${plan.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "";
+  const matches = plan.kind === "unknown"
+    ? `<p class="cmd-plan-unknown">${esc(t("t46_unknown_t"))}</p><div class="cmd-examples">${(plan.matches || []).map(m => `<button type="button" class="cmd-ex" data-t46-match="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : "";
+  const result = opts.result ? `<p class="cmd-plan-result"><strong>${esc(t("t46_q_result"))}:</strong> ${esc(opts.result)}</p>` : "";
+  const goBtn = plan.kind === "unknown" ? "" : `<button type="button" class="btn btn-gold" data-t46-go>${esc(opts.goLabel || t("t46_go"))}</button>`;
+  return `<p class="cmd-plan-under"><strong>${esc(t("t46_understood"))}</strong> “${esc(plan.txt)}”</p>
+    ${steps}
+    <p class="cmd-plan-meta">${esc(plan.engine || "")}</p>
+    <p class="cmd-plan-meta"><strong>${esc(plan.cost || "")}</strong></p>
+    ${result}${matches}
+    <div class="row gap cmd-plan-btns">${goBtn}<button type="button" class="btn btn-ghost" data-t46-change>${esc(opts.changeLabel || t("t46_change"))}</button></div>`;
+}
+function t46WirePlanCard(box, goFn) {
+  box.querySelectorAll("[data-t46-match]").forEach(b => b.addEventListener("click", () => {
+    t46SetBoxText(b.dataset.t46Match);
+    t46HidePlan();
+    const inp = cmdEl("cmd-input"); if (inp) inp.focus();
+  }));
+  const go = box.querySelector("[data-t46-go]");
+  if (go && goFn) go.addEventListener("click", goFn);
+  const ch = box.querySelector("[data-t46-change]");
+  if (ch) ch.addEventListener("click", () => { t46HidePlan(); const inp = cmdEl("cmd-input"); if (inp) inp.focus(); });
+}
+function t46ShowPlan() {
+  const box = cmdEl("cmd-plan");
+  if (!box || !t46PlanState) return;
+  box.innerHTML = t46PlanHTML(t46PlanState.plan);
+  box.classList.remove("hidden");
+  t46WirePlanCard(box, t46GoPlan);
+  const sc = cmdEl("cmd-scroll");
+  if (sc) setTimeout(() => { try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch { /* panel scroll is a bonus */ } }, 40);
+}
+function t46Send() {
+  const inp = cmdEl("cmd-input");
+  const txt = inp ? inp.value.trim() : "";
+  if (!txt) return;
+  cmdStopEar();
+  cmdSetHeard(txt);
+  t46PlanState = { text: txt, plan: cmdPlan(txt) };
+  t46ShowPlan();
+}
+window.t46Send = t46Send;
+function t46GoPlan() {
+  const st = t46PlanState;
+  if (!st) return;
+  t46PlanState = null;
+  const box = cmdEl("cmd-plan");
+  if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+  const { desc, captured } = t46RouteCaptured(st.text, "send"); /* the existing router executes */
+  const result = captured || t46ResultFor(desc);
+  t46RecordQuestion(st.text, st.plan, result);
+  t46Chunks = [];
+  t46SyncBox();
+  t46PaintQCount();
+}
+/* Execute through the real router and capture the answer EZ
+   actually gave (cmdSetAnswer is called synchronously on every
+   route — including inside theater43's correction wrapper, whose
+   outer descriptor hides the inner route). The recorded result is
+   the truth of what happened, never a guess. */
+function t46RouteCaptured(text, via) {
+  let captured = "";
+  const orig = cmdSetAnswer;
+  cmdSetAnswer = function (x) { if (x) captured = x; return orig(x); };
+  let desc = null;
+  try { desc = cmdRoute(text, via); } finally { cmdSetAnswer = orig; }
+  return { desc, captured };
+}
+
+/* ---------- (7) Questions views inside the panel ---------- */
+function t46PaintQCount() {
+  const c = cmdEl("cmd-q-count");
+  if (c) { const n = t46Questions().length; c.textContent = n ? String(n) : ""; }
+}
+function cmdShowChat() {
+  const v = cmdEl("cmd-view-chat"), q = cmdEl("cmd-view-questions");
+  if (v) v.classList.remove("hidden");
+  if (q) q.classList.add("hidden");
+  const tc = cmdEl("cmd-tab-chat"), tq = cmdEl("cmd-tab-questions");
+  if (tc) tc.classList.add("sel");
+  if (tq) tq.classList.remove("sel");
+  const bar = cmdEl("cmd-bar");
+  if (bar) bar.classList.remove("hidden");
+}
+function cmdShowQuestions() {
+  const v = cmdEl("cmd-view-chat"), q = cmdEl("cmd-view-questions");
+  if (v) v.classList.add("hidden");
+  if (q) q.classList.remove("hidden");
+  const tc = cmdEl("cmd-tab-chat"), tq = cmdEl("cmd-tab-questions");
+  if (tc) tc.classList.remove("sel");
+  if (tq) tq.classList.add("sel");
+  const bar = cmdEl("cmd-bar");
+  if (bar) bar.classList.add("hidden");
+  t46RenderQuestions();
+}
+function t46RenderQuestions() {
+  const list = cmdEl("cmd-q-list");
+  if (!list) return;
+  const qs = t46Questions();
+  let html = `<div class="row gap" style="margin:6px 0 10px"><button type="button" class="btn btn-gold small" id="cmd-q-new">${esc(t("t46_new_q"))}</button></div>`;
+  if (!qs.length) html += `<p class="hint">${esc(t("t46_q_empty"))}</p>`;
+  html += qs.map(q => {
+    const when = new Date(q.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return `<div class="cmd-q-row">
+      <button type="button" class="cmd-q-main" data-t46-q="${q.id}"><span class="cmd-q-text">${esc(q.text)}</span><span class="cmd-q-when">${esc(when)}</span></button>
+      <button type="button" class="cmd-q-del" data-t46-qdel="${q.id}" aria-label="Delete">${ic("x")}</button>
+    </div>`;
+  }).join("");
+  list.innerHTML = html;
+  const nw = cmdEl("cmd-q-new");
+  if (nw) nw.addEventListener("click", () => { cmdShowChat(); t46SetBoxText(""); const inp = cmdEl("cmd-input"); if (inp) inp.focus(); });
+  list.querySelectorAll("[data-t46-q]").forEach(b => b.addEventListener("click", () => t46OpenThread(b.dataset.t46Q)));
+  list.querySelectorAll("[data-t46-qdel]").forEach(b => b.addEventListener("click", () => t46DeleteQuestion(b.dataset.t46Qdel)));
+}
+function t46OpenThread(id) {
+  const rec = t46Questions().find(q => q.id === id);
+  if (!rec) return;
+  cmdShowChat();
+  t46SetBoxText(rec.text);
+  cmdSetHeard(rec.text);
+  cmdSetAnswer(rec.result || "");
+  const box = cmdEl("cmd-plan");
+  if (!box) return;
+  const plan = (rec.plan && rec.plan.kind !== "unknown") ? { ...rec.plan } : cmdPlan(rec.text);
+  box.innerHTML = t46PlanHTML(plan, { result: rec.result || "", goLabel: t("t46_q_rerun"), changeLabel: t("t46_q_close") });
+  box.classList.remove("hidden");
+  t46WirePlanCard(box, () => t46RunThread(id));
+}
+function t46RunThread(id) {
+  const rec = t46Questions().find(q => q.id === id);
+  if (!rec) return;
+  t46HidePlan();
+  const { desc, captured } = t46RouteCaptured(rec.text, "replay");
+  const result = captured || t46ResultFor(desc);
+  const list = t46Questions();
+  const ix = list.findIndex(q => q.id === id);
+  if (ix >= 0) { list[ix].result = result; t46SaveQuestions(list); }
+  cmdSetAnswer(result);
+}
+
+/* ---------- (1)(5) THE PANEL — chat bar at the bottom ----------
+   Redeclared: the last declaration wins (the theater34 header's
+   pattern — every surface that calls cmdOpenPanel gets this one). */
+function cmdOpenPanel(opts) {
+  opts = opts || {};
+  t46Chunks = [];
+  t46PlanState = null;
+  const examples = [1, 2, 3, 4, 5, 6].map(i =>
+    `<button type="button" class="cmd-ex" data-cmdex="${i}">${esc(t("cmd_ex" + i))}</button>`).join("");
+  openSheet(`
+    <div class="cmd-wrap t46-cmd">
+      <div class="sheet-head"><strong>${esc(t("cmd_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("cmd_title"))}">${ic("x")}</button></div>
+      <div class="cmd-tabs">
+        <button type="button" class="cmd-tab sel" id="cmd-tab-chat">${ic("chat")} ${esc(t("cmd_title"))}</button>
+        <button type="button" class="cmd-tab" id="cmd-tab-questions">${ic("archive")} ${esc(t("t46_questions"))} <span class="cmd-qcount" id="cmd-q-count"></span></button>
+      </div>
+      <div class="cmd-scroll" id="cmd-scroll">
+        <div id="cmd-view-chat">
+          <img class="cmd-face" src="ez-hero-clear.png?v=ezfix1" alt="" aria-hidden="true">
+          <p class="cmd-sub">${esc(t("cmd_sub"))}</p>
+          <p class="cmd-state" id="cmd-state">${esc(t("cmd_tap_mic"))}</p>
+          <p class="cmd-heard" id="cmd-heard"></p>
+          <p class="cmd-answer" id="cmd-answer" aria-live="polite"></p>
+          <div class="cmd-plan hidden" id="cmd-plan"></div>
+          <p class="ba-lbl" style="margin-top:14px">${esc(t("cmd_examples_t"))}</p>
+          <div class="cmd-examples">${examples}</div>
+          <p class="hint" style="margin-top:12px">${esc(t("cmd_honest"))}</p>
+        </div>
+        <div id="cmd-view-questions" class="hidden">
+          <div id="cmd-q-list"></div>
+        </div>
+      </div>
+      <div class="cmd-bar cmd-typerow" id="cmd-bar">
+        <div class="cmd-bar-row">
+          <button type="button" id="cmd-mic" class="cmd-micbar" aria-label="${esc(t("cmd_tap_mic"))}">${ic("mic")}</button>
+          <input type="text" id="cmd-input" placeholder="${esc(t("cmd_type_ph"))}" autocomplete="off">
+          <button type="button" id="cmd-send" class="btn btn-gold">${esc(t("cmd_send"))}</button>
+        </div>
+        <div class="cmd-bar-row cmd-bar-row2">
+          <button type="button" id="cmd-undo" class="btn btn-ghost" disabled>${ic("back")} ${esc(t("t46_undo"))}</button>
+          <span class="cmd-bar-flex"></span>
+          <span class="cmd-arrows">
+            <button type="button" id="cmd-up" aria-label="Scroll up">${ic("up")}</button>
+            <button type="button" id="cmd-down" aria-label="Scroll down">${ic("down")}</button>
+          </span>
+        </div>
+      </div>
+    </div>`);
+  const mic = cmdEl("cmd-mic");
+  if (mic) mic.addEventListener("click", cmdListen);
+  const inp = cmdEl("cmd-input");
+  if (inp) {
+    inp.addEventListener("input", () => {
+      const v = inp.value;
+      t46Chunks = v.trim() ? [v] : [];
+      const u = cmdEl("cmd-undo");
+      if (u) u.disabled = !t46Chunks.length;
+      if (t46PlanState) t46HidePlan();
+    });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); t46Send(); } });
+  }
+  const send = cmdEl("cmd-send");
+  if (send) send.addEventListener("click", t46Send);
+  const undo = cmdEl("cmd-undo");
+  if (undo) undo.addEventListener("click", () => { t46Chunks.pop(); t46SyncBox(); if (inp) inp.focus(); });
+  const sc = cmdEl("cmd-scroll");
+  const up = cmdEl("cmd-up"), dn = cmdEl("cmd-down");
+  if (up && sc) up.addEventListener("click", () => sc.scrollBy({ top: -Math.round(sc.clientHeight * 0.7), behavior: "smooth" }));
+  if (dn && sc) dn.addEventListener("click", () => sc.scrollBy({ top: Math.round(sc.clientHeight * 0.7), behavior: "smooth" }));
+  const tc = cmdEl("cmd-tab-chat"), tq = cmdEl("cmd-tab-questions");
+  if (tc) tc.addEventListener("click", cmdShowChat);
+  if (tq) tq.addEventListener("click", cmdShowQuestions);
+  document.querySelectorAll("[data-cmdex]").forEach(b => b.addEventListener("click", () => {
+    t46SetBoxText(t("cmd_ex" + b.dataset.cmdex));
+    t46HidePlan();
+    cmdSetState(t("t46_in_box"));
+    if (inp) inp.focus();
+  }));
+  t46PaintQCount();
+  if (opts.thread) { t46OpenThread(opts.thread); return; }
+  if (opts.tab === "questions") { cmdShowQuestions(); return; }
+  cmdShowChat();
+  cmdSpeak(t("cmd_invite"));
+}
+window.cmdOpenPanel = cmdOpenPanel;
+
+/* ---------- (1) THE EAR — theater34/38 listen, one change ----------
+   Identical to the theater34 cmdListen except the final-result
+   branch: the words now land in the box via t46DictateFinal and
+   STAY there. Nothing routes until Send → Plan → GO. */
+function cmdListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = cmdEl("cmd-mic");
+  if (!SR) { cmdSetState(t("t38_ear_blocked")); try { t38HeroCmdType(); } catch {} return; }
+  if (cmdRecog) { cmdStopEar(); cmdSetState(t("cmd_tap_mic")); return; }
+  try {
+    const r = new SR();
+    cmdRecog = r;
+    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
+    r.interimResults = true;
+    let got = false;
+    if (mic) mic.classList.add("listening");
+    cmdSetState(t("cmd_listening"));
+    r.onresult = (e) => {
+      let interim = "", finalTxt = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) finalTxt += tr; else interim += tr;
+      }
+      if (interim && !finalTxt) {
+        const h = cmdEl("cmd-heard");
+        if (h) { h.textContent = "“" + interim + "”"; h.classList.add("t38-writing"); }
+        return;
+      }
+      if (!finalTxt) return;
+      got = true;
+      const txt = finalTxt;
+      cmdRecog = null;
+      if (mic) mic.classList.remove("listening");
+      const h = cmdEl("cmd-heard");
+      if (h) h.classList.remove("t38-writing");
+      if (txt) t46DictateFinal(txt);
+      else { cmdSetState(t("cmd_nocatch")); }
+    };
+    r.onend = () => { if (!got) { cmdRecog = null; if (mic) mic.classList.remove("listening"); const h = cmdEl("cmd-heard"); if (h) h.classList.remove("t38-writing"); cmdSetState(t("cmd_nocatch")); } };
+    r.onerror = (ev) => {
+      const h = cmdEl("cmd-heard"); if (h) h.classList.remove("t38-writing");
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
+        got = true; cmdRecog = null; if (mic) mic.classList.remove("listening");
+        cmdSetState(t("t38_ear_blocked"));
+        try { t38HeroCmdType(); } catch {}
+        return;
+      }
+      if (!got) { got = true; cmdRecog = null; if (mic) mic.classList.remove("listening"); cmdSetState(t("cmd_nocatch")); }
+    };
+    r.start();
+  } catch { cmdRecog = null; cmdSetState(t("t38_ear_blocked")); try { t38HeroCmdType(); } catch {} }
+}
+
+/* ---------- (7) the Library shelf door to Questions ---------- */
+function t46ShelfDoor() {
+  try {
+    const el = document.getElementById("library-shelves");
+    if (el && !document.getElementById("t46-shelf-questions")) {
+      const qb = document.createElement("button");
+      qb.type = "button";
+      qb.className = "shelf-tab";
+      qb.id = "t46-shelf-questions";
+      qb.innerHTML = `${ic("chat")} ${esc(t("t46_questions"))} <span class="shelf-n">${t46Questions().length}</span>`;
+      qb.addEventListener("click", () => cmdOpenPanel({ tab: "questions" }));
+      el.appendChild(qb);
+    }
+  } catch { /* the shelves stand on their own */ }
+}
+const _t46RenderShelves = renderShelves;
+renderShelves = function (items) {
+  _t46RenderShelves(items);
+  t46ShelfDoor();
+};
+
+/* ---------- (6) ARROWS EVERYWHERE ---------- */
+const T46_ARROW_SCREENS = ["home", "projects", "console", "radar", "settings"];
+function t46ArrowsEnsure() {
+  if (document.getElementById("t46-arrows")) return;
+  const d = document.createElement("div");
+  d.id = "t46-arrows";
+  d.className = "t46-arrows hidden";
+  d.innerHTML = `<button type="button" id="t46-up" aria-label="Scroll up">${ic("up")}</button><button type="button" id="t46-down" aria-label="Scroll down">${ic("down")}</button>`;
+  document.body.appendChild(d);
+  d.querySelector("#t46-up").addEventListener("click", () => t46ScrollBy(-1));
+  d.querySelector("#t46-down").addEventListener("click", () => t46ScrollBy(1));
+}
+function t46SheetTarget() {
+  const s = $("ad-sheet");
+  if (!s || s.classList.contains("hidden")) return null;
+  if (document.getElementById("cmd-scroll")) return "panel"; /* the Command panel carries its own arrows */
+  return $("sheet-body");
+}
+function t46ArrowsPaint() {
+  t46ArrowsEnsure();
+  const el = document.getElementById("t46-arrows");
+  if (!el) return;
+  let show = false;
+  const tf = $("theater-full");
+  if (tf && !tf.classList.contains("hidden")) show = false;
+  else {
+    const tgt = t46SheetTarget();
+    if (tgt === "panel") show = false;
+    else if (tgt) show = tgt.scrollHeight > tgt.clientHeight + 24;
+    else if (T46_ARROW_SCREENS.includes(currentScreen)) show = document.documentElement.scrollHeight > window.innerHeight + 24;
+  }
+  el.classList.toggle("hidden", !show);
+}
+function t46ScrollBy(dir) {
+  const tgt = t46SheetTarget();
+  if (tgt && tgt !== "panel") { tgt.scrollBy({ top: dir * Math.round(tgt.clientHeight * 0.72), behavior: "smooth" }); return; }
+  window.scrollBy({ top: dir * Math.round(window.innerHeight * 0.72), behavior: "smooth" });
+}
+const _t46Go = go;
+go = function (screen) {
+  const r = _t46Go(screen);
+  if (screen === "home") { try { t46PaintHomePoster(); } catch { /* poster is a bonus */ } }
+  if (screen === "projects") { try { t46ShelfDoor(); } catch { /* door is a bonus */ } }
+  try { t46ArrowsPaint(); } catch { /* arrows are a bonus */ }
+  return r;
+};
+/* Sheets change what "the screen's scroll area" means — repaint the
+   arrows the moment any sheet opens or closes. */
+const _t46OpenSheet = openSheet;
+openSheet = function (html) {
+  const r = _t46OpenSheet(html);
+  setTimeout(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 60);
+  return r;
+};
+const _t46CloseSheet = closeSheet;
+closeSheet = function () {
+  const r = _t46CloseSheet();
+  setTimeout(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 60);
+  return r;
+};
+window.addEventListener("scroll", () => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, { passive: true });
+window.addEventListener("resize", () => { try { t46ArrowsPaint(); } catch { /* no-op */ } });
+document.addEventListener("click", () => setTimeout(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 350), true);
+setInterval(() => { try { t46ArrowsPaint(); } catch { /* no-op */ } }, 2500);
+setTimeout(() => { try { t46PaintHomePoster(); t46ArrowsPaint(); } catch { /* boot paint is a bonus */ } }, 800);
+
+
+/* ==================== THEATER46 · PART 2 — FREE POWER GARAGE + GPU USAGE (items 10–11) ====================
+   Rodrigo's orders, 2026-12-16 01:23–01:27 EST:
+   10) FREE POWER — GPU GARAGE (Console, after Money Guard): one card
+       per free GPU company — Kaggle, Google Colab, HF ZeroGPU,
+       Comfy Cloud, gpu.st — each with the 6 facts: what it is ·
+       what EZBot uses it for · FREE · account/key · the REAL cap
+       with a thermometer bar · renewal · connected status · Open.
+       The BURN LADDER is printed on the section (daily doors first
+       → weekly → one-time treasures last) with the rotation rule.
+       HONESTY LAW: a balance EZBot cannot read renders
+       "Tap to check" — never an invented number. gpu.st is
+       UNVERIFIED and carries NEEDS YOU.
+   11) GPU USAGE (Settings): every garage service with its limit
+       bar, renewal and ON/OFF state. GPUs are OFF by default.
+       Starting a GPU job (the "Use for a job" buttons here and in
+       the Garage) opens an APPROVAL CARD — YES powers that one
+       service ON for the job and a Power off action appears; NO
+       leaves everything off and nothing is consumed. State lives
+       in localStorage (ezbot_gpu_state_v1). The panel says plainly
+       that the live power connection activates when each service
+       is verified — no fake "connected" claims anywhere. */
+
+const I18N_T46B = {
+  en: {
+    gpu_title: "Free Power — GPU Garage", gpu_sub: "Free GPU doors for the heavy jobs. $0 — EZBot burns them in ladder order and never touches a paid GPU without asking you.",
+    gpu_ladder_t: "THE BURN LADDER", gpu_ladder: "1 · Daily doors first → 2 · Weekly pot → 3 · One-time treasures last · Unverified waits at the end",
+    gpu_rotate: "Rotation: a job that finds a door empty moves to the next door — it never stops and never pays.",
+    gpu_free: "FREE", gpu_open: "Open", gpu_use_job: "Use for a job", gpu_power_off: "Power off",
+    gpu_on: "ON", gpu_off: "OFF", gpu_needs_you: "NEEDS YOU",
+    gpu_left_tap: "Left: tap to check — EZBot can't read this balance yet", gpu_left_verified: "Last verified Dec 15: 5 of 5 runs left — tap Open to re-check",
+    gpu_status_tap: "Tap to check", gpu_status_verified: "Verified · Dec 15", gpu_status_needs: "Needs you",
+    gpu_verify_first: "Needs verification first", gpu_show_dash: "Show EBai the dashboard once to verify this door.",
+    gpu_ask_q: "Power on {name} for this job?", gpu_ask_est: "≈{est} of your free power", gpu_ask_yes: "YES, power on", gpu_ask_no: "No",
+    gpu_ask_note: "Nothing is consumed until you say YES. OFF is the default — always.",
+    gpu_on_t: "{name} is ON for this job", gpu_on_d: "When the job ends, power it off here — or leave it and it stays as you set it.", gpu_done: "Done",
+    gpu_left_off: "Left off — nothing used.",
+    gpu_usage_t: "GPU Usage", gpu_usage_note: "These switches record your choice on this phone. The live power connection switches on when each service is verified — the status on every card stays truthful until then.",
+    gpu_est_colab: "1h", gpu_est_zerogpu: "30 min of quota", gpu_est_kaggle: "2h", gpu_est_comfy: "1 run",
+    gpu_colab_what: "Free GPU notebooks in your browser — Google's free computers.", gpu_colab_use: "EZBot uses it for: quick GPU jobs and tests — voices, models, short renders.", gpu_colab_acc: "Account: your Google account · No key", gpu_colab_cap: "Daily sessions", gpu_colab_renew: "Renews: every day",
+    gpu_zerogpu_what: "Free GPU time inside Hugging Face Spaces.", gpu_zerogpu_use: "EZBot uses it for: fast image & video model demos.", gpu_zerogpu_acc: "Account: free Hugging Face account · No key", gpu_zerogpu_cap: "Daily quota", gpu_zerogpu_renew: "Renews: every day",
+    gpu_kaggle_what: "Free cloud GPUs in notebooks — the biggest free weekly pot.", gpu_kaggle_use: "EZBot uses it for: the heavy renders — long jobs, big models.", gpu_kaggle_acc: "Account: free Kaggle account + phone check · No key", gpu_kaggle_cap: "≈30 GPU hrs / week", gpu_kaggle_renew: "Renews: Monday",
+    gpu_comfy_what: "ComfyUI running in the cloud — the hero-finals machine.", gpu_comfy_use: "EZBot uses it for: HERO FINALS ONLY — the last, best pass.", gpu_comfy_acc: "Account: signed in with Google (Dec 15) · No key", gpu_comfy_cap: "5 runs · ONE-TIME", gpu_comfy_renew: "Renews: never — one-time treasure",
+    gpu_gpust_what: "A GPU door EZBot has not verified yet.", gpu_gpust_use: "EZBot uses it for: nothing yet — unverified.", gpu_gpust_acc: "Account: unknown", gpu_gpust_cap: "UNVERIFIED", gpu_gpust_renew: "Renews: unknown",
+    gpu_step_daily: "STEP 1 · DAILY DOORS", gpu_step_weekly: "STEP 2 · WEEKLY POT", gpu_step_once: "STEP 3 · ONE-TIME TREASURES", gpu_step_unv: "UNVERIFIED",
+  },
+  es: {
+    gpu_title: "Potencia Gratis — Garaje GPU", gpu_sub: "Puertas GPU gratis para los trabajos pesados. $0 — EZBot las quema en orden de escalera y nunca toca una GPU paga sin preguntarte.",
+    gpu_ladder_t: "LA ESCALERA DE QUEMADO", gpu_ladder: "1 · Primero las puertas diarias → 2 · La olla semanal → 3 · Los tesoros de una sola vez al final · Lo no verificado espera al final",
+    gpu_rotate: "Rotación: un trabajo que encuentra una puerta vacía pasa a la siguiente — nunca se detiene y nunca paga.",
+    gpu_free: "GRATIS", gpu_open: "Abrir", gpu_use_job: "Usar para un trabajo", gpu_power_off: "Apagar",
+    gpu_on: "ON", gpu_off: "OFF", gpu_needs_you: "TE NECESITA",
+    gpu_left_tap: "Restante: toca para revisar — EZBot aún no puede leer este saldo", gpu_left_verified: "Última verificación 15 dic: 5 de 5 corridas — toca Abrir para revisar de nuevo",
+    gpu_status_tap: "Toca para revisar", gpu_status_verified: "Verificado · 15 dic", gpu_status_needs: "Te necesita",
+    gpu_verify_first: "Primero hay que verificarlo", gpu_show_dash: "Muéstrale el panel a EBai una vez para verificar esta puerta.",
+    gpu_ask_q: "¿Encender {name} para este trabajo?", gpu_ask_est: "≈{est} de tu potencia gratis", gpu_ask_yes: "SÍ, encender", gpu_ask_no: "No",
+    gpu_ask_note: "Nada se consume hasta que digas SÍ. Apagado es el estado por defecto — siempre.",
+    gpu_on_t: "{name} está ON para este trabajo", gpu_on_d: "Cuando el trabajo termine, apágalo aquí — o déjalo y queda como lo pusiste.", gpu_done: "Listo",
+    gpu_left_off: "Quedó apagado — no se usó nada.",
+    gpu_usage_t: "Uso de GPU", gpu_usage_note: "Estos interruptores guardan tu elección en este teléfono. La conexión de potencia en vivo se activa cuando cada servicio esté verificado — el estado de cada tarjeta se mantiene honesto hasta entonces.",
+    gpu_est_colab: "1h", gpu_est_zerogpu: "30 min de cuota", gpu_est_kaggle: "2h", gpu_est_comfy: "1 corrida",
+    gpu_colab_what: "Notebooks GPU gratis en tu navegador — las computadoras gratis de Google.", gpu_colab_use: "EZBot lo usa para: trabajos GPU rápidos y pruebas — voces, modelos, renders cortos.", gpu_colab_acc: "Cuenta: tu cuenta de Google · Sin clave", gpu_colab_cap: "Sesiones diarias", gpu_colab_renew: "Se renueva: cada día",
+    gpu_zerogpu_what: "Tiempo GPU gratis dentro de Hugging Face Spaces.", gpu_zerogpu_use: "EZBot lo usa para: demos rápidas de modelos de imagen y video.", gpu_zerogpu_acc: "Cuenta: cuenta gratis de Hugging Face · Sin clave", gpu_zerogpu_cap: "Cuota diaria", gpu_zerogpu_renew: "Se renueva: cada día",
+    gpu_kaggle_what: "GPUs gratis en la nube en notebooks — la olla semanal gratis más grande.", gpu_kaggle_use: "EZBot lo usa para: los renders pesados — trabajos largos, modelos grandes.", gpu_kaggle_acc: "Cuenta: cuenta gratis de Kaggle + verificación por teléfono · Sin clave", gpu_kaggle_cap: "≈30 hrs GPU / semana", gpu_kaggle_renew: "Se renueva: lunes",
+    gpu_comfy_what: "ComfyUI en la nube — la máquina de los finales héroe.", gpu_comfy_use: "EZBot lo usa para: SOLO FINALES HÉROE — la última y mejor pasada.", gpu_comfy_acc: "Cuenta: sesión con Google (15 dic) · Sin clave", gpu_comfy_cap: "5 corridas · UNA SOLA VEZ", gpu_comfy_renew: "Se renueva: nunca — tesoro de una vez",
+    gpu_gpust_what: "Una puerta GPU que EZBot aún no verificó.", gpu_gpust_use: "EZBot lo usa para: nada todavía — sin verificar.", gpu_gpust_acc: "Cuenta: desconocida", gpu_gpust_cap: "SIN VERIFICAR", gpu_gpust_renew: "Se renueva: desconocido",
+    gpu_step_daily: "PASO 1 · PUERTAS DIARIAS", gpu_step_weekly: "PASO 2 · OLLA SEMANAL", gpu_step_once: "PASO 3 · TESOROS DE UNA VEZ", gpu_step_unv: "SIN VERIFICAR",
+  },
+  pt: {
+    gpu_title: "Potência Grátis — Garagem GPU", gpu_sub: "Portas GPU grátis para os trabalhos pesados. $0 — o EZBot queima na ordem da escada e nunca toca numa GPU paga sem te perguntar.",
+    gpu_ladder_t: "A ESCADA DE QUEIMA", gpu_ladder: "1 · Primeiro as portas diárias → 2 · O pote semanal → 3 · Os tesouros únicos por último · Não verificado espera no fim",
+    gpu_rotate: "Rotação: um trabalho que encontra uma porta vazia passa para a próxima — nunca para e nunca paga.",
+    gpu_free: "GRÁTIS", gpu_open: "Abrir", gpu_use_job: "Usar para um trabalho", gpu_power_off: "Desligar",
+    gpu_on: "ON", gpu_off: "OFF", gpu_needs_you: "PRECISA DE VOCÊ",
+    gpu_left_tap: "Restante: toque para verificar — o EZBot ainda não lê este saldo", gpu_left_verified: "Última verificação 15 dez: 5 de 5 execuções — toque Abrir para rever",
+    gpu_status_tap: "Toque para verificar", gpu_status_verified: "Verificado · 15 dez", gpu_status_needs: "Precisa de você",
+    gpu_verify_first: "Precisa verificar primeiro", gpu_show_dash: "Mostre o painel ao EBai uma vez para verificar esta porta.",
+    gpu_ask_q: "Ligar {name} para este trabalho?", gpu_ask_est: "≈{est} da sua potência grátis", gpu_ask_yes: "SIM, ligar", gpu_ask_no: "Não",
+    gpu_ask_note: "Nada é consumido até você dizer SIM. Desligado é o padrão — sempre.",
+    gpu_on_t: "{name} está ON para este trabalho", gpu_on_d: "Quando o trabalho acabar, desligue aqui — ou deixe e fica como você deixou.", gpu_done: "Pronto",
+    gpu_left_off: "Ficou desligado — nada foi usado.",
+    gpu_usage_t: "Uso de GPU", gpu_usage_note: "Estes interruptores guardam a sua escolha neste telefone. A conexão de potência ao vivo liga quando cada serviço for verificado — o status de cada cartão fica honesto até lá.",
+    gpu_est_colab: "1h", gpu_est_zerogpu: "30 min de cota", gpu_est_kaggle: "2h", gpu_est_comfy: "1 execução",
+    gpu_colab_what: "Notebooks GPU grátis no navegador — os computadores grátis do Google.", gpu_colab_use: "O EZBot usa para: trabalhos GPU rápidos e testes — vozes, modelos, renders curtos.", gpu_colab_acc: "Conta: sua conta Google · Sem chave", gpu_colab_cap: "Sessões diárias", gpu_colab_renew: "Renova: todo dia",
+    gpu_zerogpu_what: "Tempo GPU grátis dentro do Hugging Face Spaces.", gpu_zerogpu_use: "O EZBot usa para: demos rápidas de modelos de imagem e vídeo.", gpu_zerogpu_acc: "Conta: conta grátis do Hugging Face · Sem chave", gpu_zerogpu_cap: "Cota diária", gpu_zerogpu_renew: "Renova: todo dia",
+    gpu_kaggle_what: "GPUs grátis na nuvem em notebooks — o maior pote semanal grátis.", gpu_kaggle_use: "O EZBot usa para: os renders pesados — trabalhos longos, modelos grandes.", gpu_kaggle_acc: "Conta: conta grátis do Kaggle + verificação por telefone · Sem chave", gpu_kaggle_cap: "≈30 hrs GPU / semana", gpu_kaggle_renew: "Renova: segunda-feira",
+    gpu_comfy_what: "ComfyUI na nuvem — a máquina dos finais herói.", gpu_comfy_use: "O EZBot usa para: SÓ FINAIS HERÓI — a última e melhor passada.", gpu_comfy_acc: "Conta: sessão com Google (15 dez) · Sem chave", gpu_comfy_cap: "5 execuções · VEZ ÚNICA", gpu_comfy_renew: "Renova: nunca — tesouro único",
+    gpu_gpust_what: "Uma porta GPU que o EZBot ainda não verificou.", gpu_gpust_use: "O EZBot usa para: nada ainda — não verificado.", gpu_gpust_acc: "Conta: desconhecida", gpu_gpust_cap: "NÃO VERIFICADO", gpu_gpust_renew: "Renova: desconhecido",
+    gpu_step_daily: "PASSO 1 · PORTAS DIÁRIAS", gpu_step_weekly: "PASSO 2 · POTE SEMANAL", gpu_step_once: "PASSO 3 · TESOUROS ÚNICOS", gpu_step_unv: "NÃO VERIFICADO",
+  },
+};
+for (const L of Object.keys(I18N_T46B)) { if (I18N[L]) Object.assign(I18N[L], I18N_T46B[L]); }
+
+/* Burn-ladder order IS the array order: daily → weekly → one-time →
+   unverified. status: "tap" (balance unreadable) · "verified"
+   (owner-checked, dated) · "needs" (unverified door). */
+const T46_GPU_SERVICES = [
+  { id: "colab", name: "Google Colab", url: "https://colab.research.google.com", step: "gpu_step_daily", status: "tap" },
+  { id: "zerogpu", name: "Hugging Face ZeroGPU", url: "https://huggingface.co", step: "gpu_step_daily", status: "tap" },
+  { id: "kaggle", name: "Kaggle", url: "https://www.kaggle.com", step: "gpu_step_weekly", status: "tap" },
+  { id: "comfy", name: "Comfy Cloud", url: "https://cloud.comfy.org", step: "gpu_step_once", status: "verified" },
+  { id: "gpust", name: "gpu.st", url: "https://gpu.st", step: "gpu_step_unv", status: "needs" },
+];
+const T46_GPU_KEY = "ezbot_gpu_state_v1";
+function t46GpuState() { try { return JSON.parse(localStorage.getItem(T46_GPU_KEY) || "{}") || {}; } catch { return {}; } }
+function t46GpuOn(id) { const s = t46GpuState()[id]; return !!(s && s.on); }
+function t46GpuSet(id, on) {
+  const all = t46GpuState();
+  all[id] = { on: !!on, since: Date.now() };
+  try { localStorage.setItem(T46_GPU_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+  t46RenderGarage();
+  t46RenderGpuPanel();
+}
+function t46GpuSvc(id) { return T46_GPU_SERVICES.find(s => s.id === id) || null; }
+
+/* The thermometer: the bar's scale is the service's PUBLISHED cap
+   (a fact). The remaining balance is never invented — it renders
+   "Tap to check", the dated owner-verified line, or UNVERIFIED. */
+function t46GpuThermo(s) {
+  const left = s.status === "verified" ? t("gpu_left_verified") : s.status === "needs" ? t("gpu_show_dash") : t("gpu_left_tap");
+  const fill = s.status === "needs" ? `<i class="t46-unknown" style="width:100%"></i>` : `<i style="width:100%"></i>`;
+  return `<div class="thermo">
+    <span class="thermo-top"><span class="thermo-bulb"></span>
+    <span class="thermo-track">${fill}</span>
+    <span class="thermo-txt">${esc(t("gpu_" + s.id + "_cap"))}</span></span>
+    <span class="thermo-note">${esc(left)}</span>
+    <span class="thermo-renew">${esc(t("gpu_" + s.id + "_renew"))}</span>
+  </div>`;
+}
+function t46GpuStatusBadge(s) {
+  if (s.status === "verified") return `<span class="badge ok">${esc(t("gpu_status_verified"))}</span>`;
+  if (s.status === "needs") return `<span class="badge t46-badge-need">${esc(t("gpu_needs_you"))}</span>`;
+  return `<span class="badge">${esc(t("gpu_status_tap"))}</span>`;
+}
+function t46GpuStatePill(s) {
+  const on = t46GpuOn(s.id);
+  return `<span class="t46-gpu-state ${on ? "on" : "off"}">${on ? esc(t("gpu_on")) : esc(t("gpu_off"))}</span>`;
+}
+function t46GpuJobButtons(s) {
+  if (s.status === "needs") return `<span class="hint">${esc(t("gpu_verify_first"))} — ${esc(t("gpu_show_dash"))}</span>`;
+  if (t46GpuOn(s.id)) return `<button class="btn btn-ghost" type="button" data-t46-gpu-off="${s.id}">${esc(t("gpu_power_off"))}</button>`;
+  return `<button class="btn btn-gold" type="button" data-t46-gpu-job="${s.id}">${esc(t("gpu_use_job"))}</button>`;
+}
+function t46WireGpuButtons(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-t46-gpu-job]").forEach(b => b.addEventListener("click", () => t46GpuAsk(b.dataset.t46GpuJob)));
+  root.querySelectorAll("[data-t46-gpu-off]").forEach(b => b.addEventListener("click", () => t46GpuSet(b.dataset.t46GpuOff, false)));
+}
+
+/* ---------- (10) the Garage: Console, right after Money Guard ---------- */
+function t46RenderGarage() {
+  const scr = document.getElementById("screen-console");
+  if (!scr) return;
+  let mount = document.getElementById("t46-garage");
+  if (!mount) { mount = document.createElement("div"); mount.id = "t46-garage"; scr.appendChild(mount); }
+  let lastStep = "";
+  const cards = T46_GPU_SERVICES.map(s => {
+    const stepHead = s.step !== lastStep ? `<p class="t46-ladder-step">${esc(t(s.step))}</p>` : "";
+    lastStep = s.step;
+    return `${stepHead}
+    <div class="card t46-gpu-card">
+      <h3>${ic("render")} ${esc(s.name)} <span class="badge ok">${esc(t("gpu_free"))}</span> ${t46GpuStatusBadge(s)} ${t46GpuStatePill(s)}</h3>
+      <p class="meta">${esc(t("gpu_" + s.id + "_what"))}</p>
+      <p class="meta">${esc(t("gpu_" + s.id + "_use"))}</p>
+      <p class="meta">${esc(t("gpu_" + s.id + "_acc"))}</p>
+      ${t46GpuThermo(s)}
+      <div class="row gap wrap" style="margin-top:10px">
+        <a class="btn btn-ghost" href="${s.url}" target="_blank" rel="noopener">${ic("arrowR")} ${esc(t("gpu_open"))} ${esc(s.name)}</a>
+        ${t46GpuJobButtons(s)}
+      </div>
+    </div>`;
+  }).join("");
+  mount.innerHTML = `
+    <h2 class="section-title">${ic("render")} <span>${esc(t("gpu_title"))}</span></h2>
+    <p class="hero-sub">${esc(t("gpu_sub"))}</p>
+    <div class="card t46-ladder">
+      <p class="t46-ladder-t">${ic("gauge")} ${esc(t("gpu_ladder_t"))}</p>
+      <p class="meta">${esc(t("gpu_ladder"))}</p>
+      <p class="meta">${esc(t("gpu_rotate"))}</p>
+    </div>
+    <div class="cards">${cards}</div>`;
+  t46WireGpuButtons(mount);
+}
+
+/* ---------- (11) GPU Usage: Settings, right after the Free Team ---------- */
+function t46RenderGpuPanel() {
+  const ft = document.getElementById("free-team");
+  if (!ft) return;
+  let mount = document.getElementById("t46-gpu-panel");
+  if (!mount) {
+    mount = document.createElement("div");
+    mount.id = "t46-gpu-panel";
+    ft.parentElement.insertBefore(mount, ft.nextSibling);
+  }
+  const rows = T46_GPU_SERVICES.map(s => `
+    <div class="t46-gpu-row">
+      <div class="t46-gpu-row-head"><span class="t46-gpu-row-name">${esc(s.name)}</span> ${t46GpuStatusBadge(s)} ${t46GpuStatePill(s)}</div>
+      ${t46GpuThermo(s)}
+      <div class="row gap wrap" style="margin-top:8px">${t46GpuJobButtons(s)}</div>
+    </div>`).join("");
+  mount.innerHTML = `
+    <h2 class="section-title">${ic("gauge")} <span>${esc(t("gpu_usage_t"))}</span></h2>
+    <p class="hero-sub">${esc(t("gpu_usage_note"))}</p>
+    <div class="card">${rows}</div>`;
+  t46WireGpuButtons(mount);
+}
+
+/* ---------- the approval card: the ONLY door to ON ---------- */
+function t46GpuAsk(id) {
+  const s = t46GpuSvc(id);
+  if (!s || s.status === "needs") return; /* unverified doors never power on */
+  if (t46GpuOn(id)) return; /* already on — Power off lives on the cards */
+  openSheet(`
+    <div class="t46-ask">
+      <h3>${ic("spark")} ${esc(t("gpu_ask_q").replace("{name}", s.name))}</h3>
+      <p class="meta">${esc(t("gpu_ask_est").replace("{est}", t("gpu_est_" + id)))}</p>
+      <p class="meta">${esc(t("gpu_" + id + "_cap"))} · ${esc(t("gpu_" + id + "_renew"))}</p>
+      <p class="hint">${esc(t("gpu_ask_note"))}</p>
+      <div class="row gap wrap" style="margin-top:12px">
+        <button class="btn btn-gold" type="button" id="t46-gpu-yes">${ic("check")} ${esc(t("gpu_ask_yes"))}</button>
+        <button class="btn btn-ghost" type="button" id="t46-gpu-no">${esc(t("gpu_ask_no"))}</button>
+      </div>
+      <p class="hint hidden" id="t46-gpu-left-off">${esc(t("gpu_left_off"))}</p>
+    </div>`);
+  const yes = document.getElementById("t46-gpu-yes");
+  const no = document.getElementById("t46-gpu-no");
+  if (yes) yes.addEventListener("click", () => {
+    t46GpuSet(id, true);
+    openSheet(`
+      <div class="t46-ask">
+        <h3>${ic("check")} ${esc(t("gpu_on_t").replace("{name}", s.name))}</h3>
+        <p class="meta">${esc(t("gpu_on_d"))}</p>
+        <div class="row gap wrap" style="margin-top:12px">
+          <button class="btn btn-ghost" type="button" id="t46-gpu-off2">${esc(t("gpu_power_off"))}</button>
+          <button class="btn btn-gold" type="button" data-close>${esc(t("gpu_done"))}</button>
+        </div>
+      </div>`);
+    const off2 = document.getElementById("t46-gpu-off2");
+    if (off2) off2.addEventListener("click", () => { t46GpuSet(id, false); closeSheet(); });
+    const body = document.getElementById("sheet-body");
+    if (body) body.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+  });
+  if (no) no.addEventListener("click", () => {
+    /* NO = everything stays off, nothing consumed — say so, then close. */
+    const note = document.getElementById("t46-gpu-left-off");
+    if (note) note.classList.remove("hidden");
+    if (yes) yes.disabled = true;
+    no.disabled = true;
+    setTimeout(() => closeSheet(), 1100);
+  });
+}
+window.t46GpuAsk = t46GpuAsk;
+
+/* Paint on arrival (console/settings), on language switches, at boot. */
+const _t46Go2 = go;
+go = function (screen) {
+  const r = _t46Go2(screen);
+  if (screen === "console") { try { t46RenderGarage(); } catch { /* garage is a bonus */ } }
+  if (screen === "settings") { try { t46RenderGpuPanel(); } catch { /* panel is a bonus */ } }
+  return r;
+};
+document.addEventListener("click", (e) => {
+  if (e.target && e.target.closest && e.target.closest("[data-lang]")) {
+    setTimeout(() => { try { t46RenderGarage(); t46RenderGpuPanel(); } catch { /* no-op */ } }, 80);
+  }
+}, true);
+setTimeout(() => { try { t46RenderGarage(); t46RenderGpuPanel(); } catch { /* boot paint is a bonus */ } }, 900);

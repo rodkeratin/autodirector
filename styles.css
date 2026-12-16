@@ -1935,3 +1935,86 @@ body.rr-open #ez-fab{display:none}
 .rv-bar{display:flex; gap:10px; align-items:center; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:var(--surface)}
 .rv-bar .meta{flex:1; margin:0}
 .rv-fallback{padding:10px 14px; background:var(--surface2); border-top:1px solid var(--border)}
+
+
+/* ================= THEATER46 — Command chat mechanics + arrows + questions ================= */
+.t46-cmd{display:flex;flex-direction:column;max-height:calc(88vh - 38px);padding-bottom:0}
+.cmd-tabs{display:flex;gap:8px;margin:8px 0 4px}
+.cmd-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;
+  border-radius:13px;border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  font-size:16px;font-weight:700;cursor:pointer;padding:8px 6px}
+.cmd-tab .ic{width:20px;height:20px}
+.cmd-tab.sel{border-color:rgba(53,196,255,.75);background:rgba(53,196,255,.14)}
+.cmd-qcount{background:#35c4ff;color:#04121f;border-radius:99px;font-size:12.5px;font-weight:800;
+  min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.cmd-qcount:empty{display:none}
+.cmd-scroll{overflow-y:auto;flex:1 1 auto;min-height:0;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.t46-cmd .cmd-bar{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:6px;
+  padding-top:10px;border-top:1px solid var(--border)}
+.cmd-bar-row{display:flex;gap:8px;align-items:center}
+.cmd-bar-row2{min-height:48px}
+.cmd-bar-flex{flex:1 1 auto}
+.cmd-micbar{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:52px;height:52px;
+  border-radius:50%;cursor:pointer;color:#35c4ff;
+  border:1.5px solid rgba(53,196,255,.65);background:rgba(53,196,255,.14)}
+.cmd-micbar .ic{width:26px;height:26px}
+.cmd-micbar.listening{animation:cmdPulse 1.1s ease-in-out infinite;background:rgba(53,196,255,.3)}
+.t46-cmd #cmd-input{flex:1 1 auto;min-width:0;min-height:52px;font-size:16px}
+.t46-cmd #cmd-send{min-height:52px;font-size:16px;padding:0 20px}
+.t46-cmd #cmd-undo{min-height:48px;font-size:15.5px;display:inline-flex;align-items:center;gap:6px}
+.t46-cmd #cmd-undo .ic{width:18px;height:18px}
+.t46-cmd #cmd-undo:disabled{opacity:.38;cursor:default}
+.cmd-arrows{display:flex;gap:8px}
+.cmd-arrows button{width:48px;height:48px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  display:flex;align-items:center;justify-content:center}
+.cmd-arrows button .ic{width:22px;height:22px}
+.cmd-arrows button:active{border-color:rgba(53,196,255,.8)}
+.cmd-plan{margin:12px 0 4px;padding:13px 14px;text-align:left;border-radius:15px;
+  border:1.5px solid rgba(53,196,255,.55);background:rgba(53,196,255,.07);font-size:16px}
+.cmd-plan-under{margin:0 0 8px;font-size:16.5px}
+.cmd-plan-steps{margin:6px 0 8px;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.cmd-plan-meta{margin:3px 0;font-size:15px;opacity:.88}
+.cmd-plan-result{margin:8px 0 2px;font-size:15.5px}
+.cmd-plan-unknown{margin:4px 0 10px;font-size:15.5px}
+.cmd-plan-btns{margin-top:11px}
+.cmd-plan-btns .btn{min-height:48px;font-size:16px}
+.cmd-q-row{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}
+.cmd-q-main{flex:1 1 auto;min-width:0;min-height:52px;text-align:left;cursor:pointer;
+  border-radius:13px;border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  padding:10px 13px;display:flex;flex-direction:column;gap:2px}
+.cmd-q-text{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-q-when{font-size:13px;opacity:.65}
+.cmd-q-del{flex:0 0 auto;width:48px;min-height:52px;border-radius:13px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  display:flex;align-items:center;justify-content:center}
+.cmd-q-del .ic{width:19px;height:19px}
+.cmd-q-del:active{border-color:rgba(255,90,90,.8);color:#ff6b6b}
+/* the floating ↑ ↓ pair — right edge, above EZ's home spot, above
+   EZ's own layer (z 60) so he can never cover it; below the
+   ez-menu/typebar (95). Hidden whenever there is nothing to scroll. */
+.t46-arrows{position:fixed;right:10px;bottom:calc(316px + env(safe-area-inset-bottom));z-index:75;
+  display:flex;flex-direction:column;gap:8px}
+.t46-arrows.hidden{display:none}
+.t46-arrows button{width:48px;height:48px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  box-shadow:var(--card-shadow);display:flex;align-items:center;justify-content:center}
+.t46-arrows button .ic{width:22px;height:22px}
+.t46-arrows button:active{border-color:rgba(53,196,255,.85)}
+
+/* ===== THEATER46 · PART 2 — GPU GARAGE + GPU USAGE (items 10–11) ===== */
+.t46-ladder{border:1px solid var(--accent); background:var(--surface2, var(--surface))}
+.t46-ladder-t{font-weight:800; font-size:15px; margin:0 0 6px; color:var(--text)}
+.t46-ladder-step{font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--accent-text); margin:14px 0 6px}
+.t46-badge-need{background:var(--danger); color:#fff}
+.t46-gpu-state{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:800; letter-spacing:.05em; vertical-align:2px}
+.t46-gpu-state.on{background:#1d9e57; color:#fff}
+.t46-gpu-state.off{background:var(--surface2, #2a2f3a); color:var(--muted); border:1px solid var(--border)}
+.thermo-track>i.t46-unknown{background:repeating-linear-gradient(45deg, var(--muted) 0 6px, transparent 6px, transparent 12px); box-shadow:none; opacity:.55}
+.t46-gpu-row{padding:12px 0; border-bottom:1px solid var(--border)}
+.t46-gpu-row:last-child{border-bottom:none; padding-bottom:2px}
+.t46-gpu-row:first-child{padding-top:2px}
+.t46-gpu-row-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.t46-gpu-row-name{font-size:16px; font-weight:800; color:var(--text)}
+.t46-ask{padding:4px 2px 8px}
+.t46-ask h3{font-size:19px; margin:2px 0 8px}
