@@ -8340,18 +8340,20 @@ function ezWake() {
   const fab = document.getElementById("ez-fab");
   if (fab) fab.classList.add("awake");
   ezOrb("pointing");
-  const n = ezWakeCount();
-  ezGreetSpeak(() => {
-    if (!ez.awake) return;
-    const chain = () => {
-      if (!ez.awake) return;
-      if (ez.pendingText) { const tx = ez.pendingText; ez.pendingText = null; ezHeard(tx); }
-      else ezListen(ezHeard);
-    };
-    const title = ezContinueTitle();
-    if (title) ezSpeak(t(n % 2 ? "ez_remind_1" : "ez_remind_2").replace("{project}", title.slice(0, 60)), chain);
-    else chain();
-  });
+  ezWakeCount();
+  /* theater41 (Rodrigo's order, 2026-12-15 21:21 EST): NO SPOKEN
+     GREETING, EVER. His phone test still produced the phone's robot
+     voice at wake, so the greeting is gone from the wake chain: the
+     ez-greet-*.mp3 files are never played and speechSynthesis never
+     speaks a greeting line (ez_name_hi). The wake-time spoken
+     project reminder (ez_remind_1/2) rode inside the same greeting
+     callback in the same robot voice, so it no longer speaks at
+     wake either. EZ wakes SILENTLY — face change + the ear opens
+     straight away. His spoken ANSWERS (ezAnswer / Command Mode /
+     theater40 voice path) are not the greeting and stay untouched.
+     The greeting functions and files remain in the repo, unused. */
+  if (ez.pendingText) { const tx = ez.pendingText; ez.pendingText = null; ezHeard(tx); }
+  else ezListen(ezHeard);
 }
 function ezSleep() {
   ez.awake = false; ez.walk = null; ez.walkOpts = []; ez.pendingText = null; ez.listening = false;
@@ -8682,7 +8684,7 @@ en: {
   ez_remind_1: "Rod — your {project} is waiting. Want to finish it?",
   ez_remind_2: "Rod — your {project} is still there. Shall we finish it?",
   ez_voice_note: "No device voice, ever — EZ greets you silently until your own cloned voice lands here.",
-  ez_voice_clone_note: "That's your own cloned voice greeting you.",
+  ez_voice_clone_note: "EZ doesn't greet you out loud — his voice speaks his answers: Justin Case (ElevenLabs), in English, Spanish and Portuguese.",
   ez_wake_note: "On some browsers EZ wakes by tap, not by voice — yet.",
   ez_menu_help: "How to move EZ",
   ez_menu_type: "Type instead",
@@ -8721,7 +8723,7 @@ es: {
   ez_remind_1: "Rod — tu {proyecto} te espera. ¿Lo terminamos?",
   ez_remind_2: "Rod — tu {proyecto} sigue ahí. ¿Lo terminamos?",
   ez_voice_note: "Nunca la voz del dispositivo — EZ te saluda en silencio hasta que llegue tu voz clonada.",
-  ez_voice_clone_note: "Esa es tu propia voz clonada saludándote.",
+  ez_voice_clone_note: "EZ no te saluda en voz alta — su voz habla sus respuestas: Justin Case (ElevenLabs), en inglés, español y portugués.",
   ez_wake_note: "En algunos navegadores EZ despierta con un toque, no con la voz — todavía.",
   ez_menu_help: "Cómo mover a EZ",
   ez_menu_type: "Escribir en su lugar",
@@ -8760,7 +8762,7 @@ pt: {
   ez_remind_1: "Rod — seu {projeto} está te esperando. Vamos terminar?",
   ez_remind_2: "Rod — seu {projeto} ainda está lá. Vamos terminar?",
   ez_voice_note: "Nunca a voz do aparelho — o EZ te saúda em silêncio até sua voz clonada chegar.",
-  ez_voice_clone_note: "Essa é a sua própria voz clonada te cumprimentando.",
+  ez_voice_clone_note: "O EZ não te cumprimenta em voz alta — a voz dele fala as respostas dele: Justin Case (ElevenLabs), em inglês, espanhol e português.",
   ez_wake_note: "Em alguns navegadores o EZ acorda com um toque, não com a voz — ainda.",
   ez_menu_help: "Como mover o EZ",
   ez_menu_type: "Digitar em vez de falar",
@@ -13378,14 +13380,11 @@ renderGauges = function () { _t31RenderGauges(); t31GaugePass(); };
 document.querySelectorAll("[data-t31mod]").forEach(b => b.addEventListener("click", () => t31OpenModules(b.dataset.t31mod)));
 { const bb = document.getElementById("t31-back");
   if (bb) bb.addEventListener("click", t31Back); }
-/* E: prime the persistent greeting element inside the wake gesture —
-   pointerdown on EZ creates/unlocks it and points it at the file,
-   so the pointerup wake plays it inside the same interaction. */
-{ const fab = document.getElementById("ez-fab");
-  if (fab) fab.addEventListener("pointerdown", () => {
-    const au = ezGreetEl();
-    if (au && ezGreetFile[LANG] && EZ_GREET_FILES[LANG] && au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
-  }); }
+/* E: theater41 — the theater31 greeting-element primer that lived
+   here is REMOVED. It pointed the persistent Audio element at the
+   ez-greet file on every EZ pointerdown; with the spoken greeting
+   abolished (Rodrigo, 2026-12-15), nothing may load or play those
+   files at wake anymore. */
 t31RenderVoicePickers();
 renderSocialBar(); /* B: re-render so RADAR-first applies on first paint */
 t31GaugePass();
@@ -14399,18 +14398,11 @@ let ezT32SpeechWarmed = false;
       ezT32SpeechWarmed = true;
       try { if ("speechSynthesis" in window) { const w = new SpeechSynthesisUtterance(" "); w.volume = 0; speechSynthesis.speak(w); } } catch { /* no speech on this device */ }
     }
-    try {
-      const au = (typeof ezGreetEl === "function") ? ezGreetEl() : null;
-      if (au && au.paused && ezGreetFile[LANG] && EZ_GREET_FILES[LANG]) {
-        if (au.getAttribute("src") !== EZ_GREET_FILES[LANG]) au.src = EZ_GREET_FILES[LANG];
-        au.volume = 0;
-        const p = au.play();
-        if (p && p.then) p.then(() => {
-          if (!ez.greetAudio) { try { au.pause(); au.currentTime = 0; } catch { /* done */ } }
-          try { au.volume = 1; } catch { /* done */ }
-        }).catch(() => { try { au.volume = 1; } catch { /* done */ } });
-      }
-    } catch { /* the primer is a bonus, never a blocker */ }
+    /* theater41: the greeting-element muted play() primer that ran
+       here is REMOVED — it loaded and played the ez-greet file
+       (muted) on every EZ pointerdown. The spoken greeting is
+       abolished; the silent speechSynthesis warm-up above stays,
+       because it serves EZ's spoken ANSWERS, not the greeting. */
   });
 }
 
@@ -17201,3 +17193,213 @@ go = function (screen) {
 const _t40ApplyLang = applyLang;
 applyLang = function () { _t40ApplyLang(); renderElVoices(); };
 setTimeout(renderElVoices, 350);
+
+/* =====================================================================
+   THEATER42 — ACTIONS WITHOUT THE BOX + THE ANY-COMMAND DOOR
+   (Rodrigo, 2026-12-15 21:25 EST)
+   ---------------------------------------------------------------------
+   His words: "I don't want the action inside of a box — I want to
+   tell him to dance and the FLOATING ROBOT does it. Remove the box
+   movement. I hate it."
+
+   1) THE STAGE DIES. theater32's 220×440 rounded card (border,
+      background panel, Stop chip) is replaced by a FRAMELESS floating
+      layer at EZ's own position: the clip itself, edges feathered
+      into the page by a soft radial mask (styles.css, .ez-stage).
+      The portrait hides while the clip plays and returns when it
+      ends — exactly as before, minus the box.
+   2) THE CHIPS DIE. The Dance · Samba · Fly · Wave pill row is gone.
+      Actions are commanded ONLY by voice or text — the ear, the
+      Command panel and the Board change bar all already route
+      through ezActionIntent, and theater32's wraps there call the
+      functions redeclared below (function declarations: the last
+      one in the file wins, for every caller).
+   3) STOP STAYS BOXLESS. A stop word stops the action (theater32's
+      wraps, untouched). Tapping EZ during an action — the tap lands
+      on the floating layer, which sits where EZ stands — also stops
+      it and brings the portrait back. No on-screen stop button.
+   4) THE ANY-COMMAND DOOR. A command naming an action EZ has no
+      clip for ("do push ups", "faz flexões", "haz abdominales"…)
+      gets an HONEST answer — he doesn't know that one yet, it's
+      going to his learn list — and the request is appended to the
+      persisted factory queue (localStorage "ad_action_queue",
+      deduped, his words + date) for EBai to teach him later.
+      Nothing is ever faked: no clip, no performance, just the list.
+      PUSH-UPS STATUS: the one free generation attempt (2026-12-15)
+      was refused by the channel — daily video budget exhausted —
+      so push-ups ship QUEUED, not wired: the words land in the
+      learn list like any other untaught action.
+   ===================================================================== */
+
+const I18N_T42 = {
+en: {
+  t42_learn: "I don't know that one yet — I put it on my learn list, and EBai will teach me.",
+  t42_learn_again: "That one's already on my learn list — EBai will teach me.",
+},
+es: {
+  t42_learn: "Ese todavía no lo sé — lo puse en mi lista para aprender, y EBai me lo va a enseñar.",
+  t42_learn_again: "Ese ya está en mi lista para aprender — EBai me lo va a enseñar.",
+},
+pt: {
+  t42_learn: "Esse eu ainda não sei — coloquei na minha lista para aprender, e o EBai vai me ensinar.",
+  t42_learn_again: "Esse já está na minha lista para aprender — o EBai vai me ensinar.",
+},
+};
+for (const L of Object.keys(I18N_T42)) { if (I18N[L]) Object.assign(I18N[L], I18N_T42[L]); }
+
+/* ----- The frameless stage (redeclared — overrides theater32) ----- */
+function ezActBuild() {
+  if (ezActEls) return ezActEls;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return null;
+  const stage = document.createElement("div");
+  stage.id = "ez-stage";
+  stage.className = "ez-stage hidden";
+  stage.innerHTML = '<video id="ez-stage-video" muted playsinline preload="none"></video>';
+  document.body.appendChild(stage);
+  ezActEls = { stage, video: stage.querySelector("video"), chips: null, stopBtn: null };
+  ezActEls.video.addEventListener("ended", () => ezStopAction());
+  /* Tapping EZ while he performs = tapping the layer he became:
+     stop the action, bring the portrait back. No stop button. */
+  stage.addEventListener("click", () => { if (ez.action) ezStopAction(); });
+  return ezActEls;
+}
+function ezActLabels() { /* theater42: no chips, no stop button — nothing to label */ }
+function ezActShowChips() { /* theater42: the chips are gone — voice/text commands only */ }
+function ezActHideChips() { /* theater42: there is no chips row to hide */ }
+function ezActPlace() {
+  if (!ezActEls) return;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return;
+  const r = fab.getBoundingClientRect();
+  const W = 220, H = 440;
+  let left = Math.round(r.left + r.width / 2 - W / 2);
+  left = Math.max(8, Math.min(window.innerWidth - W - 8, left));
+  let top = Math.round(r.bottom - H);
+  top = Math.max(8, Math.min(window.innerHeight - H - 8, top));
+  ezActEls.stage.style.left = left + "px";
+  ezActEls.stage.style.top = top + "px";
+}
+/* Play an action: voice line FIRST through the existing chain, then
+   the real clip — floating, frameless, at EZ's own spot. */
+function ezPlayAction(name) {
+  const def = EZ_ACT_DEFS[name];
+  if (!def) return false;
+  const els = ezActBuild(); if (!els) return false;
+  ezStopAction(true);
+  ez.action = name;
+  try { ezSpeak(t("ezact_line"), () => { if (ez.awake && !ez.listening) { try { ezListen(ezHeard); } catch { /* ear already busy */ } } }); } catch { /* voice is a bonus */ }
+  const v = els.video;
+  v.loop = !!def.loop;
+  v.muted = true;
+  if (v.getAttribute("src") !== def.file) v.src = def.file;
+  els.stage.classList.remove("hidden");
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("acting");
+  ezActPlace();
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { /* blocked autoplay: the voice line still played; EZ stays up floating until a stop word or a tap */ });
+  if (name === "wave") { clearTimeout(ezActTimer); ezActTimer = setTimeout(() => ezStopAction(), 6500); }
+  return true;
+}
+function ezStopAction(silent) {
+  clearTimeout(ezActTimer);
+  if (ezActEls) {
+    const v = ezActEls.video;
+    try { v.pause(); } catch { /* already still */ }
+    v.removeAttribute("src");
+    try { v.load(); } catch { /* nothing loaded */ }
+    ezActEls.stage.classList.add("hidden");
+  }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("acting");
+  ez.action = null;
+  /* theater42: no chips row comes back — EZ just stands there, awake */
+}
+
+/* ----- The ANY-COMMAND DOOR: untaught actions → the learn list ----- */
+/* Specific movement phrases (matched whole, EN/ES/PT). Push-ups live
+   here — NOT in EZ_ACT_DEFS — until a real clip exists (see header). */
+const T42_LEARN_PHRASES = ["push up", "push ups", "pushup", "pushups", "flexao", "flexoes", "flexão", "flexões", "flexiones", "flexion", "flexión", "abdominales", "abdominais", "abdominal", "sit up", "sit ups", "situp", "situps", "jumping jack", "jumping jacks", "polichinelo", "polichinelos", "squat", "squats", "agachamento", "agachamentos", "sentadilla", "sentadillas", "burpee", "burpees", "plank", "prancha", "plancha", "backflip", "handstand", "bananeira"];
+/* Bare movement verbs — only trusted in short, command-shaped texts
+   (≤6 words), so ordinary conversation with EZ is never hijacked. */
+const T42_LEARN_VERBS = ["spin", "gira", "girar", "jump", "jumping", "pula", "pular", "salta", "saltar", "correr", "chuta", "chutar", "patada", "soco", "nadar", "medita", "meditar", "alonga", "alongar", "estira", "estirar", "treina", "treinar", "malha", "malhar"];
+function ezLearnActionIntent(txt) {
+  const raw = String(txt || "").trim();
+  if (!raw) return null;
+  const s = " " + raw.toLowerCase().replace(/[^a-záéíóúàâêôãõçñ ]/gi, " ").replace(/\s+/g, " ") + " ";
+  const has = (words) => words.some(w => s.includes(" " + w + " "));
+  if (has(T42_LEARN_PHRASES)) return raw;
+  const wordCount = s.trim().split(" ").length;
+  if (wordCount <= 6 && has(T42_LEARN_VERBS)) return raw;
+  return null;
+}
+function ezQueueLearnAction(raw) {
+  const norm = (x) => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+  let list = [];
+  try { const p = JSON.parse(localStorage.getItem("ad_action_queue") || "[]"); if (Array.isArray(p)) list = p; } catch { list = []; }
+  if (list.some(e => norm(e && e.action) === norm(raw))) return false; /* deduped */
+  list.push({ action: String(raw || "").trim(), date: new Date().toISOString() });
+  try { localStorage.setItem("ad_action_queue", JSON.stringify(list)); } catch { /* storage blocked/full */ }
+  return true;
+}
+function ezLearnReply(raw) {
+  return t(ezQueueLearnAction(raw) ? "t42_learn" : "t42_learn_again");
+}
+
+/* Ear path: an untaught action is answered honestly + queued, and
+   never falls through to conversation. Known actions keep flowing
+   to theater32's wrap untouched (checked first). */
+const _ezHeardT42 = ezHeard;
+ezHeard = function (txt) {
+  if (txt && !ezActionIntent(txt)) {
+    const learn = ezLearnActionIntent(txt);
+    if (learn) {
+      const reply = ezLearnReply(learn);
+      try { ezSpeak(reply); } catch { /* voice is a bonus */ }
+      return;
+    }
+  }
+  return _ezHeardT42(txt);
+};
+
+/* Board change bar: same door, in front of theater32's wrap and of
+   both engines — an untaught action never becomes a draft edit or a
+   paid brain call. */
+const _boardApplyT42 = boardApplyChange;
+boardApplyChange = function (raw) {
+  if (!ezActionIntent(raw)) {
+    const learn = ezLearnActionIntent(raw);
+    if (learn) return { ok: true, reply: ezLearnReply(learn) };
+  }
+  return _boardApplyT42(raw);
+};
+const _boardSendBrainT42 = boardSendBrain;
+boardSendBrain = async function (root, text) {
+  if (!ezActionIntent(text)) {
+    const learn = ezLearnActionIntent(text);
+    if (learn) {
+      const replyHere = root ? root.querySelector("[data-board-reply]") : null;
+      if (replyHere) replyHere.textContent = "EZ: " + ezLearnReply(learn);
+      return;
+    }
+  }
+  return _boardSendBrainT42(root, text);
+};
+
+/* Command panel: the learn door opens only when the full router
+   claimed nothing (route "unknown") — navigation, create, translate
+   and every other route keep their priority. The panel's answer is
+   replaced with the honest learn line (written + spoken by cmdStay). */
+const _cmdRouteT42 = cmdRoute;
+cmdRoute = function (raw, via) {
+  const r = _cmdRouteT42(raw, via);
+  if (r && r.route === "unknown") {
+    const learn = ezLearnActionIntent(raw);
+    if (learn) {
+      cmdStay(ezLearnReply(learn));
+      return { route: "learn", action: learn };
+    }
+  }
+  return r;
+};
