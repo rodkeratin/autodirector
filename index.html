@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=alert1">
+<link rel="stylesheet" href="styles.css?v=arsenal1">
 </head>
 <body>
 
@@ -150,6 +150,11 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
          screen FULL SCREEN. Built by ps1Render() at the end of app.js. -->
     <div id="ps1-mount"></div>
 
+    <!-- wow1 (THEATER48, Rodrigo 2026-12-16): the WOW DEMO door —
+         a complete tiny project, 1 tap to a ready board, $0.
+         Built by wow1RenderDoor() at the end of app.js. -->
+    <div id="wow1-mount"></div>
+
     <!-- tl1 (TOTAL LANGUAGE, Rodrigo 2026-12-16): when the app
          language changes and the open job is in another language,
          a one-tap offer appears here — switch the open job too
@@ -163,6 +168,12 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <!-- rm1 (REMOTE TAB / MY MACHINE, Rodrigo 2026-12-16): the
          Remote door. Filled by rm1RenderDoor(). -->
     <div id="rm1-mount"></div>
+
+    <!-- da1 (THEATER48, Rodrigo 2026-12-16): the DORMANT ARSENAL
+         door — stored connections asleep at $0, woken only when a
+         job needs them. Built by da1RenderDoor() at the end of
+         app.js. -->
+    <div id="da1-mount"></div>
 
     <!-- theater45: LIVE NEWS — the latest Radar items at the TOP of
          Home, with their own Refresh button. Tapping a card opens the
@@ -755,6 +766,16 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
   </section>
 
+  <!-- ================= DORMANT ARSENAL (da1_, THEATER48) =================
+       Stored-but-inactive connections, status GUARDADO, one ATIVAR
+       button each. Dormant = $0, no clock, no burn. The One Machine
+       connection map rides at the bottom of this screen. -->
+  <section class="screen" id="screen-da1">
+    <h1 class="screen-title"><span data-i18n="da1_title">DORMANT ARSENAL</span></h1>
+    <div id="da1-body"></div>
+    <button class="btn btn-ghost" data-nav="home" type="button"><span data-i18n="back_home">Back to Home</span></button>
+  </section>
+
   <!-- ============ SCREEN: SETTINGS ============ -->
   <section class="screen" id="screen-settings">
     <h1 class="screen-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg> <span data-i18n="nav_settings">Settings</span></h1>
@@ -787,6 +808,9 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
          (Justin Case active for EN/ES/PT; Sean + Kairo saved for
          later). Rendered by renderElVoices() in app.js. -->
     <div id="el-voices-mount"></div>
+    <!-- da1 (THEATER48): the Dormant Arsenal entry in Settings.
+         Filled by da1RenderDoor() in app.js. -->
+    <div id="da1-settings-mount"></div>
     <!-- Round B: EZ's full brain (Supabase sign-in + ez-chat). Rendered by renderBrainCard() in app.js. -->
     <div class="card" id="ez-brain-card"></div>
     <div id="free-gauge-board"></div>
@@ -889,8 +913,8 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-t31mod="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="radar-feed.js?v=alert1"></script>
-<script src="app.js?v=alert1"></script>
+<script src="radar-feed.js?v=arsenal1"></script>
+<script src="app.js?v=arsenal1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

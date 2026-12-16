@@ -2021,3 +2021,28 @@ body.rr-open #ez-fab{display:none}
 .gs1-blocked{opacity:.85;background:var(--surface) !important;color:#ffb3ab !important;border:1px solid #8a3b32 !important}
 .nw1-held{opacity:.6}
 #nw1-alert{border:1px solid #8a3b32;border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(138,59,50,.12)}
+
+/* ==================== THEATER48 — da1_ / om1_ / ezm_ / wow1_ ==================== */
+/* da1_ Dormant Arsenal cards ride the shared .card/.badge/.thermo
+   styles; only the spacing is theirs. */
+.da1-card .thermo{margin-top:6px}
+.da1-set-card{margin-top:14px}
+/* om1_ connection map grid */
+.om1-grid{margin-top:8px}
+.om1-row{display:grid;grid-template-columns:1fr repeat(4,46px);align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line,rgba(140,170,200,.14))}
+.om1-row span{text-align:center}
+.om1-row strong{font-size:13px}
+.om1-head{font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
+.om1-note{margin:2px 0 8px}
+/* ezm_ — EZ's glowing mouth: an overlay on the floating robot's
+   face (smile centre ≈ 50% / 21.4% of the portrait). Three states
+   cross-fade by height; closed = invisible, the printed smile
+   shows. It hides while EZ performs a clip (a recording — no fake
+   lip-sync), while parked, and while the fab itself is hidden. */
+.ezm-mouth{position:absolute;left:50%;top:21.4%;width:19px;height:3px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at center,#041e26 0%,#0a3542 58%,rgba(53,196,255,.9) 100%);box-shadow:0 0 7px rgba(53,196,255,.85),0 0 2px rgba(53,196,255,.9);opacity:0;pointer-events:none;transition:height .07s ease,opacity .12s ease;z-index:3}
+.ezm-mouth[data-state="mid"]{height:8px;opacity:.95}
+.ezm-mouth[data-state="open"]{height:15px;opacity:1}
+#ez-fab.parked-l .ezm-mouth,#ez-fab.parked-r .ezm-mouth,#ez-fab.acting .ezm-mouth{display:none}
+/* wow1_ demo door + ready banner */
+.wow1-door{border:1px solid rgba(216,169,78,.55)}
+.wow1-banner{margin:10px 0;border:1px solid rgba(216,169,78,.55)}

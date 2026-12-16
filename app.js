@@ -21363,3 +21363,770 @@ tv1Render = function () {
 window.nw1WasteFor = nw1WasteFor;
 window.nw1AnyReady = nw1AnyReady;
 window.nw1ProjectDone = nw1ProjectDone;
+
+/* =====================================================================
+   THEATER48 — DORMANT ARSENAL (da1_) · ONE MACHINE (om1_) ·
+   EZ MOUTH (ezm_) · WOW DEMO (wow1_)   (Rodrigo, 2026-12-16)
+   ---------------------------------------------------------------------
+   Four locked orders land in one pass, all additive, all verified
+   at $0 under the TOTAL FREEZE (stubs/static only):
+
+   1) da1_ DORMANT ARSENAL / ACTIVATE-ON-DEMAND (his 08:39 EST law):
+      a panel of stored-but-inactive connections, status GUARDADO,
+      an ATIVAR button per item, and a SMART ACTIVATION ALERT —
+      when a flow needs a capability a dormant item provides, EZ
+      asks BEFORE routing elsewhere, and the call also posts into
+      the ALERT tab. Dormant = $0, no clock, no burn. Activation is
+      honest: where a key is missing, ATIVAR routes to the app's own
+      Settings key card (the save-key secure step) and the item
+      stays dormant until the key is really saved — nothing is ever
+      faked "connected".
+   2) om1_ ONE MACHINE LAW: every module plugs into the same four
+      hooks — Command EZ, the ALERT tab, a thermometer, the Free-
+      Usage Ledger. om1_ adds the missing Command EZ intents (Alert,
+      Trial Vault, Dormant Arsenal + named activations, My Machine,
+      the Ledger, GPU doors, "how much is left in <engine>" answered
+      from the live thermometer data) and renders the connection map
+      on the Arsenal screen. A module that misses a plug is not
+      done; the map says plainly which plugs are honest N/A.
+   3) ezm_ EZ MOUTH: while Bella's audio plays on the ONE persistent
+      element (window.tt1AudioEl), a glowing mouth overlay on EZ's
+      face opens/closes in speech rhythm. Route chosen: time-based
+      viseme cycling driven by the element's REAL play state and
+      currentTime — NOT a WebAudio analyser, because
+      createMediaElementSource would reroute Bella's voice through
+      an AudioContext that can sit suspended before a user gesture
+      and mute her; the voice is the demo, the mouth never risks it.
+      Paused/ended = mouth closed. Hidden while EZ performs an
+      action clip (a recording — no fake lip-sync) and while parked.
+   4) wow1_ WOW DEMO: a complete tiny project seeded ONCE on Home —
+      THE ROBOT BARISTA — board saved, FREE lane picked, $0 on the
+      card and in its cocktail. Tap → project opens ready → the
+      ready banner's PRODUCE opens the normal cocktail sheet → SEND
+      runs the app's own produce road. Its ES/PT translations are
+      stored in the tl1_ sidecar at seed time, so the finished
+      film's player language switch has somewhere real to go.
+   ===================================================================== */
+
+/* ==================== da1_ — DORMANT ARSENAL ==================== */
+const I18N_DA1 = {
+en: { da1_title: "DORMANT ARSENAL", da1_door_d: "Stored connections, asleep at $0. Wake one only when a job needs it.",
+  da1_sub: "Dormant = $0: no clock running, no credits burning. One tap wakes a connection at the moment of use — and it can go back to sleep after.",
+  da1_dormant: "GUARDADO · DORMANT", da1_active: "ACTIVE",
+  da1_activate: "ACTIVATE", da1_sleep: "Back to dormant",
+  da1_key_unconfirmed: "Key not confirmed saved — the app will ask for it when you activate. Never before.",
+  da1_key_go: "Save the key to finish activating — I took you to its card in Settings. Nothing is active until the key is really saved.",
+  da1_activated: "{name} is active now.",
+  da1_alert_q: "You have {name} saved here, asleep — activate it for this job?",
+  da1_notnow: "Not now",
+  da1_alerts_t: "DORMANT ARSENAL — WAKE-UP CALLS",
+  da1_alerts_d: "Jobs that could use something you keep stored. Nothing wakes without your tap.",
+  da1_no_cap: "No verified free cap — no number invented.",
+  da1_runpod_note: "GPU lane. Your account exists with a $0 balance. Activating enables it here — every job still asks per project before any GPU time runs.",
+  da1_catalog_note: "Free-tier service. The figures are the catalog's; the live balance is verified at first use.",
+  da1_local_note: "Runs on this device — no key, no account, $0 forever.",
+  da1_ezear_note: "EZ's server ears (Whisper transcription). The function is live — it wakes when your free Groq key is saved.",
+  da1_cf_note: "Images by API — about 50 a day on the free tier.",
+  da1_hf_note: "Video lane. Your account exists; no key saved yet.",
+  da1_settings_t: "DORMANT ARSENAL", da1_settings_d: "Connections stored asleep at $0 — wake one only when a job needs it.",
+  da1_open: "Open the Arsenal",
+  da1_caps: "Gives: " },
+es: { da1_title: "ARSENAL GUARDADO", da1_door_d: "Conexiones guardadas, dormidas a $0. Despierta una solo cuando un trabajo la necesite.",
+  da1_sub: "Guardado = $0: sin reloj corriendo, sin créditos quemándose. Un toque despierta una conexión en el momento de uso — y puede volver a dormir después.",
+  da1_dormant: "GUARDADO · DORMIDO", da1_active: "ACTIVO",
+  da1_activate: "ACTIVAR", da1_sleep: "Volver a guardado",
+  da1_key_unconfirmed: "Clave no confirmada como guardada — la app la pedirá cuando actives. Nunca antes.",
+  da1_key_go: "Guarda la clave para terminar de activar — te llevé a su tarjeta en Ajustes. Nada está activo hasta que la clave esté guardada de verdad.",
+  da1_activated: "{name} ya está activo.",
+  da1_alert_q: "Tienes {name} guardado aquí, dormido — ¿lo activo para este trabajo?",
+  da1_notnow: "Ahora no",
+  da1_alerts_t: "ARSENAL GUARDADO — LLAMADAS DE DESPERTAR",
+  da1_alerts_d: "Trabajos que podrían usar algo que tienes guardado. Nada despierta sin tu toque.",
+  da1_no_cap: "Sin cupo gratis verificado — ningún número inventado.",
+  da1_runpod_note: "Vía GPU. Tu cuenta existe con saldo $0. Activar la habilita aquí — cada trabajo sigue pidiendo permiso por proyecto antes de usar tiempo de GPU.",
+  da1_catalog_note: "Servicio de nivel gratis. Las cifras son del catálogo; el saldo en vivo se verifica en el primer uso.",
+  da1_local_note: "Corre en este aparato — sin clave, sin cuenta, $0 siempre.",
+  da1_ezear_note: "Los oídos de servidor de EZ (transcripción Whisper). La función está viva — despierta cuando guardes tu clave gratis de Groq.",
+  da1_cf_note: "Imágenes por API — unas 50 al día en el nivel gratis.",
+  da1_hf_note: "Vía de video. Tu cuenta existe; aún no hay clave guardada.",
+  da1_settings_t: "ARSENAL GUARDADO", da1_settings_d: "Conexiones guardadas dormidas a $0 — despierta una solo cuando un trabajo la necesite.",
+  da1_open: "Abrir el Arsenal",
+  da1_caps: "Da: " },
+pt: { da1_title: "ARSENAL GUARDADO", da1_door_d: "Conexões guardadas, dormindo a $0. Acorde uma só quando um trabalho precisar.",
+  da1_sub: "Guardado = $0: nenhum relógio rodando, nenhum crédito queimando. Um toque acorda a conexão no momento do uso — e ela pode voltar a dormir depois.",
+  da1_dormant: "GUARDADO · DORMINDO", da1_active: "ATIVO",
+  da1_activate: "ATIVAR", da1_sleep: "Voltar a guardado",
+  da1_key_unconfirmed: "Chave não confirmada como salva — o app pede quando você ativar. Nunca antes.",
+  da1_key_go: "Salve a chave para terminar de ativar — levei você ao cartão dela em Ajustes. Nada fica ativo até a chave estar salva de verdade.",
+  da1_activated: "{name} está ativo agora.",
+  da1_alert_q: "Você tem o {name} guardado aqui, dormindo — ativa pra esse job?",
+  da1_notnow: "Agora não",
+  da1_alerts_t: "ARSENAL GUARDADO — CHAMADAS PARA ACORDAR",
+  da1_alerts_d: "Trabalhos que poderiam usar algo que você guarda. Nada acorda sem o seu toque.",
+  da1_no_cap: "Sem cota grátis verificada — nenhum número inventado.",
+  da1_runpod_note: "Via GPU. Sua conta existe com saldo $0. Ativar habilita aqui — cada trabalho continua pedindo por projeto antes de qualquer tempo de GPU rodar.",
+  da1_catalog_note: "Serviço de nível grátis. Os números são do catálogo; o saldo ao vivo é verificado no primeiro uso.",
+  da1_local_note: "Roda neste aparelho — sem chave, sem conta, $0 para sempre.",
+  da1_ezear_note: "Os ouvidos de servidor do EZ (transcrição Whisper). A função está viva — acorda quando sua chave grátis do Groq for salva.",
+  da1_cf_note: "Imagens por API — umas 50 por dia no nível grátis.",
+  da1_hf_note: "Via de vídeo. Sua conta existe; nenhuma chave salva ainda.",
+  da1_settings_t: "ARSENAL GUARDADO", da1_settings_d: "Conexões guardadas dormindo a $0 — acorde uma só quando um trabalho precisar.",
+  da1_open: "Abrir o Arsenal",
+  da1_caps: "Entrega: " },
+};
+for (const L of Object.keys(I18N_DA1)) { if (I18N[L]) Object.assign(I18N[L], I18N_DA1[L]); }
+
+/* The arsenal's items, seeded from REAL app states only:
+   - fuelId: an existing FREE_FUEL gauge (its thermometer + counter).
+   - keyProvider: a Settings key card (the save-key secure step);
+     the three cards this pass adds (groq / cloudflare / higgsfield)
+     are pushed into PROVIDERS below so the flow really exists.
+   - caps: capabilities the Smart Activation Alert matches on. */
+const DA1_DEFS = [
+  { id: "cloudflare", name: "Cloudflare Workers AI", caps: ["image"], fuelId: "cf", keyProvider: "cloudflare", noteKey: "da1_cf_note" },
+  { id: "ezear", name: "EZ Ears — Groq Whisper", caps: ["dictation"], keyProvider: "groq", noteKey: "da1_ezear_note" },
+  { id: "higgsfield", name: "Higgsfield", caps: ["video", "render"], keyProvider: "higgsfield", noteKey: "da1_hf_note" },
+  { id: "runpod", name: "RunPod — GPU lane", caps: ["render", "gpu"], noteKey: "da1_runpod_note" },
+  { id: "azurespeech", name: "Azure Speech F0", caps: ["voice"], fuelId: "azurespeech", noteKey: "da1_catalog_note" },
+  { id: "googletts", name: "Google Cloud TTS", caps: ["voice"], fuelId: "googletts", noteKey: "da1_catalog_note" },
+  { id: "piperkokoro", name: "Piper / Kokoro (local)", caps: ["voice"], fuelId: "piperkokoro", noteKey: "da1_local_note" },
+  { id: "azuretranslator", name: "Azure Translator F0", caps: ["translation"], fuelId: "azuretranslator", noteKey: "da1_catalog_note" },
+  { id: "deeplfree", name: "DeepL API Free", caps: ["translation"], fuelId: "deeplfree", noteKey: "da1_catalog_note" },
+];
+const DA1_CAP_WORD = { image: "tv1_cap_image", voice: "tv1_cap_voice", video: "tv1_cap_video", lipsync: "tv1_cap_lipsync", music: "tv1_cap_music", text: "tv1_cap_text",
+  dictation: "da1_cap_dictation", render: "da1_cap_render", gpu: "da1_cap_render", translation: "da1_cap_translation" };
+Object.assign(I18N.en, { da1_cap_dictation: "Dictation", da1_cap_render: "Heavy render", da1_cap_translation: "Translation" });
+Object.assign(I18N.es, { da1_cap_dictation: "Dictado", da1_cap_render: "Render pesado", da1_cap_translation: "Traducción" });
+Object.assign(I18N.pt, { da1_cap_dictation: "Ditado", da1_cap_render: "Render pesado", da1_cap_translation: "Tradução" });
+
+/* The key cards the activation routes need — the app's own secure
+   save-key flow (server-side vault), added to the existing list.
+   buildKeysList re-runs so the cards exist from first paint. */
+for (const p of [
+  { id: "groq", name: "Groq", role: "EZ's ears — Whisper transcription (free tier)", wired: false },
+  { id: "cloudflare", name: "Cloudflare", role: "Workers AI images — token (free tier)", wired: false },
+  { id: "higgsfield", name: "Higgsfield", role: "Video lane — API key", wired: false },
+]) { if (typeof PROVIDERS !== "undefined" && !PROVIDERS.some(x => x.id === p.id)) PROVIDERS.push(p); }
+
+function da1State() { try { return JSON.parse(localStorage.getItem("ad_da1_state") || "{}"); } catch { return {}; } }
+function da1SaveState(s) { try { localStorage.setItem("ad_da1_state", JSON.stringify(s)); } catch { /* private mode */ } }
+function da1IsActive(id) { const s = da1State(); return !!(s[id] && s[id].active); }
+function da1KeySaved(def) { try { return !!localStorage.getItem("ad_last4_" + def.keyProvider); } catch { return false; } }
+function da1Alerts() { try { return JSON.parse(localStorage.getItem("ad_da1_alerts") || "[]"); } catch { return []; } }
+function da1SaveAlerts(a) { try { localStorage.setItem("ad_da1_alerts", JSON.stringify(a.slice(-20))); } catch { /* private mode */ } }
+function da1LedgerEvent(name, what) {
+  try {
+    const log = JSON.parse(localStorage.getItem("ad_wl1_ledger") || "[]");
+    log.push({ ts: Date.now(), engine: "da1", name: name + " — " + what, amount: 0, unit: "", screen: "da1" });
+    while (log.length > 200) log.shift();
+    localStorage.setItem("ad_wl1_ledger", JSON.stringify(log));
+  } catch { /* the ledger is best-effort */ }
+}
+
+/* ACTIVATE — honest semantics per item:
+   - key item, key missing → route to its Settings key card; the
+     item stays GUARDADO until the key is really saved (the panel
+     re-checks on every render, and saving the key completes the
+     wake on the next Arsenal visit).
+   - everything else → the local enable flips on: its routing and
+     thermometer are live in the app from this tap. */
+function da1Activate(id, opts) {
+  const def = DA1_DEFS.find(d => d.id === id);
+  if (!def) return false;
+  if (def.keyProvider && !da1KeySaved(def)) {
+    try { toast(t("da1_key_go")); } catch { /* toast is a bonus */ }
+    go("settings");
+    setTimeout(() => {
+      const card = document.querySelector(`[data-key-input="${def.keyProvider}"]`);
+      const row = card ? card.closest(".key-row") : null;
+      if (row) { row.scrollIntoView({ behavior: "smooth", block: "center" }); row.style.outline = "2px solid var(--cyan)"; setTimeout(() => { row.style.outline = ""; }, 2600); }
+      if (card) { try { card.focus({ preventScroll: true }); } catch { /* focus is a bonus */ } }
+    }, 350);
+    return false;
+  }
+  const s = da1State(); s[id] = { active: true, ts: Date.now() }; da1SaveState(s);
+  da1LedgerEvent(def.name, t("da1_active"));
+  try { toast(t("da1_activated").replace("{name}", def.name)); } catch { /* bonus */ }
+  if (!(opts && opts.silent)) { da1Render(); da1RenderDoor(); }
+  return true;
+}
+function da1Sleep(id) {
+  const def = DA1_DEFS.find(d => d.id === id);
+  const s = da1State(); delete s[id]; da1SaveState(s);
+  if (def) da1LedgerEvent(def.name, t("da1_dormant"));
+  da1Render(); da1RenderDoor();
+}
+window.da1Activate = da1Activate;
+window.da1Sleep = da1Sleep;
+window.da1IsActive = da1IsActive;
+
+/* ----- the panel ----- */
+function da1ItemHTML(def) {
+  const active = da1IsActive(def.id);
+  const keyMissing = def.keyProvider && !da1KeySaved(def);
+  const caps = def.caps.map(c => `<span class="badge ai">${esc(t(DA1_CAP_WORD[c] || "tv1_cap_text"))}</span>`).join(" ");
+  return `<div class="card da1-card" data-da1-card="${esc(def.id)}">
+    <div class="row gap" style="justify-content:space-between;margin-top:0">
+      <h3 style="margin:0">${esc(def.name)}</h3>
+      <span class="badge ${active ? "ok" : ""}">${active ? esc(t("da1_active")) : esc(t("da1_dormant"))}</span>
+    </div>
+    <p class="meta" style="margin:6px 0">${esc(t("da1_caps"))}${caps}</p>
+    <p class="hint">${esc(t(def.noteKey))}</p>
+    ${keyMissing ? `<p class="hint" style="color:#ffb3ab">${esc(t("da1_key_unconfirmed"))}</p>` : ""}
+    ${def.fuelId ? freeThermoHTML(def.fuelId) : `<p class="meta">${esc(t("da1_no_cap"))}</p>`}
+    <div class="row gap" style="margin-top:8px">
+      ${active
+        ? `<button class="btn btn-ghost small" type="button" data-da1-sleep="${esc(def.id)}">${esc(t("da1_sleep"))}</button>`
+        : `<button class="btn btn-gold small" type="button" data-da1-activate="${esc(def.id)}">${esc(t("da1_activate"))}</button>`}
+    </div>
+  </div>`;
+}
+function da1Render() {
+  const el = document.getElementById("da1-body");
+  if (!el) return;
+  el.innerHTML = `<p class="hero-sub al1-sub">${esc(t("da1_sub"))}</p>` +
+    DA1_DEFS.map(da1ItemHTML).join("") +
+    `<div id="om1-map-mount"></div>`;
+  el.querySelectorAll("[data-da1-activate]").forEach(b => b.addEventListener("click", () => da1Activate(b.dataset.da1Activate)));
+  el.querySelectorAll("[data-da1-sleep]").forEach(b => b.addEventListener("click", () => da1Sleep(b.dataset.da1Sleep)));
+  if (typeof om1RenderMap === "function") om1RenderMap();
+}
+function da1RenderDoor() {
+  const m = document.getElementById("da1-mount");
+  if (m) {
+    const awake = DA1_DEFS.filter(d => da1IsActive(d.id)).length;
+    m.innerHTML = `<button type="button" class="al1-door" id="da1-door">
+      <span class="al1-door-ic">${ic("lock")}</span>
+      <span class="al1-door-tx"><strong>${esc(t("da1_title"))}</strong><span>${esc(t("da1_door_d"))}</span></span>
+      <span class="al1-chips"><span class="al1-chip">${DA1_DEFS.length - awake} ${esc(t("da1_dormant").split("·")[0].trim())}</span>${awake ? `<span class="al1-chip hot">${awake} ${esc(t("da1_active"))}</span>` : ""}</span>
+      <span class="al1-door-arrow">${ic("arrowR")}</span></button>`;
+    document.getElementById("da1-door").addEventListener("click", () => { da1Render(); go("da1"); });
+  }
+  const sm = document.getElementById("da1-settings-mount");
+  if (sm && !sm.querySelector(".da1-set-card")) {
+    sm.innerHTML = `<div class="card da1-set-card">
+      <h3>${ic("lock")} ${esc(t("da1_settings_t"))}</h3>
+      <p class="meta">${esc(t("da1_settings_d"))}</p>
+      <div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" id="da1-set-open">${esc(t("da1_open"))}</button></div>
+    </div>`;
+    document.getElementById("da1-set-open").addEventListener("click", () => { da1Render(); go("da1"); });
+  }
+}
+const _da1Go = go;
+go = function (screen) {
+  const r = _da1Go(screen);
+  try {
+    if (screen === "home") da1RenderDoor();
+    if (screen === "da1") da1Render();
+    if (screen === "settings") setTimeout(da1RenderDoor, 60);
+  } catch { /* the doors are decorative */ }
+  return r;
+};
+const _da1ApplyLang = applyLang;
+applyLang = function () { _da1ApplyLang(); try { da1RenderDoor(); if (currentScreen === "da1") da1Render(); } catch { /* decorative */ } };
+setTimeout(() => { try { buildKeysList(); } catch { /* keys list stands */ } try { da1RenderDoor(); } catch { /* decorative */ } }, 500);
+
+/* ----- SMART ACTIVATION ALERT -----
+   When a flow needs a capability a DORMANT item provides, EZ asks
+   BEFORE routing elsewhere — a sheet with the plain question and
+   ATIVAR / Not now, EZ speaks the question, and the call is posted
+   into the ALERT tab (ad_da1_alerts, rendered by the al1_ wrap
+   below). Once per session per item — an alert, never a nag loop.
+   Never activates behind his back: only his tap wakes anything. */
+const da1AlertedThisSession = new Set();
+function da1MaybeAlert(cap, why) {
+  try {
+    const def = DA1_DEFS.find(d => d.caps.includes(cap) && !da1IsActive(d.id));
+    if (!def || da1AlertedThisSession.has(def.id)) return false;
+    da1AlertedThisSession.add(def.id);
+    const alerts = da1Alerts();
+    if (!alerts.some(a => a.item === def.id && !a.done)) { alerts.push({ item: def.id, cap, why: why || "", ts: Date.now(), done: false }); da1SaveAlerts(alerts); }
+    const q = t("da1_alert_q").replace("{name}", def.name);
+    if (typeof ezSpeak === "function") { try { ezSpeak(q); } catch { /* voice is a bonus */ } }
+    const markDone = () => { const a2 = da1Alerts().map(a => a.item === def.id ? { ...a, done: true } : a); da1SaveAlerts(a2); };
+    /* One sheet exists in this app. If a flow's own sheet is open
+       (Produce confirm, language switch), the wake-up call rides
+       INSIDE it as a banner — the flow's SEND is never clobbered.
+       Only a free sheet gets the full alert sheet. */
+    const sheetEl = document.getElementById("ad-sheet");
+    const sheetBody = document.getElementById("sheet-body");
+    const sheetBusy = !!(sheetEl && !sheetEl.classList.contains("hidden") && sheetBody && sheetBody.children.length);
+    if (sheetBusy) {
+      if (!sheetBody.querySelector(".da1-line")) {
+        sheetBody.insertAdjacentHTML("beforeend", `<div class="da1-line" style="margin-top:10px"><p class="ba-lbl" style="color:#9be3ff">${ic("spark")} ${esc(t("da1_title"))}</p><p class="hint" style="margin:6px 0">${esc(q)}</p><div class="row gap"><button class="btn btn-gold small" type="button" id="da1-inline-go">${esc(t("da1_activate"))} — ${esc(def.name)}</button><button class="btn btn-ghost small" type="button" id="da1-inline-no">${esc(t("da1_notnow"))}</button></div></div>`);
+        const gb = document.getElementById("da1-inline-go");
+        if (gb) gb.addEventListener("click", () => { if (da1Activate(def.id)) { markDone(); const l = sheetBody.querySelector(".da1-line"); if (l) l.remove(); } });
+        const nb = document.getElementById("da1-inline-no");
+        if (nb) nb.addEventListener("click", () => { const l = sheetBody.querySelector(".da1-line"); if (l) l.remove(); });
+      }
+      return true;
+    }
+    openSheet(`<div class="sheet-head"><strong>${ic("spark")} ${esc(t("da1_title"))}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+      <p class="meta" style="margin-top:6px">${esc(q)}</p>
+      <p class="hint">${esc(t(def.noteKey))}</p>
+      <div class="row gap" style="margin-top:10px">
+        <button class="btn btn-gold" type="button" id="da1-alert-go">${esc(t("da1_activate"))} — ${esc(def.name)}</button>
+        <button class="btn btn-ghost" type="button" data-close>${esc(t("da1_notnow"))}</button>
+      </div>`);
+    const goBtn = document.getElementById("da1-alert-go");
+    if (goBtn) goBtn.addEventListener("click", () => {
+      closeSheet();
+      if (da1Activate(def.id)) markDone();
+    });
+    return true;
+  } catch { return false; }
+}
+window.da1MaybeAlert = da1MaybeAlert;
+/* The wake-up calls post into the ALERT tab. */
+const _da1Al1Render = al1Render;
+al1Render = function () {
+  _da1Al1Render();
+  try {
+    const el = document.getElementById("alert1-body");
+    if (!el || el.querySelector(".da1-alerts-h")) return;
+    const open = da1Alerts().filter(a => !a.done);
+    if (!open.length) return;
+    const rows = open.map(a => {
+      const def = DA1_DEFS.find(d => d.id === a.item);
+      if (!def) return "";
+      return `<div class="wl1-row"><span class="wl1-eng">${esc(def.name)}</span><span class="wl1-amt">${esc(t("da1_dormant"))}</span><span class="wl1-scr"><button class="btn btn-gold small" type="button" data-da1-alert-act="${esc(def.id)}">${esc(t("da1_activate"))}</button></span></div>`;
+    }).join("");
+    el.insertAdjacentHTML("beforeend", `<h2 class="wl1-h da1-alerts-h">${ic("spark")} ${esc(t("da1_alerts_t"))}</h2><p class="hero-sub al1-sub">${esc(t("da1_alerts_d"))}</p><div class="card">${rows}</div>`);
+    el.querySelectorAll("[data-da1-alert-act]").forEach(b => b.addEventListener("click", () => {
+      if (da1Activate(b.dataset.da1AlertAct)) { const a2 = da1Alerts().map(a => a.item === b.dataset.da1AlertAct ? { ...a, done: true } : a); da1SaveAlerts(a2); al1Render(); }
+    }));
+  } catch { /* the Alert screen stands on its own */ }
+};
+/* Produce needs video + images; the image road needs images; the
+   language switch needs translation. Each checks the arsenal
+   BEFORE routing elsewhere (wraps — the flows themselves are
+   untouched). */
+const _da1OpenProduceConfirm = openProduceConfirm;
+openProduceConfirm = function () {
+  _da1OpenProduceConfirm();
+  da1MaybeAlert("image", "produce");
+};
+const _da1CreateImageFlow = createImageFlow;
+createImageFlow = function () {
+  const r = _da1CreateImageFlow();
+  da1MaybeAlert("image", "image");
+  return r;
+};
+const _da1Tl1OpenSheet = tl1OpenSheet;
+tl1OpenSheet = function (key) {
+  _da1Tl1OpenSheet(key);
+  da1MaybeAlert("translation", "language");
+};
+/* The No-Waste flow surfaces the dormant option as the cheaper
+   path: when nw1_ holds a burn, a fitting dormant item's wake-up
+   line rides inside the same box — one flow, not two sheets. */
+const _da1Nw1Gate = nw1Gate;
+nw1Gate = function (btn, waste, withAltFree) {
+  _da1Nw1Gate(btn, waste, withAltFree);
+  try {
+    const box = document.getElementById("nw1-alert");
+    if (!box || box.querySelector(".da1-line")) return;
+    const def = DA1_DEFS.find(d => !da1IsActive(d.id) && (d.caps.includes("video") || d.caps.includes("image")));
+    if (!def) return;
+    box.insertAdjacentHTML("beforeend", `<p class="hint da1-line" style="margin-top:6px">${esc(t("da1_alert_q").replace("{name}", def.name))} <button class="btn btn-ghost small" type="button" id="da1-nw1-act">${esc(t("da1_activate"))}</button></p>`);
+    const b = document.getElementById("da1-nw1-act");
+    if (b) b.addEventListener("click", () => da1Activate(def.id));
+  } catch { /* the waste box stands on its own */ }
+};
+
+/* ==================== om1_ — ONE MACHINE LAW ====================
+   Every module plugs into the same brain (Command EZ) and reports
+   into the same alerts / thermometers / ledger. This block adds
+   the command intents theater47's modules were missing and renders
+   the CONNECTION MAP on the Arsenal screen. Pure navigation and
+   read-only answers stay instant; anything that could burn still
+   passes the ir1_ SEND gate (this wrapper delegates to it). */
+const I18N_OM1 = {
+en: { om1_left: "{name}: {left}", om1_left_renew: "Back: {renew}",
+  om1_which: "Which engine? Say a name — ElevenLabs, PixVerse, Dreamina, Leonardo, Cloudflare…",
+  om1_gpu_a: "The GPU doors live with the Dormant Arsenal — RunPod is stored there, asleep at $0. Opening the Arsenal.",
+  om1_ledger_a: "Your free-usage ledger lives on the ALERT screen — opening it.",
+  om1_map_t: "ONE MACHINE — every module on the same brain",
+  om1_map_d: "Command EZ drives everything; every module reports into the same Alerts, thermometers and ledger. A module missing a plug is not done — an honest “—” means the plug does not apply, and the note says why.",
+  om1_c_cmd: "Command", om1_c_alert: "Alerts", om1_c_thermo: "Meter", om1_c_ledger: "Ledger",
+  om1_m_alert: "ALERT tab", om1_m_vault: "Trial Vault", om1_m_arsenal: "Dormant Arsenal", om1_m_remote: "My Machine (Remote)", om1_m_radar: "Radar", om1_m_produce: "Produce / Studio", om1_m_lang: "Total Language", om1_m_adult: "+18 Private", om1_m_gpu: "GPU Garage", om1_m_demo: "WOW Demo",
+  om1_n_alert: "It IS the alert surface.", om1_n_vault: "Running trials post into ALERT; starts are recorded there.",
+  om1_n_arsenal: "Wake-up calls post into ALERT; activations land in the ledger.",
+  om1_n_remote: "Consumes nothing — no meter, no ledger. Its status lives on its own screen.",
+  om1_n_radar: "The feed IS the alert source; it consumes nothing.",
+  om1_n_produce: "Free burns count through freeUse → thermometer + ledger; finished films post into ALERT.",
+  om1_n_lang: "Its switch sheet carries the voice/translation tanks; brain cents are priced in the sheet before SEND.",
+  om1_n_adult: "Isolated ON PURPOSE: the PIN privacy law overrides One Machine — nothing from this room surfaces outside it, and its engine is not wired.",
+  om1_n_gpu: "Not present in this copy's source (built in a parallel round) — here the GPU lane surfaces as the RunPod item in the Dormant Arsenal.",
+  om1_n_demo: "Its finished film lands in ALERT's completed videos; the free burn counts in the ledger." },
+es: { om1_left: "{name}: {left}", om1_left_renew: "Vuelve: {renew}",
+  om1_which: "¿Qué motor? Di un nombre — ElevenLabs, PixVerse, Dreamina, Leonardo, Cloudflare…",
+  om1_gpu_a: "Las puertas GPU viven con el Arsenal Guardado — RunPod está guardado ahí, dormido a $0. Abriendo el Arsenal.",
+  om1_ledger_a: "Tu libro de uso gratis vive en la pantalla ALERTA — abriéndola.",
+  om1_map_t: "UNA SOLA MÁQUINA — cada módulo en el mismo cerebro",
+  om1_map_d: "Command EZ lo maneja todo; cada módulo reporta a las mismas Alertas, termómetros y libro. Un módulo sin un enchufe no está terminado — un “—” honesto significa que el enchufe no aplica, y la nota dice por qué.",
+  om1_c_cmd: "Comando", om1_c_alert: "Alertas", om1_c_thermo: "Medidor", om1_c_ledger: "Libro",
+  om1_m_alert: "Pestaña ALERTA", om1_m_vault: "Bóveda de Pruebas", om1_m_arsenal: "Arsenal Guardado", om1_m_remote: "Mi Máquina (Remoto)", om1_m_radar: "Radar", om1_m_produce: "Producir / Estudio", om1_m_lang: "Lenguaje Total", om1_m_adult: "+18 Privado", om1_m_gpu: "Garaje GPU", om1_m_demo: "Demo WOW",
+  om1_n_alert: "ES la superficie de alertas.", om1_n_vault: "Las pruebas corriendo se publican en ALERTA; los inicios quedan registrados ahí.",
+  om1_n_arsenal: "Las llamadas de despertar se publican en ALERTA; las activaciones caen en el libro.",
+  om1_n_remote: "No consume nada — sin medidor, sin libro. Su estado vive en su propia pantalla.",
+  om1_n_radar: "El feed ES la fuente de alertas; no consume nada.",
+  om1_n_produce: "Las quemas gratis cuentan por freeUse → termómetro + libro; las películas terminadas se publican en ALERTA.",
+  om1_n_lang: "Su hoja de cambio lleva los tanques de voz/traducción; los centavos del cerebro se precian en la hoja antes de ENVIAR.",
+  om1_n_adult: "Aislado A PROPÓSITO: la ley de privacidad del PIN manda sobre Una Máquina — nada de esta sala sale de ella, y su motor no está conectado.",
+  om1_n_gpu: "No está presente en el código de esta copia (se construyó en una ronda paralela) — aquí la vía GPU aparece como el ítem RunPod en el Arsenal Guardado.",
+  om1_n_demo: "Su película terminada cae en los videos completados de ALERTA; la quema gratis cuenta en el libro." },
+pt: { om1_left: "{name}: {left}", om1_left_renew: "Volta: {renew}",
+  om1_which: "Qual motor? Fala um nome — ElevenLabs, PixVerse, Dreamina, Leonardo, Cloudflare…",
+  om1_gpu_a: "As portas GPU moram com o Arsenal Guardado — o RunPod está guardado lá, dormindo a $0. Abrindo o Arsenal.",
+  om1_ledger_a: "Seu livro de uso grátis mora na tela ALERTA — abrindo.",
+  om1_map_t: "UMA MÁQUINA SÓ — cada módulo no mesmo cérebro",
+  om1_map_d: "O Command EZ comanda tudo; cada módulo reporta pros mesmos Alertas, termômetros e livro. Módulo sem uma tomada não está pronto — um “—” honesto quer dizer que a tomada não se aplica, e a nota diz por quê.",
+  om1_c_cmd: "Comando", om1_c_alert: "Alertas", om1_c_thermo: "Medidor", om1_c_ledger: "Livro",
+  om1_m_alert: "Aba ALERTA", om1_m_vault: "Cofre de Testes", om1_m_arsenal: "Arsenal Guardado", om1_m_remote: "Minha Máquina (Remoto)", om1_m_radar: "Radar", om1_m_produce: "Produzir / Estúdio", om1_m_lang: "Linguagem Total", om1_m_adult: "+18 Privado", om1_m_gpu: "Garagem GPU", om1_m_demo: "Demo WOW",
+  om1_n_alert: "É a própria superfície de alertas.", om1_n_vault: "Testes rodando aparecem no ALERTA; os inícios ficam registrados lá.",
+  om1_n_arsenal: "As chamadas para acordar aparecem no ALERTA; as ativações caem no livro.",
+  om1_n_remote: "Não consome nada — sem medidor, sem livro. O estado dele mora na tela dele.",
+  om1_n_radar: "O feed É a fonte de alertas; não consome nada.",
+  om1_n_produce: "As queimas grátis contam via freeUse → termômetro + livro; filmes prontos aparecem no ALERTA.",
+  om1_n_lang: "A folha de troca carrega os tanques de voz/tradução; os centavos do cérebro são precificados na folha antes do ENVIAR.",
+  om1_n_adult: "Isolado DE PROPÓSITO: a lei de privacidade do PIN manda sobre a Uma Máquina — nada desta sala sai dela, e o motor não está ligado.",
+  om1_n_gpu: "Não está presente no código desta cópia (construído numa rodada paralela) — aqui a via GPU aparece como o item RunPod no Arsenal Guardado.",
+  om1_n_demo: "O filme pronto dele cai nos vídeos completos do ALERTA; a queima grátis conta no livro." },
+};
+for (const L of Object.keys(I18N_OM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_OM1[L]); }
+
+/* The map: [moduleKey, cmd, alert, thermo, ledger, noteKey] —
+   true = wired, false = honest N/A (the note says why). */
+const OM1_MAP = [
+  ["om1_m_alert",   true,  true,  true,  true,  "om1_n_alert"],
+  ["om1_m_vault",   true,  true,  true,  false, "om1_n_vault"],
+  ["om1_m_arsenal", true,  true,  true,  true,  "om1_n_arsenal"],
+  ["om1_m_remote",  true,  false, false, false, "om1_n_remote"],
+  ["om1_m_radar",   true,  true,  false, false, "om1_n_radar"],
+  ["om1_m_produce", true,  true,  true,  true,  "om1_n_produce"],
+  ["om1_m_lang",    true,  false, true,  false, "om1_n_lang"],
+  ["om1_m_adult",   true,  false, false, false, "om1_n_adult"],
+  ["om1_m_gpu",     true,  true,  true,  false, "om1_n_gpu"],
+  ["om1_m_demo",    true,  true,  true,  true,  "om1_n_demo"],
+];
+function om1RenderMap() {
+  const m = document.getElementById("om1-map-mount");
+  if (!m) return;
+  const cell = v => v ? `<span class="badge ok">✓</span>` : `<span class="meta">—</span>`;
+  m.innerHTML = `<div class="card om1-map">
+    <h3>${ic("gauge")} ${esc(t("om1_map_t"))}</h3>
+    <p class="meta">${esc(t("om1_map_d"))}</p>
+    <div class="om1-grid">
+      <div class="om1-row om1-head"><span></span><span>${esc(t("om1_c_cmd"))}</span><span>${esc(t("om1_c_alert"))}</span><span>${esc(t("om1_c_thermo"))}</span><span>${esc(t("om1_c_ledger"))}</span></div>
+      ${OM1_MAP.map(r => `<div class="om1-row"><strong>${esc(t(r[0]))}</strong>${cell(r[1])}${cell(r[2])}${cell(r[3])}${cell(r[4])}</div><p class="hint om1-note">${esc(t(r[5]))}</p>`).join("")}
+    </div></div>`;
+}
+window.om1RenderMap = om1RenderMap;
+
+/* Engine lookup for "how much is left" — every FREE_FUEL tank by
+   id or name, plus the ElevenLabs pot the tl1_ sheet already reads. */
+function om1FindEngine(s) {
+  for (const id of Object.keys(FREE_FUEL)) {
+    const nm = (FREE_FUEL[id].name || "").toLowerCase();
+    if (s.includes(" " + id + " ") || (nm && s.includes(" " + nm.split(" ")[0] + " ") && nm.length > 3)) return id;
+  }
+  if (s.includes(" elevenlabs ")) return "elevenlabs";
+  if (s.includes(" cloudflare ")) return "cf";
+  return null;
+}
+function om1LeftAnswer(id) {
+  if (id === "elevenlabs") {
+    const bal = (typeof fuelBalance === "function") ? fuelBalance("elevenlabs") : 0;
+    return t("om1_left").replace("{name}", "ElevenLabs").replace("{left}", fmtNum(bal) + " " + t("ff_u_chars"));
+  }
+  const left = ffLeftText(id);
+  const renew = ffRenewText(id);
+  return t("om1_left").replace("{name}", FREE_FUEL[id].name).replace("{left}", left) + (renew ? " " + t("om1_left_renew").replace("{renew}", renew) : "");
+}
+
+/* The intents. Checked BEFORE the wrapped chain for pure
+   navigation/answers, but AFTER EZ's own action matcher — a
+   dancing robot is never mistaken for a module door. */
+function om1Classify(raw) {
+  try {
+    const txt = String(raw || "").trim();
+    if (!txt) return null;
+    if (typeof ezActionIntent === "function" && ezActionIntent(txt)) return null;
+    const s = cmdFold(txt);
+    /* Named activation first: "ativa o cloudflare" wakes the item
+       (through da1Activate — the key law still applies). */
+    const actWord = cmdHas(s, ["activate", "ativar", "ativa", "activa", "activar", "wake", "acorda", "desperta", "despierta", "liga", "enciende", "prende"]);
+    if (actWord) {
+      const def = DA1_DEFS.find(d => s.includes(" " + d.id + " ") || s.includes(" " + d.name.toLowerCase().split(" ")[0] + " "));
+      if (def) return { kind: "activate", id: def.id, name: def.name };
+    }
+    if (cmdHas(s, ["how much", "quanto", "cuanto", "resta", "restam", "queda", "quedan", "sobra", "sobram", "left", "restante", "restantes"]) &&
+        cmdHas(s, ["left", "resta", "restam", "queda", "quedan", "sobra", "sobram", "quanto", "cuanto", "tem", "tiene", "hay", "restante", "restantes", "in", "no", "na", "en", "em", "de", "do", "da"])) {
+      const eng = om1FindEngine(s);
+      if (eng) return { kind: "left", id: eng };
+      if (cmdHas(s, ["credits", "creditos", "créditos", "tanks", "tanques", "fuel", "combustivel", "combustible"])) return { kind: "alert" };
+    }
+    if (cmdHas(s, ["ledger", "livro", "libro", "registro de uso", "historico de uso", "usage record", "usage ledger", "free usage", "uso gratis", "uso grátis"])) return { kind: "ledger" };
+    if (cmdHas(s, ["gpu", "garage", "garagem", "garaje", "garagem gpu"])) return { kind: "gpu" };
+    if (cmdHas(s, ["trial", "trials", "vault", "cofre", "boveda", "bóveda", "pruebas gratis", "testes gratis", "free trials"])) return { kind: "vault" };
+    if (cmdHas(s, ["arsenal", "dormant", "guardado", "guardados", "dormente", "guardada", "arsenal guardado"])) return { kind: "arsenal" };
+    if (cmdHas(s, ["remote", "remoto", "my machine", "minha maquina", "minha máquina", "mi maquina", "mi máquina", "my computer", "meu computador", "mi computadora", "mac"])) return { kind: "remote" };
+    if (cmdHas(s, ["alert", "alerta", "alertas", "alerts"])) return { kind: "alert" };
+    if (cmdHas(s, ["demo", "demonstracao", "demonstração", "demostracion", "demostración"])) {
+      /* A create command that merely mentions a demo still belongs
+         to the ir1_ SEND gate — only a bare demo request opens it. */
+      const movieWord = cmdHas(s, ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"]);
+      const makeWord = cmdHas(s, ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"]);
+      if (!(movieWord && makeWord)) return { kind: "demo" };
+    }
+    return null;
+  } catch { return null; }
+}
+const _om1CmdRoute = cmdRoute;
+cmdRoute = function (raw, via) {
+  const cls = om1Classify(raw);
+  if (!cls) return _om1CmdRoute(raw, via);
+  if (cls.kind === "activate") {
+    cmdSetAnswer(t("da1_alert_q").replace("{name}", cls.name));
+    da1Activate(cls.id);
+    return { route: "om1", kind: "activate", id: cls.id };
+  }
+  if (cls.kind === "left") {
+    const line = om1LeftAnswer(cls.id);
+    cmdSetAnswer(line); cmdSpeak(line);
+    return { route: "om1", kind: "left", id: cls.id };
+  }
+  if (cls.kind === "ledger") {
+    cmdLeave(t("om1_ledger_a"), () => { go("alert"); setTimeout(() => { const h = document.querySelector("#alert1-body .wl1-h"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250); });
+    return { route: "om1", kind: "ledger" };
+  }
+  if (cls.kind === "gpu") {
+    cmdLeave(t("om1_gpu_a"), () => { da1Render(); go("da1"); });
+    return { route: "om1", kind: "gpu" };
+  }
+  if (cls.kind === "vault") { cmdLeave(t("cmd_a_nav").replace("{x}", t("tv1_title")), () => { tv1Render(); go("tv1"); }); return { route: "om1", kind: "vault" }; }
+  if (cls.kind === "arsenal") { cmdLeave(t("cmd_a_nav").replace("{x}", t("da1_title")), () => { da1Render(); go("da1"); }); return { route: "om1", kind: "arsenal" }; }
+  if (cls.kind === "remote") { cmdLeave(t("cmd_a_nav").replace("{x}", t("rm1_title")), () => go("remote")); return { route: "om1", kind: "remote" }; }
+  if (cls.kind === "alert") { cmdLeave(t("cmd_a_nav").replace("{x}", t("al1_title")), () => { al1Render(); go("alert"); }); return { route: "om1", kind: "alert" }; }
+  if (cls.kind === "demo") { if (typeof wow1Open === "function") wow1Open(); return { route: "om1", kind: "demo" }; }
+  return _om1CmdRoute(raw, via);
+};
+window.om1Classify = om1Classify;
+window.om1LeftAnswer = om1LeftAnswer;
+
+/* ==================== ezm_ — EZ MOUTH ====================
+   A glowing mouth overlay on EZ's face, driven by the ONE
+   persistent speech element (window.tt1AudioEl — the same element
+   Bella plays on). Three states — closed / mid / open — cross-fade
+   in speech rhythm while the element plays; pause/end closes it.
+
+   ROUTE (chosen over a WebAudio analyser, on purpose): the
+   analyser needs createMediaElementSource, which reroutes the
+   element through an AudioContext. Before a user gesture that
+   context can sit suspended and Bella would go SILENT — the voice
+   is the race-day demo, so the mouth never touches her path.
+   Instead: viseme cycling keyed to the element's real play state,
+   timed by currentTime (wall-clock fallback if a headless clock
+   stalls), with word-gap pauses baked into the pattern. */
+let ezmEl = null, ezmTimer = null, ezmBound = false, ezmClock = 0, ezmWallPrev = 0;
+function ezmBuild() {
+  if (ezmEl) return ezmEl;
+  const fab = document.getElementById("ez-fab");
+  if (!fab) return null;
+  ezmEl = document.createElement("span");
+  ezmEl.id = "ezm-mouth";
+  ezmEl.className = "ezm-mouth";
+  ezmEl.dataset.state = "closed";
+  ezmEl.setAttribute("aria-hidden", "true");
+  fab.appendChild(ezmEl);
+  return ezmEl;
+}
+function ezmSet(state) {
+  const m = ezmBuild();
+  if (!m) return;
+  if (m.dataset.state !== state) m.dataset.state = state;
+  m.classList.toggle("ezm-on", state !== "closed");
+}
+function ezmStageBusy() {
+  try {
+    if (typeof ez !== "undefined" && ez.action) return true;
+    const st = document.getElementById("ez-stage");
+    if (st && !st.classList.contains("hidden")) return true;
+    const fab = document.getElementById("ez-fab");
+    if (fab && (fab.classList.contains("acting") || fab.classList.contains("parked-l") || fab.classList.contains("parked-r"))) return true;
+  } catch { /* visibility checks are best-effort */ }
+  return false;
+}
+function ezmTick() {
+  let au = null;
+  try { au = window.tt1AudioEl; } catch { au = null; }
+  if (!au || au.paused || au.ended) { ezmSet("closed"); ezmStop(); return; }
+  if (ezmStageBusy()) { ezmSet("closed"); return; }
+  /* Speech clock: a virtual clock that follows the element's own
+     currentTime whenever it advances, and advances on wall time
+     when the element's clock stalls (headless browsers) — the
+     rhythm reads as speech either way, and on a real phone it is
+     the element's true position. */
+  const now = performance.now();
+  const ct = au.currentTime || 0;
+  if (ct > ezmClock + 0.02) ezmClock = ct;
+  else ezmClock += Math.max(0, (now - ezmWallPrev) / 1000) * (au.playbackRate || 1);
+  ezmWallPrev = now;
+  const t = ezmClock;
+  /* Syllable rhythm: two beating sines make open/mid/closed
+     clusters; a slow gate drops in word gaps (mouth rests). */
+  const gate = Math.sin(t * 0.85) > 0.93;
+  const a = Math.abs(Math.sin(t * 8.6) * Math.sin(t * 2.9 + 1.2)) * (0.65 + 0.35 * Math.sin(t * 1.7 + 0.5));
+  ezmSet(gate || a < 0.18 ? "closed" : a < 0.52 ? "mid" : "open");
+}
+function ezmStart() {
+  ezmBuild();
+  if (ezmTimer) return;
+  ezmWallPrev = performance.now();
+  try { const au = window.tt1AudioEl; ezmClock = au ? (au.currentTime || 0) : 0; } catch { ezmClock = 0; }
+  ezmTimer = setInterval(ezmTick, 85);
+  ezmTick();
+}
+function ezmStop() {
+  if (ezmTimer) { clearInterval(ezmTimer); ezmTimer = null; }
+  ezmSet("closed");
+}
+function ezmBind() {
+  if (ezmBound) return;
+  let au = null;
+  try { au = window.tt1AudioEl; } catch { au = null; }
+  if (!au) return;
+  ezmBound = true;
+  ezmBuild();
+  au.addEventListener("play", ezmStart);
+  au.addEventListener("pause", ezmStop);
+  au.addEventListener("ended", ezmStop);
+  au.addEventListener("error", ezmStop);
+  if (!au.paused && !au.ended) ezmStart();
+}
+/* Bind at boot, and re-check on every speak (the element is lazy —
+   the tt1 getter creates it on first access, which ezmBind does). */
+setTimeout(ezmBind, 400);
+const _ezmEzSpeak = ezSpeak;
+ezSpeak = function (text, after) {
+  const r = _ezmEzSpeak(text, after);
+  try { ezmBind(); } catch { /* the mouth is a bonus layer */ }
+  return r;
+};
+window.ezmSet = ezmSet;
+window.ezmState = () => (ezmEl ? ezmEl.dataset.state : "closed");
+
+/* ==================== wow1_ — WOW DEMO PROJECT ====================
+   The 1-tap race-day demo: a complete tiny project, seeded ONCE
+   (ad_wow1_seeded), with its board saved and the FREE lane picked.
+   Tap the Home card → the project opens ready → PRODUCE opens the
+   normal cocktail sheet → SEND runs the app's own produce road
+   (Stage 2 for signed-in real projects, the app's simulated road
+   otherwise — the same roads every project uses, nothing special).
+   ES/PT translations are stored in the tl1_ sidecar at seed time
+   so the finished film's player language switch is real. */
+const I18N_WOW1 = {
+en: { wow1_card_t: "DEMO — 1 tap", wow1_card_d: "A complete tiny movie, ready to produce: THE ROBOT BARISTA. Tap it, check the cocktail, SEND. $0.",
+  wow1_ready_t: "Your demo is ready", wow1_ready_d: "The board is saved and the FREE lane is picked in the cocktail. PRODUCE opens the cocktail — SEND starts it. Cost: $0.",
+  wow1_produce: "PRODUCE — $0", wow1_badge: "DEMO" },
+es: { wow1_card_t: "DEMO — 1 toque", wow1_card_d: "Una película pequeña y completa, lista para producir: EL ROBOT BARISTA. Tócala, mira el cóctel, ENVIAR. $0.",
+  wow1_ready_t: "Tu demo está lista", wow1_ready_d: "El cuadro está guardado y la vía GRATIS está elegida en el cóctel. PRODUCIR abre el cóctel — ENVIAR lo arranca. Costo: $0.",
+  wow1_produce: "PRODUCIR — $0", wow1_badge: "DEMO" },
+pt: { wow1_card_t: "DEMO — 1 toque", wow1_card_d: "Um filme pequeno e completo, pronto pra produzir: O ROBÔ BARISTA. Toque, confira o coquetel, ENVIAR. $0.",
+  wow1_ready_t: "Sua demo está pronta", wow1_ready_d: "O quadro está salvo e a via GRÁTIS está escolhida no coquetel. PRODUZIR abre o coquetel — ENVIAR começa. Custo: $0.",
+  wow1_produce: "PRODUZIR — $0", wow1_badge: "DEMO" },
+};
+for (const L of Object.keys(I18N_WOW1)) { if (I18N[L]) Object.assign(I18N[L], I18N_WOW1[L]); }
+
+const WOW1_PKG = {
+  title: "THE ROBOT BARISTA",
+  logline: "A tiny robot opens a coffee stand at sunrise and makes the whole street smile — one cup at a time.",
+  characters: [
+    { name: "Bibo", desc: "Tiny chrome barista robot — round glass head, big heart, quicker with a portafilter than anyone on the street" },
+    { name: "Narrator", desc: "V.O. — warm storyteller voice, never on screen" },
+  ],
+  beats: ["Sunrise: the little stand wakes up", "The first cup, poured with ceremony", "The whole street smiles"],
+  scenes: [
+    { name: "The Coffee Stand — Sunrise", shots: [
+      { duration: 4, action: "Bibo the tiny robot flips the stand's sign to OPEN as the sun rises behind the rooftops.", dialogue: "Good morning, street. Coffee's on.", image_prompt: "tiny chrome robot barista flipping an OPEN sign at a small coffee stand, sunrise, cinematic", video_prompt: "slow push-in on the stand, sign flips, warm light grows", negative_prompt: "blurry, extra robots, text" },
+      { duration: 4, action: "Bibo pours the first cup with great ceremony, steam curling up in the golden light.", dialogue: "First cup of the day — made with love.", image_prompt: "tiny robot pouring coffee, steam curling, golden sunrise light, close-up", video_prompt: "gentle dolly around the cup, steam rising", negative_prompt: "spills, extra hands, text" },
+      { duration: 4, action: "Neighbors gather with their cups, laughing. Bibo takes a little bow.", dialogue: "And that's how a street wakes up happy.", image_prompt: "happy neighbors with coffee cups around a tiny robot's stand, morning light", video_prompt: "slow wide pull-back, everyone smiling, robot bows", negative_prompt: "crowds pushing, text" },
+    ]},
+  ],
+};
+const WOW1_TR = {
+  es: { title: "EL ROBOT BARISTA", logline: "Un robot pequeño abre un puesto de café al amanecer y hace sonreír a toda la calle — una taza a la vez.",
+    dialogues: [{ i: 0, text: "Buenos días, calle. El café está listo." }, { i: 1, text: "La primera taza del día — hecha con amor." }, { i: 2, text: "Y así es como una calle despierta feliz." }] },
+  pt: { title: "O ROBÔ BARISTA", logline: "Um robô pequeno abre uma barraca de café ao amanhecer e faz a rua inteira sorrir — uma xícara de cada vez.",
+    dialogues: [{ i: 0, text: "Bom dia, rua. O café está pronto." }, { i: 1, text: "A primeira xícara do dia — feita com amor." }, { i: 2, text: "E é assim que uma rua acorda feliz." }] },
+};
+function wow1Id() { return hashId(WOW1_PKG.title + "|" + WOW1_PKG.logline); }
+function wow1Ensure() {
+  const id = wow1Id();
+  const list = projectsList();
+  if (!list.some(r => r.id === id)) {
+    list.unshift({ id, title: WOW1_PKG.title, cat: "movie", pkg: JSON.parse(JSON.stringify(WOW1_PKG)),
+      journey: { step: "script", route: "free", category: "movie" }, screen: "create", done: 0, total: 8, ts: Date.now() });
+    saveProjectsList(list);
+  }
+  /* Translations ride the tl1_ sidecar from birth: EN is the
+     original; ES/PT are stored, so a switch back is $0 and the
+     player sheet can price a re-voice honestly. */
+  const store = tl1Store();
+  const key = "p:" + id;
+  if (!store[key] || !store[key].tr || !store[key].tr.es) {
+    store[key] = { lang: "en", tr: {
+      en: { title: WOW1_PKG.title, logline: WOW1_PKG.logline, dialogues: flatShots(WOW1_PKG).map((sh, i) => ({ i, text: sh.dialogue || "" })).filter(d => d.text) },
+      es: WOW1_TR.es, pt: WOW1_TR.pt } };
+    tl1SaveStore(store);
+  }
+  return id;
+}
+function wow1RenderDoor() {
+  const m = document.getElementById("wow1-mount");
+  if (!m) return;
+  m.innerHTML = `<button type="button" class="al1-door wow1-door" id="wow1-door">
+    <span class="al1-door-ic">${ic("clapper")}</span>
+    <span class="al1-door-tx"><strong>${esc(t("wow1_card_t"))} — ${esc(WOW1_PKG.title)}</strong><span>${esc(t("wow1_card_d"))}</span></span>
+    <span class="al1-chips"><span class="al1-chip hot">$0</span></span>
+    <span class="al1-door-arrow">${ic("arrowR")}</span></button>`;
+  document.getElementById("wow1-door").addEventListener("click", wow1Open);
+}
+function wow1Open() {
+  const id = wow1Ensure();
+  openProject(id);
+  /* The board ships saved — Produce is never blocked on the demo. */
+  try { saveBoardDraft(); } catch { /* the produce gate will say so if not */ }
+  try { journey.route = "free"; saveJourney(); } catch { /* route is in the record too */ }
+  const scr = document.getElementById("screen-script");
+  if (scr) {
+    scr.querySelectorAll(".wow1-banner").forEach(b => b.remove());
+    const bn = document.createElement("div");
+    bn.className = "card wow1-banner";
+    bn.innerHTML = `<p class="ba-lbl">${ic("clapper")} ${esc(t("wow1_ready_t"))}</p>
+      <p class="hint" style="margin:6px 0">${esc(t("wow1_ready_d"))}</p>
+      <button class="btn btn-gold big" type="button" id="wow1-produce">${ic("render")} ${esc(t("wow1_produce"))}</button>`;
+    scr.insertBefore(bn, scr.children[1] || null);
+    document.getElementById("wow1-produce").addEventListener("click", () => openProduceConfirm());
+    bn.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+window.wow1Open = wow1Open;
+window.wow1Ensure = wow1Ensure;
+const _wow1Go = go;
+go = function (screen) {
+  const r = _wow1Go(screen);
+  if (screen === "home") { try { wow1RenderDoor(); } catch { /* the door is decorative */ } }
+  return r;
+};
+const _wow1ApplyLang = applyLang;
+applyLang = function () { _wow1ApplyLang(); try { wow1RenderDoor(); } catch { /* decorative */ } };
+/* Seed once per device — if he deletes the demo later, it stays
+   deleted (the flag remembers the seed happened). */
+setTimeout(() => {
+  try {
+    if (!localStorage.getItem("ad_wow1_seeded")) { wow1Ensure(); localStorage.setItem("ad_wow1_seeded", "1"); }
+    wow1RenderDoor();
+  } catch { /* the demo door is decorative until first open */ }
+}, 700);
