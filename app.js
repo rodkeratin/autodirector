@@ -6775,7 +6775,7 @@ en: {
   chain_t:"Chain frames — each clip starts from the last frame of the clip before it", chain_step:"Chain frame", chain_why:"starts from the last frame of Shot {n}",
   order_t:"THE ORDER — which engine, when", order_best:"BEST QUALITY", order_test:"FOR TESTS", order_backup:"BACKUP", order_free:"free",
   route_final_name:"PLAN 3 · SUPERPOWER — pay per second, best shots only",
-  route_final_rates:"HeyGen Video / Grok Imagine Lite from ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — top-rated for consistency",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite from ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — top-rated for consistency · HeyGen reference shots now $0.08/s (Dec 14 price cut)",
   route_final_note:"Drafts stay free. Paid renders only the approved final.",
   chg_free_first:"Do this change FREE with {e} first",
   vc_title:"Clone a voice", vc_sub:"Record about 20 seconds of clear speech. The clone saves to your Voices shelf and can speak any script from the Cast step.",
@@ -6811,7 +6811,7 @@ es: {
   chain_t:"Encadenar frames — cada clip empieza en el último frame del clip anterior", chain_step:"Frame encadenado", chain_why:"empieza en el último frame de la toma {n}",
   order_t:"EL ORDEN — qué motor, cuándo", order_best:"MEJOR CALIDAD", order_test:"PARA PRUEBAS", order_backup:"RESPALDO", order_free:"gratis",
   route_final_name:"PLAN 3 · SUPERPODER — pago por segundo, solo las mejores tomas",
-  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — el mejor en consistencia",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — el mejor en consistencia · Tomas de referencia HeyGen ahora $0.08/s (rebaja del 14 de dic)",
   route_final_note:"Los borradores siguen gratis. El pago renderiza solo el final aprobado.",
   chg_free_first:"Haz este cambio GRATIS primero con {e}",
   vc_title:"Clonar una voz", vc_sub:"Graba unos 20 segundos de voz clara. El clon se guarda en tu estante de Voces y puede decir cualquier guión desde el paso de Reparto.",
@@ -6847,7 +6847,7 @@ pt: {
   chain_t:"Encadear frames — cada clipe começa no último frame do clipe anterior", chain_step:"Frame encadeado", chain_why:"começa no último frame da cena {n}",
   order_t:"A ORDEM — qual motor, quando", order_best:"MELHOR QUALIDADE", order_test:"PARA TESTES", order_backup:"RESERVA", order_free:"grátis",
   route_final_name:"PLANO 3 · SUPERPODER — pago por segundo, só as melhores cenas",
-  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — o melhor em consistência",
+  route_final_rates:"HeyGen Video / Grok Imagine Lite desde ~$0.02/s (480p) · Kling v3 Standard ~$0.084/s (720p) · Seedance 2.0 — o melhor em consistência · Takes de referência HeyGen agora $0.08/s (corte de 14 de dez)",
   route_final_note:"Os rascunhos continuam grátis. O pago renderiza só o final aprovado.",
   chg_free_first:"Faça esta mudança GRÁTIS primeiro com {e}",
   vc_title:"Clonar uma voz", vc_sub:"Grave uns 20 segundos de fala clara. O clone salva na sua prateleira de Vozes e pode falar qualquer roteiro no passo de Elenco.",
@@ -22311,3 +22311,681 @@ hm1Boot();
   if (ms) ms.textContent = t("hm1_more"); }
 const _hm1ApplyLang = applyLang;
 applyLang = function () { _hm1ApplyLang(); try { hm1RenderHeader(); hm1RenderQuick(); } catch { /* the header is decorative */ } };
+
+
+/* =====================================================================
+   THEATER50 — MODULES GRID (mg1_) · Rodrigo ordered 2026-12-16 09:20
+   ---------------------------------------------------------------------
+   THREE additions in one pass, all additive, mg1_ prefix:
+
+   A) THE MODULES SHEET AS A TILE GRID. Rodrigo compared two photos:
+      the sheet must look like the glossy tile-grid photo (3 columns
+      of dark-glass tiles, cyan glowing icon, label under the icon)
+      at 20% SMALLER scale, keeping EXACTLY his 11 modules, in the
+      same order, onto the same real surfaces. hm1OpenModules is
+      wrapped: same rows data, same destinations — only the sheet's
+      rendering changes. The 0.8 scale lives in ONE CSS variable
+      (--mg1-s in styles.css): every tile metric is the photo-1
+      reference proportion × 0.8.
+
+   B) THE FREE-GPU ARSENAL GROWTH (da1_): nine catalog entries join
+      the Dormant Arsenal as GUARDADO items with ATIVAR — Kaggle,
+      Modal, Lightning AI, Google Colab, HF ZeroGPU, OVHcloud,
+      Alibaba PAI-DSW, ModelScope, Tencent Cloud Studio — plus the
+      ChatGPT/OpenAI INFORMATION card. Same honesty pattern as ut1_:
+      figures are the CATALOG's (the line is printed on the cards),
+      never a faked live balance; Lightning's starter credits are
+      labeled ONE-TIME, never monthly; Colab's thermometer shows
+      "allowance not published" instead of an invented number;
+      OVHcloud's GPU eligibility is labeled UNVERIFIED; the three
+      China entries and the ChatGPT card are INFORMATION — their
+      ATIVAR shows the blocker, it never pretends to activate.
+      External activations (Kaggle / Modal / Lightning / OVHcloud)
+      open the service's site from the panel button; by COMMAND
+      ("ativa o kaggle") they open the Arsenal card instead —
+      nothing wakes behind his back. The new cards render with
+      their own classes (.mg1-gpu-card / .mg1-info-card) grouped in
+      a FREE GPU STACK section, so the original nine .da1-card
+      entries stand untouched. SageMaker Studio Lab is NOT added —
+      closed to new users since July 2026 (dead end).
+
+   C) THE +18 DEMO SHELF: five demo project entries seeded ONCE
+      into the +18 library store (seed flag; a deletion stays
+      deleted — the wow1_ pattern). They render ONLY inside the PIN
+      room, in a DEMO shelf at the top. The media files are NEVER
+      bundled and NEVER uploaded: Attach stores the picked file
+      ON-DEVICE ONLY (IndexedDB blob store "mg1-a18-media", with a
+      data-URL localStorage fallback if IDB is unavailable) and the
+      card plays/views it from an object URL. No network call fires
+      on attach or playback. The +18 isolation law stands: nothing
+      about these entries exists outside the PIN gate.
+   ===================================================================== */
+const I18N_MG1 = {
+en: { mg1_modules_d: "Tap a module to get started",
+  mg1_gpu_section_t: "FREE GPU STACK",
+  mg1_gpu_section_d: "Free GPU services from the catalog, asleep at $0. Wake one only when a job needs GPU time — the figures are the catalog's, verified at first use.",
+  mg1_u_gpuhours: "GPU-hours", mg1_u_gpumin: "GPU-minutes",
+  mg1_ext_toast: "Opening {name} — finish the step on their site. It stays GUARDADO here until the account step is real.",
+  mg1_ext_cmd: "That one wakes outside the app — here is its Arsenal card. Tap ATIVAR there when you are ready.",
+  mg1_ext_word: "activation continued on the service's site",
+  mg1_no_allow: "No free allowance",
+  mg1_kaggle_note: "GPU notebooks — 2× T4 16 GB, about 30 GPU-hours a week resetting weekly (≈120 a month), sessions up to 12 hours. Your account EXISTS — the one pending step is Kaggle's phone verification. ATIVAR takes you to Kaggle to finish it.",
+  mg1_modal_note: "Serverless GPU jobs — $30 of free compute credits EVERY month (≈37 L4-hours or ≈50 T4-hours). You have NO account yet — ATIVAR takes you to sign up; a payment method goes on file only at activation. Never for +18 — its terms ban adult content.",
+  mg1_lightning_note: "Studios — a free CPU Studio runs 24/7, plus up to 30 starter credits ONE TIME (5 at signup, +25 after adding a card; they expire in 12 months). L4 24 GB costs $0.79/hour from credits. The starter credits do NOT renew monthly. You have NO account yet — ATIVAR takes you to sign up.",
+  mg1_colab_note: "A free T4 16 GB when one is available, on your Google account. Google publishes NO allowance — no number is invented here. ATIVAR enables it here and opens Colab.",
+  mg1_colab_nopub: "Allowance not published — Google gives no number",
+  mg1_zerogpu_note: "5 GPU-minutes a day on a shared 48 GB card — for quick tests. Your Hugging Face account exists (saved login). ATIVAR enables it here.",
+  mg1_chatgpt_note: "The free ChatGPT plan has no plug — it cannot be connected as a brain. The OpenAI API is a separate PAID door (pay per use). Automating the free website risks the account, so EZBot does not do it.",
+  mg1_chatgpt_toast: "Information only — there is nothing to connect on this card.",
+  mg1_ovh_note: "New-account credit: $200 for the first month — ONE-TIME. A card is required only at activation, never now. No account yet — ATIVAR takes you to OVHcloud.",
+  mg1_ovh_warn: "GPU use UNVERIFIED — credit confirmed, GPU eligibility not confirmed.",
+  mg1_alibaba_note: "Alibaba PAI-DSW — about 107 GPU-hours on an A10 24 GB, ONE-TIME, spread over 3 months.",
+  mg1_modelscope_note: "ModelScope — 36 GPU-hours on a 24 GB card, ONE-TIME.",
+  mg1_tencent_note: "Tencent Cloud Studio — about 50 GPU-hours a month on a T4 16 GB, RECURRING.",
+  mg1_china_block: "Needs Chinese real-name identity — catalog entry; may not be activatable outside China.",
+  mg1_china_toast: "Catalog entry only — the Chinese real-name requirement blocks activation outside China.",
+  mg1_demo_t: "DEMO — projects to show", mg1_demo_attach: "Attach file", mg1_demo_replace: "Replace file",
+  mg1_demo_attached: "Attached — lives on this device only",
+  mg1_demo_none: "File lives on your device — attach it once and it stays here, private.",
+  mg1_demo_photo: "Photo", mg1_demo_video: "Video", mg1_demo_label: "DEMO" },
+es: { mg1_modules_d: "Toca un módulo para empezar",
+  mg1_gpu_section_t: "PILA GPU GRATIS",
+  mg1_gpu_section_d: "Servicios GPU gratis del catálogo, dormidos a $0. Despierta uno solo cuando un trabajo necesite GPU — las cifras son del catálogo, verificadas en el primer uso.",
+  mg1_u_gpuhours: "GPU-horas", mg1_u_gpumin: "GPU-minutos",
+  mg1_ext_toast: "Abriendo {name} — termina el paso en su sitio. Sigue GUARDADO aquí hasta que el paso de la cuenta sea real.",
+  mg1_ext_cmd: "Ese despierta fuera de la app — aquí está su tarjeta del Arsenal. Toca ACTIVAR ahí cuando estés listo.",
+  mg1_ext_word: "la activación siguió en el sitio del servicio",
+  mg1_no_allow: "Sin cupo gratis",
+  mg1_kaggle_note: "Notebooks GPU — 2× T4 16 GB, unas 30 GPU-horas por semana que se reinician cada semana (≈120 al mes), sesiones de hasta 12 horas. Tu cuenta EXISTE — el único paso pendiente es la verificación telefónica de Kaggle. ACTIVAR te lleva a Kaggle para terminarla.",
+  mg1_modal_note: "Trabajos GPU sin servidor — $30 de créditos gratis de cómputo CADA mes (≈37 horas L4 o ≈50 horas T4). Aún NO tienes cuenta — ACTIVAR te lleva a registrarte; un método de pago se guarda solo al activar. Nunca para +18 — sus términos prohíben contenido adulto.",
+  mg1_lightning_note: "Studios — un Studio CPU gratis corre 24/7, más hasta 30 créditos iniciales UNA SOLA VEZ (5 al registrarte, +25 tras agregar una tarjeta; vencen en 12 meses). La L4 24 GB cuesta $0.79/hora desde los créditos. Los créditos iniciales NO se renuevan cada mes. Aún NO tienes cuenta — ACTIVAR te lleva a registrarte.",
+  mg1_colab_note: "Una T4 16 GB gratis cuando haya una disponible, con tu cuenta de Google. Google NO publica ningún cupo — aquí no se inventa ningún número. ACTIVAR lo habilita aquí y abre Colab.",
+  mg1_colab_nopub: "Cupo no publicado — Google no da ningún número",
+  mg1_zerogpu_note: "5 GPU-minutos al día en una tarjeta compartida de 48 GB — para pruebas rápidas. Tu cuenta de Hugging Face existe (inicio guardado). ACTIVAR lo habilita aquí.",
+  mg1_chatgpt_note: "El plan gratis de ChatGPT no tiene enchufe — no se puede conectar como cerebro. La API de OpenAI es una puerta APARTE y PAGA (pago por uso). Automatizar el sitio gratis arriesga la cuenta, así que EZBot no lo hace.",
+  mg1_chatgpt_toast: "Solo información — en esta tarjeta no hay nada que conectar.",
+  mg1_ovh_note: "Crédito de cuenta nueva: $200 para el primer mes — UNA SOLA VEZ. Se requiere tarjeta solo al activar, nunca ahora. Aún no hay cuenta — ACTIVAR te lleva a OVHcloud.",
+  mg1_ovh_warn: "Uso de GPU NO VERIFICADO — crédito confirmado, elegibilidad GPU no confirmada.",
+  mg1_alibaba_note: "Alibaba PAI-DSW — unas 107 GPU-horas en una A10 24 GB, UNA SOLA VEZ, repartidas en 3 meses.",
+  mg1_modelscope_note: "ModelScope — 36 GPU-horas en una tarjeta de 24 GB, UNA SOLA VEZ.",
+  mg1_tencent_note: "Tencent Cloud Studio — unas 50 GPU-horas al mes en una T4 16 GB, RECURRENTE.",
+  mg1_china_block: "Necesita identidad china de nombre real — entrada de catálogo; puede no ser activable fuera de China.",
+  mg1_china_toast: "Solo entrada de catálogo — el requisito de nombre real chino bloquea la activación fuera de China.",
+  mg1_demo_t: "DEMO — proyectos para mostrar", mg1_demo_attach: "Adjuntar archivo", mg1_demo_replace: "Reemplazar archivo",
+  mg1_demo_attached: "Adjunto — vive solo en este aparato",
+  mg1_demo_none: "El archivo vive en tu aparato — adjúntalo una vez y se queda aquí, privado.",
+  mg1_demo_photo: "Foto", mg1_demo_video: "Video", mg1_demo_label: "DEMO" },
+pt: { mg1_modules_d: "Toque em um módulo para começar",
+  mg1_gpu_section_t: "PILHA GPU GRÁTIS",
+  mg1_gpu_section_d: "Serviços GPU grátis do catálogo, dormindo a $0. Acorde um só quando um trabalho precisar de GPU — os números são do catálogo, verificados no primeiro uso.",
+  mg1_u_gpuhours: "GPU-horas", mg1_u_gpumin: "GPU-minutos",
+  mg1_ext_toast: "Abrindo {name} — termine o passo no site deles. Continua GUARDADO aqui até o passo da conta ser real.",
+  mg1_ext_cmd: "Esse acorda fora do app — aqui está o cartão dele no Arsenal. Toque em ATIVAR lá quando estiver pronto.",
+  mg1_ext_word: "a ativação continuou no site do serviço",
+  mg1_no_allow: "Sem cota grátis",
+  mg1_kaggle_note: "Notebooks GPU — 2× T4 16 GB, umas 30 GPU-horas por semana reiniciando toda semana (≈120 por mês), sessões de até 12 horas. Sua conta EXISTE — o único passo pendente é a verificação de telefone do Kaggle. ATIVAR leva você ao Kaggle para terminar.",
+  mg1_modal_note: "Trabalhos GPU serverless — $30 de créditos grátis de computação TODO mês (≈37 horas L4 ou ≈50 horas T4). Você ainda NÃO tem conta — ATIVAR leva ao cadastro; um meio de pagamento só entra no arquivo na ativação. Nunca para +18 — os termos dele proíbem conteúdo adulto.",
+  mg1_lightning_note: "Studios — um Studio CPU grátis roda 24/7, mais até 30 créditos iniciais UMA VEZ SÓ (5 no cadastro, +25 depois de adicionar um cartão; expiram em 12 meses). A L4 24 GB custa $0.79/hora dos créditos. Os créditos iniciais NÃO renovam todo mês. Você ainda NÃO tem conta — ATIVAR leva ao cadastro.",
+  mg1_colab_note: "Uma T4 16 GB grátis quando houver uma disponível, na sua conta Google. O Google NÃO publica cota nenhuma — nenhum número é inventado aqui. ATIVAR habilita aqui e abre o Colab.",
+  mg1_colab_nopub: "Cota não publicada — o Google não dá nenhum número",
+  mg1_zerogpu_note: "5 GPU-minutos por dia num cartão compartilhado de 48 GB — para testes rápidos. Sua conta Hugging Face existe (login salvo). ATIVAR habilita aqui.",
+  mg1_chatgpt_note: "O plano grátis do ChatGPT não tem plugue — não dá para conectar como cérebro. A API da OpenAI é uma porta SEPARADA e PAGA (paga por uso). Automatizar o site grátis arrisca a conta, então o EZBot não faz isso.",
+  mg1_chatgpt_toast: "Só informação — neste cartão não há nada para conectar.",
+  mg1_ovh_note: "Crédito de conta nova: $200 para o primeiro mês — UMA VEZ SÓ. Cartão só é exigido na ativação, nunca agora. Ainda sem conta — ATIVAR leva você à OVHcloud.",
+  mg1_ovh_warn: "Uso de GPU NÃO VERIFICADO — crédito confirmado, elegibilidade de GPU não confirmada.",
+  mg1_alibaba_note: "Alibaba PAI-DSW — umas 107 GPU-horas numa A10 24 GB, UMA VEZ SÓ, espalhadas por 3 meses.",
+  mg1_modelscope_note: "ModelScope — 36 GPU-horas num cartão de 24 GB, UMA VEZ SÓ.",
+  mg1_tencent_note: "Tencent Cloud Studio — umas 50 GPU-horas por mês numa T4 16 GB, RECORRENTE.",
+  mg1_china_block: "Precisa de identidade chinesa de nome real — entrada de catálogo; pode não ser ativável fora da China.",
+  mg1_china_toast: "Só entrada de catálogo — a exigência de nome real chinês bloqueia a ativação fora da China.",
+  mg1_demo_t: "DEMO — projetos para mostrar", mg1_demo_attach: "Anexar arquivo", mg1_demo_replace: "Trocar arquivo",
+  mg1_demo_attached: "Anexado — mora só neste aparelho",
+  mg1_demo_none: "O arquivo mora no seu aparelho — anexe uma vez e ele fica aqui, privado.",
+  mg1_demo_photo: "Foto", mg1_demo_video: "Vídeo", mg1_demo_label: "DEMO" },
+};
+for (const L of Object.keys(I18N_MG1)) { if (I18N[L]) Object.assign(I18N[L], I18N_MG1[L]); }
+
+/* ================= A) THE MODULES GRID =================
+   hm1OpenModules, re-rendered: the SAME 11 rows (same order,
+   same label keys, same icons, same destination functions) as
+   glossy tiles in a 3-column grid. The head gains photo 1's
+   subtitle line. data-hm1-mod indices are unchanged, so every
+   standing route check keeps meaning the same tap. */
+function mg1OpenModules() {
+  const rows = [
+    { icon: "clapper", label: t("t31_create"), fn: () => t31OpenModules("create") },
+    { icon: "archive", label: t("nav_library"), fn: () => t31OpenModules("library") },
+    { icon: "mic", label: t("cmd_card_t"), fn: () => { closeSheet(); cmdOpenPanel(); } },
+    { icon: "bell", label: t("al1_title"), fn: () => { closeSheet(); al1Render(); go("alert"); } },
+    { icon: "lock", label: t("tv1_title"), fn: () => { closeSheet(); tv1Render(); go("tv1"); } },
+    { icon: "archive", label: t("da1_title"), fn: () => { closeSheet(); da1Render(); go("da1"); } },
+    { icon: "globe", label: t("rm1_title"), fn: () => { closeSheet(); rm1Render(); go("remote"); } },
+    { icon: "gauge", label: t("social_radar"), fn: () => { closeSheet(); go("radar"); } },
+    { icon: "sliders", label: t("nav_console_short"), fn: () => { closeSheet(); go("console"); } },
+    { icon: "lock", label: "+18", fn: () => { closeSheet(); go("adult"); } },
+    { icon: "gear", label: t("nav_settings"), fn: () => t31OpenModules("settings") },
+  ];
+  openSheet(`
+    <div class="sheet-head mg1-mod-head"><div class="mg1-mod-tt"><strong>${esc(t("hm1_modules_t"))}</strong><p class="mg1-mod-sub">${esc(t("mg1_modules_d"))}</p></div><button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
+    <div class="mg1-grid">${rows.map((r, i) => `
+      <button type="button" class="mg1-tile" data-hm1-mod="${i}">
+        <span class="mg1-tile-ic">${ic(r.icon)}</span>
+        <span class="mg1-tile-lb">${esc(r.label)}</span>
+      </button>`).join("")}</div>`);
+  document.querySelectorAll("[data-hm1-mod]").forEach(b => b.addEventListener("click", () => {
+    const r = rows[Number(b.dataset.hm1Mod)];
+    if (r) r.fn();
+  }));
+}
+const _mg1Hm1OpenModules = hm1OpenModules;
+hm1OpenModules = function () { mg1OpenModules(); };
+window.hm1OpenModules = hm1OpenModules;
+window.mg1OpenModules = mg1OpenModules;
+
+/* ================= B) THE FREE-GPU ARSENAL GROWTH =================
+   Gauges first (the ut1_ pattern): same FREE_FUEL table, same
+   ad_freeuse_* counters, pushed onto FREE_FUEL_ORDER so the
+   ALERT credits listing, the gauge board and the om1_ "how much
+   is left" lookup all see them. Kaggle's weekly reset is carried
+   by its card note; the gauge counts the ≈120/month catalog
+   figure. Lightning rides the starter-pool period — one-time,
+   never renewing, labeled by ff_starter_note. Colab has NO cap:
+   its thermometer is the honest not-published line below. */
+Object.assign(FREE_FUEL, {
+  kaggle:    { name: "Kaggle", kind: "bridge", cap: 120, unit: "mg1_u_gpuhours", period: "month" },
+  modal:     { name: "Modal", kind: "plugin", cap: 30, unit: "ff_u_usd", period: "month" },
+  lightning: { name: "Lightning AI", kind: "plugin", cap: 30, unit: "ff_u_credits", period: "starter", note: "ff_starter_note" },
+  colab:     { name: "Google Colab", kind: "bridge", cap: null, label: "nocap" },
+  zerogpu:   { name: "HF ZeroGPU", kind: "plugin", cap: 5, unit: "mg1_u_gpumin", period: "day" },
+  ovhcloud:  { name: "OVHcloud", kind: "plugin", cap: 200, unit: "ff_u_usd", period: "starter", note: "ff_starter_note" },
+  alibaba:   { name: "Alibaba PAI-DSW", kind: "plugin", cap: 107, unit: "mg1_u_gpuhours", period: "starter", note: "ff_starter_note" },
+  modelscope:{ name: "ModelScope", kind: "plugin", cap: 36, unit: "mg1_u_gpuhours", period: "starter", note: "ff_starter_note" },
+  tencent:   { name: "Tencent Cloud Studio", kind: "plugin", cap: 50, unit: "mg1_u_gpuhours", period: "month" },
+});
+for (const id of ["kaggle", "modal", "lightning", "colab", "zerogpu", "ovhcloud", "alibaba", "modelscope", "tencent"]) {
+  if (!FREE_FUEL_ORDER.includes(id)) FREE_FUEL_ORDER.push(id);
+}
+/* Colab's thermometer: no invented number, anywhere it renders. */
+const _mg1FreeThermoHTML = freeThermoHTML;
+freeThermoHTML = function (id, size) {
+  if (id === "colab") return `<div class="thermo ${size === "mini" ? "mini" : ""}"><span class="thermo-top"><span class="thermo-bulb"></span><span class="thermo-track"><i style="width:100%"></i></span><span class="thermo-txt">${esc(t("mg1_colab_nopub"))}</span></span></div>`;
+  return _mg1FreeThermoHTML(id, size);
+};
+const _mg1Om1LeftAnswer = om1LeftAnswer;
+om1LeftAnswer = function (id) {
+  if (id === "colab") return t("om1_left").replace("{name}", "Google Colab").replace("{left}", t("mg1_colab_nopub"));
+  return _mg1Om1LeftAnswer(id);
+};
+window.om1LeftAnswer = om1LeftAnswer;
+
+/* The entries themselves — appended AFTER the original nine, so
+   every standing da1_ lookup (first dormant match per capability)
+   keeps its theater48 behavior. mg1Gpu groups a card into the
+   FREE GPU STACK section with its own class; mg1Info makes
+   ATIVAR an explanation, never an activation; mg1Ext routes the
+   panel ATIVAR to the service's site (the command path opens
+   the card instead — see the da1Activate wrap below). */
+DA1_DEFS.push(
+  { id: "kaggle", name: "Kaggle — GPU Notebooks", caps: ["gpu"], fuelId: "kaggle", noteKey: "mg1_kaggle_note", mg1Gpu: true, mg1Catalog: true, mg1Ext: "https://www.kaggle.com/" },
+  { id: "modal", name: "Modal — Serverless GPU", caps: ["gpu"], fuelId: "modal", noteKey: "mg1_modal_note", mg1Gpu: true, mg1Catalog: true, mg1Ext: "https://modal.com/" },
+  { id: "lightning", name: "Lightning AI — Studios", caps: ["gpu"], fuelId: "lightning", noteKey: "mg1_lightning_note", mg1Gpu: true, mg1Catalog: true, mg1Ext: "https://lightning.ai/" },
+  { id: "colab", name: "Google Colab", caps: ["gpu"], fuelId: "colab", noteKey: "mg1_colab_note", mg1Gpu: true, mg1Catalog: true, mg1Ext: "https://colab.research.google.com/", mg1LocalToo: true },
+  { id: "zerogpu", name: "HF ZeroGPU", caps: ["gpu"], fuelId: "zerogpu", noteKey: "mg1_zerogpu_note", mg1Gpu: true, mg1Catalog: true },
+  { id: "ovhcloud", name: "OVHcloud", caps: ["gpu"], fuelId: "ovhcloud", noteKey: "mg1_ovh_note", warnKey: "mg1_ovh_warn", mg1Gpu: true, mg1Catalog: true, mg1Ext: "https://www.ovhcloud.com/" },
+  { id: "alibaba", name: "Alibaba PAI-DSW", caps: ["gpu"], fuelId: "alibaba", noteKey: "mg1_alibaba_note", warnKey: "mg1_china_block", mg1Gpu: true, mg1Catalog: true, mg1Info: true, mg1InfoToast: "mg1_china_toast" },
+  { id: "modelscope", name: "ModelScope", caps: ["gpu"], fuelId: "modelscope", noteKey: "mg1_modelscope_note", warnKey: "mg1_china_block", mg1Gpu: true, mg1Catalog: true, mg1Info: true, mg1InfoToast: "mg1_china_toast" },
+  { id: "tencent", name: "Tencent Cloud Studio", caps: ["gpu"], fuelId: "tencent", noteKey: "mg1_tencent_note", warnKey: "mg1_china_block", mg1Gpu: true, mg1Catalog: true, mg1Info: true, mg1InfoToast: "mg1_china_toast" },
+  { id: "chatgpt", name: "ChatGPT / OpenAI", caps: ["text"], noteKey: "mg1_chatgpt_note", mg1Info: true, mg1InfoToast: "mg1_chatgpt_toast", mg1NoAllow: true },
+);
+
+/* Card rendering: the new entries keep the da1_ card body but
+   wear their own classes (the original nine .da1-card entries
+   stand untouched), gain the catalog line, a warning line where
+   the facts demand one, and the honest no-allowance line on the
+   ChatGPT card (there is no free allowance to gauge). */
+const _mg1Da1ItemHTML = da1ItemHTML;
+da1ItemHTML = function (def) {
+  let html = _mg1Da1ItemHTML(def);
+  if (def.mg1Gpu) html = html.replace('class="card da1-card"', 'class="card mg1-gpu-card"');
+  else if (def.mg1Info) html = html.replace('class="card da1-card"', 'class="card mg1-info-card"');
+  if (def.warnKey) {
+    const note = `<p class="hint">${esc(t(def.noteKey))}</p>`;
+    html = html.replace(note, note + `<p class="hint" style="color:#ffb3ab">${esc(t(def.warnKey))}</p>`);
+  }
+  if (def.mg1NoAllow) html = html.replace(`<p class="meta">${esc(t("da1_no_cap"))}</p>`, `<p class="meta">${esc(t("mg1_no_allow"))}</p>`);
+  if (def.mg1Catalog) html = html.replace('<div class="row gap" style="margin-top:8px">', `<p class="hint">${esc(t("da1_catalog_note"))}</p><div class="row gap" style="margin-top:8px">`);
+  return html;
+};
+/* The panel: after the standard render, the GPU cards move into
+   their own FREE GPU STACK section (DOM moves keep the click
+   handlers da1Render already bound). */
+const _mg1Da1Render = da1Render;
+da1Render = function () {
+  _mg1Da1Render();
+  try {
+    const el = document.getElementById("da1-body");
+    if (!el) return;
+    const cards = [...el.querySelectorAll(".mg1-gpu-card")];
+    if (!cards.length) return;
+    const sec = document.createElement("div");
+    sec.className = "mg1-gpu-sec";
+    sec.innerHTML = `<h2 class="section-title">${ic("gauge")} ${esc(t("mg1_gpu_section_t"))}</h2><p class="hero-sub al1-sub">${esc(t("mg1_gpu_section_d"))}</p>`;
+    const anchor = document.getElementById("om1-map-mount");
+    el.insertBefore(sec, anchor || null);
+    cards.forEach(c => sec.appendChild(c));
+  } catch { /* the panel stands on its own */ }
+};
+function mg1HighlightCard(id) {
+  const card = document.querySelector(`[data-da1-card="${id}"]`);
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.style.outline = "2px solid var(--cyan)";
+  setTimeout(() => { card.style.outline = ""; }, 2600);
+}
+/* Activation semantics for the new entries:
+   - mg1Info (ChatGPT + the China three): ATIVAR only explains.
+     Nothing activates, nothing routes, no state changes.
+   - mg1Ext (Kaggle / Modal / Lightning / OVHcloud): from the
+     PANEL (already on the Arsenal screen) ATIVAR opens the
+     service's site and the item STAYS GUARDADO — the account
+     step happens out there. From a COMMAND (om1_ calls
+     da1Activate from wherever he is) it opens the Arsenal card
+     instead: highlighted, with the honest line as the answer.
+   - mg1LocalToo (Colab): the standard local enable, and Colab
+     opens alongside it. */
+const _mg1Da1Activate = da1Activate;
+da1Activate = function (id, opts) {
+  const def = DA1_DEFS.find(d => d.id === id);
+  if (def && def.mg1Info) {
+    try { toast(t(def.mg1InfoToast || "mg1_chatgpt_toast")); } catch { /* toast is a bonus */ }
+    return false;
+  }
+  if (def && def.mg1Ext && !def.mg1LocalToo) {
+    const onArsenal = (typeof currentScreen !== "undefined" && currentScreen === "da1");
+    if (onArsenal) {
+      try { window.open(def.mg1Ext, "_blank", "noopener"); } catch { /* popup rules are the browser's */ }
+      da1LedgerEvent(def.name, t("mg1_ext_word"));
+      try { toast(t("mg1_ext_toast").replace("{name}", def.name)); } catch { /* bonus */ }
+      return false;
+    }
+    try { cmdSetAnswer(t("mg1_ext_cmd")); } catch { /* the panel opening is the answer */ }
+    da1Render(); go("da1");
+    setTimeout(() => mg1HighlightCard(id), 300);
+    return false;
+  }
+  const r = _mg1Da1Activate(id, opts);
+  if (def && def.mg1LocalToo && r) { try { window.open(def.mg1Ext, "_blank", "noopener"); } catch { /* bonus */ } }
+  return r;
+};
+window.da1Activate = da1Activate;
+
+/* ================= C) THE +18 DEMO SHELF =================
+   Five demo entries in the room's own store, seeded once. The
+   files themselves live ONLY on this device: IndexedDB blobs
+   (store "media", key = item id), falling back to data-URL
+   localStorage if IDB is unavailable on this browser. Playback
+   and viewing run off object URLs — no network, ever. */
+const MG1_DEMO_ITEMS = [
+  { id: "mg1demo_p1", kind: "photo", title: "Grey Top — Portrait" },
+  { id: "mg1demo_p2", kind: "photo", title: "Blue Dress — Sunset" },
+  { id: "mg1demo_v1", kind: "video", title: "Demo Video 1" },
+  { id: "mg1demo_v2", kind: "video", title: "Demo Video 2" },
+  { id: "mg1demo_v3", kind: "video", title: "Demo Video 3" },
+];
+const MG1_DEMO_FLAG = "ad_mg1_demo_seeded";
+const MG1_IDB_NAME = "mg1-a18-media";
+const mg1ObjUrls = {};
+let mg1DemoDelArm = null;
+function mg1DemoSeed() {
+  try {
+    if (localStorage.getItem(MG1_DEMO_FLAG)) return;
+    const list = a18Items();
+    for (const d of MG1_DEMO_ITEMS) {
+      if (!list.some(r => r.id === d.id)) list.push({ id: d.id, kind: d.kind, demo: true, title: d.title, ts: Date.now() });
+    }
+    a18SaveItems(list);
+    localStorage.setItem(MG1_DEMO_FLAG, "1");
+  } catch { /* the room stands on its own */ }
+}
+function mg1IdbOpen() {
+  return new Promise((res, rej) => {
+    let rq;
+    try { rq = indexedDB.open(MG1_IDB_NAME, 1); } catch (e) { rej(e); return; }
+    rq.onupgradeneeded = () => { try { rq.result.createObjectStore("media"); } catch { /* exists */ } };
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function mg1MediaPut(id, blob) {
+  try {
+    const db = await mg1IdbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction("media", "readwrite");
+      tx.objectStore("media").put(blob, id);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+    try { localStorage.removeItem("ad_mg1_media_" + id); } catch { /* one home only */ }
+    return true;
+  } catch {
+    try {
+      const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+      localStorage.setItem("ad_mg1_media_" + id, dataUrl);
+      return true;
+    } catch { return false; }
+  }
+}
+async function mg1MediaURL(id) {
+  try {
+    const db = await mg1IdbOpen();
+    const blob = await new Promise((res, rej) => {
+      const rq = db.transaction("media").objectStore("media").get(id);
+      rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error);
+    });
+    if (blob) {
+      if (mg1ObjUrls[id]) URL.revokeObjectURL(mg1ObjUrls[id]);
+      const url = URL.createObjectURL(blob);
+      mg1ObjUrls[id] = url;
+      return url;
+    }
+  } catch { /* fall through to the data-URL home */ }
+  try { return localStorage.getItem("ad_mg1_media_" + id) || null; } catch { return null; }
+}
+async function mg1MediaDel(id) {
+  try {
+    const db = await mg1IdbOpen();
+    await new Promise((res) => { const tx = db.transaction("media", "readwrite"); tx.objectStore("media").delete(id); tx.oncomplete = res; tx.onerror = res; });
+  } catch { /* best-effort */ }
+  try { localStorage.removeItem("ad_mg1_media_" + id); } catch { /* best-effort */ }
+  if (mg1ObjUrls[id]) { URL.revokeObjectURL(mg1ObjUrls[id]); delete mg1ObjUrls[id]; }
+}
+function mg1DemoCardHTML(d) {
+  return `<div class="card lib-card mg1-demo-card" data-mg1-demo="${esc(d.id)}">
+    <h3><span class="a18-badge">+18</span> <span class="badge ai">${esc(t("mg1_demo_label"))}</span> ${esc(d.title)}</h3>
+    <p class="meta">${esc(d.kind === "video" ? t("mg1_demo_video") : t("mg1_demo_photo"))}</p>
+    <div class="mg1-demo-media" data-mg1-media="${esc(d.id)}"><p class="hint">${esc(t("mg1_demo_none"))}</p></div>
+    <p class="meta" data-mg1-state="${esc(d.id)}"></p>
+    <div class="row gap">
+      <label class="btn btn-gold small mg1-attach-btn">${ic(d.kind === "video" ? "film" : "image")} <span data-mg1-attach-lb="${esc(d.id)}">${esc(t("mg1_demo_attach"))}</span><input type="file" hidden accept="${d.kind === "video" ? "video/*" : "image/*"}" data-mg1-attach="${esc(d.id)}"></label>
+      <button class="btn btn-ghost small" type="button" data-mg1-del="${esc(d.id)}">${esc(t(mg1DemoDelArm === d.id ? "t26_delete2" : "t26_delete"))}</button>
+    </div>
+  </div>`;
+}
+async function mg1DemoFillMedia(d) {
+  try {
+    const url = await mg1MediaURL(d.id);
+    if (!url) return;
+    const slot = document.querySelector(`[data-mg1-media="${d.id}"]`);
+    if (!slot) return;
+    slot.innerHTML = d.kind === "video"
+      ? `<video controls playsinline src="${url}"></video>`
+      : `<img src="${url}" alt="">`;
+    const st = document.querySelector(`[data-mg1-state="${d.id}"]`);
+    if (st) st.textContent = t("mg1_demo_attached");
+    const lb = document.querySelector(`[data-mg1-attach-lb="${d.id}"]`);
+    if (lb) lb.textContent = t("mg1_demo_replace");
+  } catch { /* the honest line stays */ }
+}
+async function mg1DemoAttach(inp) {
+  const id = inp.dataset.mg1Attach;
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  await mg1MediaPut(id, file);
+  const d = a18Items().find(r => r.id === id);
+  if (d) mg1DemoFillMedia(d);
+}
+function mg1DemoDelete(id) {
+  if (mg1DemoDelArm !== id) { mg1DemoDelArm = id; renderAdult(); return; }
+  mg1DemoDelArm = null;
+  a18SaveItems(a18Items().filter(r => r.id !== id));
+  mg1MediaDel(id);
+  renderAdult();
+}
+function mg1DemoShelf() {
+  const root = document.getElementById("adult-root");
+  if (!root || !a18Unlocked) return;
+  const stage = a18StageNow();
+  if (stage === "change1" || stage === "change2") return;
+  mg1DemoSeed();
+  const demos = a18Items().filter(r => r.demo);
+  /* The room's standard list also renders these records — the
+     shelf is their one home, so lift them out of the list. */
+  root.querySelectorAll("[data-a18del]").forEach(b => {
+    if (demos.some(d => d.id === b.dataset.a18del)) { const c = b.closest(".a18-libcard"); if (c) c.remove(); }
+  });
+  if (!demos.length || root.querySelector(".mg1-demo-shelf")) return;
+  const shelf = document.createElement("div");
+  shelf.className = "mg1-demo-shelf";
+  shelf.innerHTML = `<h2 class="section-title">${ic("film")} ${esc(t("mg1_demo_t"))}</h2>` + demos.map(mg1DemoCardHTML).join("");
+  const anchor = root.querySelector(".a18q-bar") || root.querySelector(".a18-note");
+  if (anchor) anchor.insertAdjacentElement("afterend", shelf); else root.insertBefore(shelf, root.firstChild);
+  shelf.querySelectorAll("[data-mg1-attach]").forEach(inp => inp.addEventListener("change", () => mg1DemoAttach(inp)));
+  shelf.querySelectorAll("[data-mg1-del]").forEach(b => b.addEventListener("click", () => mg1DemoDelete(b.dataset.mg1Del)));
+  demos.forEach(d => mg1DemoFillMedia(d));
+}
+const _mg1RenderAdult = renderAdult;
+renderAdult = function () {
+  _mg1RenderAdult();
+  try { mg1DemoShelf(); } catch { /* the room stands on its own */ }
+};
+window.mg1DemoSeed = mg1DemoSeed;
+window.mg1MediaPut = mg1MediaPut;
+window.mg1MediaURL = mg1MediaURL;
+
+/* =====================================================================
+   THEATER50 FINISH PASS — ri1_ (EBai, 2026-12-16)
+   ---------------------------------------------------------------------
+   1) TWO ARSENAL CARDS the earlier mg1_ pass had not landed:
+      SaladCloud (the +18 lane — written permission in Salad's own
+      docs) and Leafcloud Run (the biggest recurring free tank),
+      both GUARDADO in the Dormant Arsenal, honest labels only.
+   2) RADAR IMPACT (Rodrigo, 09:42 EST): every Radar announcement
+      carries an IMPACT block — what improves for him, the money
+      effect, the speed effect, and the action (ADD / WATCH / NONE).
+      Seeded with today's two: Seedance 2.6 (WATCH) and the HeyGen
+      price cut (SAVES — its new figures ride this block, and the
+      Plan-3 catalog label gained the new reference-shot figure in
+      this same pass; CALC.heygen stays — it is a blended planning
+      estimate per movie minute, not HeyGen's catalog price).
+   Additive only; every new name carries the ri1_ prefix.
+   ===================================================================== */
+const I18N_RI1 = {
+en: { ri1_salad_status: "Account verified — $5 loaded · ready for EBai's install session",
+  ri1_salad_note: "The +18 lane lives here — Salad's own documentation explicitly allows mature/adult image, text and video workloads (hosts opt in). Pay-per-use only, NO monthly fee: $10 ≈ roughly 29 hours of a 4090-class card. Prepaid credits — minimum top-up $5 (Salad's own billing docs); credits expire 12 months after purchase; at a $0 balance, usage stops by itself.",
+  ri1_salad_gauge: "Pay-per-use balance — verified at first use",
+  ri1_salad_toast: "Account verified and funded ($5). One step left: EBai's install session builds the lane. This card never fakes an activation.",
+  ri1_leaf_note: "50 GPU-hours a month FREE, renewing monthly — a dedicated 24 GB slice of an RTX 6000 Pro Blackwell. A real server: SSH, Docker, full root, storage that stays. Free slices are preemptible and idle slices are reclaimed; at 50 hours the slice pauses. Extra hours cost €0.49 per GPU-hour only with your explicit go-ahead.",
+  ri1_leaf_terms: "Terms read Dec 16: the contract does NOT ban adult content — it bans only illegal content, and Leafcloud states it does not inspect or monitor customer data. But unlike SaladCloud it gives NO written adult-workload permission: not forbidden, not guaranteed.",
+  ri1_leaf_soon: "Leafcloud's own page labels the free tier 'Coming Soon' — activation opens at their launch.",
+  ri1_leaf_cardcheck: "Activating asks for a €0 card check (verification only, no charge) — Rodrigo's decision",
+  ri1_impact_t: "IMPACT FOR YOU",
+  ri1_l_imp: "What improves", ri1_l_money: "Money", ri1_l_speed: "Speed", ri1_l_action: "Action",
+  rf4_t: "Seedance 2.6 + 2.6 Flash — announced today (Volcengine)",
+  rf4_w: "Clips of 4–30 seconds, up to 4K, up to 50 reference assets, native audio. API and trial still closed.",
+  rf4_b: "Seedance 2.6 and 2.6 Flash were unveiled on 2026-12-16 at Volcengine FORCE: clips from 4 to 30 seconds at 720p, 1080p and 4K (480p is gone), up to 50 reference assets per job (30 images + 10 video + 10 audio), native audio, and stronger editing and extension. Seedance 3.0 was teased for early 2027. The API and the trial are still closed — 'coming soon' on Volcengine Ark / BytePlus ModelArk — and no official pricing is published. Verdict: WATCH.",
+  ri1_sd_imp: "Future clips get longer and sharper: 4–30 seconds, up to 4K, up to 50 reference assets per job, native audio built in — steadier characters across a whole scene.",
+  ri1_sd_money: "No change — no pricing published yet, so nothing to budget today.",
+  ri1_sd_speed: "The Flash tier promises faster renders once it opens.",
+  ri1_sd_act: "WATCH — API and trial still closed; nothing to plug in yet. EZBot keeps eyes on the opening.",
+  rf5_t: "HeyGen cut its video prices (announced Dec 14)",
+  rf5_w: "Reference shots now $0.08/second (up to 64% cheaper); text-to-video and image-to-video 25% cheaper.",
+  rf5_b: "HeyGen announced a Video 1 price cut on 2026-12-14: reference shots dropped to $0.08 per second (up to 64% cheaper), and text-to-video and image-to-video are 25% cheaper. Plan prices did not change. This is the route EZBot uses for your own voice + lip sync, so every second of it costs less from now on. Verdict: no action needed — the new figures are in the app.",
+  ri1_hg_imp: "Your own-voice + lip-sync route (the Face Avatar road) — the same work, now cheaper per second.",
+  ri1_hg_money: "SAVES — reference shots now $0.08/second (up to 64% cheaper); text-to-video and image-to-video 25% cheaper. Plan prices unchanged.",
+  ri1_hg_speed: "No change — same renders, lower price.",
+  ri1_hg_act: "NONE — the new figures are updated in the app; nothing for you to do." },
+es: { ri1_salad_status: "Cuenta verificada — $5 cargados · lista para la sesión de instalación de EBai",
+  ri1_salad_note: "Aquí vive la vía +18 — la documentación de Salad permite explícitamente cargas de imagen, texto y video para adultos/maduros (los anfitriones lo aceptan). Solo pago por uso, SIN cuota mensual: $10 ≈ unas 29 horas de una tarjeta clase 4090. Créditos prepagos — recarga mínima $5 (documentos de facturación de Salad); los créditos vencen a los 12 meses de la compra; con saldo en $0, el uso se detiene solo.",
+  ri1_salad_gauge: "Saldo de pago por uso — se verifica en el primer uso",
+  ri1_salad_toast: "Cuenta verificada y con saldo ($5). Queda un paso: la sesión de instalación de EBai construye la vía. Esta tarjeta nunca finge una activación.",
+  ri1_leaf_note: "50 GPU-horas al mes GRATIS, renovando cada mes — una porción dedicada de 24 GB de una RTX 6000 Pro Blackwell. Un servidor de verdad: SSH, Docker, root completo, almacenamiento que se queda. Las porciones gratis se pueden interrumpir y las ociosas se recuperan; a las 50 horas la porción se pausa. Las horas extra cuestan €0.49 por GPU-hora solo con tu aprobación explícita.",
+  ri1_leaf_terms: "Términos leídos el 16 de dic: el contrato NO prohíbe el contenido adulto — prohíbe solo el contenido ilegal, y Leafcloud declara que no inspecciona ni monitorea los datos del cliente. Pero a diferencia de SaladCloud no da NINGÚN permiso escrito para cargas adultas: no prohibido, no garantizado.",
+  ri1_leaf_soon: "La propia página de Leafcloud etiqueta el nivel gratis como 'Coming Soon' — la activación abre en su lanzamiento.",
+  ri1_leaf_cardcheck: "Activar pide una verificación de tarjeta de €0 (solo verificación, sin cargo) — decisión de Rodrigo",
+  ri1_impact_t: "IMPACTO PARA TI",
+  ri1_l_imp: "Qué mejora", ri1_l_money: "Dinero", ri1_l_speed: "Velocidad", ri1_l_action: "Acción",
+  rf4_t: "Seedance 2.6 + 2.6 Flash — anunciado hoy (Volcengine)",
+  rf4_w: "Clips de 4–30 segundos, hasta 4K, hasta 50 materiales de referencia, audio nativo. API y prueba aún cerrados.",
+  rf4_b: "Seedance 2.6 y 2.6 Flash se presentaron el 2026-12-16 en Volcengine FORCE: clips de 4 a 30 segundos en 720p, 1080p y 4K (480p desaparece), hasta 50 materiales de referencia por trabajo (30 imágenes + 10 video + 10 audio), audio nativo, y mejor edición y extensión. Seedance 3.0 se adelantó para principios de 2027. La API y la prueba siguen cerradas — 'muy pronto' en Volcengine Ark / BytePlus ModelArk — y no hay precios oficiales publicados. Veredicto: VIGILAR.",
+  ri1_sd_imp: "Los clips futuros serán más largos y nítidos: 4–30 segundos, hasta 4K, hasta 50 materiales de referencia por trabajo, audio nativo incluido — personajes más estables en toda una escena.",
+  ri1_sd_money: "Sin cambio — aún no hay precios publicados, nada que presupuestar hoy.",
+  ri1_sd_speed: "El nivel Flash promete renders más rápidos cuando abra.",
+  ri1_sd_act: "VIGILAR — API y prueba aún cerrados; nada que conectar todavía. EZBot sigue el lanzamiento.",
+  rf5_t: "HeyGen bajó sus precios de video (anunciado el 14 de dic)",
+  rf5_w: "Tomas de referencia ahora $0.08/segundo (hasta 64% más baratas); texto-a-video e imagen-a-video 25% más baratos.",
+  rf5_b: "HeyGen anunció una rebaja de Video 1 el 2026-12-14: las tomas de referencia bajaron a $0.08 por segundo (hasta 64% más baratas), y texto-a-video e imagen-a-video son 25% más baratos. Los precios de los planes no cambiaron. Esta es la ruta que EZBot usa para tu propia voz + sincronía labial, así que cada segundo cuesta menos desde ahora. Veredicto: sin acción — las nuevas cifras ya están en la app.",
+  ri1_hg_imp: "Tu ruta de voz propia + sincronía labial (la vía Face Avatar) — el mismo trabajo, ahora más barato por segundo.",
+  ri1_hg_money: "AHORRA — tomas de referencia ahora $0.08/segundo (hasta 64% más baratas); texto-a-video e imagen-a-video 25% más baratos. Planes sin cambio.",
+  ri1_hg_speed: "Sin cambio — mismos renders, menor precio.",
+  ri1_hg_act: "NINGUNA — las nuevas cifras están actualizadas en la app; nada que hacer." },
+pt: { ri1_salad_status: "Conta verificada — $5 carregados · pronta para a sessão de instalação do EBai",
+  ri1_salad_note: "A via +18 mora aqui — a documentação da Salad permite explicitamente cargas de imagem, texto e vídeo adulto/maduro (os hosts aceitam). Só pagamento por uso, SEM mensalidade: $10 ≈ umas 29 horas de uma placa classe 4090. Créditos pré-pagos — recarga mínima $5 (documentos de cobrança da Salad); os créditos vencem 12 meses após a compra; com saldo em $0, o uso para sozinho.",
+  ri1_salad_gauge: "Saldo pague-por-uso — verificado no primeiro uso",
+  ri1_salad_toast: "Conta verificada e com saldo ($5). Falta um passo: a sessão de instalação do EBai constrói a via. Este cartão nunca finge uma ativação.",
+  ri1_leaf_note: "50 horas de GPU por mês GRÁTIS, renovando todo mês — uma fatia dedicada de 24 GB de uma RTX 6000 Pro Blackwell. Um servidor de verdade: SSH, Docker, root completo, armazenamento que fica. Fatias grátis podem ser interrompidas e fatias paradas são recolhidas; nas 50 horas a fatia pausa. Horas extras custam €0,49 por hora de GPU só com seu ok explícito.",
+  ri1_leaf_terms: "Termos lidos em 16 de dez: o contrato NÃO proíbe conteúdo adulto — proíbe só conteúdo ilegal, e a Leafcloud declara que não inspeciona nem monitora os dados do cliente. Mas, diferente da SaladCloud, NÃO dá permissão escrita para cargas adultas: não proibido, não garantido.",
+  ri1_leaf_soon: "A própria página da Leafcloud chama o nível grátis de 'Coming Soon' — a ativação abre no lançamento deles.",
+  ri1_leaf_cardcheck: "ATIVAR pede verificação de cartão €0 — decisão do Rodrigo",
+  ri1_impact_t: "IMPACTO PRA VOCÊ",
+  ri1_l_imp: "O que melhora", ri1_l_money: "Dinheiro", ri1_l_speed: "Velocidade", ri1_l_action: "Ação",
+  rf4_t: "Seedance 2.6 + 2.6 Flash — anunciado hoje (Volcengine)",
+  rf4_w: "Clipes de 4–30 segundos, até 4K, até 50 materiais de referência, áudio nativo. API e teste ainda fechados.",
+  rf4_b: "Seedance 2.6 e 2.6 Flash foram apresentados em 2026-12-16 no Volcengine FORCE: clipes de 4 a 30 segundos em 720p, 1080p e 4K (480p sai), até 50 materiais de referência por trabalho (30 imagens + 10 vídeo + 10 áudio), áudio nativo, e edição e extensão melhores. O Seedance 3.0 foi adiantado para o início de 2027. A API e o teste continuam fechados — 'em breve' no Volcengine Ark / BytePlus ModelArk — e nenhum preço oficial foi publicado. Veredito: VIGIAR.",
+  ri1_sd_imp: "Os clipes futuros ficam mais longos e nítidos: 4–30 segundos, até 4K, até 50 materiais de referência por trabalho, áudio nativo embutido — personagens mais estáveis numa cena inteira.",
+  ri1_sd_money: "Sem mudança — nenhum preço publicado ainda, nada pra orçar hoje.",
+  ri1_sd_speed: "O nível Flash promete renders mais rápidos quando abrir.",
+  ri1_sd_act: "VIGIAR — API e teste ainda fechados; nada pra conectar ainda. O EZBot fica de olho na abertura.",
+  rf5_t: "HeyGen cortou os preços de vídeo (anunciado em 14 de dez)",
+  rf5_w: "Takes de referência agora $0.08/segundo (até 64% mais baratos); texto-para-vídeo e imagem-para-vídeo 25% mais baratos.",
+  rf5_b: "A HeyGen anunciou um corte de preço do Video 1 em 2026-12-14: takes de referência caíram para $0.08 por segundo (até 64% mais baratos), e texto-para-vídeo e imagem-para-vídeo estão 25% mais baratos. Os preços dos planos não mudaram. Esta é a rota que o EZBot usa pra sua própria voz + sincronia labial, então cada segundo custa menos a partir de agora. Veredito: nenhuma ação — os novos números já estão no app.",
+  ri1_hg_imp: "Sua rota de voz própria + sincronia labial (a via Face Avatar) — o mesmo trabalho, agora mais barato por segundo.",
+  ri1_hg_money: "ECONOMIZA — takes de referência agora $0.08/segundo (até 64% mais baratos); texto-para-vídeo e imagem-para-vídeo 25% mais baratos. Planos sem mudança.",
+  ri1_hg_speed: "Sem mudança — mesmos renders, preço menor.",
+  ri1_hg_act: "NENHUMA — os novos números estão atualizados no app; nada pra você fazer." },
+};
+for (const L of Object.keys(I18N_RI1)) { if (I18N[L]) Object.assign(I18N[L], I18N_RI1[L]); }
+
+/* ================= 1) THE TWO ARSENAL CARDS =================
+   Gauges first (the mg1_ pattern): Salad rides a pay-per-use
+   gauge line — no cap exists, so its thermometer is the honest
+   verified-at-first-use line, never a number. Leafcloud rides a
+   real cap gauge: 50 GPU-hours a month. Both join FREE_FUEL_ORDER
+   so the ALERT credits board and the om1_ lookups see them. */
+Object.assign(FREE_FUEL, {
+  saladcloud: { name: "SaladCloud", kind: "plugin", cap: null, label: "nocap" },
+  leafcloud:  { name: "Leafcloud Run", kind: "plugin", cap: 50, unit: "mg1_u_gpuhours", period: "month" },
+});
+for (const id of ["saladcloud", "leafcloud"]) { if (!FREE_FUEL_ORDER.includes(id)) FREE_FUEL_ORDER.push(id); }
+const _ri1FreeThermoHTML = freeThermoHTML;
+freeThermoHTML = function (id, size) {
+  if (id === "saladcloud") return `<div class="thermo ${size === "mini" ? "mini" : ""}"><span class="thermo-top"><span class="thermo-bulb"></span><span class="thermo-track"><i style="width:100%"></i></span><span class="thermo-txt">${esc(t("ri1_salad_gauge"))}</span></span></div>`;
+  return _ri1FreeThermoHTML(id, size);
+};
+const _ri1Om1LeftAnswer = om1LeftAnswer;
+om1LeftAnswer = function (id) {
+  if (id === "saladcloud") return t("om1_left").replace("{name}", "SaladCloud").replace("{left}", t("ri1_salad_gauge"));
+  return _ri1Om1LeftAnswer(id);
+};
+window.om1LeftAnswer = om1LeftAnswer;
+
+/* The cards themselves. mg1Gpu:true puts them in the FREE GPU
+   STACK section with the catalog line, like the other tanks.
+   - SaladCloud is mg1Info (ATIVAR only explains the two steps
+     left — it never fakes an activation) with its own toast.
+   - Leafcloud Run is mg1Ext (ATIVAR opens leaf.cloud/run and
+     the item STAYS GUARDADO — the €0 card check is Rodrigo's
+     decision, taken on their site, at their launch).
+   ri1Lines renders the extra honest lines under the note. */
+DA1_DEFS.push(
+  { id: "saladcloud", name: "SaladCloud — the +18 lane", caps: ["gpu", "render"], fuelId: "saladcloud", noteKey: "ri1_salad_note", warnKey: "ri1_salad_status", mg1Gpu: true, mg1Catalog: true, mg1Info: true, mg1InfoToast: "ri1_salad_toast" },
+  { id: "leafcloud", name: "Leafcloud Run — free GPU server", caps: ["gpu"], fuelId: "leafcloud", noteKey: "ri1_leaf_note", mg1Gpu: true, mg1Catalog: true, mg1Ext: "https://www.leaf.cloud/run", ri1Lines: ["ri1_leaf_terms", "ri1_leaf_soon", "ri1_leaf_cardcheck"] },
+);
+const _ri1Da1ItemHTML = da1ItemHTML;
+da1ItemHTML = function (def) {
+  let html = _ri1Da1ItemHTML(def);
+  if (def.ri1Lines) {
+    const note = `<p class="hint">${esc(t(def.noteKey))}</p>`;
+    const extra = def.ri1Lines.map(k => `<p class="hint" style="color:#9be3ff">${esc(t(k))}</p>`).join("");
+    if (html.includes(note)) html = html.replace(note, note + extra);
+  }
+  return html;
+};
+
+/* ================= 2) RADAR IMPACT =================
+   Seed items merge into RADAR_FEED itself (deduped by title
+   key), so the ALERT news, the Radar screen, Home Live News and
+   the reader all carry them. The impact block renders inside
+   radarCardInner — the one inner layout every news card uses —
+   and inside the reader under the body text. */
+const RI1_IMPACT = {
+  seedance26: { imp: "ri1_sd_imp", money: "ri1_sd_money", speed: "ri1_sd_speed", act: "ri1_sd_act" },
+  heygen1214: { imp: "ri1_hg_imp", money: "ri1_hg_money", speed: "ri1_hg_speed", act: "ri1_hg_act" },
+};
+function ri1ImpactHTML(f) {
+  const d = f && f.imp ? RI1_IMPACT[f.imp] : null;
+  if (!d) return "";
+  return `<div class="ri1-impact" data-ri1-impact="${esc(f.imp)}">
+    <p class="ri1-impact-t">${ic("spark")} ${esc(t("ri1_impact_t"))}</p>
+    <p class="ri1-line"><strong>${esc(t("ri1_l_imp"))}:</strong> ${esc(t(d.imp))}</p>
+    <p class="ri1-line"><strong>${esc(t("ri1_l_money"))}:</strong> ${esc(t(d.money))}</p>
+    <p class="ri1-line"><strong>${esc(t("ri1_l_speed"))}:</strong> ${esc(t(d.speed))}</p>
+    <p class="ri1-line"><strong>${esc(t("ri1_l_action"))}:</strong> ${esc(t(d.act))}</p>
+  </div>`;
+}
+window.ri1ImpactHTML = ri1ImpactHTML;
+const RI1_FEED = [
+  { co: "Seedance · Volcengine", date: "2026-12-16", tag: "radar_watch", pri: "breaking", tk: "rf4_t", wk: "rf4_w", bk: "rf4_b", url: "https://www.volcengine.com/", imp: "seedance26" },
+  { co: "HeyGen", date: "2026-12-14", tag: "radar_watch", pri: "breaking", tk: "rf5_t", wk: "rf5_w", bk: "rf5_b", url: "https://www.heygen.com/", imp: "heygen1214" },
+];
+function ri1MergeFeed() {
+  try {
+    if (typeof RADAR_FEED === "undefined" || !Array.isArray(RADAR_FEED)) return;
+    const add = RI1_FEED.filter(it => !RADAR_FEED.some(f => f.tk === it.tk));
+    if (add.length) RADAR_FEED.unshift(...add);
+  } catch { /* the feed stands on its own */ }
+}
+ri1MergeFeed();
+window.ri1MergeFeed = ri1MergeFeed;
+/* The app's own boot calls refreshRadarFeed() once mid-file —
+   before this block exists — and that load's callback replaces
+   RADAR_FEED with the file's array, wiping the merge above. One
+   boot re-merge restores the seeds; the Home news strip only
+   re-renders if it is actually missing the blocks. */
+setTimeout(() => {
+  ri1MergeFeed();
+  try {
+    const hn = document.getElementById("home-news");
+    if (hn && hn.querySelector("[data-rfeed]") && !hn.querySelector("[data-ri1-impact]")) renderHomeNews();
+  } catch { /* decorative */ }
+  try { if (typeof currentScreen !== "undefined" && currentScreen === "alert") al1Render(); } catch { /* decorative */ }
+}, 1500);
+const _ri1RadarCardInner = radarCardInner;
+radarCardInner = function (f) { return _ri1RadarCardInner(f) + ri1ImpactHTML(f); };
+const _ri1OpenRadarReader = openRadarReader;
+openRadarReader = function (i) {
+  _ri1OpenRadarReader(i);
+  try {
+    const f = RADAR_FEED[i];
+    const body = document.getElementById("rr-body");
+    if (f && body && !body.querySelector(".ri1-impact")) {
+      const html = ri1ImpactHTML(f);
+      if (html) {
+        const actions = body.querySelector(".rr-actions");
+        if (actions) actions.insertAdjacentHTML("beforebegin", html);
+        else body.insertAdjacentHTML("beforeend", html);
+      }
+    }
+  } catch { /* the reader stands on its own */ }
+};
+/* A feed Refresh replaces RADAR_FEED from radar-feed.js — the
+   seed items re-merge right after, so an update never erases
+   today's announcements. */
+const _ri1RefreshRadarFeed = refreshRadarFeed;
+refreshRadarFeed = function () {
+  _ri1RefreshRadarFeed();
+  setTimeout(() => {
+    ri1MergeFeed();
+    try { renderHomeNews(); } catch { /* decorative */ }
+    try { if (typeof currentScreen !== "undefined" && currentScreen === "alert") al1Render(); } catch { /* decorative */ }
+    try { if (typeof currentScreen !== "undefined" && currentScreen === "radar") renderRadar(); } catch { /* decorative */ }
+  }, 900);
+};
