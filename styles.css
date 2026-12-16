@@ -2198,3 +2198,84 @@ body.rr-open #ez-fab{display:none}
 .a18qb-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px;background:rgba(10,16,24,.35)}
 .a18qb-item .meta{margin:2px 0}
 .a18qb-item .a18qb-item-prompt{font-size:14px;line-height:1.4}
+
+/* ===== THEATER53 — rc1_ Recipe Lock + qc1_ QC Gate + zw1_ Zero Waste ===== */
+.rc1-card{margin-top:8px}
+.rc1-refs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rc1-refimg{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+.rc1-banner{position:sticky;top:0;z-index:30;background:var(--card,#101722);border:1px solid var(--gold,#d4af37);border-radius:12px;padding:10px 12px;margin:8px 0}
+.rc1-banner .rc1-banner-note{margin-top:4px}
+.rc1-tierlock{cursor:pointer}
+.qc1-text{white-space:pre-line;font-size:13px;line-height:1.5;background:rgba(10,16,24,.35);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.qc1-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-top:8px}
+.qc1-row .qc1-name{font-weight:700;min-width:86px}
+.qc1-row .qc1-vals{flex:1 1 160px}
+.qc1-verdict{margin-top:10px;font-weight:700}
+.zw1-bar{border:1px solid var(--gold,#d4af37);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:rgba(10,16,24,.35)}
+.zw1-board-row{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.zw1-proof{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:10px}
+.zw1-job{margin-top:12px}
+.zw1-shot{border-top:1px solid var(--border);padding:8px 0}
+.zw1-take{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.zw1-take.win{border-color:var(--gold,#d4af37)}
+.zw1-take-score{opacity:.85;font-size:12px}
+.zw1-take-note{flex:1 1 100%;font-size:12px;opacity:.8}
+.zw1-chip{border:1px solid var(--border);border-radius:999px;padding:4px 10px;background:transparent;color:inherit;cursor:pointer}
+.zw1-chip.sel{border-color:var(--gold,#d4af37);background:rgba(212,175,55,.18);font-weight:700}
+.zw1-close-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:8px}
+.zw1-ledger{border-top:1px solid var(--border);margin-top:10px;padding-top:8px}
+
+/* THEATER54 — de1_ DOUBLE ENGINE + TARGET LOCK */
+.de1-tag{border:1px solid var(--border);border-radius:999px;padding:3px 10px;background:transparent;color:inherit;cursor:pointer;font-size:12px;font-weight:700}
+.de1-tag.calm{border-color:var(--cyan,#35c4ff);color:#9be3ff}
+.de1-tag.action{border-color:#ff8a7a;color:#ffb3ab}
+.de1-route-line{font-size:12px;opacity:.75;margin:4px 2px 0}
+.de1-early{border:1px solid var(--gold,#d4af37);border-radius:12px;padding:10px 12px;margin-top:12px;background:rgba(10,16,24,.35)}
+.de1-early-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.de1-early-name{font-weight:700;flex:1 1 130px}
+.de1-card{border-color:var(--gold,#d4af37)}
+.de1-plan{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.de1-shot{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.de1-short{border:1px solid #ff8a7a;border-radius:12px;padding:8px 10px;margin-top:6px}
+.de1-modal-line{font-weight:700}
+
+/* ===== THEATER55 — eb1_ EASY BLEND + sm1_ STYLE MELT ===== */
+/* The Easy Blend bar: full width, directly under the header
+   (order -5 ties with #home-player; the bar precedes it in the
+   DOM, so it renders first — right under the header). */
+#eb1-bar{order:-5}
+.eb1-bar{display:flex;align-items:center;gap:10px;border:1px solid var(--gold,#d4af37);border-radius:14px;padding:8px 12px;margin:0 0 10px;background:rgba(10,16,24,.35)}
+.eb1-bar-tx{flex:1 1 auto;min-width:0}
+.eb1-bar-tx strong{font-size:14px;letter-spacing:.4px}
+.eb1-bar-tx small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.eb1-switch{flex:none;border:1px solid var(--border);border-radius:999px;padding:6px 14px;background:transparent;color:inherit;cursor:pointer;font-weight:800;font-size:13px;letter-spacing:.5px}
+.eb1-switch.on{border-color:#8fe3a8;color:#8fe3a8;background:rgba(60,160,90,.15)}
+.eb1-switch.off{color:var(--muted)}
+.eb1-chip{border:1px solid var(--border);border-radius:999px;padding:3px 10px;background:transparent;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.4px}
+.eb1-chip.free{border-color:#8fe3a8;color:#8fe3a8}
+.eb1-chip.paid{border-color:var(--gold,#d4af37);color:var(--gold,#d4af37)}
+.eb1-reason{font-size:12px;opacity:.8;margin:4px 2px 0}
+.eb1-blend{margin-top:10px;border-top:1px dashed var(--gold,#d4af37);padding-top:8px}
+.eb1-shot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px}
+.eb1-shot .eb1-shot-name{font-weight:700}
+.eb1-shot .eb1-shot-why{flex:1 1 100%;font-size:12px;opacity:.8}
+.sm1-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--cyan,#35c4ff);border-radius:10px;padding:6px 10px;margin:8px 0 2px;background:rgba(53,196,255,.06)}
+.sm1-row .sm1-row-tx{flex:1 1 180px;font-size:13px}
+.sm1-row .sm1-row-tx small{display:block;opacity:.8;font-size:12px}
+.sm1-strip{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--cyan,#35c4ff);border-radius:10px;padding:6px 10px;background:rgba(53,196,255,.06)}
+.sm1-strip .sm1-row-tx{flex:1 1 180px;font-size:13px}
+.sm1-strip .sm1-row-tx small{display:block;opacity:.8;font-size:12px}
+.eb1-mod-row{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;border:1px solid var(--gold,#d4af37);border-radius:14px;padding:10px 12px;background:rgba(10,16,24,.35);color:inherit;cursor:pointer;text-align:left}
+
+/* ===== THEATER56 — milo1_ MILO STORY MODE ===== */
+/* The mode door rides the Step-0 picker, full width under the
+   door grid. The scoreboard/day chips are board elements: money
+   values in gold, day labels in cyan — text devices, not rendered
+   overlays, and labeled as such in the mode. */
+.milo1-entry{margin-top:10px}
+.milo1-open{width:100%;border-color:var(--gold,#d4af37)}
+.milo1-board{border:1px solid var(--gold,#d4af37);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:rgba(10,16,24,.35)}
+.milo1-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.milo1-chip{border:1px solid var(--gold,#d4af37);color:var(--gold,#d4af37);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+.milo1-chip.day{border-color:var(--cyan,#35c4ff);color:#9be3ff}
+.milo1-arrow{opacity:.6;font-weight:800}

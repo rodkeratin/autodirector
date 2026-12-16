@@ -23248,3 +23248,3179 @@ renderAdult = function () {
   } catch { /* the room stands on its own */ }
 };
 window.a18qbLaneOn = a18qbLaneOn;
+
+/* =====================================================================
+   THEATER53 — THE ENGINE'S MEMORY + GATE (Rodrigo's GO, 2026-12-16)
+   ---------------------------------------------------------------------
+   rc1_ RECIPE LOCK — the memory skill. On any finished piece in the
+   Library (video / image — a piece with a playable or viewable file)
+   a LOCK button saves the whole RECIPE of how it was made: character
+   reference images (on-device blob store), voice, engine + model,
+   the QUALITY TIER, the seed, the prompt, the cocktail mix and the
+   style words. Recipes live on their own shelf in the Library.
+   "Make another one" opens the Create flow cooked from the recipe —
+   refs attached, voice and lane set, the story box EMPTY, and the
+   quality tier shown LOCKED: tapping the lock explains, unlocking
+   is a deliberate tap that detaches the new piece from the recipe.
+
+   qc1_ QC GATE — Rodrigo's approved quality-control text as a
+   working checklist. Six checks: FACE / QUALITY / CHARACTER /
+   FEELING / SOUND / CLEAN. AUTO rows compare the piece's metadata
+   against its recipe (or its own declared baseline when it has no
+   recipe): tier, voice, no-subtitle flag. EYES rows (FACE /
+   CHARACTER / FEELING) are Rodrigo's call — "Looks the same" /
+   "It changed" — because face-similarity scoring is NOT built in
+   and is NOT faked; the card says so in small print. Verdict:
+   all PASS → green QC PASSED badge; any FAIL → red badge naming
+   the ONE item + a "Fix only this shot" door that re-opens the
+   Create flow from the recipe carrying the failed item's name.
+   APPROVAL LOCK: approving a piece stores a record bound to the
+   piece's saved identity (name + size + a fingerprint of the saved
+   record and its on-device thumbnail — plainly labeled, never
+   claimed as a hash of the video file's bytes). If the piece's
+   identity changes, the badge drops to "Approval expired".
+
+   Everything is local: localStorage (ad_recipes / ad_qc1 /
+   ad_qc1_approvals / ad_rc1_draft) + the mg1 on-device blob store.
+   ZERO network.
+   ===================================================================== */
+const I18N_T53 = {
+  en: {
+    rc1_lock: "Lock recipe", rc1_locked_toast: "Recipe locked: {x}",
+    rc1_shelf: "Recipes",
+    rc1_empty: "No recipes yet — lock a piece you love and the engine remembers exactly how it was made.",
+    rc1_unknown: "unknown",
+    rc1_make: "Make another one", rc1_rename: "Rename", rc1_delete: "Delete",
+    rc1_del: "Recipe delete", rc1_name_ph: "Recipe name", rc1_save_name: "Save name",
+    rc1_refs: "Character references", rc1_attach: "Attach photo",
+    rc1_seed: "Seed", rc1_prompt: "Original prompt", rc1_style: "Style", rc1_mix: "Cocktail mix",
+    rc1_from: "Cooking from recipe",
+    rc1_tier_locked: "LOCKED", rc1_tier_locked_d: "Quality is locked by the recipe — unlock to change it",
+    rc1_unlock: "Unlock", rc1_detached: "Unlocked — this new piece is detached from the recipe.",
+    rc1_done: "Done",
+    rc1_new_story: "The story box is empty — write the new story. Everything else comes from the recipe.",
+    rc1_fix_note: "Fix only: {x} — everything else stays.",
+    qc1_open: "QC check", qc1_t: "QC GATE — QUALITY CONTROL",
+    qc1_face: "FACE", qc1_quality: "QUALITY", qc1_character: "CHARACTER",
+    qc1_feeling: "FEELING", qc1_sound: "SOUND", qc1_clean: "CLEAN",
+    qc1_pass: "PASS", qc1_fail: "FAIL",
+    qc1_eyes: "Needs your eyes", qc1_same: "Looks the same", qc1_changed: "It changed",
+    qc1_piece: "Piece", qc1_recipe_w: "Recipe", qc1_declared: "Declared",
+    qc1_passed: "QC PASSED", qc1_failed: "QC FAILED — {x}",
+    qc1_fix: "Fix only this shot",
+    qc1_approve: "Approve this piece", qc1_approved: "APPROVED",
+    qc1_expired: "Approval expired — file changed, check again",
+    qc1_waiting: "QC not finished",
+    qc1_checklist_btn: "The checklist (Rodrigo's text)",
+    qc1_bind: "Approval binds to the piece's saved record — name + size + a fingerprint of the record and its on-device thumbnail. It is NOT a hash of the video file's bytes.",
+    qc1_small: "Face-similarity scoring is NOT built in yet — FACE is checked by your eyes until a real face-score connector lands.",
+  },
+  es: {
+    rc1_lock: "Bloquear receta", rc1_locked_toast: "Receta bloqueada: {x}",
+    rc1_shelf: "Recetas",
+    rc1_empty: "Aún no hay recetas — bloquea una pieza que te encante y el motor recordará exactamente cómo se hizo.",
+    rc1_unknown: "desconocido",
+    rc1_make: "Hacer otra igual", rc1_rename: "Renombrar", rc1_delete: "Borrar",
+    rc1_del: "Receta borrada", rc1_name_ph: "Nombre de la receta", rc1_save_name: "Guardar nombre",
+    rc1_refs: "Referencias del personaje", rc1_attach: "Adjuntar foto",
+    rc1_seed: "Semilla", rc1_prompt: "Prompt original", rc1_style: "Estilo", rc1_mix: "Mezcla del cóctel",
+    rc1_from: "Cocinando desde la receta",
+    rc1_tier_locked: "BLOQUEADO", rc1_tier_locked_d: "La calidad está bloqueada por la receta — desbloquéala para cambiarla",
+    rc1_unlock: "Desbloquear", rc1_detached: "Desbloqueado — esta pieza nueva está separada de la receta.",
+    rc1_done: "Listo",
+    rc1_new_story: "El cuadro de la historia está vacío — escribe la historia nueva. Todo lo demás viene de la receta.",
+    rc1_fix_note: "Corregir solo: {x} — todo lo demás se queda.",
+    qc1_open: "Control QC", qc1_t: "PUERTA QC — CONTROL DE CALIDAD",
+    qc1_face: "ROSTRO", qc1_quality: "CALIDAD", qc1_character: "PERSONAJE",
+    qc1_feeling: "SENTIMIENTO", qc1_sound: "SONIDO", qc1_clean: "LIMPIO",
+    qc1_pass: "PASA", qc1_fail: "FALLA",
+    qc1_eyes: "Necesita tus ojos", qc1_same: "Se ve igual", qc1_changed: "Cambió",
+    qc1_piece: "Pieza", qc1_recipe_w: "Receta", qc1_declared: "Declarado",
+    qc1_passed: "QC APROBADO", qc1_failed: "QC FALLÓ — {x}",
+    qc1_fix: "Corregir solo esta toma",
+    qc1_approve: "Aprobar esta pieza", qc1_approved: "APROBADA",
+    qc1_expired: "Aprobación vencida — el archivo cambió, revísala de nuevo",
+    qc1_waiting: "QC sin terminar",
+    qc1_checklist_btn: "La lista de control (texto de Rodrigo)",
+    qc1_bind: "La aprobación se ata al registro guardado de la pieza — nombre + tamaño + una huella del registro y su miniatura en el dispositivo. NO es un hash de los bytes del archivo de video.",
+    qc1_small: "La puntuación automática de similitud de rostros AÚN NO está integrada — el ROSTRO lo revisan tus ojos hasta que llegue un conector real de puntuación facial.",
+  },
+  pt: {
+    rc1_lock: "Travar receita", rc1_locked_toast: "Receita travada: {x}",
+    rc1_shelf: "Receitas",
+    rc1_empty: "Ainda não há receitas — trave uma peça que você amou e o motor lembrará exatamente como ela foi feita.",
+    rc1_unknown: "desconhecido",
+    rc1_make: "Fazer outra igual", rc1_rename: "Renomear", rc1_delete: "Excluir",
+    rc1_del: "Receita excluída", rc1_name_ph: "Nome da receita", rc1_save_name: "Salvar nome",
+    rc1_refs: "Referências do personagem", rc1_attach: "Anexar foto",
+    rc1_seed: "Semente", rc1_prompt: "Prompt original", rc1_style: "Estilo", rc1_mix: "Mistura do coquetel",
+    rc1_from: "Cozinhando a partir da receita",
+    rc1_tier_locked: "TRAVADO", rc1_tier_locked_d: "A qualidade está travada pela receita — destrave para mudar",
+    rc1_unlock: "Destravar", rc1_detached: "Destravado — esta peça nova está separada da receita.",
+    rc1_done: "Pronto",
+    rc1_new_story: "A caixa da história está vazia — escreva a história nova. Todo o resto vem da receita.",
+    rc1_fix_note: "Corrigir só: {x} — todo o resto fica.",
+    qc1_open: "Controle QC", qc1_t: "PORTÃO QC — CONTROLE DE QUALIDADE",
+    qc1_face: "ROSTO", qc1_quality: "QUALIDADE", qc1_character: "PERSONAGEM",
+    qc1_feeling: "SENTIMENTO", qc1_sound: "SOM", qc1_clean: "LIMPO",
+    qc1_pass: "PASSA", qc1_fail: "FALHA",
+    qc1_eyes: "Precisa dos seus olhos", qc1_same: "Parece igual", qc1_changed: "Mudou",
+    qc1_piece: "Peça", qc1_recipe_w: "Receita", qc1_declared: "Declarado",
+    qc1_passed: "QC APROVADO", qc1_failed: "QC FALHOU — {x}",
+    qc1_fix: "Corrigir só esta cena",
+    qc1_approve: "Aprovar esta peça", qc1_approved: "APROVADA",
+    qc1_expired: "Aprovação vencida — o arquivo mudou, confira de novo",
+    qc1_waiting: "QC não terminado",
+    qc1_checklist_btn: "A lista de controle (texto do Rodrigo)",
+    qc1_bind: "A aprovação se amarra ao registro salvo da peça — nome + tamanho + uma impressão do registro e da miniatura no aparelho. NÃO é um hash dos bytes do arquivo de vídeo.",
+    qc1_small: "A pontuação automática de semelhança de rosto AINDA NÃO foi integrada — o ROSTO é conferido pelos seus olhos até chegar um conector real de pontuação facial.",
+  },
+};
+for (const L of Object.keys(I18N_T53)) { if (I18N[L]) Object.assign(I18N[L], I18N_T53[L]); }
+
+/* The canonical QC checklist — the exact text Rodrigo approved
+   (2026-12-16), stored as the gate's law and shown on the QC card. */
+const QC1_TEXT = {
+  en: "QUALITY CONTROL — check before showing Rodrigo:\n1. FACE — is it the same person as the locked reference in the first, middle and last frame? Any drift = FAIL.\n2. QUALITY — same sharpness, resolution and grade as the approved take? Never higher, never lower, unless he ordered it. Mismatch = FAIL.\n3. CHARACTER — same face, hair, clothes, body and expression style as the recipe? Change = FAIL.\n4. FEELING — same lighting, colors and mood as the loved piece? Change = FAIL.\n5. SOUND — the recipe's voice, lip sync exact, no new voice, no subtitles he didn't ask for.\n6. CLEAN — no extra people, no missing parts, no watermark changes.\nPASS → show it. FAIL → name the ONE failed item, fix ONLY that shot on the next-cheapest fitting engine. Never rebuild what passed. Never \"improve\" the quality on your own.",
+  es: "CONTROL DE CALIDAD — revisar antes de mostrarle a Rodrigo:\n1. ROSTRO — ¿es la misma persona que la referencia bloqueada en el primer, el medio y el último cuadro? Cualquier cambio = FALLA.\n2. CALIDAD — ¿la misma nitidez, resolución y grado que la toma aprobada? Nunca más alta, nunca más baja, salvo que él lo ordene. Diferencia = FALLA.\n3. PERSONAJE — ¿la misma cara, pelo, ropa, cuerpo y estilo de expresión que la receta? Cambio = FALLA.\n4. SENTIMIENTO — ¿la misma luz, colores y ambiente que la pieza amada? Cambio = FALLA.\n5. SONIDO — la voz de la receta, labios exactos, ninguna voz nueva, ningún subtítulo que no haya pedido.\n6. LIMPIO — sin gente extra, sin partes que falten, sin cambios de marca de agua.\nPASA → mostrarla. FALLA → nombrar el ÚNICO punto fallido, corregir SOLO esa toma en el motor adecuado más barato siguiente. Nunca rehacer lo que pasó. Nunca \"mejorar\" la calidad por tu cuenta.",
+  pt: "CONTROLE DE QUALIDADE — conferir antes de mostrar ao Rodrigo:\n1. ROSTO — é a mesma pessoa da referência travada no primeiro, no meio e no último quadro? Qualquer mudança = FALHA.\n2. QUALIDADE — a mesma nitidez, resolução e grau da tomada aprovada? Nunca maior, nunca menor, a menos que ele tenha pedido. Diferença = FALHA.\n3. PERSONAGEM — o mesmo rosto, cabelo, roupa, corpo e estilo de expressão da receita? Mudança = FALHA.\n4. SENTIMENTO — a mesma luz, cores e clima da peça amada? Mudança = FALHA.\n5. SOM — a voz da receita, lábios exatos, nenhuma voz nova, nenhuma legenda que ele não pediu.\n6. LIMPO — sem gente extra, sem partes faltando, sem mudanças de marca d'água.\nPASSA → mostrar. FALHA → nomear o ÚNICO item falhado, corrigir SÓ essa cena no motor adequado mais barato seguinte. Nunca refazer o que passou. Nunca \"melhorar\" a qualidade por conta própria.",
+};
+
+/* ================= rc1_ — RECIPE LOCK ================= */
+const RC1_KEY = "ad_recipes";
+const RC1_DRAFT_KEY = "ad_rc1_draft";
+function rc1Recipes() { try { return JSON.parse(localStorage.getItem(RC1_KEY) || "[]"); } catch { return []; } }
+function rc1SaveRecipes(list) { try { localStorage.setItem(RC1_KEY, JSON.stringify((list || []).slice(0, 40))); } catch { /* quota */ } }
+function rc1BellaId() { try { return (typeof DV1_DEFAULT_VOICE_ID !== "undefined" && DV1_DEFAULT_VOICE_ID) || "hpp4J3VqNfWAUOO0d1Us"; } catch { return "hpp4J3VqNfWAUOO0d1Us"; } }
+function rc1TierOf(rec) {
+  if (!rec) return "unknown";
+  const cands = [rec.tier, rec.lane, rec.pkg && rec.pkg.tier, rec.pkg && rec.pkg.lane];
+  for (const c of cands) { if (c && typeof CK1_LANES !== "undefined" && CK1_LANES.includes(c)) return c; }
+  return "unknown";
+}
+function rc1TierName(tier) { return (tier && typeof CK1_LANES !== "undefined" && CK1_LANES.includes(tier)) ? t("ck1_" + tier) : t("rc1_unknown"); }
+function rc1VoiceOf(rec) {
+  const bella = rc1BellaId();
+  if (!rec) return { id: bella, name: "Bella" };
+  const pkg = rec.pkg || {};
+  let v = rec.voiceId || rec.voice || pkg.voiceId || "";
+  if (!v) { const ch = (pkg.characters || []).find(c => c && c.voice); if (ch) v = ch.voice; }
+  if (!v) return { id: bella, name: "Bella" };
+  return { id: String(v), name: String(v) === bella ? "Bella" : String(v) };
+}
+function rc1EngineOf(rec) {
+  if (!rec) return "unknown";
+  if (rec.engine) return String(rec.engine);
+  if (rec.route === "paid") return "ZZAI · MiniMax · Claude";
+  if (rec.route === "free") return "Pollinations · PixVerse · Edge TTS · DeepSeek";
+  return "unknown";
+}
+function rc1RecipeFrom(rec) {
+  const voice = rc1VoiceOf(rec);
+  const tier = rc1TierOf(rec);
+  const pkg = rec.pkg || null;
+  return {
+    pieceRef: rec.id, pieceKind: rec.kind || "",
+    voiceId: voice.id, voiceName: voice.name,
+    engine: rc1EngineOf(rec), qualityTier: tier,
+    seed: pkg ? projectSeed(pkg) : (rec.seed != null ? rec.seed : null),
+    promptText: rec.idea || rec.prompt || (pkg && pkg.logline) || rec.title || "",
+    cocktailMix: tier !== "unknown" ? t("ck1_mix_" + tier) : "",
+    styleWords: rec.category || (pkg && pkg.category) || "",
+  };
+}
+async function rc1Lock(rec) {
+  if (!rec) return null;
+  const list = rc1Recipes();
+  const existing = list.find(r => r.pieceRef === rec.id);
+  const id = existing ? existing.id : "rc1" + hashId(rec.id + "|" + Date.now());
+  const recipe = Object.assign({}, existing || {}, rc1RecipeFrom(rec), {
+    id,
+    name: existing ? existing.name : ((rec.title || "Piece") + " · " + new Date().toLocaleDateString()),
+    characterRefs: existing ? (existing.characterRefs || []) : [],
+    createdAt: existing ? existing.createdAt : Date.now(),
+  });
+  /* Default character reference: the piece's own frame, moved into
+     the on-device blob store so the recipe carries the face. */
+  if (!recipe.characterRefs.length && rec.thumb && /^data:/.test(rec.thumb)) {
+    try {
+      const blob = await (await fetch(rec.thumb)).blob();
+      const bid = "rc1ref_" + id + "_0";
+      if (await mg1MediaPut(bid, blob)) recipe.characterRefs = [bid];
+    } catch { /* the recipe still saves; refs can be attached on the shelf */ }
+  }
+  rc1SaveRecipes([recipe, ...rc1Recipes().filter(r => r.id !== id)]);
+  try { toast(t("rc1_locked_toast").replace("{x}", recipe.name)); } catch { /* toast surface moved on */ }
+  renderLibrary();
+  return recipe;
+}
+function rc1Delete(id) {
+  const list = rc1Recipes();
+  const idx = list.findIndex(r => r.id === id);
+  if (idx < 0) return;
+  const [removed] = list.splice(idx, 1);
+  rc1SaveRecipes(list);
+  try {
+    ud1Push("rc1_del", () => {
+      const cur = rc1Recipes();
+      cur.splice(Math.min(idx, cur.length), 0, removed);
+      rc1SaveRecipes(cur);
+      renderLibrary();
+    });
+  } catch { /* undo surface moved on */ }
+  renderLibrary();
+}
+function rc1Rename(id) {
+  const r = rc1Recipes().find(x => x.id === id);
+  if (!r) return;
+  openSheet(`<h3>${ic("edit")} ${esc(t("rc1_rename"))}</h3>
+    <input type="text" id="rc1-name-input" value="${esc(r.name)}" placeholder="${esc(t("rc1_name_ph"))}" style="width:100%">
+    <div class="row gap" style="margin-top:12px">
+      <button class="btn btn-gold small" type="button" id="rc1-name-save">${esc(t("rc1_save_name"))}</button>
+      <button class="btn btn-ghost small" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>`);
+  const inp = document.getElementById("rc1-name-input");
+  const save = document.getElementById("rc1-name-save");
+  if (save) save.addEventListener("click", () => {
+    const v = (inp && inp.value || "").trim();
+    if (!v) return;
+    const list = rc1Recipes();
+    const ix = list.findIndex(x => x.id === id);
+    if (ix < 0) return;
+    list[ix] = Object.assign({}, list[ix], { name: v });
+    rc1SaveRecipes(list);
+    closeSheet();
+    renderLibrary();
+  });
+}
+/* ---- the active "cook from this recipe" draft + its banner ---- */
+function rc1Draft() { try { return JSON.parse(localStorage.getItem(RC1_DRAFT_KEY) || "null"); } catch { return null; } }
+function rc1SaveDraft(d) {
+  try { if (d) localStorage.setItem(RC1_DRAFT_KEY, JSON.stringify(d)); else localStorage.removeItem(RC1_DRAFT_KEY); } catch { /* quota */ }
+  rc1BannerRender();
+}
+function rc1MakeAnother(recipe, opts) {
+  if (!recipe) return;
+  const draft = {
+    recipeId: recipe.id, name: recipe.name,
+    tier: recipe.qualityTier, tierLocked: true, detached: false,
+    voiceId: recipe.voiceId, voiceName: recipe.voiceName, engine: recipe.engine,
+    characterRefs: [...(recipe.characterRefs || [])],
+    styleWords: recipe.styleWords || "",
+    fixNote: (opts && opts.fixItem) || "",
+    ts: Date.now(),
+  };
+  rc1SaveDraft(draft);
+  /* The story box starts EMPTY — only the new idea is his to write. */
+  try {
+    const inp = document.getElementById("idea-input");
+    if (inp) inp.value = "";
+    localStorage.removeItem(draftKey());
+  } catch { /* the banner still carries the recipe */ }
+  const src = libraryItems().find(r => r.id === recipe.pieceRef);
+  if (src && src.kind === "video" && src.pkg) {
+    try { renderPackage(JSON.parse(JSON.stringify(src.pkg)), { navigate: false, library: false }); } catch { /* package moved on */ }
+    if (recipe.qualityTier && recipe.qualityTier !== "unknown") {
+      try { r28SetRoute(r28FilmKey(), recipe.qualityTier); } catch { /* ladder stands on its own */ }
+    }
+    go("prep");
+  } else if (src && src.kind === "image") {
+    try {
+      currentImage = { id: "rc1new" + Date.now(), prompt: "", route: src.route || "free", dataUrl: src.thumb, thumb: src.thumb, ts: Date.now() };
+      renderImageResult();
+    } catch { /* image road stands on its own */ }
+    go("image");
+  } else {
+    go("home");
+  }
+  rc1BannerRender();
+}
+function rc1BannerRender() {
+  const d = rc1Draft();
+  let b = document.getElementById("rc1-banner");
+  if (!d) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "rc1-banner";
+    b.className = "rc1-banner";
+    document.body.appendChild(b);
+  }
+  const tierBadge = d.tierLocked
+    ? `<button type="button" class="badge gold" data-rc1-tier>${ic("lock")} ${esc(rc1TierName(d.tier))} · ${esc(t("rc1_tier_locked"))}</button>`
+    : `<span class="badge">${ic("unlock")} ${esc(rc1TierName(d.tier))}</span>`;
+  b.innerHTML = `<p class="rc1-banner-t">${ic("lock")} ${esc(t("rc1_from"))}: <strong>${esc(d.name || "")}</strong></p>
+    ${d.fixNote ? `<p class="rc1-banner-d">${esc(t("rc1_fix_note").replace("{x}", d.fixNote))}</p>` : `<p class="rc1-banner-d">${esc(t("rc1_new_story"))}</p>`}
+    ${d.detached ? `<p class="rc1-banner-d">${esc(t("rc1_detached"))}</p>` : ""}
+    <p class="meta">${esc(t("rc1_refs"))}: ${(d.characterRefs || []).length} · ${esc(t("qc1_sound") === "SOUND" ? "Voice" : t("rc1_refs") === "Character references" ? "Voice" : "Voice")}: ${esc(d.voiceName || "")} · ${esc(d.engine || "")}</p>
+    <div class="row gap wrap">
+      ${tierBadge}
+      ${d.tierLocked ? `<button type="button" class="btn btn-ghost small" data-rc1-unlock>${ic("unlock")} ${esc(t("rc1_unlock"))}</button>` : ""}
+      <button type="button" class="btn btn-ghost small" data-rc1-close>${ic("check")} ${esc(t("rc1_done"))}</button>
+    </div>
+    <div class="rc1-refs">${(d.characterRefs || []).map((bid, ix) => `<img alt="" data-rc1-banner-ref="${ix}">`).join("")}</div>`;
+  const tierBtn = b.querySelector("[data-rc1-tier]");
+  if (tierBtn) tierBtn.addEventListener("click", () => { try { toast(t("rc1_tier_locked_d")); } catch { /* toast moved on */ } });
+  const un = b.querySelector("[data-rc1-unlock]");
+  if (un) un.addEventListener("click", () => {
+    const cur = rc1Draft(); if (!cur) return;
+    cur.tierLocked = false; cur.detached = true;
+    rc1SaveDraft(cur);
+  });
+  const cl = b.querySelector("[data-rc1-close]");
+  if (cl) cl.addEventListener("click", () => rc1SaveDraft(null));
+  (d.characterRefs || []).forEach(async (bid, ix) => {
+    try {
+      const url = await mg1MediaURL(bid);
+      const img = b.querySelector(`[data-rc1-banner-ref="${ix}"]`);
+      if (img && url) img.src = url;
+    } catch { /* thumbs are decoration; the refs ride the draft */ }
+  });
+}
+/* ---- recipes shelf (Library) ---- */
+function rc1CardHTML(r) {
+  const date = new Date(r.createdAt || Date.now()).toLocaleDateString();
+  return `<div class="card lib-card rc1-card" data-rc1-card="${esc(r.id)}">
+    <h3>${ic("lock")} ${esc(r.name || "")}</h3>
+    <p class="meta"><span class="badge gold">${esc(rc1TierName(r.qualityTier))}</span> ${date}</p>
+    <p class="meta">${esc(t("rc1_from"))} · Voice: ${esc(r.voiceName || "")} · ${esc(t("rc1_seed"))}: ${esc(r.seed != null ? String(r.seed) : "—")}</p>
+    <p class="meta">${esc(r.engine || "")}</p>
+    ${r.cocktailMix ? `<p class="meta">${esc(t("rc1_mix"))}: ${esc(r.cocktailMix)}</p>` : ""}
+    ${r.styleWords ? `<p class="meta">${esc(t("rc1_style"))}: ${esc(r.styleWords)}</p>` : ""}
+    ${r.promptText ? `<p class="lib-text">${esc(String(r.promptText).slice(0, 140))}</p>` : ""}
+    <p class="ba-lbl">${esc(t("rc1_refs"))}</p>
+    <div class="rc1-refs">${(r.characterRefs || []).map((bid, ix) => `<img alt="" data-rc1-refimg="${esc(r.id)}:${ix}">`).join("")}
+      <label class="btn btn-ghost small">${ic("camera")} ${esc(t("rc1_attach"))}<input type="file" hidden accept="image/*" data-rc1-attach="${esc(r.id)}"></label>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn btn-gold small" type="button" data-rc1-make="${esc(r.id)}">${ic("spark")} ${esc(t("rc1_make"))}</button>
+      <button class="btn btn-ghost small" type="button" data-rc1-rename="${esc(r.id)}">${ic("edit")} ${esc(t("rc1_rename"))}</button>
+      <button class="btn btn-ghost small" type="button" data-rc1-del="${esc(r.id)}">${ic("close")} ${esc(t("rc1_delete"))}</button>
+    </div>
+  </div>`;
+}
+function rc1ShelfTab() {
+  const el = document.getElementById("library-shelves");
+  if (!el || el.querySelector("[data-rc1-shelf]")) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "shelf-tab" + (libShelf === "recipes" ? " sel" : "");
+  b.dataset.rc1Shelf = "1";
+  b.innerHTML = `${esc(t("rc1_shelf"))} <span class="shelf-n">${rc1Recipes().length}</span>`;
+  b.addEventListener("click", () => { libShelf = "recipes"; renderLibrary(); });
+  el.appendChild(b);
+}
+function rc1ShelfRender() {
+  const shelvesEl = document.getElementById("library-shelves");
+  if (!shelvesEl) return;
+  let host = document.getElementById("rc1-shelf");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "rc1-shelf";
+    shelvesEl.insertAdjacentElement("afterend", host);
+  }
+  const show = (libShelf === "all" || libShelf === "recipes");
+  host.style.display = show ? "" : "none";
+  if (!show) { host.innerHTML = ""; return; }
+  const list = rc1Recipes();
+  host.innerHTML = `<div class="rc1-shelf-head"><h3>${ic("lock")} ${esc(t("rc1_shelf"))}</h3></div>` +
+    (list.length ? list.map(rc1CardHTML).join("") : `<p class="hint">${esc(t("rc1_empty"))}</p>`);
+  host.querySelectorAll("[data-rc1-make]").forEach(b => b.addEventListener("click", () => {
+    const r = rc1Recipes().find(x => x.id === b.dataset.rc1Make);
+    if (r) rc1MakeAnother(r);
+  }));
+  host.querySelectorAll("[data-rc1-rename]").forEach(b => b.addEventListener("click", () => rc1Rename(b.dataset.rc1Rename)));
+  host.querySelectorAll("[data-rc1-del]").forEach(b => b.addEventListener("click", () => rc1Delete(b.dataset.rc1Del)));
+  host.querySelectorAll("[data-rc1-attach]").forEach(inp => inp.addEventListener("change", async () => {
+    const file = inp.files && inp.files[0];
+    if (!file) return;
+    const rid = inp.dataset.rc1Attach;
+    const bid = "rc1ref_" + rid + "_" + Date.now();
+    if (await mg1MediaPut(bid, file)) {
+      const list2 = rc1Recipes();
+      const ix = list2.findIndex(x => x.id === rid);
+      if (ix >= 0) {
+        list2[ix] = Object.assign({}, list2[ix], { characterRefs: [...(list2[ix].characterRefs || []), bid] });
+        rc1SaveRecipes(list2);
+        renderLibrary();
+      }
+    }
+  }));
+  list.forEach(r => (r.characterRefs || []).forEach(async (bid, ix) => {
+    try {
+      const url = await mg1MediaURL(bid);
+      const img = host.querySelector(`[data-rc1-refimg="${CSS.escape(r.id)}:${ix}"]`);
+      if (img && url) img.src = url;
+    } catch { /* the ref still rides the recipe */ }
+  }));
+}
+
+/* ================= qc1_ — QC GATE ================= */
+const QC1_KEY = "ad_qc1";
+const QC1_APPR_KEY = "ad_qc1_approvals";
+function qc1State() { try { return JSON.parse(localStorage.getItem(QC1_KEY) || "{}"); } catch { return {}; } }
+function qc1SaveState(s) { try { localStorage.setItem(QC1_KEY, JSON.stringify(s || {})); } catch { /* quota */ } }
+function qc1Approvals() { try { return JSON.parse(localStorage.getItem(QC1_APPR_KEY) || "{}"); } catch { return {}; } }
+function qc1SaveApprovals(a) { try { localStorage.setItem(QC1_APPR_KEY, JSON.stringify(a || {})); } catch { /* quota */ } }
+function qc1CleanOf(rec) {
+  const s = (rec && rec.captions && rec.captions.style) || "clean";
+  return String(s);
+}
+/* The piece's saved identity: name + size + a fingerprint of the
+   saved record and its on-device thumbnail. Plainly NOT a hash of
+   the video file's bytes — the card's small print says so. */
+function qc1Identity(rec) {
+  const thumb = (rec && rec.thumb) || "";
+  const meta = [rec.id, rec.title || "", rec.ts || 0, rec.kind || "",
+    JSON.stringify(rec.pkg || null), (rec.versions || []).length].join("|");
+  return { fileName: rec.title || rec.id, fileSize: meta.length + thumb.length, hash: hashId(meta + "|" + thumb) };
+}
+function qc1EnsureBaseline(rec) {
+  const all = qc1State();
+  const st = all[rec.id] || {};
+  if (!st.baseline) {
+    st.baseline = { tier: rc1TierOf(rec), voiceId: rc1VoiceOf(rec).id, clean: qc1CleanOf(rec) };
+    st.ts = Date.now();
+    all[rec.id] = st;
+    qc1SaveState(all);
+  }
+  return st.baseline;
+}
+function qc1Expected(rec) {
+  const recipe = rc1Recipes().find(r => r.pieceRef === rec.id);
+  const st = qc1State()[rec.id] || {};
+  const base = st.baseline || null;
+  return {
+    recipeId: recipe ? recipe.id : null,
+    fromRecipe: !!recipe,
+    tier: recipe ? recipe.qualityTier : (base ? base.tier : rc1TierOf(rec)),
+    voiceId: recipe ? recipe.voiceId : (base ? base.voiceId : rc1VoiceOf(rec).id),
+    clean: base ? base.clean : qc1CleanOf(rec),
+  };
+}
+function qc1Rows(rec) {
+  const exp = qc1Expected(rec);
+  const st = qc1State()[rec.id] || {};
+  const eyes = st.eyes || {};
+  const auto = (actual, expected) => ({ st: String(actual) === String(expected) ? "pass" : "fail", a: String(actual), b: String(expected) });
+  const eye = (k) => eyes[k] === "same" ? { st: "pass" } : eyes[k] === "changed" ? { st: "fail" } : { st: "eyes" };
+  return {
+    face: eye("face"),
+    quality: auto(rc1TierName(rc1TierOf(rec)), rc1TierName(exp.tier)),
+    character: eye("character"),
+    feeling: eye("feeling"),
+    sound: auto(rc1VoiceOf(rec).name, (rc1Recipes().find(r => r.id === exp.recipeId) || {}).voiceName || (String(exp.voiceId) === rc1BellaId() ? "Bella" : String(exp.voiceId))),
+    clean: auto(qc1CleanOf(rec), exp.clean),
+  };
+}
+const QC1_ORDER = ["face", "quality", "character", "feeling", "sound", "clean"];
+function qc1Verdict(rec) {
+  const rows = qc1Rows(rec);
+  const fail = QC1_ORDER.find(k => rows[k].st === "fail");
+  if (fail) return { st: "fail", item: fail };
+  if (QC1_ORDER.some(k => rows[k].st === "eyes")) return { st: "pending" };
+  return { st: "pass" };
+}
+function qc1BadgeHTML(rec) {
+  const appr = qc1Approvals()[rec.id];
+  if (appr) {
+    const idn = qc1Identity(rec);
+    const valid = appr.fileName === idn.fileName && appr.fileSize === idn.fileSize && appr.hash === idn.hash;
+    return valid
+      ? `<span class="badge ok">${ic("check")} ${esc(t("qc1_approved"))}</span>`
+      : `<span class="badge bad">${esc(t("qc1_expired"))}</span>`;
+  }
+  const v = qc1Verdict(rec);
+  if (v.st === "fail") return `<span class="badge bad">${esc(t("qc1_failed").replace("{x}", t("qc1_" + v.item)))}</span>`;
+  if (v.st === "pass") return `<span class="badge ok">${esc(t("qc1_passed"))}</span>`;
+  if (qc1State()[rec.id]) return `<span class="badge warn">${esc(t("qc1_waiting"))}</span>`;
+  return "";
+}
+/* The existing approval action (rec.approved, set from the piece's
+   review sheet) earns its binding record here, at render time. */
+function qc1MaybeBind(rec) {
+  if (!rec || !rec.approved) return;
+  const all = qc1Approvals();
+  if (all[rec.id]) return;
+  const idn = qc1Identity(rec);
+  const recipe = rc1Recipes().find(r => r.pieceRef === rec.id);
+  all[rec.id] = { pieceRef: rec.id, fileName: idn.fileName, fileSize: idn.fileSize, hash: idn.hash, recipeId: recipe ? recipe.id : null, ts: Date.now() };
+  qc1SaveApprovals(all);
+}
+function qc1Approve(rec) {
+  const idn = qc1Identity(rec);
+  const recipe = rc1Recipes().find(r => r.pieceRef === rec.id);
+  const all = qc1Approvals();
+  all[rec.id] = { pieceRef: rec.id, fileName: idn.fileName, fileSize: idn.fileSize, hash: idn.hash, recipeId: recipe ? recipe.id : null, ts: Date.now() };
+  qc1SaveApprovals(all);
+}
+function qc1Fix(rec) {
+  const v = qc1Verdict(rec);
+  const itemName = v.item ? t("qc1_" + v.item) : "";
+  const recipe = rc1Recipes().find(r => r.pieceRef === rec.id);
+  if (recipe) { rc1MakeAnother(recipe, { fixItem: itemName }); return; }
+  try { toast(t("rc1_fix_note").replace("{x}", itemName)); } catch { /* toast moved on */ }
+  redoItem(rec);
+}
+function qc1OpenQC(rec) {
+  if (!rec) return;
+  qc1EnsureBaseline(rec);
+  const rows = qc1Rows(rec);
+  const exp = qc1Expected(rec);
+  const verdict = qc1Verdict(rec);
+  const rowAuto = (key, label, r) => `<div class="qc1-row" data-qc1-row="${key}">
+      <span class="qc1-row-name">${esc(label)}</span>
+      <span class="qc1-row-vals">${esc(t("qc1_piece"))}: ${esc(r.a)} · ${esc(exp.fromRecipe ? t("qc1_recipe_w") : t("qc1_declared"))}: ${esc(r.b)}</span>
+      <span class="badge ${r.st === "pass" ? "ok" : "bad"}">${esc(r.st === "pass" ? t("qc1_pass") : t("qc1_fail"))}</span></div>`;
+  const rowEye = (key, label, r) => `<div class="qc1-row" data-qc1-row="${key}">
+      <span class="qc1-row-name">${esc(label)}</span>
+      <span class="qc1-row-vals">${r.st === "eyes" ? esc(t("qc1_eyes")) : (r.st === "pass" ? esc(t("qc1_same")) : esc(t("qc1_changed")))}</span>
+      <span class="row gap"><button class="btn btn-ghost small" type="button" data-qc1-eye="${key}:same">${esc(t("qc1_same"))}</button><button class="btn btn-ghost small" type="button" data-qc1-eye="${key}:changed">${esc(t("qc1_changed"))}</button></span>
+      ${r.st !== "eyes" ? `<span class="badge ${r.st === "pass" ? "ok" : "bad"}">${esc(r.st === "pass" ? t("qc1_pass") : t("qc1_fail"))}</span>` : ""}</div>`;
+  openSheet(`<h3>${ic("gauge")} ${esc(t("qc1_t"))}</h3>
+    <p class="meta">${esc(rec.title || "")}</p>
+    <div data-qc1-verdict>${qc1BadgeHTML(rec)}</div>
+    <details class="qc1-text"><summary>${esc(t("qc1_checklist_btn"))}</summary><pre>${esc(QC1_TEXT[LANG] || QC1_TEXT.en)}</pre></details>
+    ${rowEye("face", t("qc1_face"), rows.face)}
+    ${rowAuto("quality", t("qc1_quality"), rows.quality)}
+    ${rowEye("character", t("qc1_character"), rows.character)}
+    ${rowEye("feeling", t("qc1_feeling"), rows.feeling)}
+    ${rowAuto("sound", t("qc1_sound"), rows.sound)}
+    ${rowAuto("clean", t("qc1_clean"), rows.clean)}
+    <p class="hint">${esc(t("qc1_bind"))}</p>
+    <p class="hint">${esc(t("qc1_small"))}</p>
+    <div class="row gap wrap">
+      ${verdict.st === "fail" ? `<button class="btn btn-gold small" type="button" data-qc1-fix>${ic("wand")} ${esc(t("qc1_fix"))}</button>` : ""}
+      <button class="btn btn-gold small" type="button" data-qc1-approve>${ic("check")} ${esc(t("qc1_approve"))}</button>
+      <button class="btn btn-ghost small" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>`);
+  const body = document.getElementById("sheet-body");
+  if (!body) return;
+  body.querySelectorAll("[data-qc1-eye]").forEach(b => b.addEventListener("click", () => {
+    const parts = b.dataset.qc1Eye.split(":");
+    const all = qc1State();
+    const st = all[rec.id] || {};
+    st.eyes = st.eyes || {};
+    st.eyes[parts[0]] = parts[1];
+    st.ts = Date.now();
+    all[rec.id] = st;
+    qc1SaveState(all);
+    const fresh = libraryItems().find(x => x.id === rec.id);
+    qc1OpenQC(fresh || rec);
+    renderLibrary();
+  }));
+  const fx = body.querySelector("[data-qc1-fix]");
+  if (fx) fx.addEventListener("click", () => { closeSheet(); qc1Fix(rec); });
+  const ap = body.querySelector("[data-qc1-approve]");
+  if (ap) ap.addEventListener("click", () => {
+    qc1Approve(rec);
+    const fresh = libraryItems().find(x => x.id === rec.id);
+    qc1OpenQC(fresh || rec);
+    renderLibrary();
+  });
+}
+
+/* ---- Library passes: LOCK + QC on piece cards, the shelf ---- */
+function t53LibPass() {
+  const sWrap = document.getElementById("library-scripts");
+  if (sWrap) {
+    const items = libraryItems();
+    [...sWrap.children].forEach((card, i) => {
+      const rec = items[i];
+      if (!rec || !card.classList || !card.classList.contains("lib-card")) return;
+      if (rec.kind !== "video" && rec.kind !== "image") return;
+      if (card.querySelector(".rc1-actions")) return;
+      qc1MaybeBind(rec);
+      const row = document.createElement("div");
+      row.className = "row gap wrap rc1-actions";
+      row.innerHTML = `<button class="btn btn-gold small" type="button" data-rc1-lock="${esc(rec.id)}">${ic("lock")} ${esc(t("rc1_lock"))}</button>
+        <button class="btn btn-ghost small" type="button" data-qc1-open="${esc(rec.id)}">${ic("gauge")} ${esc(t("qc1_open"))}</button>
+        <span class="rc1-badge-slot">${qc1BadgeHTML(rec)}</span>`;
+      card.appendChild(row);
+      const lk = row.querySelector("[data-rc1-lock]");
+      if (lk) lk.addEventListener("click", () => { const r = libraryItems().find(x => x.id === rec.id); if (r) rc1Lock(r); });
+      const qo = row.querySelector("[data-qc1-open]");
+      if (qo) qo.addEventListener("click", () => { const r = libraryItems().find(x => x.id === rec.id); if (r) qc1OpenQC(r); });
+    });
+  }
+  rc1ShelfTab();
+  rc1ShelfRender();
+}
+function t53SavedPass() {
+  const mount = document.getElementById("saved-panel");
+  if (!mount || !mount.querySelector(".saved-panel.ok")) return;
+  if (mount.querySelector(".rc1-actions")) return;
+  const pkg = (typeof currentPackage !== "undefined") ? currentPackage : null;
+  if (!pkg) return;
+  const rec = libraryItems().find(r => r.id === "vid" + hashId((pkg.title || "") + "|" + (pkg.logline || "")));
+  if (!rec) return;
+  qc1MaybeBind(rec);
+  const row = document.createElement("div");
+  row.className = "row gap wrap rc1-actions";
+  row.innerHTML = `<button class="btn btn-gold small" type="button" data-rc1-lock="${esc(rec.id)}">${ic("lock")} ${esc(t("rc1_lock"))}</button>
+    <button class="btn btn-ghost small" type="button" data-qc1-open="${esc(rec.id)}">${ic("gauge")} ${esc(t("qc1_open"))}</button>
+    <span class="rc1-badge-slot">${qc1BadgeHTML(rec)}</span>`;
+  mount.querySelector(".saved-panel").appendChild(row);
+  const lk = row.querySelector("[data-rc1-lock]");
+  if (lk) lk.addEventListener("click", () => { const r = libraryItems().find(x => x.id === rec.id); if (r) rc1Lock(r); });
+  const qo = row.querySelector("[data-qc1-open]");
+  if (qo) qo.addEventListener("click", () => { const r = libraryItems().find(x => x.id === rec.id); if (r) qc1OpenQC(r); });
+}
+const _t53RenderLibrary = renderLibrary;
+renderLibrary = function () { _t53RenderLibrary(); try { t53LibPass(); } catch { /* the library stands on its own */ } };
+const _t53RenderSavedPanel = renderSavedPanel;
+renderSavedPanel = function () { _t53RenderSavedPanel(); try { t53SavedPass(); } catch { /* the saved panel stands on its own */ } };
+try { t53LibPass(); } catch { /* first paint stands on its own */ }
+try { rc1BannerRender(); } catch { /* the banner stands on its own */ }
+window.rc1Recipes = rc1Recipes;
+window.qc1Verdict = qc1Verdict;
+window.QC1_TEXT = QC1_TEXT;
+
+/* =====================================================================
+   THEATER53 · ADDITION — zw1_ ZERO WASTE (Rodrigo's MASTER PROMPT,
+   2026-12-16: "No second is generated twice, no approved second is
+   ever re-generated, and no second is generated before its shot is
+   approved on the board.")
+   ---------------------------------------------------------------------
+   1. BOARD BEFORE BURN — the burn itself (startProduction) is
+      gated: no approved Preview Board for the job → the board sheet
+      opens first (shots listed, seconds counted, ONE engine per
+      shot); approving it resumes the burn. The confirm sheet stays
+      the existing laws' surface (cocktail / caps / no-waste render
+      there untouched). The app's own saved Draft Board (theater25's
+      lock, which startProduction already enforces) counts as the
+      approved board and is recognized + recorded. The Board screen
+      carries its own Approve button (one approval writes both
+      records). Quick's one-shot board is the Quick screen itself —
+      photo, prompt, seconds and lane are all shown before BOOM, and
+      the board is recorded on the quick job at BOOM. A board goes
+      stale when the package's shot list changes.
+   2. TAKE BUDGET — default 3 takes per shot, counted on the job
+      record. Take 4+ demands a typed/spoken reason, recorded on the
+      shot ("take 4 because…").
+   3. FACE SCORE SLOT — every take carries a score field vs the
+      recipe's locked reference, printed next to the take. PASS line
+      default 0.50, stored as a setting (ad_zw1_passline). HONESTY +
+      LICENSE: NO scorer is connected yet, and the InsightFace /
+      ArcFace buffalo weights are NON-COMMERCIAL — never bundled,
+      never faked. The slot reads "Score pending — no scorer
+      connected" and qc1_'s FACE row stays an eyes row. The scorer
+      registry (ZW1_SCORERS) is the plug: AWS CompareFaces or a
+      cleared local scorer registers there later; a below-line score
+      then auto-rejects the take as waste (reason: face drift).
+   4. WINNER-ONLY UPSCALE — the upscale/final action exists ONLY on
+      the winning take of each shot.
+   5. WASTE LEDGER — every job closes with 4 numbers (generated /
+      used / wasted + reason / waste %), reasons picked from the list
+      (face drift · wrong action · idea changed · other), shown on
+      the job card, rolled into wl1_'s ledger, target line 25%;
+      waste over 40% flags the job "plan review" in ALERT.
+   6. CHEAPEST PROOF — a new character/scene/style job needs ONE 5s
+      proof at the lowest lane, approved before the full list's
+      generate unlocks.
+   7. STOP = SAVED — stopping a job saves its finished takes (with
+      their score fields) to the Library automatically.
+   All local state (ad_zw1_jobs / ad_zw1_passline). ZERO new network.
+   ===================================================================== */
+const I18N_ZW1 = {
+  en: {
+    zw1_t: "ZERO WASTE",
+    zw1_board_t: "Preview Board — approve before anything burns",
+    zw1_board_d: "Shots listed, seconds counted, one engine per shot. A shot not on the board does not exist.",
+    zw1_board_first: "Board first — approve the shots before anything burns.",
+    zw1_approve_board: "Approve board", zw1_board_ok: "Board approved",
+    zw1_shot: "Shot {n}", zw1_total: "Total: {s}s",
+    zw1_proof_check: "New character / scene / style — 5s proof first",
+    zw1_proof_t: "Cheapest proof",
+    zw1_proof_d: "One 5-second proof at the lowest lane. Approve it and the full shot list unlocks.",
+    zw1_proof_record: "Record 5s proof", zw1_proof_approve: "Approve proof",
+    zw1_proof_done: "Proof approved — the full list is unlocked.",
+    zw1_proof_wait: "Proof recorded — waiting for your approval.",
+    zw1_proof_gate: "Proof first — approve the 5s proof before the full list runs.",
+    zw1_job_t: "Job — takes & waste",
+    zw1_takes: "Takes", zw1_take: "Take {n}", zw1_add_take: "+ Take", zw1_budget: "budget {b}",
+    zw1_reason_t: "Take {n} needs a reason",
+    zw1_reason_d: "The budget is {b} takes per shot. A new take needs its reason — type it, or say it out loud and type what you said.",
+    zw1_reason_ph: "take 4 because…", zw1_reason_go: "Record take",
+    zw1_winner: "Winner", zw1_pick_winner: "Pick winner",
+    zw1_upscale: "Upscale / final",
+    zw1_score_pending: "Score pending — no scorer connected",
+    zw1_score: "Score {s}", zw1_passline: "Face-score PASS line",
+    zw1_stop: "Stop job — save takes", zw1_stopped: "Stopped — finished takes saved to the Library.",
+    zw1_close: "Close job — waste ledger",
+    zw1_w_generated: "seconds generated", zw1_w_used: "seconds used in the final cut",
+    zw1_w_wasted: "seconds wasted", zw1_w_pct: "waste",
+    zw1_target: "Target: waste under 25%",
+    zw1_flag: "Plan review — waste over 40%",
+    zw1_r_face: "face drift", zw1_r_action: "wrong action", zw1_r_idea: "idea changed", zw1_r_other: "other",
+    zw1_close_t: "Close the job — pick a reason for every wasted take",
+    zw1_finalize: "Finalize — write the ledger",
+    zw1_closed: "Job closed",
+    zw1_alert_t: "ZERO WASTE — PLAN REVIEW",
+    zw1_wl_unit: "s wasted",
+    zw1_nojob: "No board yet for this job — approve the board and the take budget starts.",
+    zw1_open_board: "Open the board",
+    zw1_saved_take: "Take — {job} · Shot {s} Take {n}", zw1_newjob: "New job",
+  },
+  es: {
+    zw1_t: "CERO DESPERDICIO",
+    zw1_board_t: "Tablero de vista previa — aprueba antes de que se queme nada",
+    zw1_board_d: "Tomas listadas, segundos contados, un motor por toma. Una toma que no está en el tablero no existe.",
+    zw1_board_first: "Primero el tablero — aprueba las tomas antes de que se queme nada.",
+    zw1_approve_board: "Aprobar tablero", zw1_board_ok: "Tablero aprobado",
+    zw1_shot: "Toma {n}", zw1_total: "Total: {s}s",
+    zw1_proof_check: "Personaje / escena / estilo nuevo — primero la prueba de 5s",
+    zw1_proof_t: "Prueba más barata",
+    zw1_proof_d: "Una prueba de 5 segundos en la vía más baja. Apruébala y la lista completa se desbloquea.",
+    zw1_proof_record: "Grabar prueba de 5s", zw1_proof_approve: "Aprobar prueba",
+    zw1_proof_done: "Prueba aprobada — la lista completa está desbloqueada.",
+    zw1_proof_wait: "Prueba grabada — esperando tu aprobación.",
+    zw1_proof_gate: "Primero la prueba — aprueba la prueba de 5s antes de que corra la lista completa.",
+    zw1_job_t: "Trabajo — tomas y desperdicio",
+    zw1_takes: "Tomas", zw1_take: "Toma {n}", zw1_add_take: "+ Toma", zw1_budget: "presupuesto {b}",
+    zw1_reason_t: "La toma {n} necesita un motivo",
+    zw1_reason_d: "El presupuesto es {b} tomas por toma. Una toma nueva necesita su motivo — escríbelo, o dilo en voz alta y escribe lo que dijiste.",
+    zw1_reason_ph: "toma 4 porque…", zw1_reason_go: "Grabar toma",
+    zw1_winner: "Ganadora", zw1_pick_winner: "Elegir ganadora",
+    zw1_upscale: "Ampliar / final",
+    zw1_score_pending: "Puntuación pendiente — ningún medidor conectado",
+    zw1_score: "Puntuación {s}", zw1_passline: "Línea de aprobación de rostro",
+    zw1_stop: "Detener trabajo — guardar tomas", zw1_stopped: "Detenido — las tomas terminadas se guardaron en la Biblioteca.",
+    zw1_close: "Cerrar trabajo — registro de desperdicio",
+    zw1_w_generated: "segundos generados", zw1_w_used: "segundos usados en el corte final",
+    zw1_w_wasted: "segundos desperdiciados", zw1_w_pct: "desperdicio",
+    zw1_target: "Meta: desperdicio bajo 25%",
+    zw1_flag: "Revisión de plan — desperdicio sobre 40%",
+    zw1_r_face: "rostro cambiado", zw1_r_action: "acción equivocada", zw1_r_idea: "idea cambiada", zw1_r_other: "otro",
+    zw1_close_t: "Cierra el trabajo — elige un motivo por cada toma desperdiciada",
+    zw1_finalize: "Finalizar — escribir el registro",
+    zw1_closed: "Trabajo cerrado",
+    zw1_alert_t: "CERO DESPERDICIO — REVISIÓN DE PLAN",
+    zw1_wl_unit: "s desperdiciados",
+    zw1_nojob: "Aún no hay tablero para este trabajo — aprueba el tablero y el presupuesto de tomas empieza.",
+    zw1_open_board: "Abrir el tablero",
+    zw1_saved_take: "Toma — {job} · Toma {s} Intento {n}", zw1_newjob: "Trabajo nuevo",
+  },
+  pt: {
+    zw1_t: "DESPERDÍCIO ZERO",
+    zw1_board_t: "Quadro de prévia — aprove antes de queimar qualquer coisa",
+    zw1_board_d: "Cenas listadas, segundos contados, um motor por cena. Uma cena fora do quadro não existe.",
+    zw1_board_first: "Primeiro o quadro — aprove as cenas antes de queimar qualquer coisa.",
+    zw1_approve_board: "Aprovar quadro", zw1_board_ok: "Quadro aprovado",
+    zw1_shot: "Cena {n}", zw1_total: "Total: {s}s",
+    zw1_proof_check: "Personagem / cena / estilo novo — primeiro a prova de 5s",
+    zw1_proof_t: "Prova mais barata",
+    zw1_proof_d: "Uma prova de 5 segundos na via mais baixa. Aprove e a lista completa destrava.",
+    zw1_proof_record: "Gravar prova de 5s", zw1_proof_approve: "Aprovar prova",
+    zw1_proof_done: "Prova aprovada — a lista completa está destravada.",
+    zw1_proof_wait: "Prova gravada — esperando sua aprovação.",
+    zw1_proof_gate: "Primeiro a prova — aprove a prova de 5s antes da lista completa rodar.",
+    zw1_job_t: "Trabalho — tomadas e desperdício",
+    zw1_takes: "Tomadas", zw1_take: "Tomada {n}", zw1_add_take: "+ Tomada", zw1_budget: "orçamento {b}",
+    zw1_reason_t: "A tomada {n} precisa de um motivo",
+    zw1_reason_d: "O orçamento é {b} tomadas por cena. Uma tomada nova precisa do motivo — digite, ou fale em voz alta e digite o que disse.",
+    zw1_reason_ph: "tomada 4 porque…", zw1_reason_go: "Gravar tomada",
+    zw1_winner: "Vencedora", zw1_pick_winner: "Escolher vencedora",
+    zw1_upscale: "Ampliar / final",
+    zw1_score_pending: "Nota pendente — nenhum medidor conectado",
+    zw1_score: "Nota {s}", zw1_passline: "Linha de aprovação do rosto",
+    zw1_stop: "Parar trabalho — salvar tomadas", zw1_stopped: "Parado — as tomadas prontas foram salvas na Biblioteca.",
+    zw1_close: "Fechar trabalho — registro de desperdício",
+    zw1_w_generated: "segundos gerados", zw1_w_used: "segundos usados no corte final",
+    zw1_w_wasted: "segundos desperdiçados", zw1_w_pct: "desperdício",
+    zw1_target: "Meta: desperdício abaixo de 25%",
+    zw1_flag: "Revisão de plano — desperdício acima de 40%",
+    zw1_r_face: "rosto mudou", zw1_r_action: "ação errada", zw1_r_idea: "ideia mudou", zw1_r_other: "outro",
+    zw1_close_t: "Feche o trabalho — escolha um motivo para cada tomada desperdiçada",
+    zw1_finalize: "Finalizar — escrever o registro",
+    zw1_closed: "Trabalho fechado",
+    zw1_alert_t: "DESPERDÍCIO ZERO — REVISÃO DE PLANO",
+    zw1_wl_unit: "s desperdiçados",
+    zw1_nojob: "Ainda não há quadro para este trabalho — aprove o quadro e o orçamento de tomadas começa.",
+    zw1_open_board: "Abrir o quadro",
+    zw1_saved_take: "Tomada — {job} · Cena {s} Tomada {n}", zw1_newjob: "Trabalho novo",
+  },
+};
+for (const L of Object.keys(I18N_ZW1)) { if (I18N[L]) Object.assign(I18N[L], I18N_ZW1[L]); }
+
+const ZW1_KEY = "ad_zw1_jobs";
+const ZW1_PASS_KEY = "ad_zw1_passline";
+const ZW1_BUDGET = 3;
+const ZW1_REASONS = ["face", "action", "idea", "other"];
+/* The scorer plug. EMPTY today — on purpose. A scorer registers as
+   { id, score(take, job) -> Promise<number|null> } (AWS CompareFaces
+   or a license-cleared local scorer). The InsightFace/ArcFace
+   buffalo weights are NON-COMMERCIAL: never bundle them here. */
+const ZW1_SCORERS = [];
+function zw1Jobs() { try { return JSON.parse(localStorage.getItem(ZW1_KEY) || "[]"); } catch { return []; } }
+function zw1SaveJobs(list) { try { localStorage.setItem(ZW1_KEY, JSON.stringify((list || []).slice(0, 20))); } catch { /* quota */ } }
+function zw1PassLine() { const v = Number(localStorage.getItem(ZW1_PASS_KEY)); return (v > 0 && v <= 1) ? v : 0.5; }
+function zw1SetPassLine(v) { const n = Math.min(1, Math.max(0, Number(v) || 0)); try { localStorage.setItem(ZW1_PASS_KEY, String(n || 0.5)); } catch { /* ignore */ } }
+function zw1ShotSeconds(sh) { const n = Number(sh && sh.duration); return n > 0 ? n : 5; }
+function zw1NewJob(key, title, shots, proofRequired) {
+  return {
+    id: "zw1" + hashId(key + "|" + Date.now()), key, title: title || "",
+    createdAt: Date.now(), status: "open",
+    board: { approved: false, ts: 0, shots: [] },
+    proof: { required: !!proofRequired, status: proofRequired ? "none" : "not-required", seconds: 5, lane: "free", take: null },
+    shots: (shots || []).map(s => ({ idx: s.idx, seconds: s.seconds, engine: s.engine, budget: ZW1_BUDGET, takes: [], winner: null })),
+    closed: null,
+  };
+}
+function zw1SyncShots(job, pkg) {
+  const shots = flatShots(pkg || {}).map((sh, i) => ({ idx: i, seconds: zw1ShotSeconds(sh), engine: (typeof r28ShotRoute === "function") ? r28ShotRoute(i) : "free" }));
+  const byIdx = {};
+  for (const s of job.shots || []) byIdx[s.idx] = s;
+  job.shots = shots.map(s => {
+    const old = byIdx[s.idx];
+    return old ? Object.assign(old, { seconds: s.seconds, engine: s.engine }) : { idx: s.idx, seconds: s.seconds, engine: s.engine, budget: ZW1_BUDGET, takes: [], winner: null };
+  });
+  return job;
+}
+function zw1JobForPackage(pkg) {
+  if (!pkg) return null;
+  const key = (typeof projectKey === "function") ? projectKey() : hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const list = zw1Jobs();
+  let job = list.find(j => j.key === key && j.status === "open");
+  if (!job) {
+    let proofReq = !list.some(j => j.key === key);
+    try { if (proofReq && typeof boardDraftSaved === "function" && boardDraftSaved()) proofReq = false; } catch { /* keep the safer default */ }
+    job = zw1NewJob(key, pkg.title || "", [], proofReq);
+    list.unshift(job);
+  }
+  zw1SyncShots(job, pkg);
+  zw1SaveJobs([job, ...zw1Jobs().filter(j => j.id !== job.id)]);
+  return job;
+}
+function zw1QuickJob() {
+  const key = "qk:" + hashId(((typeof qkState !== "undefined" && qkState.text) || "") + "|" + ((typeof qkState !== "undefined" && qkState.photo) ? "photo" : "text"));
+  const list = zw1Jobs();
+  let job = list.find(j => j.key === key && j.status === "open");
+  if (!job) {
+    job = zw1NewJob(key, "Quick", [{ idx: 0, seconds: 5, engine: (typeof qkPick === "function") ? qkPick().rung : "free" }], !list.some(j => j.key === key));
+    list.unshift(job);
+    zw1SaveJobs(list);
+  }
+  return job;
+}
+function zw1LatestJobForPackage(pkg) {
+  /* The job card shows the LATEST job for the project — a closed
+     job's waste ledger stays visible after closing. The generation
+     gates use zw1JobForPackage (open jobs only), so a fresh run
+     after a close starts a fresh job through the board gate. */
+  if (!pkg) return null;
+  const key = (typeof projectKey === "function") ? projectKey() : hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const job = zw1Jobs().find(j => j.key === key);
+  if (!job) return zw1JobForPackage(pkg);
+  if (job.status === "open") { zw1SyncShots(job, pkg); zw1Persist(job); }
+  return job;
+}
+function zw1ForceNewJob(pkg) {
+  const key = (typeof projectKey === "function") ? projectKey() : hashId((pkg.title || "") + "|" + (pkg.logline || ""));
+  const job = zw1NewJob(key, pkg.title || "", [], false);
+  zw1SyncShots(job, pkg);
+  const list = zw1Jobs();
+  list.unshift(job);
+  zw1SaveJobs(list);
+  return job;
+}
+function zw1Persist(job) {
+  const list = zw1Jobs();
+  const i = list.findIndex(j => j.id === job.id);
+  if (i >= 0) list[i] = job; else list.unshift(job);
+  zw1SaveJobs(list);
+}
+function zw1BoardCurrent(job, pkg) {
+  if (!job) return false;
+  if (job.board && job.board.approved) {
+    const shots = pkg ? flatShots(pkg) : job.shots;
+    if (job.board.shots.length === shots.length
+      && job.board.shots.every((s, i) => Number(s.seconds) === zw1ShotSeconds(shots[i]))) return true;
+  }
+  /* The app's own road already passed this project through the
+     board: theater25's saved Draft Board IS an approved Preview
+     Board (startProduction itself refuses without it). Recognize
+     it and record the zw1 board from the current shots. */
+  try {
+    if (pkg && typeof boardDraftSaved === "function" && boardDraftSaved()) {
+      zw1ApproveBoard(job);
+      /* A board-saved project's look is already approved — the 5s
+         proof is for NEW character/scene/style, and this project is
+         past that point. Settle the proof instead of gating a
+         ready project (the WOW demo is exactly this case). */
+      if (job.proof && job.proof.status === "none") { job.proof.required = false; job.proof.status = "not-required"; zw1Persist(job); }
+      return true;
+    }
+  } catch { /* recognition is best-effort */ }
+  return false;
+}
+function zw1Gate(job, pkg) {
+  if (!job) return { ok: false, why: "board" };
+  if (!zw1BoardCurrent(job, pkg)) return { ok: false, why: "board" };
+  if (job.proof && job.proof.required && job.proof.status !== "approved") return { ok: false, why: "proof" };
+  return { ok: true, why: null };
+}
+function zw1ApproveBoard(job) {
+  job.board = { approved: true, ts: Date.now(), shots: job.shots.map(s => ({ idx: s.idx, seconds: s.seconds, engine: s.engine })) };
+  zw1Persist(job);
+  /* One approval, both records: for a project job, also write the
+     app's own Draft Board save, so theater25's startProduction lock
+     and the zw1 gate read the same approved board. */
+  try {
+    if (typeof currentPackage !== "undefined" && currentPackage && typeof projectKey === "function"
+      && job.key === projectKey() && typeof saveBoardDraft === "function") {
+      saveBoardDraft(document.getElementById("board-body"));
+    }
+  } catch { /* the zw1 record stands on its own */ }
+}
+/* The score attempt: with no scorer registered the take stays
+   honestly pending. A future scorer's below-line score auto-rejects
+   the take as waste (reason: face drift) — that path is wired now. */
+async function zw1TryScore(job, shot, take) {
+  const scorer = ZW1_SCORERS[0];
+  if (!scorer) { take.score = null; take.scoreState = "pending"; return take; }
+  try {
+    const s = await scorer.score(take, job);
+    if (typeof s === "number") {
+      take.score = s; take.scoreState = "scored";
+      if (s < zw1PassLine() && take.status === "open") { take.status = "rejected"; take.reason = "face"; }
+    }
+  } catch { take.scoreState = "pending"; }
+  return take;
+}
+function zw1AddTake(job, shotIdx, note) {
+  const shot = job.shots[shotIdx];
+  if (!shot) return null;
+  const take = { n: shot.takes.length + 1, seconds: shot.seconds, score: null, scoreState: "pending", status: "open", reason: "", note: note || "", savedToLib: false };
+  shot.takes.push(take);
+  zw1Persist(job);
+  return take;
+}
+function zw1PickWinner(job, shotIdx, takeN) {
+  const shot = job.shots[shotIdx];
+  if (!shot) return;
+  for (const tk of shot.takes) {
+    if (tk.status === "rejected") continue;
+    tk.status = (tk.n === takeN) ? "winner" : "loser";
+  }
+  shot.winner = takeN;
+  zw1Persist(job);
+}
+function zw1CloseCalc(job) {
+  let generated = 0, used = 0;
+  if (job.proof && job.proof.take) generated += Number(job.proof.take.seconds) || 0;
+  for (const sh of job.shots || []) {
+    for (const tk of sh.takes || []) {
+      generated += Number(tk.seconds) || 0;
+      if (tk.status === "winner") used += Number(tk.seconds) || 0;
+    }
+  }
+  const wasted = Math.max(0, generated - used);
+  const wastePct = generated > 0 ? Math.round((wasted / generated) * 1000) / 10 : 0;
+  return { generated, used, wasted, wastePct, flagged: wastePct > 40 };
+}
+function zw1WasteTakes(job) {
+  const out = [];
+  if (job.proof && job.proof.take) out.push({ shotIdx: -1, take: job.proof.take, proof: true });
+  for (const sh of job.shots || []) for (const tk of sh.takes || []) if (tk.status !== "winner") out.push({ shotIdx: sh.idx, take: tk, proof: false });
+  return out;
+}
+function zw1CloseJob(job) {
+  const c = zw1CloseCalc(job);
+  job.closed = { generated: c.generated, used: c.used, wasted: c.wasted, wastePct: c.wastePct, flagged: c.flagged, ts: Date.now() };
+  job.status = "closed";
+  zw1Persist(job);
+  /* Roll the burn into the Free-Usage Ledger (wl1_): one line in the
+     same store its renderer reads. */
+  try {
+    const log = JSON.parse(localStorage.getItem("ad_wl1_ledger") || "[]");
+    log.push({ ts: Date.now(), engine: "zw1", name: t("zw1_t") + " — " + (job.title || ""), amount: c.wasted, unit: "zw1_wl_unit", screen: "zw1" });
+    while (log.length > 200) log.shift();
+    localStorage.setItem("ad_wl1_ledger", JSON.stringify(log));
+  } catch { /* the job record itself is the primary ledger */ }
+  return job.closed;
+}
+function zw1StopJob(job) {
+  job.status = "stopped";
+  let saved = 0;
+  for (const sh of job.shots || []) {
+    for (const tk of sh.takes || []) {
+      if (tk.savedToLib) continue;
+      if (tk.status !== "winner" && tk.status !== "open") continue;
+      try {
+        saveLibraryItem({ kind: "video", id: "zw1take" + hashId(job.id + "|" + sh.idx + "|" + tk.n + "|" + Date.now()),
+          title: t("zw1_saved_take").replace("{job}", job.title || "").replace("{s}", sh.idx + 1).replace("{n}", tk.n),
+          idea: job.title || "", route: "free", captions: { style: "clean", lang: LANG }, ts: Date.now(),
+          zw1: { score: tk.score, scoreState: tk.scoreState, shot: sh.idx, take: tk.n, jobId: job.id } });
+        tk.savedToLib = true; saved++;
+      } catch { /* the take record stays on the job */ }
+    }
+  }
+  zw1Persist(job);
+  return saved;
+}
+
+/* ---- the board sheet (the gate's face) ---- */
+function zw1BoardSheet(job, pkg, onReady) {
+  const g = zw1Gate(job, pkg);
+  const total = job.shots.reduce((a, s) => a + (Number(s.seconds) || 0), 0);
+  const proof = job.proof || { required: false, status: "not-required" };
+  openSheet(`<h3>${ic("clapper")} ${esc(t("zw1_board_t"))}</h3>
+    <p class="meta">${esc(job.title || "")}</p>
+    <p class="hint">${esc(t("zw1_board_d"))}</p>
+    ${g.why === "board" ? `<p class="hint">${esc(t("zw1_board_first"))}</p>` : ""}
+    ${job.shots.map(s => `<div class="zw1-board-row"><span>${esc(t("zw1_shot").replace("{n}", s.idx + 1))}</span><span>${esc(String(s.seconds))}s</span><span class="badge ai">${esc(rc1TierName(s.engine))}</span></div>`).join("")}
+    <p class="meta"><strong>${esc(t("zw1_total").replace("{s}", total))}</strong></p>
+    <label class="toggle-row"><input type="checkbox" id="zw1-proof-check" ${proof.required ? "checked" : ""}><span>${esc(t("zw1_proof_check"))}</span></label>
+    <div id="zw1-proof-slot">${zw1ProofHTML(job)}</div>
+    <div class="row gap wrap" style="margin-top:10px">
+      <button class="btn btn-gold" type="button" id="zw1-approve-board">${ic("check")} ${esc(t("zw1_approve_board"))}</button>
+      <button class="btn btn-ghost" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>
+    ${job.board && job.board.approved ? `<p class="hint">${esc(t("zw1_board_ok"))} · ${new Date(job.board.ts).toLocaleString()}</p>` : ""}`);
+  const chk = document.getElementById("zw1-proof-check");
+  if (chk) chk.addEventListener("change", () => {
+    job.proof = job.proof || { seconds: 5, lane: "free", take: null, status: "none" };
+    job.proof.required = chk.checked;
+    job.proof.status = chk.checked ? (job.proof.take ? job.proof.status : "none") : "not-required";
+    zw1Persist(job);
+    zw1BoardSheet(job, pkg, onReady);
+  });
+  zw1WireProof(job, pkg, onReady);
+  const ab = document.getElementById("zw1-approve-board");
+  if (ab) ab.addEventListener("click", () => {
+    zw1ApproveBoard(job);
+    if (zw1Gate(job, pkg).ok) { closeSheet(); if (onReady) onReady(); }
+    else zw1BoardSheet(job, pkg, onReady);
+  });
+}
+function zw1ProofHTML(job) {
+  const p = job.proof || {};
+  if (!p.required) return "";
+  let line = "";
+  if (p.status === "approved") line = `<p class="hint">${esc(t("zw1_proof_done"))}</p>`;
+  else if (p.status === "recorded") line = `<p class="hint">${esc(t("zw1_proof_wait"))}</p>`;
+  else line = `<p class="hint">${esc(t("zw1_proof_gate"))}</p>`;
+  return `<div class="zw1-proof"><p class="ba-lbl">${esc(t("zw1_proof_t"))}</p>
+    <p class="meta">${esc(t("zw1_proof_d"))}</p>${line}
+    <div class="row gap wrap">
+      ${p.status === "none" ? `<button class="btn btn-ghost small" type="button" id="zw1-proof-record">${ic("render")} ${esc(t("zw1_proof_record"))}</button>` : ""}
+      ${p.status === "recorded" ? `<button class="btn btn-gold small" type="button" id="zw1-proof-approve">${ic("check")} ${esc(t("zw1_proof_approve"))}</button>` : ""}
+    </div></div>`;
+}
+function zw1WireProof(job, pkg, onReady) {
+  const slot = document.getElementById("zw1-proof-slot");
+  if (!slot) return;
+  const rec = document.getElementById("zw1-proof-record");
+  if (rec) rec.addEventListener("click", () => {
+    job.proof.take = { seconds: 5, lane: "free", ts: Date.now() };
+    job.proof.status = "recorded";
+    zw1Persist(job);
+    zw1BoardSheet(job, pkg, onReady);
+  });
+  const app = document.getElementById("zw1-proof-approve");
+  if (app) app.addEventListener("click", () => {
+    job.proof.status = "approved";
+    zw1Persist(job);
+    zw1BoardSheet(job, pkg, onReady);
+  });
+}
+
+/* ---- the job card (Produce step): takes, winners, waste ---- */
+function zw1TakeHTML(job, sh, tk) {
+  const score = tk.scoreState === "scored" && typeof tk.score === "number"
+    ? t("zw1_score").replace("{s}", tk.score.toFixed(2))
+    : t("zw1_score_pending");
+  return `<div class="zw1-take ${tk.status === "winner" ? "win" : ""}" data-zw1-take="${sh.idx}:${tk.n}">
+    <span class="zw1-take-n">${esc(t("zw1_take").replace("{n}", tk.n))} · ${esc(String(tk.seconds))}s</span>
+    <span class="zw1-take-score">${esc(score)}</span>
+    ${tk.status === "winner" ? `<span class="badge ok">${esc(t("zw1_winner"))}</span>
+      <button class="btn btn-gold small" type="button" data-zw1-upscale="${sh.idx}:${tk.n}">${ic("render")} ${esc(t("zw1_upscale"))}</button>`
+    : tk.status === "rejected" ? `<span class="badge bad">${esc(t("qc1_fail"))} · ${esc(t("zw1_r_face"))}</span>`
+    : `<button class="btn btn-ghost small" type="button" data-zw1-winner="${sh.idx}:${tk.n}">${esc(t("zw1_pick_winner"))}</button>`}
+    ${tk.note ? `<span class="zw1-take-note">${esc(tk.note)}</span>` : ""}
+  </div>`;
+}
+function zw1JobCardHTML(job) {
+  if (!job) return "";
+  const c = job.closed || zw1CloseCalc(job);
+  return `<div class="card zw1-job" data-zw1-job="${esc(job.id)}">
+    <h3>${ic("gauge")} ${esc(t("zw1_job_t"))} — ${esc(job.title || "")}</h3>
+    <p class="meta">${esc(t("zw1_t"))} · ${esc(job.status)}${job.board && job.board.approved ? " · " + esc(t("zw1_board_ok")) : ""}</p>
+    ${job.proof && job.proof.required ? `<p class="meta">${esc(t("zw1_proof_t"))}: ${esc(job.proof.status)}${job.proof.status !== "approved" ? " — " + esc(t("zw1_proof_gate")) : ""}</p>` : ""}
+    ${job.shots.map(sh => `<div class="zw1-shot" data-zw1-shot="${sh.idx}">
+      <p class="ba-lbl">${esc(t("zw1_shot").replace("{n}", sh.idx + 1))} · ${esc(String(sh.seconds))}s · ${esc(rc1TierName(sh.engine))} · ${esc(t("zw1_takes"))}: ${(sh.takes || []).length}/${esc(String(sh.budget || ZW1_BUDGET))} (${esc(t("zw1_budget").replace("{b}", sh.budget || ZW1_BUDGET))})</p>
+      ${(sh.takes || []).map(tk => zw1TakeHTML(job, sh, tk)).join("")}
+      ${job.status === "open" ? `<button class="btn btn-ghost small" type="button" data-zw1-addtake="${sh.idx}">${esc(t("zw1_add_take"))}</button>` : ""}
+    </div>`).join("")}
+    <div class="row gap wrap" style="margin-top:10px">
+      <label class="vp1-speed">${esc(t("zw1_passline"))}
+        <input type="number" id="zw1-passline" min="0" max="1" step="0.05" value="${esc(String(zw1PassLine()))}" style="width:76px"></label>
+    </div>
+    ${job.closed ? `<div class="zw1-ledger" data-zw1-ledger>
+      <p class="meta"><strong>${esc(String(job.closed.generated))}</strong> ${esc(t("zw1_w_generated"))} · <strong>${esc(String(job.closed.used))}</strong> ${esc(t("zw1_w_used"))} · <strong>${esc(String(job.closed.wasted))}</strong> ${esc(t("zw1_w_wasted"))} · <strong>${esc(String(job.closed.wastePct))}%</strong> ${esc(t("zw1_w_pct"))}</p>
+      <p class="hint">${esc(t("zw1_target"))}${job.closed.flagged ? ` · <span class="badge bad">${esc(t("zw1_flag"))}</span>` : ""}</p></div>`
+    : job.status === "open" ? `<div class="row gap wrap" style="margin-top:8px">
+      <button class="btn btn-ghost small" type="button" data-zw1-stop>${ic("stop")} ${esc(t("zw1_stop"))}</button>
+      <button class="btn btn-gold small" type="button" data-zw1-close>${ic("check")} ${esc(t("zw1_close"))}</button>
+    </div>
+    <p class="hint">${esc(t("zw1_target"))} · ${esc(String(c.wastePct))}% ${esc(t("zw1_w_pct"))} ${esc(t("zw1_w_generated"))} ${esc(String(c.generated))}s</p>` : ""}
+    ${job.status !== "open" ? `<div class="row gap wrap" style="margin-top:8px"><button class="btn btn-ghost small" type="button" data-zw1-newjob>${ic("render")} ${esc(t("zw1_newjob"))}</button></div>` : ""}
+  </div>`;
+}
+function zw1JobCardRender() {
+  const el = document.getElementById("prep-produce");
+  if (!el || typeof currentPackage === "undefined" || !currentPackage) return;
+  const job = zw1LatestJobForPackage(currentPackage);
+  let host = document.getElementById("zw1-job-host");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "zw1-job-host";
+    el.insertAdjacentElement("afterend", host);
+  }
+  host.innerHTML = zw1JobCardHTML(job);
+  zw1WireJobCard(host, job);
+}
+function zw1WireJobCard(host, job) {
+  if (!host || !job) return;
+  host.querySelectorAll("[data-zw1-addtake]").forEach(b => b.addEventListener("click", () => {
+    const idx = Number(b.dataset.zw1Addtake);
+    const shot = job.shots[idx];
+    if (!shot) return;
+    if ((shot.takes || []).length >= (shot.budget || ZW1_BUDGET)) zw1ReasonSheet(job, idx);
+    else { zw1AddTake(job, idx); zw1JobCardRender(); }
+  }));
+  host.querySelectorAll("[data-zw1-winner]").forEach(b => b.addEventListener("click", () => {
+    const [si, tn] = b.dataset.zw1Winner.split(":").map(Number);
+    zw1PickWinner(job, si, tn);
+    zw1JobCardRender();
+  }));
+  host.querySelectorAll("[data-zw1-upscale]").forEach(b => b.addEventListener("click", () => {
+    /* Winner-only final: the existing Produce confirm is the door. */
+    openProduceConfirm();
+  }));
+  const pl = host.querySelector("#zw1-passline");
+  if (pl) pl.addEventListener("change", () => { zw1SetPassLine(pl.value); });
+  const stop = host.querySelector("[data-zw1-stop]");
+  if (stop) stop.addEventListener("click", () => {
+    zw1StopJob(job);
+    try { toast(t("zw1_stopped")); } catch { /* toast moved on */ }
+    zw1JobCardRender();
+    renderLibrary();
+  });
+  const close = host.querySelector("[data-zw1-close]");
+  if (close) close.addEventListener("click", () => zw1CloseSheet(job));
+  const nj = host.querySelector("[data-zw1-newjob]");
+  if (nj) nj.addEventListener("click", () => {
+    if (typeof currentPackage !== "undefined" && currentPackage) zw1ForceNewJob(currentPackage);
+    zw1JobCardRender();
+  });
+}
+function zw1ReasonSheet(job, shotIdx) {
+  const shot = job.shots[shotIdx];
+  const n = (shot.takes || []).length + 1;
+  openSheet(`<h3>${ic("warn")} ${esc(t("zw1_reason_t").replace("{n}", n))}</h3>
+    <p class="hint">${esc(t("zw1_reason_d").replace("{b}", shot.budget || ZW1_BUDGET))}</p>
+    <input type="text" id="zw1-reason-input" placeholder="${esc(t("zw1_reason_ph"))}" style="width:100%">
+    <div class="row gap" style="margin-top:12px">
+      <button class="btn btn-gold small" type="button" id="zw1-reason-go">${esc(t("zw1_reason_go"))}</button>
+      <button class="btn btn-ghost small" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>`);
+  const go = document.getElementById("zw1-reason-go");
+  if (go) go.addEventListener("click", () => {
+    const v = (document.getElementById("zw1-reason-input").value || "").trim();
+    if (!v) return; /* no reason, no take — the budget holds */
+    zw1AddTake(job, shotIdx, t("zw1_take").replace("{n}", n) + " because: " + v);
+    closeSheet();
+    zw1JobCardRender();
+  });
+}
+function zw1CloseSheet(job) {
+  const waste = zw1WasteTakes(job);
+  for (const w of waste) {
+    if (w.take.status === "rejected" && !w.take.reason) w.take.reason = "face";
+    if (w.proof && !w.take.reason) w.take.reason = "other";
+  }
+  zw1Persist(job);
+  const c = zw1CloseCalc(job);
+  openSheet(`<h3>${ic("gauge")} ${esc(t("zw1_close_t"))}</h3>
+    <p class="meta"><strong>${esc(String(c.generated))}</strong> ${esc(t("zw1_w_generated"))} · <strong>${esc(String(c.used))}</strong> ${esc(t("zw1_w_used"))} · <strong>${esc(String(c.wasted))}</strong> ${esc(t("zw1_w_wasted"))} · <strong>${esc(String(c.wastePct))}%</strong></p>
+    ${waste.length ? waste.map((w, wi) => `<div class="zw1-close-row" data-zw1-waste="${wi}">
+      <span>${w.proof ? esc(t("zw1_proof_t")) : esc(t("zw1_shot").replace("{n}", w.shotIdx + 1)) + " · " + esc(t("zw1_take").replace("{n}", w.take.n))} · ${esc(String(w.take.seconds))}s</span>
+      <span class="row gap wrap">${ZW1_REASONS.map(r => `<button type="button" class="zw1-chip ${w.take.reason === r ? "sel" : ""}" data-zw1-reason="${wi}:${r}">${esc(t("zw1_r_" + r))}</button>`).join("")}</span>
+    </div>`).join("") : `<p class="hint">${esc(t("zw1_w_wasted"))}: 0s</p>`}
+    <div class="row gap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="zw1-finalize">${esc(t("zw1_finalize"))}</button>
+      <button class="btn btn-ghost" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>`);
+  const body = document.getElementById("sheet-body");
+  if (body) body.querySelectorAll("[data-zw1-reason]").forEach(b => b.addEventListener("click", () => {
+    const [wi, r] = b.dataset.zw1Reason.split(":");
+    const w = zw1WasteTakes(job)[Number(wi)];
+    if (w) { w.take.reason = r; zw1Persist(job); }
+    b.parentElement.querySelectorAll(".zw1-chip").forEach(x => x.classList.toggle("sel", x === b));
+  }));
+  const fin = document.getElementById("zw1-finalize");
+  if (fin) fin.addEventListener("click", () => {
+    const missing = zw1WasteTakes(job).some(w => !w.take.reason);
+    if (missing) return; /* every wasted take needs its picked reason */
+    zw1CloseJob(job);
+    closeSheet();
+    zw1JobCardRender();
+    try { toast(t("zw1_closed")); } catch { /* toast moved on */ }
+  });
+}
+
+/* ---- the gate sits on the BURN (startProduction), not on the
+   confirm sheet: the sheet stays the existing laws' surface (ck1
+   cocktail, gs1 caps, nw1 alerts all render and decide there).
+   Tapping SEND with no approved board opens the board sheet first;
+   approving it resumes the burn. Samples (the demo shelf) are
+   exempt, as they are for Stage 2. ---- */
+const _zw1StartProduction = startProduction;
+startProduction = function () {
+  try {
+    if (typeof currentPackage !== "undefined" && currentPackage && !cmpIsSample()) {
+      const job = zw1JobForPackage(currentPackage);
+      if (!zw1Gate(job, currentPackage).ok) { zw1BoardSheet(job, currentPackage, () => startProduction()); return; }
+    }
+  } catch { /* the gate never breaks the door it guards */ }
+  return _zw1StartProduction();
+};
+const _zw1QkBoom = qkBoom;
+qkBoom = function () {
+  try {
+    const hasInput = (typeof qkState !== "undefined") && (qkState.photo || (qkState.text || "").trim()) && !qkState.building;
+    if (hasInput) {
+      /* The Quick screen IS the one-shot Preview Board: the photo,
+         the prompt, the seconds and the engine lane are all on
+         screen before BOOM. Record that board on the quick job —
+         and when a photo is attached, the photo itself is the 5s
+         proof (proof approved from the input, nothing extra burns). */
+      const job = zw1QuickJob();
+      if (!job.board || !job.board.approved) zw1ApproveBoard(job);
+      if (qkState.photo && job.proof && job.proof.required && job.proof.status !== "approved") {
+        job.proof.take = { seconds: 5, lane: "free", ts: Date.now() };
+        job.proof.status = "approved";
+        zw1Persist(job);
+      }
+    }
+  } catch { /* the gate never breaks the door it guards */ }
+  return _zw1QkBoom();
+};
+/* ---- board bar + job card + ALERT flags + QC integration ---- */
+const _zw1RenderBoard = renderBoard;
+renderBoard = function () {
+  _zw1RenderBoard();
+  try {
+    const mount = document.getElementById("board-body");
+    if (!mount || typeof currentPackage === "undefined" || !currentPackage) return;
+    if (mount.querySelector(".zw1-bar")) return;
+    const job = zw1JobForPackage(currentPackage);
+    const total = job.shots.reduce((a, s) => a + (Number(s.seconds) || 0), 0);
+    const bar = document.createElement("div");
+    bar.className = "zw1-bar";
+    bar.innerHTML = `<p class="ba-lbl">${ic("gauge")} ${esc(t("zw1_t"))} — ${esc(t("zw1_board_t"))}</p>
+      <p class="meta">${job.shots.length} · ${esc(t("zw1_total").replace("{s}", total))} · ${job.board && job.board.approved ? esc(t("zw1_board_ok")) : esc(t("zw1_board_first"))}</p>
+      <div class="row gap wrap">
+        <button class="btn btn-gold small" type="button" data-zw1-board-open>${esc(t("zw1_open_board"))}</button>
+        ${job.board && job.board.approved ? "" : `<button class="btn btn-ghost small" type="button" data-zw1-board-approve>${ic("check")} ${esc(t("zw1_approve_board"))}</button>`}
+      </div>`;
+    mount.prepend(bar);
+    const open = bar.querySelector("[data-zw1-board-open]");
+    if (open) open.addEventListener("click", () => zw1BoardSheet(job, currentPackage, null));
+    const appr = bar.querySelector("[data-zw1-board-approve]");
+    if (appr) appr.addEventListener("click", () => { zw1ApproveBoard(job); renderBoard(); });
+  } catch { /* the board stands on its own */ }
+};
+const _zw1RenderPrepProduce = renderPrepProduce;
+renderPrepProduce = function () {
+  _zw1RenderPrepProduce();
+  try { zw1JobCardRender(); } catch { /* the produce step stands on its own */ }
+};
+const _zw1Al1Render = al1Render;
+al1Render = function () {
+  _zw1Al1Render();
+  try {
+    const el = document.getElementById("alert1-body");
+    if (!el || el.querySelector(".zw1-flags")) return;
+    const flagged = zw1Jobs().filter(j => j.closed && j.closed.flagged);
+    if (!flagged.length) return;
+    el.insertAdjacentHTML("beforeend", `<h2 class="wl1-h">${ic("warn")} ${esc(t("zw1_alert_t"))}</h2>
+      <div class="card zw1-flags">${flagged.map(j => `<p class="meta"><strong>${esc(j.title || "")}</strong> · ${esc(String(j.closed.wastePct))}% ${esc(t("zw1_w_pct"))} — ${esc(t("zw1_flag"))}</p>`).join("")}</div>`);
+  } catch { /* the Alert screen stands on its own */ }
+};
+const _zw1Qc1OpenQC = qc1OpenQC;
+qc1OpenQC = function (rec) {
+  _zw1Qc1OpenQC(rec);
+  try {
+    const body = document.getElementById("sheet-body");
+    if (!body || !body.querySelector('[data-qc1-row="face"]')) return;
+    body.insertAdjacentHTML("beforeend", `<p class="hint" data-zw1-qcline>${esc(t("zw1_passline"))}: ${esc(String(zw1PassLine().toFixed(2)))} · ${esc(t("zw1_score_pending"))}</p>`);
+  } catch { /* the QC card stands on its own */ }
+};
+window.zw1Jobs = zw1Jobs;
+window.zw1Gate = zw1Gate;
+window.zw1CloseCalc = zw1CloseCalc;
+window.zw1PassLine = zw1PassLine;
+
+/* =====================================================================
+   THEATER54 — de1_ DOUBLE ENGINE + TARGET LOCK (Rodrigo's GO,
+   2026-12-16, from the verified doubling hunt)
+   ---------------------------------------------------------------------
+   1. DISTILLED PIPELINE SWITCH — shots carry a CALM / ACTION tag on
+      the Preview Board. CALM drafts at 480p on GPU tanks route to
+      the FAST DISTILLED lane (LightX2V Lightning-class, 4-step) by
+      default; ACTION shots NEVER route distilled — the full model
+      takes them, and the Plan Card says so. The routing table is
+      DATA (DE1_ENGINES): every entry carries a class field
+      (distilled / full) and a tank class. RIFE interpolation rides
+      the distilled entry as a calm-shot helper FLAG in the data
+      only — no UI promises it.
+   2. QC UPSTREAM — the face gate fires EARLY: the character's
+      STILL PHOTO and the FIRST CLIP are checked (his eyes, via the
+      qc1_/zw1_ score slot — no scorer is connected and no score is
+      faked) before the expensive shots unlock. The gate arms the
+      moment he records a check on a job (job.de1); once armed,
+      zw1Gate holds the shot list and the per-shot upgrade door
+      stays shut until photo AND first clip pass. Failed early =
+      the expensive shots never burn.
+   3. MODAL AS A FIRST-CLASS TANK — Modal sits in the router mix,
+      the thermometers and the Arsenal with its real label
+      (~37 L4-hours/month · ≈ +2 finished min/day), GUARDADO until
+      HE marks it started (Trial-Vault style, ad_de1_tanks) — only
+      then does it enter the mix. HARD RULE, on its card and in
+      routing: never for +18.
+   4. TARGET LOCK — the headline, top rule of the Cocktail: every
+      project gets TWO inputs (MINUTES NEEDED + QUALITY LANE). The
+      Plan Card (Produce confirm, above SEND) composes the MIX
+      across all tanks and plans, shows the projected cost and the
+      per-shot fallback chain (same quality class only — a switch
+      never drops quality; a face-gate failure reroutes that shot
+      type to the engine marked best-for-faces). If the target
+      CANNOT be met with today's tanks, the card says so BEFORE
+      any burn, with the shortfall in minutes and what closes it.
+      Nothing runs from the card — the SEND law still governs.
+   5. OVHCLOUD — a Trial Vault catalog entry only (un-started).
+   NOT BUILT, on the hunt's verdict: extension/chaining routing
+   (0% saving — a dead lever).
+   HONESTY: de1_ composes plans, routes and records. Live
+   generation still rides the existing produce paths; every de1_
+   surface labels itself a PLAN where it is one.
+   All local state (ad_de1_tags / ad_de1_tanks / ad_de1_targets).
+   ZERO new network.
+   ===================================================================== */
+const I18N_DE1 = {
+  en: {
+    de1_t: "TARGET LOCK",
+    de1_d: "Set the target — the engine composes the mix before anything burns. This is the PLAN; live generation rides the existing Produce road.",
+    de1_minutes: "Minutes needed", de1_quality: "Quality",
+    de1_plan_word: "PLAN", de1_cost: "Projected cost",
+    de1_met: "Target met by the plan",
+    de1_short_t: "TARGET CANNOT BE MET — before any burn",
+    de1_short: "Shortfall: {n} min with today's tanks",
+    de1_close_modal: "Activate Modal → +~2 min/day",
+    de1_close_paid: "Paid top-up for the shortfall: ≈ {x}",
+    de1_close_days: "Or spread it: {d} days at $0 on today's tanks",
+    de1_src_daily: "Free daily tanks", de1_src_kaggle: "Kaggle GPU", de1_src_modal: "Modal GPU",
+    de1_src_muse: "Muse finals pool — winners only", de1_src_paid: "Paid lane",
+    de1_finals: "Finals: the Muse pool renders the winning takes — $0.",
+    de1_calm: "CALM", de1_action: "ACTION",
+    de1_route_distilled: "Draft: LightX2V distilled · GPU tank · 480p",
+    de1_route_distilled_off: "Draft: full model — no GPU tank on, the distilled lane sleeps",
+    de1_route_action: "Action shot — full model",
+    de1_route_full: "Draft: full model",
+    de1_chain: "Fallback",
+    de1_face_reroute: "Face gate failed on this shot type → rerouted to the best-for-faces engine (Seedance)",
+    de1_early_t: "EARLY FACE GATE — photo + first clip, before the expensive shots",
+    de1_early_photo: "Character still photo", de1_early_clip: "First clip of the scene",
+    de1_pass: "Looks right", de1_fail: "It changed",
+    de1_early_ok: "Early gate passed — the shot list is unlocked.",
+    de1_early_hold: "Holding: the expensive shots stay locked until the photo AND the first clip pass.",
+    de1_early_fail: "FAILED early — fix the photo / first clip only. The expensive shots never burned.",
+    de1_early_none: "Not checked yet — the gate arms when you check the photo.",
+    de1_modal_label: "~37 L4-hours/month · ≈ +2 finished min/day",
+    de1_never18: "HARD RULE: never for +18.",
+    de1_started_btn: "I started it", de1_started: "STARTED", de1_in_mix: "In the router mix now.",
+    de1_gpu_t: "GPU TANKS",
+  },
+  es: {
+    de1_t: "OBJETIVO BLOQUEADO",
+    de1_d: "Fija el objetivo — el motor compone la mezcla antes de que se queme nada. Esto es el PLAN; la generación en vivo va por el camino de Producir de siempre.",
+    de1_minutes: "Minutos necesarios", de1_quality: "Calidad",
+    de1_plan_word: "PLAN", de1_cost: "Costo proyectado",
+    de1_met: "Objetivo cubierto por el plan",
+    de1_short_t: "EL OBJETIVO NO SE PUEDE CUMPLIR — antes de quemar nada",
+    de1_short: "Faltan: {n} min con los tanques de hoy",
+    de1_close_modal: "Activar Modal → +~2 min/día",
+    de1_close_paid: "Recarga de pago por lo que falta: ≈ {x}",
+    de1_close_days: "O repártelo: {d} días a $0 con los tanques de hoy",
+    de1_src_daily: "Tanques diarios gratis", de1_src_kaggle: "GPU Kaggle", de1_src_modal: "GPU Modal",
+    de1_src_muse: "Reserva de finales Muse — solo ganadoras", de1_src_paid: "Vía de pago",
+    de1_finals: "Finales: la reserva Muse renderiza las tomas ganadoras — $0.",
+    de1_calm: "CALMA", de1_action: "ACCIÓN",
+    de1_route_distilled: "Borrador: LightX2V destilado · tanque GPU · 480p",
+    de1_route_distilled_off: "Borrador: modelo completo — sin tanque GPU encendido, la vía destilada duerme",
+    de1_route_action: "Toma de acción — modelo completo",
+    de1_route_full: "Borrador: modelo completo",
+    de1_chain: "Respaldo",
+    de1_face_reroute: "La puerta de rostro falló en este tipo de toma → redirigida al mejor motor para rostros (Seedance)",
+    de1_early_t: "PUERTA DE ROSTRO TEMPRANA — foto + primer clip, antes de las tomas caras",
+    de1_early_photo: "Foto fija del personaje", de1_early_clip: "Primer clip de la escena",
+    de1_pass: "Se ve bien", de1_fail: "Cambió",
+    de1_early_ok: "Puerta temprana aprobada — la lista de tomas está desbloqueada.",
+    de1_early_hold: "En espera: las tomas caras quedan bloqueadas hasta que la foto Y el primer clip pasen.",
+    de1_early_fail: "FALLÓ temprano — corrige solo la foto / el primer clip. Las tomas caras nunca se quemaron.",
+    de1_early_none: "Aún sin revisar — la puerta se arma cuando revisas la foto.",
+    de1_modal_label: "~37 horas L4/mes · ≈ +2 min terminados/día",
+    de1_never18: "REGLA DURA: nunca para +18.",
+    de1_started_btn: "Ya la empecé", de1_started: "EMPEZADA", de1_in_mix: "Ya está en la mezcla del router.",
+    de1_gpu_t: "TANQUES GPU",
+  },
+  pt: {
+    de1_t: "META TRAVADA",
+    de1_d: "Defina a meta — o motor compõe a mistura antes de queimar qualquer coisa. Isto é o PLANO; a geração ao vivo vai pelo caminho Produzir de sempre.",
+    de1_minutes: "Minutos necessários", de1_quality: "Qualidade",
+    de1_plan_word: "PLANO", de1_cost: "Custo projetado",
+    de1_met: "Meta coberta pelo plano",
+    de1_short_t: "A META NÃO PODE SER CUMPRIDA — antes de queimar qualquer coisa",
+    de1_short: "Faltam: {n} min com os tanques de hoje",
+    de1_close_modal: "Ativar Modal → +~2 min/dia",
+    de1_close_paid: "Recarga paga pelo que falta: ≈ {x}",
+    de1_close_days: "Ou divida: {d} dias a $0 com os tanques de hoje",
+    de1_src_daily: "Tanques diários grátis", de1_src_kaggle: "GPU Kaggle", de1_src_modal: "GPU Modal",
+    de1_src_muse: "Reserva de finais Muse — só vencedoras", de1_src_paid: "Via paga",
+    de1_finals: "Finais: a reserva Muse renderiza as tomadas vencedoras — $0.",
+    de1_calm: "CALMA", de1_action: "AÇÃO",
+    de1_route_distilled: "Rascunho: LightX2V destilado · tanque GPU · 480p",
+    de1_route_distilled_off: "Rascunho: modelo completo — sem tanque GPU ligado, a via destilada dorme",
+    de1_route_action: "Cena de ação — modelo completo",
+    de1_route_full: "Rascunho: modelo completo",
+    de1_chain: "Reserva",
+    de1_face_reroute: "O portão de rosto falhou neste tipo de cena → redirecionada ao melhor motor para rostos (Seedance)",
+    de1_early_t: "PORTÃO DE ROSTO CEDO — foto + primeiro clipe, antes das cenas caras",
+    de1_early_photo: "Foto fixa do personagem", de1_early_clip: "Primeiro clipe da cena",
+    de1_pass: "Parece certo", de1_fail: "Mudou",
+    de1_early_ok: "Portão cedo aprovado — a lista de cenas está destravada.",
+    de1_early_hold: "Segurando: as cenas caras ficam travadas até a foto E o primeiro clipe passarem.",
+    de1_early_fail: "FALHOU cedo — corrija só a foto / o primeiro clipe. As cenas caras nunca queimaram.",
+    de1_early_none: "Ainda não conferido — o portão arma quando você confere a foto.",
+    de1_modal_label: "~37 horas L4/mês · ≈ +2 min prontos/dia",
+    de1_never18: "REGRA DURA: nunca para +18.",
+    de1_started_btn: "Eu comecei", de1_started: "COMEÇADO", de1_in_mix: "Já está na mistura do roteador.",
+    de1_gpu_t: "TANQUES GPU",
+  },
+};
+for (const L of Object.keys(I18N_DE1)) { if (I18N[L]) Object.assign(I18N[L], I18N_DE1[L]); }
+
+/* ================= THE ROUTING TABLE (data, not strings) =================
+   cls: "distilled" | "full" — the pipeline switch reads ONLY this.
+   tank: "daily" | "gpu" | "muse" | "paid" — where the burn lives.
+   lanes: the cocktail quality classes the engine may serve — a
+   fallback switch stays inside the shot's own class, always.
+   rife: a calm-shot helper flag on the distilled entry (data only).
+   faceBest: the engine face-gate failures reroute to. */
+const DE1_ENGINES = [
+  { id: "lightx2v", name: "LightX2V Lightning (distilled, 4-step)", cls: "distilled", tank: "gpu", lanes: ["free", "freemax"], costPerMin: 0, res: "480p", rife: true },
+  { id: "wan-gpu", name: "Wan — full model on a GPU tank", cls: "full", tank: "gpu", lanes: ["free", "freemax"], costPerMin: 0 },
+  { id: "pixverse", name: "PixVerse — free daily tank", cls: "full", tank: "daily", lanes: ["free", "freemax"], costPerMin: 0 },
+  { id: "dreamina", name: "Dreamina — free daily tank", cls: "full", tank: "daily", lanes: ["free", "freemax"], costPerMin: 0 },
+  { id: "flow", name: "Google Flow — free daily tank", cls: "full", tank: "daily", lanes: ["free", "freemax"], costPerMin: 0 },
+  { id: "comfy-hero", name: "Comfy Cloud — hero pass (Muse pool)", cls: "full", tank: "muse", lanes: ["freemax"], costPerMin: 0 },
+  { id: "zzai", name: "ZZAI Seedance — paid", cls: "full", tank: "paid", lanes: ["plan2", "plan3"], costPerMin: 1.5, faceBest: true },
+  { id: "hailuo", name: "MiniMax Hailuo — paid", cls: "full", tank: "paid", lanes: ["plan2", "plan3"], costPerMin: 5 },
+  { id: "kling", name: "Kling — paid", cls: "full", tank: "paid", lanes: ["plan3"], costPerMin: 5.04 },
+];
+function de1Engine(id) { return DE1_ENGINES.find(e => e.id === id) || null; }
+function de1FaceBest() { const e = DE1_ENGINES.find(x => x.faceBest); return e ? e.id : "zzai"; }
+function de1PaidRate() { const p = DE1_ENGINES.filter(e => e.tank === "paid"); return p.length ? Math.min(...p.map(e => e.costPerMin)) : 0; }
+
+/* ================= TANKS (Modal & friends, Trial-Vault style) =================
+   A tank enters the router mix only when HE marks it started
+   (ad_de1_tanks) or its da1_ enable is on. Activation itself
+   happens outside the app — de1_ only records his word. */
+const DE1_TANK_KEY = "ad_de1_tanks";
+function de1TankState() { try { return JSON.parse(localStorage.getItem(DE1_TANK_KEY) || "{}"); } catch { return {}; } }
+function de1TankStarted(id) { const s = de1TankState(); return !!(s[id] && s[id].started); }
+function de1TankActive(id) {
+  if (de1TankStarted(id)) return true;
+  try { return typeof da1IsActive === "function" && da1IsActive(id); } catch { return false; }
+}
+function de1MarkTankStarted(id) {
+  const s = de1TankState();
+  s[id] = { started: Date.now() };
+  try { localStorage.setItem(DE1_TANK_KEY, JSON.stringify(s)); } catch { /* private mode */ }
+  const def = (typeof DA1_DEFS !== "undefined") ? DA1_DEFS.find(d => d.id === id) : null;
+  if (def && typeof da1LedgerEvent === "function") { try { da1LedgerEvent(def.name, t("de1_started")); } catch { /* ledger is best-effort */ } }
+  try { toast(t("de1_started") + " — " + (def ? def.name : id)); } catch { /* toast is a bonus */ }
+}
+function de1GpuAvailable() { return de1TankActive("kaggle") || de1TankActive("modal") || de1TankActive("lightning") || de1TankActive("colab"); }
+
+/* ================= SHOT TAGS — CALM / ACTION ================= */
+const DE1_TAG_KEY = "ad_de1_tags";
+const DE1_ACTION_WORDS = ["danc", "fight", "run ", "running", "jump", "spin", "chase", "kick", "punch", "sport", "samba", "race", "racing", "leap", "dive", "swing", "throw", "catch", "sprint", "box", "skate", "surf", "swim", "climb", "flip", "corr", "luta", "pula", "gira", "perseg", "chuta", "soca", "esporte", "corrida", "baile", "luch", "salta", "persig", "patea", "golpea", "deporte"];
+function de1ProjKey(pkg) { if (!pkg) return "none"; return ((pkg.title || "movie") + "|" + (pkg.logline || "")).slice(0, 120); }
+function de1TagsAll() { try { return JSON.parse(localStorage.getItem(DE1_TAG_KEY) || "{}"); } catch { return {}; } }
+function de1InferTag(sh) {
+  try { const txt = shotText(sh || {}); return DE1_ACTION_WORDS.some(w => txt.includes(w)) ? "action" : "calm"; }
+  catch { return "calm"; }
+}
+function de1ShotTag(pkg, idx) {
+  const all = de1TagsAll();
+  const stored = all[de1ProjKey(pkg)] || {};
+  if (stored[idx] === "calm" || stored[idx] === "action") return stored[idx];
+  const shots = pkg ? flatShots(pkg) : [];
+  return de1InferTag(shots[idx] || {});
+}
+function de1SetShotTag(pkg, idx, tag) {
+  const all = de1TagsAll();
+  const k = de1ProjKey(pkg);
+  all[k] = all[k] || {};
+  all[k][idx] = tag;
+  try { localStorage.setItem(DE1_TAG_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+}
+
+/* ================= THE PIPELINE SWITCH =================
+   Draft routing for a shot. CALM + a GPU tank on → the distilled
+   lane. ACTION → a full engine, ALWAYS (the hard rule). No GPU
+   tank → calm drafts fall back to a full free engine and the plan
+   says the distilled lane sleeps. Finals/heroes always ride a
+   full engine. The fallback chain is the ordered same-class list
+   a mid-job switch walks — it can never leave the quality class,
+   and for ACTION shots it never contains a distilled entry. */
+function de1FallbackChain(lane, tag) {
+  return DE1_ENGINES
+    .filter(e => e.lanes.includes(lane) && (tag === "calm" || e.cls === "full"))
+    .sort((a, b) => a.costPerMin - b.costPerMin)
+    .map(e => e.id);
+}
+function de1RouteShot(pkg, idx, opts) {
+  opts = opts || {};
+  const lane = opts.lane || "free";
+  const tag = de1ShotTag(pkg, idx);
+  const gpu = de1GpuAvailable();
+  const chain = de1FallbackChain(lane, tag);
+  let primary, note;
+  if (opts.phase === "final") {
+    primary = (lane === "plan2" || lane === "plan3") ? de1FaceBest() : (gpu ? "wan-gpu" : "pixverse");
+    note = "final";
+  } else if (tag === "action") {
+    primary = (lane === "plan2" || lane === "plan3") ? de1FaceBest() : (gpu ? "wan-gpu" : "pixverse");
+    note = "action-full";
+  } else if (lane === "plan2" || lane === "plan3") {
+    primary = de1FaceBest();
+    note = "full";
+  } else if (gpu) {
+    primary = "lightx2v";
+    note = "distilled";
+  } else {
+    primary = gpu ? "wan-gpu" : "pixverse";
+    note = "distilled-off";
+  }
+  return { idx, tag, lane, primary, note, chain, faceBest: de1FaceBest() };
+}
+function de1RouteLine(r) {
+  if (!r) return "";
+  if (r.note === "distilled") return t("de1_route_distilled");
+  if (r.note === "distilled-off") return t("de1_route_distilled_off");
+  if (r.note === "action-full") return t("de1_route_action");
+  return t("de1_route_full");
+}
+
+/* ================= QC UPSTREAM — THE EARLY FACE GATE =================
+   State rides the zw1_ job record (job.de1). The gate ARMS the
+   moment he records a check; before that it changes nothing, so
+   every standing flow keeps its behavior. Once armed, photo AND
+   first clip must pass: zw1Gate holds (below) and the per-shot
+   upgrade door stays shut. The check itself is his eyes through
+   the qc1_/zw1_ slot — the score line stays the honest pending
+   line until a real scorer connects. */
+function de1EarlyState(job) { return (job && job.de1) || { armed: false, photo: "pending", firstClip: "pending" }; }
+function de1EarlyPassed(job) { const e = de1EarlyState(job); return e.photo === "pass" && e.firstClip === "pass"; }
+function de1EarlyFailed(job) { const e = de1EarlyState(job); return e.photo === "fail" || e.firstClip === "fail"; }
+function de1SetEarly(job, field, val) {
+  if (!job) return;
+  job.de1 = Object.assign({}, de1EarlyState(job), { armed: true });
+  job.de1[field] = val;
+  zw1Persist(job);
+}
+const _de1Zw1Gate = zw1Gate;
+zw1Gate = function (job, pkg) {
+  const g = _de1Zw1Gate(job, pkg);
+  if (!g.ok) return g;
+  try {
+    if (job && job.de1 && job.de1.armed && !de1EarlyPassed(job)) return { ok: false, why: "early" };
+  } catch { /* the gate never breaks the door it guards */ }
+  return g;
+};
+/* The expensive door: a per-shot paid upgrade stays shut while an
+   armed early gate has not passed — the board (with the early
+   section) opens instead. */
+const _de1OpenUpgradeConfirm = openUpgradeConfirm;
+openUpgradeConfirm = function (i) {
+  try {
+    if (typeof currentPackage !== "undefined" && currentPackage && !cmpIsSample()) {
+      const job = zw1JobForPackage(currentPackage);
+      if (job && job.de1 && job.de1.armed && !de1EarlyPassed(job)) { zw1BoardSheet(job, currentPackage, null); return; }
+    }
+  } catch { /* the gate never breaks the door it guards */ }
+  return _de1OpenUpgradeConfirm(i);
+};
+
+/* ---- the board sheet gains tags + the early gate ---- */
+function de1EarlySectionHTML(job) {
+  const e = de1EarlyState(job);
+  const row = (field, label) => {
+    const st = e[field] || "pending";
+    return `<div class="de1-early-row" data-de1-early-row="${field}">
+      <span class="de1-early-name">${esc(label)}</span>
+      <span class="badge ${st === "pass" ? "ok" : st === "fail" ? "bad" : ""}">${st === "pass" ? esc(t("qc1_pass")) : st === "fail" ? esc(t("qc1_fail")) : esc(t("qc1_eyes"))}</span>
+      <span class="row gap">
+        <button class="btn btn-ghost small" type="button" data-de1-early="${field}:pass">${esc(t("de1_pass"))}</button>
+        <button class="btn btn-ghost small" type="button" data-de1-early="${field}:fail">${esc(t("de1_fail"))}</button>
+      </span></div>`;
+  };
+  const status = de1EarlyPassed(job) ? `<p class="hint" style="color:#8fe3a8">${esc(t("de1_early_ok"))}</p>`
+    : de1EarlyFailed(job) ? `<p class="hint" style="color:#ffb3ab">${esc(t("de1_early_fail"))}</p>`
+    : e.armed ? `<p class="hint">${esc(t("de1_early_hold"))}</p>`
+    : `<p class="hint">${esc(t("de1_early_none"))}</p>`;
+  return `<div class="de1-early">
+    <p class="ba-lbl">${ic("gauge")} ${esc(t("de1_early_t"))}</p>
+    ${row("photo", t("de1_early_photo"))}
+    ${row("firstClip", t("de1_early_clip"))}
+    <p class="hint">${esc(t("zw1_passline"))}: ${esc(String(zw1PassLine().toFixed(2)))} · ${esc(t("zw1_score_pending"))}</p>
+    ${status}
+  </div>`;
+}
+const _de1Zw1BoardSheet = zw1BoardSheet;
+zw1BoardSheet = function (job, pkg, onReady) {
+  _de1Zw1BoardSheet(job, pkg, onReady);
+  try {
+    const body = document.getElementById("sheet-body");
+    if (!body || !job) return;
+    /* CALM / ACTION chips + the route line on every board row. */
+    const rows = body.querySelectorAll(".zw1-board-row");
+    rows.forEach((rowEl, idx) => {
+      if (rowEl.querySelector(".de1-tag")) return;
+      const r = de1RouteShot(pkg, idx, {});
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "de1-tag " + r.tag;
+      chip.dataset.de1Tag = String(idx);
+      chip.textContent = r.tag === "action" ? t("de1_action") : t("de1_calm");
+      chip.addEventListener("click", () => {
+        de1SetShotTag(pkg, idx, r.tag === "action" ? "calm" : "action");
+        zw1BoardSheet(job, pkg, onReady);
+      });
+      rowEl.appendChild(chip);
+      const line = document.createElement("p");
+      line.className = "de1-route-line";
+      line.textContent = de1RouteLine(r);
+      rowEl.insertAdjacentElement("afterend", line);
+    });
+    /* The early face gate — only for jobs with a character to check. */
+    if (pkg && (pkg.characters || []).length && !body.querySelector(".de1-early")) {
+      const sec = document.createElement("div");
+      sec.innerHTML = de1EarlySectionHTML(job);
+      const anchor = document.getElementById("zw1-approve-board");
+      if (anchor && anchor.parentElement) anchor.parentElement.insertAdjacentElement("beforebegin", sec);
+      else body.appendChild(sec);
+      sec.querySelectorAll("[data-de1-early]").forEach(b => b.addEventListener("click", () => {
+        const [field, val] = b.dataset.de1Early.split(":");
+        de1SetEarly(job, field, val);
+        zw1BoardSheet(job, pkg, onReady);
+      }));
+    }
+  } catch { /* the board stands on its own */ }
+};
+
+/* ================= TARGET LOCK — THE PLAN =================
+   Capacity math is PLAN math, labeled as such: the free daily
+   tanks together finish ≈5 min/day (the app's recorded baseline);
+   one GPU tank class adds ≈+2 finished min/day (Modal's own card
+   label carries the same figure). The Muse pool renders finals
+   of winning takes at $0 — it adds no raw minutes. A paid lane
+   can always fill a shortfall (money, shown); a FREE lane cannot
+   buy inside itself, so its shortfall card names the closers. */
+const DE1_DAILY_MIN = 5;
+const DE1_GPU_MIN = 2;
+const DE1_TARGET_KEY = "ad_de1_targets";
+function de1Targets() { try { return JSON.parse(localStorage.getItem(DE1_TARGET_KEY) || "{}"); } catch { return {}; } }
+function de1TargetFor(pkg) {
+  const all = de1Targets();
+  const saved = all[de1ProjKey(pkg)];
+  if (saved && Number(saved.minutes) > 0 && CK1_LANES.includes(saved.lane)) return { minutes: Number(saved.minutes), lane: saved.lane };
+  const shots = pkg ? flatShots(pkg) : [];
+  const totalSec = shots.reduce((a, sh) => a + zw1ShotSeconds(sh), 0);
+  let lane = "free";
+  try { const lt = rc1TierOf(pkg); if (lt && lt !== "unknown") lane = lt; } catch { /* default free */ }
+  return { minutes: Math.max(1, Math.ceil(totalSec / 60)), lane };
+}
+function de1SaveTarget(pkg, target) {
+  const all = de1Targets();
+  all[de1ProjKey(pkg)] = { minutes: Math.max(0, Number(target.minutes) || 0), lane: CK1_LANES.includes(target.lane) ? target.lane : "free" };
+  try { localStorage.setItem(DE1_TARGET_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+}
+function de1FaceFailed(job, idx) {
+  const sh = job && job.shots && job.shots[idx];
+  if (!sh) return false;
+  return (sh.takes || []).some(tk => tk.status === "rejected" && tk.reason === "face");
+}
+function de1ComposePlan(pkg, target) {
+  target = target || de1TargetFor(pkg);
+  const shots = pkg ? flatShots(pkg) : [];
+  const totalSec = shots.reduce((a, sh) => a + zw1ShotSeconds(sh), 0);
+  const job = pkg ? zw1JobForPackage(pkg) : null;
+  const routes = shots.map((sh, i) => {
+    const r = de1RouteShot(pkg, i, { lane: target.lane });
+    if (de1FaceFailed(job, i)) r.faceReroute = de1FaceBest();
+    return r;
+  });
+  const sources = [{ id: "daily", minutes: DE1_DAILY_MIN, costPerMin: 0 }];
+  if (de1TankActive("kaggle")) sources.push({ id: "kaggle", minutes: DE1_GPU_MIN, costPerMin: 0 });
+  if (de1TankActive("modal")) sources.push({ id: "modal", minutes: DE1_GPU_MIN, costPerMin: 0 });
+  const freeCap = sources.reduce((a, s) => a + s.minutes, 0);
+  const need = Math.max(Number(target.minutes) || 0, Math.round((totalSec / 60) * 100) / 100);
+  const mix = [];
+  let remaining = need, cost = 0;
+  for (const s of sources) {
+    if (remaining <= 0) break;
+    const take = Math.min(s.minutes, remaining);
+    if (take > 0) { mix.push({ source: s.id, minutes: Math.round(take * 100) / 100, cost: 0 }); remaining = Math.round((remaining - take) * 100) / 100; }
+  }
+  let met = true, shortfall = 0; const closers = [];
+  if (remaining > 0) {
+    if (target.lane === "plan2" || target.lane === "plan3") {
+      const rate = de1PaidRate();
+      const c = Math.round(remaining * rate * 100) / 100;
+      mix.push({ source: "paid", minutes: remaining, cost: c });
+      cost = c;
+      remaining = 0;
+    } else {
+      met = false;
+      shortfall = remaining;
+      if (!de1TankActive("modal")) closers.push({ kind: "modal", minutes: DE1_GPU_MIN });
+      closers.push({ kind: "paid", minutes: shortfall, cost: Math.round(shortfall * de1PaidRate() * 100) / 100 });
+      closers.push({ kind: "days", days: Math.max(2, Math.ceil(need / Math.max(1, freeCap))) });
+    }
+  }
+  return { key: de1ProjKey(pkg), minutes: need, targetMin: Number(target.minutes) || 0, lane: target.lane,
+    totalSec, routes, mix, cost, met, shortfall, closers, freeCap,
+    modalInMix: mix.some(m => m.source === "modal"),
+    early: job ? { armed: de1EarlyState(job).armed, passed: de1EarlyPassed(job), failed: de1EarlyFailed(job) } : { armed: false, passed: false, failed: false } };
+}
+function de1PlanHTML(plan) {
+  if (!plan) return "";
+  const srcName = (id) => t("de1_src_" + id);
+  const mixLines = plan.mix.map(m => `<p class="meta">${esc(srcName(m.source))}: <strong>${esc(String(m.minutes))} min</strong>${m.cost > 0 ? " · " + esc(money(m.cost)) : " · $0"}</p>`).join("");
+  const head = plan.met
+    ? `<p class="hint" style="color:#8fe3a8">${ic("check")} ${esc(t("de1_met"))} · ${esc(t("de1_cost"))}: <strong>${esc(money(plan.cost))}</strong></p>`
+    : `<div class="de1-short" data-de1-shortfall>
+        <p class="hint" style="color:#ffb3ab"><strong>${esc(t("de1_short_t"))}</strong></p>
+        <p class="meta">${esc(t("de1_short").replace("{n}", String(plan.shortfall)))}</p>
+        ${plan.closers.map(c => c.kind === "modal" ? `<p class="meta">${ic("spark")} ${esc(t("de1_close_modal"))}</p>`
+          : c.kind === "paid" ? `<p class="meta">${ic("spark")} ${esc(t("de1_close_paid").replace("{x}", money(c.cost)))}</p>`
+          : `<p class="meta">${ic("spark")} ${esc(t("de1_close_days").replace("{d}", String(c.days)))}</p>`).join("")}
+      </div>`;
+  const earlyLine = plan.early.passed ? `<p class="hint" style="color:#8fe3a8">${esc(t("de1_early_ok"))}</p>`
+    : plan.early.failed ? `<p class="hint" style="color:#ffb3ab">${esc(t("de1_early_fail"))}</p>`
+    : plan.early.armed ? `<p class="hint">${esc(t("de1_early_hold"))}</p>`
+    : `<p class="hint">${esc(t("de1_early_none"))}</p>`;
+  const shotLines = plan.routes.map(r => {
+    const eng = de1Engine(r.primary);
+    const chain = r.chain.map(id => { const e = de1Engine(id); return e ? e.name.split(" — ")[0].split(" (")[0] : id; }).join(" → ");
+    return `<div class="de1-shot" data-de1-shot="${r.idx}">
+      <p class="meta"><strong>${esc(t("zw1_shot").replace("{n}", r.idx + 1))}</strong> · <span class="badge ${r.tag === "action" ? "bad" : "ai"}">${esc(r.tag === "action" ? t("de1_action") : t("de1_calm"))}</span> ${esc(eng ? eng.name : r.primary)}</p>
+      <p class="hint">${esc(de1RouteLine(r))}</p>
+      <p class="hint">${esc(t("de1_chain"))}: ${esc(chain)}</p>
+      ${r.faceReroute ? `<p class="hint" style="color:#ffb3ab">${esc(t("de1_face_reroute"))}</p>` : ""}
+    </div>`;
+  }).join("");
+  return `<div class="de1-plan" data-de1-plan>
+    ${head}
+    ${mixLines}
+    <p class="hint">${esc(t("de1_finals"))}</p>
+    ${earlyLine}
+    ${shotLines}
+  </div>`;
+}
+function de1TargetCardHTML(pkg) {
+  const target = de1TargetFor(pkg);
+  return `<div class="card de1-card" data-de1-card>
+    <h3>${ic("target")} ${esc(t("de1_t"))} <span class="badge gold">${esc(t("de1_plan_word"))}</span></h3>
+    <p class="meta">${esc(t("de1_d"))}</p>
+    <div class="row gap wrap" style="margin-top:8px">
+      <label class="vp1-speed">${esc(t("de1_minutes"))}
+        <input type="number" min="0" step="0.5" value="${esc(String(target.minutes))}" data-de1-min style="width:84px"></label>
+    </div>
+    <p class="ba-lbl" style="margin-top:8px">${esc(t("de1_quality"))}</p>
+    <div class="row gap wrap">${CK1_LANES.map(id => `<button type="button" class="zw1-chip ${id === target.lane ? "sel" : ""}" data-de1-lane="${id}">${esc(t("ck1_" + id))}</button>`).join("")}</div>
+    <div data-de1-plan-slot>${de1PlanHTML(de1ComposePlan(pkg, target))}</div>
+  </div>`;
+}
+function de1WireTargetCard(root, pkg) {
+  if (!root || !pkg) return;
+  const slot = root.querySelector("[data-de1-plan-slot]");
+  const refresh = () => { if (slot) slot.innerHTML = de1PlanHTML(de1ComposePlan(pkg)); };
+  const min = root.querySelector("[data-de1-min]");
+  if (min) min.addEventListener("change", () => {
+    const cur = de1TargetFor(pkg);
+    de1SaveTarget(pkg, { minutes: Number(min.value) || 0, lane: cur.lane });
+    refresh();
+  });
+  root.querySelectorAll("[data-de1-lane]").forEach(b => b.addEventListener("click", () => {
+    const cur = de1TargetFor(pkg);
+    de1SaveTarget(pkg, { minutes: cur.minutes, lane: b.dataset.de1Lane });
+    root.querySelectorAll("[data-de1-lane]").forEach(x => x.classList.toggle("sel", x === b));
+    refresh();
+  }));
+}
+/* On the Produce step, beside the zw1_ job card. */
+function de1TargetRender() {
+  const el = document.getElementById("prep-produce");
+  if (!el || typeof currentPackage === "undefined" || !currentPackage) return;
+  let host = document.getElementById("de1-target-host");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "de1-target-host";
+    const zw = document.getElementById("zw1-job-host");
+    if (zw) zw.insertAdjacentElement("afterend", host); else el.insertAdjacentElement("afterend", host);
+  }
+  host.innerHTML = de1TargetCardHTML(currentPackage);
+  de1WireTargetCard(host, currentPackage);
+}
+const _de1RenderPrepProduce = renderPrepProduce;
+renderPrepProduce = function () {
+  _de1RenderPrepProduce();
+  try { de1TargetRender(); } catch { /* the produce step stands on its own */ }
+};
+/* In the Produce confirm sheet: the Plan Card above the SEND. */
+const _de1OpenProduceConfirm = openProduceConfirm;
+openProduceConfirm = function () {
+  const r = _de1OpenProduceConfirm();
+  try {
+    const goBtn = document.getElementById("r28-prod-go");
+    const body = document.getElementById("sheet-body");
+    if (goBtn && body && typeof currentPackage !== "undefined" && currentPackage && !body.querySelector("[data-de1-card]")) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = de1TargetCardHTML(currentPackage);
+      const card = wrap.firstElementChild;
+      if (card) { goBtn.insertAdjacentElement("beforebegin", card); de1WireTargetCard(card, currentPackage); }
+    }
+  } catch { /* the sheet stands on its own */ }
+  return r;
+};
+
+/* ================= MODAL — FIRST-CLASS TANK =================
+   The Arsenal card gains its real label, the never-+18 hard rule,
+   and the Trial-Vault-style started marking. Until he marks it,
+   Modal stays GUARDADO and out of the mix; the ATIVAR on the card
+   keeps its standing mg1Ext behavior (the account step is his,
+   outside the app). */
+const _de1Da1ItemHTML = da1ItemHTML;
+da1ItemHTML = function (def) {
+  let html = _de1Da1ItemHTML(def);
+  if (def && def.id === "modal") {
+    const started = de1TankStarted("modal");
+    const extra = `<p class="meta de1-modal-line">${esc(t("de1_modal_label"))}</p>
+      <p class="hint" style="color:#ffb3ab">${esc(t("de1_never18"))}</p>
+      ${started
+        ? `<p class="meta"><span class="badge ok">${esc(t("de1_started"))} · ${esc(new Date(de1TankState().modal.started).toLocaleDateString())}</span> ${esc(t("de1_in_mix"))}</p>`
+        : `<div class="row gap" style="margin-top:8px"><button class="btn btn-gold small" type="button" data-de1-tank-start="modal">${esc(t("de1_started_btn"))}</button></div>`}`;
+    const i = html.lastIndexOf("</div>");
+    html = i > 0 ? html.slice(0, i) + extra + html.slice(i) : html + extra;
+  }
+  return html;
+};
+const _de1Da1Render = da1Render;
+da1Render = function () {
+  _de1Da1Render();
+  try {
+    document.querySelectorAll("[data-de1-tank-start]").forEach(b => b.addEventListener("click", () => {
+      de1MarkTankStarted(b.dataset.de1TankStart);
+      da1Render();
+    }));
+  } catch { /* the panel stands on its own */ }
+};
+/* The GPU tanks on the ALERT thermometers (ut1_ strip). */
+const _de1Al1Render = al1Render;
+al1Render = function () {
+  _de1Al1Render();
+  try {
+    const el = document.getElementById("alert1-body");
+    if (!el || el.querySelector(".de1-gpu-strip")) return;
+    el.insertAdjacentHTML("beforeend", `<div class="de1-gpu-strip">${typeof ut1StripHTML === "function" ? ut1StripHTML(["kaggle", "modal"], "de1_gpu_t") : ""}</div>`);
+  } catch { /* the Alert screen stands on its own */ }
+};
+
+/* ================= OVHCLOUD — TRIAL VAULT ENTRY ONLY =================
+   Un-started, no activation wiring — literally: the card renders
+   inside the Trial Vault as de1_'s own entry (its own class, no
+   start button, nothing recorded), and tv1_'s catalog data keeps
+   its standing contract (it ships empty of invented trials; the
+   t47 mechanics suite guards that). Figures are the hunt's
+   verified ones (the same entry the FREE_FUEL gauge carries). */
+const _de1Tv1Render = tv1Render;
+tv1Render = function () {
+  _de1Tv1Render();
+  try {
+    const el = document.getElementById("tv1-body");
+    if (!el || el.querySelector(".de1-ovh-card")) return;
+    el.insertAdjacentHTML("beforeend", `<div class="card de1-ovh-card">
+      <h3>OVHcloud</h3>
+      <p class="meta">${esc(t("tv1_gift"))}: <strong>$200 first month, one-time · ~190 GPU-hours booster month</strong> · ${esc(t("tv1_days").replace("{n}", 30))} · ${esc(t("tv1_clock_firstuse"))}</p>
+      <p class="meta"><strong>${esc(t("tv1_unstarted"))}</strong></p>
+    </div>`);
+  } catch { /* the vault stands on its own */ }
+};
+
+window.DE1_ENGINES = DE1_ENGINES;
+window.de1RouteShot = de1RouteShot;
+window.de1FallbackChain = de1FallbackChain;
+window.de1ComposePlan = de1ComposePlan;
+window.de1ShotTag = de1ShotTag;
+window.de1SetShotTag = de1SetShotTag;
+window.de1EarlyState = de1EarlyState;
+window.de1EarlyPassed = de1EarlyPassed;
+window.de1TankActive = de1TankActive;
+window.de1TankStarted = de1TankStarted;
+window.de1MarkTankStarted = de1MarkTankStarted;
+window.de1TargetFor = de1TargetFor;
+
+/* =====================================================================
+   THEATER55 — TWO BLENDS, TWO NAMES (Rodrigo's order, 2026-12-16)
+   ---------------------------------------------------------------------
+   The word "blend" was carrying TWO different features. They now
+   have two different names, and the app never confuses them:
+
+   eb1_ EASY BLEND — hybrid ROUTING. Free scenes as much as
+   possible, hard scenes paid, the price shown first. A mode toggle
+   in TWO places (his placement order from the Milo work): a
+   full-width bar on Home under the header, always visible, and an
+   entry in the Modules sheet — both drive the SAME persisted state
+   (ad_eb1_on). When ON, every shot on the Preview Board gets the
+   Hybrid Judge's verdict chip (FREE / PAID + the reason in plain
+   words), and the Plan Card shows the BLEND MATH before SEND:
+   free seconds, paid seconds, paid total $, per-shot lane list.
+   Flipping a shot's route by hand recomputes the totals. The blend
+   respects Target Lock (de1_): it reads the project's minutes /
+   quality target and never touches de1ComposePlan — the shortfall
+   doctrine stays exactly where de1_ put it. Routes are PLANS over
+   the existing DE1_ENGINES table; no new generation path exists.
+
+   sm1_ STYLE MELT — style/scene A melting into style/scene B with
+   a transition. An EDIT instruction: on the Preview Board, between
+   two adjacent scenes, a melt control (from-style, to-style,
+   transition type, duration). Stored in ad_sm1_melts keyed by
+   job + scene pair AND mirrored onto the zw1_ job record
+   (job.sm1), so it travels with the job into Produce as an
+   assembly instruction — labeled "applied at assembly" everywhere.
+   NO rendered preview of a melt is faked: the app has no honest
+   way to crossfade two un-produced scenes, so none is shown.
+   A melt never changes a shot's Easy Blend route or Target Lock
+   class — the two features share nothing but a page.
+
+   All local state (ad_eb1_on / ad_eb1_routes / ad_sm1_melts).
+   ZERO new network.
+   ===================================================================== */
+Object.assign(ICONS, {
+  blend: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
+  melt: '<path d="M4 18c3-6 5-9 8-12 3 3 5 6 8 12"/><path d="M4 18h16"/>',
+});
+const I18N_T55 = {
+  en: {
+    eb1_t: "EASY BLEND",
+    eb1_d: "Free scenes first — only the hard scenes pay. The price shows before anything burns.",
+    eb1_on: "ON", eb1_off: "OFF",
+    eb1_free: "FREE", eb1_paid: "PAID",
+    eb1_r_face: "Face close-up — free engines drift faces",
+    eb1_r_action: "Action shot — motion needs the strong engine",
+    eb1_r_hero: "Hero / final shot — the one everyone remembers",
+    eb1_r_text: "Text on screen — the letters must come out clean",
+    eb1_r_calm: "Calm and wide — the free lane holds it",
+    eb1_flipped: "Flipped by hand",
+    eb1_math_t: "EASY BLEND — THE BLEND MATH",
+    eb1_plan_word: "PLAN",
+    eb1_totals: "Free {f}s · Paid {p}s · Paid total {c}",
+    eb1_target: "Respects Target Lock: {m} min · {q}",
+    eb1_off_line: "Easy Blend is OFF — shots follow the plan as-is. Turn it on (Home bar or Modules) to judge shot by shot.",
+    eb1_mod_sub: "Free scenes first, hard scenes paid — price first",
+    sm1_t: "STYLE MELT",
+    sm1_set: "Set melt", sm1_edit: "Edit melt",
+    sm1_between: "Between {a} → {b}",
+    sm1_from: "From style — scene A", sm1_to: "To style — scene B",
+    sm1_type: "Transition", sm1_crossfade: "Crossfade", sm1_dip: "Dip to black", sm1_cut: "Cut",
+    sm1_dur: "Duration",
+    sm1_assembly: "Applied at assembly — an edit instruction that travels with the job into Produce. No preview is rendered here.",
+    sm1_save: "Save melt", sm1_remove: "Remove melt",
+    sm1_none: "Not set",
+    sm1_from_ph: "e.g. warm golden light, soft film look",
+    sm1_to_ph: "e.g. cold neon night, sharp digital look",
+  },
+  es: {
+    eb1_t: "EASY BLEND",
+    eb1_d: "Escenas gratis primero — solo pagan las escenas difíciles. El precio se ve antes de quemar nada.",
+    eb1_on: "ON", eb1_off: "OFF",
+    eb1_free: "GRATIS", eb1_paid: "DE PAGO",
+    eb1_r_face: "Primer plano de rostro — los motores gratis mueven los rostros",
+    eb1_r_action: "Toma de acción — el movimiento necesita el motor fuerte",
+    eb1_r_hero: "Toma héroe / final — la que todos recuerdan",
+    eb1_r_text: "Texto en pantalla — las letras deben salir limpias",
+    eb1_r_calm: "Calma y abierta — la vía gratis la sostiene",
+    eb1_flipped: "Cambiada a mano",
+    eb1_math_t: "EASY BLEND — LAS CUENTAS DE LA MEZCLA",
+    eb1_plan_word: "PLAN",
+    eb1_totals: "Gratis {f}s · De pago {p}s · Total de pago {c}",
+    eb1_target: "Respeta el Objetivo Bloqueado: {m} min · {q}",
+    eb1_off_line: "Easy Blend está OFF — las tomas siguen el plan tal cual. Actívalo (barra en Inicio o Módulos) para juzgar toma por toma.",
+    eb1_mod_sub: "Escenas gratis primero, las difíciles de pago — precio primero",
+    sm1_t: "STYLE MELT",
+    sm1_set: "Crear fusión", sm1_edit: "Editar fusión",
+    sm1_between: "Entre {a} → {b}",
+    sm1_from: "Estilo de origen — escena A", sm1_to: "Estilo destino — escena B",
+    sm1_type: "Transición", sm1_crossfade: "Fundido cruzado", sm1_dip: "Fundido a negro", sm1_cut: "Corte",
+    sm1_dur: "Duración",
+    sm1_assembly: "Se aplica en el montaje — una instrucción de edición que viaja con el trabajo a Producir. Aquí no se renderiza ninguna vista previa.",
+    sm1_save: "Guardar fusión", sm1_remove: "Quitar fusión",
+    sm1_none: "Sin definir",
+    sm1_from_ph: "ej. luz dorada cálida, aspecto de cine suave",
+    sm1_to_ph: "ej. noche neón fría, aspecto digital nítido",
+  },
+  pt: {
+    eb1_t: "EASY BLEND",
+    eb1_d: "Cenas grátis primeiro — só as cenas difíceis pagam. O preço aparece antes de queimar qualquer coisa.",
+    eb1_on: "ON", eb1_off: "OFF",
+    eb1_free: "GRÁTIS", eb1_paid: "PAGO",
+    eb1_r_face: "Close de rosto — motores grátis desviam rostos",
+    eb1_r_action: "Cena de ação — o movimento precisa do motor forte",
+    eb1_r_hero: "Cena herói / final — a que todo mundo lembra",
+    eb1_r_text: "Texto na tela — as letras precisam sair limpas",
+    eb1_r_calm: "Calma e aberta — a via grátis segura",
+    eb1_flipped: "Virada à mão",
+    eb1_math_t: "EASY BLEND — AS CONTAS DA MISTURA",
+    eb1_plan_word: "PLANO",
+    eb1_totals: "Grátis {f}s · Pago {p}s · Total pago {c}",
+    eb1_target: "Respeita a Meta Travada: {m} min · {q}",
+    eb1_off_line: "O Easy Blend está OFF — as cenas seguem o plano como está. Ligue (barra na Home ou Módulos) para julgar cena por cena.",
+    eb1_mod_sub: "Cenas grátis primeiro, as difíceis pagas — preço primeiro",
+    sm1_t: "STYLE MELT",
+    sm1_set: "Criar fusão", sm1_edit: "Editar fusão",
+    sm1_between: "Entre {a} → {b}",
+    sm1_from: "Estilo de origem — cena A", sm1_to: "Estilo destino — cena B",
+    sm1_type: "Transição", sm1_crossfade: "Crossfade", sm1_dip: "Fade para preto", sm1_cut: "Corte",
+    sm1_dur: "Duração",
+    sm1_assembly: "Aplicado na montagem — uma instrução de edição que viaja com o trabalho até Produzir. Nenhuma prévia é renderizada aqui.",
+    sm1_save: "Salvar fusão", sm1_remove: "Remover fusão",
+    sm1_none: "Não definido",
+    sm1_from_ph: "ex. luz dourada quente, visual de filme suave",
+    sm1_to_ph: "ex. noite neon fria, visual digital nítido",
+  },
+};
+for (const L of Object.keys(I18N_T55)) { if (I18N[L]) Object.assign(I18N[L], I18N_T55[L]); }
+
+/* ================= EB1 — STATE ================= */
+const EB1_ON_KEY = "ad_eb1_on";
+const EB1_ROUTE_KEY = "ad_eb1_routes";
+function eb1On() { try { return localStorage.getItem(EB1_ON_KEY) === "1"; } catch { return false; } }
+function eb1SetOn(v) {
+  try { localStorage.setItem(EB1_ON_KEY, v ? "1" : "0"); } catch { /* private mode */ }
+  try { eb1RenderBar(); } catch { /* the bar is a surface, not the state */ }
+  /* The Plan Card carries the blend section — refresh it in place
+     so the toggle is live on every surface, not just the next
+     render cycle. */
+  try { if (typeof de1TargetRender === "function") de1TargetRender(); } catch { /* the card re-renders on the road */ }
+  try { document.querySelectorAll("[data-eb1-state]").forEach(el => { el.textContent = v ? t("eb1_on") : t("eb1_off"); }); } catch { /* sheet closed */ }
+}
+
+/* ================= EB1 — THE HYBRID JUDGE =================
+   Default route: FREE. A shot is HARD — and routes to a PAID
+   candidate — when it carries a face close-up, an ACTION tag
+   (de1_), the hero/final slot, or text on screen. The reasons are
+   plain words, shown next to the chip, in his language. */
+const EB1_FACE_RE = /(close[-\s]?up|closeup|portrait|headshot|primer plano|primeiro plano)/;
+const EB1_FACE_WORD_RE = /\b(face|rostro|cara|rosto|retrato)\b/;
+const EB1_TEXT_RE = /(title card|on-screen text|text on screen|lettering|texto en pantalla|texto na tela|letrero|letreiro)/;
+function eb1JudgeShot(pkg, idx) {
+  const shots = pkg ? flatShots(pkg) : [];
+  const sh = shots[idx] || {};
+  const txt = shotText(sh);
+  const reasons = [];
+  if (EB1_FACE_RE.test(txt) || EB1_FACE_WORD_RE.test(txt) || (sh.director && sh.director.lens === "85mm")) reasons.push("face");
+  if (de1ShotTag(pkg, idx) === "action") reasons.push("action");
+  if (shots.length > 0 && idx === shots.length - 1) reasons.push("hero");
+  if (sh.textOnScreen || sh.text || EB1_TEXT_RE.test(txt)) reasons.push("text");
+  return { idx, hard: reasons.length > 0, reasons, route: reasons.length ? "paid" : "free" };
+}
+function eb1ReasonText(j) {
+  if (!j || !j.reasons || !j.reasons.length) return t("eb1_r_calm");
+  return j.reasons.map(r => t("eb1_r_" + r)).join(" · ");
+}
+/* His hand beats the judge: a flipped route is stored per project
+   and shot (ad_eb1_routes) and the totals follow it. */
+function eb1RoutesAll() { try { return JSON.parse(localStorage.getItem(EB1_ROUTE_KEY) || "{}"); } catch { return {}; } }
+function eb1RouteOverrides(pkg) { return eb1RoutesAll()[de1ProjKey(pkg)] || {}; }
+function eb1SetRoute(pkg, idx, route) {
+  const all = eb1RoutesAll();
+  const k = de1ProjKey(pkg);
+  all[k] = all[k] || {};
+  all[k][idx] = route === "paid" ? "paid" : "free";
+  try { localStorage.setItem(EB1_ROUTE_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+}
+function eb1ShotRoute(pkg, idx) {
+  const j = eb1JudgeShot(pkg, idx);
+  const ov = eb1RouteOverrides(pkg)[idx];
+  return { idx, route: (ov === "paid" || ov === "free") ? ov : j.route, judge: j.route, reasons: j.reasons, overridden: !!ov };
+}
+/* The engines a route points at come from the SAME table de1_
+   routes with — a FREE verdict rides the shot's free-class route,
+   a PAID verdict rides the paid-class candidate. Nothing invented. */
+function eb1FreeEngine(pkg, idx, target) {
+  const lane = target && (target.lane === "free" || target.lane === "freemax") ? target.lane : "free";
+  return de1Engine(de1RouteShot(pkg, idx, { lane }).primary);
+}
+function eb1PaidEngine(pkg, idx) {
+  return de1Engine(de1RouteShot(pkg, idx, { lane: "plan3" }).primary);
+}
+function eb1BlendMath(pkg) {
+  const shots = pkg ? flatShots(pkg) : [];
+  const target = pkg ? de1TargetFor(pkg) : { minutes: 0, lane: "free" };
+  const rows = shots.map((sh, i) => {
+    const r = eb1ShotRoute(pkg, i);
+    const sec = zw1ShotSeconds(sh);
+    const pe = eb1PaidEngine(pkg, i);
+    const fe = eb1FreeEngine(pkg, i, target);
+    const eng = r.route === "paid" ? pe : fe;
+    const cost = r.route === "paid" ? Math.round((sec / 60) * (pe ? pe.costPerMin : 0) * 100) / 100 : 0;
+    return { idx: i, route: r.route, judge: r.judge, reasons: r.reasons, overridden: r.overridden,
+      seconds: sec, cost, engine: eng ? eng.id : "", engineName: eng ? eng.name : "" };
+  });
+  const freeSec = rows.filter(r => r.route === "free").reduce((a, r) => a + r.seconds, 0);
+  const paidSec = rows.filter(r => r.route === "paid").reduce((a, r) => a + r.seconds, 0);
+  const paidCost = Math.round(rows.reduce((a, r) => a + r.cost, 0) * 100) / 100;
+  return { on: eb1On(), target, rows, freeSec, paidSec, paidCost, totalSec: freeSec + paidSec };
+}
+
+/* ================= EB1 — THE HOME BAR =================
+   Full width, under the header, always visible. The toggle here
+   and the Modules entry below are ONE state (ad_eb1_on). */
+function eb1RenderBar() {
+  const bar = document.getElementById("eb1-bar");
+  if (!bar) return;
+  const on = eb1On();
+  bar.innerHTML = `<div class="eb1-bar">
+    <span class="t31-mod-ic">${ic("blend")}</span>
+    <span class="eb1-bar-tx"><strong>${esc(t("eb1_t"))}</strong><small>${esc(t("eb1_d"))}</small></span>
+    <button type="button" class="eb1-switch ${on ? "on" : "off"}" data-eb1-toggle aria-pressed="${on}">${esc(on ? t("eb1_on") : t("eb1_off"))}</button>
+  </div>`;
+  const tg = bar.querySelector("[data-eb1-toggle]");
+  if (tg) tg.addEventListener("click", () => eb1SetOn(!eb1On()));
+}
+eb1RenderBar();
+const _eb1ApplyLang = applyLang;
+applyLang = function () { _eb1ApplyLang(); try { eb1RenderBar(); } catch { /* the bar is decorative */ } };
+
+/* ================= EB1 — THE MODULES ENTRY =================
+   An entry in the standing Modules sheet (hm1OpenModules →
+   mg1OpenModules since theater50): a full-width toggle row UNDER
+   the tile grid — deliberately NOT a 12th .mg1-tile, because the
+   grid's 11 tiles are a locked surface (theater52's suite guards
+   the count; the de1_ OVH entry set the same precedent in the
+   Trial Vault). Same state, same toggle: the row's badge updates
+   in place; the Home bar re-renders through eb1SetOn. */
+const _eb1Hm1OpenModules = hm1OpenModules;
+hm1OpenModules = function () {
+  _eb1Hm1OpenModules();
+  try {
+    const body = document.getElementById("sheet-body");
+    const grid = body ? body.querySelector(".mg1-grid") : null;
+    if (!body || !grid || body.querySelector("[data-eb1-mod]")) return;
+    const on = eb1On();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "eb1-mod-row";
+    btn.dataset.eb1Mod = "1";
+    btn.innerHTML = `<span class="t31-mod-ic">${ic("blend")}</span>
+      <span class="eb1-bar-tx"><strong>${esc(t("eb1_t"))}</strong><small>${esc(t("eb1_mod_sub"))}</small></span>
+      <span class="badge" data-eb1-state>${esc(on ? t("eb1_on") : t("eb1_off"))}</span>`;
+    btn.addEventListener("click", () => eb1SetOn(!eb1On()));
+    grid.insertAdjacentElement("afterend", btn);
+  } catch { /* the sheet stands on its own */ }
+};
+
+/* ================= EB1 — THE BLEND MATH ON THE PLAN CARD =================
+   Appended inside de1PlanHTML, so BOTH Plan Card surfaces (Produce
+   step + Produce confirm sheet) carry it and every de1 refresh
+   re-renders it. The per-shot rows carry the flip buttons; the
+   totals are the math of the CURRENT routes, his flips included. */
+function eb1BlendHTML(pkg) {
+  if (!pkg) return "";
+  if (!eb1On()) return `<div class="eb1-blend" data-eb1-blend><p class="ba-lbl">${ic("blend")} ${esc(t("eb1_math_t"))} <span class="badge gold">${esc(t("eb1_plan_word"))}</span></p><p class="hint">${esc(t("eb1_off_line"))}</p></div>`;
+  const m = eb1BlendMath(pkg);
+  const totals = t("eb1_totals").replace("{f}", String(m.freeSec)).replace("{p}", String(m.paidSec)).replace("{c}", money(m.paidCost));
+  const target = t("eb1_target").replace("{m}", String(m.target.minutes)).replace("{q}", rc1TierName(m.target.lane));
+  return `<div class="eb1-blend" data-eb1-blend>
+    <p class="ba-lbl">${ic("blend")} ${esc(t("eb1_math_t"))} <span class="badge gold">${esc(t("eb1_plan_word"))}</span></p>
+    <p class="meta" data-eb1-totals><strong>${esc(totals)}</strong></p>
+    <p class="hint">${esc(target)}</p>
+    ${m.rows.map(r => `<div class="eb1-shot" data-eb1-shot="${r.idx}">
+      <span class="eb1-shot-name">${esc(t("zw1_shot").replace("{n}", r.idx + 1))} · ${esc(String(r.seconds))}s</span>
+      <button type="button" class="eb1-chip ${r.route}" data-eb1-flip="${r.idx}">${esc(r.route === "paid" ? t("eb1_paid") : t("eb1_free"))}</button>
+      <span class="meta">${esc(r.engineName.split(" — ")[0])}${r.cost > 0 ? " · " + esc(money(r.cost)) : ""}</span>
+      <span class="eb1-shot-why">${esc(eb1ReasonText({ reasons: r.reasons }))}${r.overridden ? " · " + esc(t("eb1_flipped")) : ""}</span>
+    </div>`).join("")}
+  </div>`;
+}
+/* Flip wiring by delegation on the card root: de1's own refresh
+   re-renders the plan slot (and this section with it), so direct
+   listeners would die — a delegated one survives every refresh. */
+function eb1WireBlend(root, pkg) {
+  if (!root || root.dataset.eb1Wired) return;
+  root.dataset.eb1Wired = "1";
+  root.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest ? e.target.closest("[data-eb1-flip]") : null;
+    if (!b || !root.contains(b)) return;
+    const idx = Number(b.dataset.eb1Flip);
+    const cur = eb1ShotRoute(pkg, idx).route;
+    eb1SetRoute(pkg, idx, cur === "paid" ? "free" : "paid");
+    const slot = root.querySelector("[data-de1-plan-slot]");
+    if (slot) slot.innerHTML = de1PlanHTML(de1ComposePlan(pkg));
+  });
+}
+const _eb1De1PlanHTML = de1PlanHTML;
+de1PlanHTML = function (plan) {
+  let html = _eb1De1PlanHTML(plan);
+  try {
+    if (plan && typeof currentPackage !== "undefined" && currentPackage && de1ProjKey(currentPackage) === plan.key) html += eb1BlendHTML(currentPackage);
+  } catch { /* the plan card stands on its own */ }
+  return html;
+};
+const _eb1De1WireTargetCard = de1WireTargetCard;
+de1WireTargetCard = function (root, pkg) {
+  _eb1De1WireTargetCard(root, pkg);
+  try { eb1WireBlend(root, pkg); } catch { /* the card stands on its own */ }
+};
+
+/* ================= SM1 — THE MELT STORE =================
+   ad_sm1_melts: { [jobId]: { "a-(a+1)": {from,to,type,dur,ts} } }.
+   Every save also mirrors the job's melts onto the zw1_ job record
+   (job.sm1) — that mirror is what travels with the job into
+   Produce as the assembly instruction. */
+const SM1_KEY = "ad_sm1_melts";
+const SM1_TYPES = ["crossfade", "dip", "cut"];
+const SM1_DURS = [0.5, 1, 2];
+function sm1All() { try { return JSON.parse(localStorage.getItem(SM1_KEY) || "{}"); } catch { return {}; } }
+function sm1ForJob(jobId) { return sm1All()[jobId] || {}; }
+function sm1GetMelt(job, a) {
+  if (!job) return null;
+  return sm1ForJob(job.id)[a + "-" + (a + 1)] || null;
+}
+function sm1SaveMelt(job, a, melt) {
+  if (!job) return;
+  const all = sm1All();
+  all[job.id] = all[job.id] || {};
+  if (melt) all[job.id][a + "-" + (a + 1)] = melt; else delete all[job.id][a + "-" + (a + 1)];
+  try { localStorage.setItem(SM1_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+  job.sm1 = Object.assign({}, all[job.id]);
+  zw1Persist(job);
+}
+/* Scene boundaries over the flat shot list: for each adjacent
+   scene pair, the flat index of scene A's last shot. */
+function sm1Boundaries(pkg) {
+  const out = [];
+  let flat = -1;
+  const scenes = (pkg && pkg.scenes) || [];
+  scenes.forEach((sc, si) => {
+    const n = (sc.shots || []).length;
+    if (n > 0) { flat += n; if (si < scenes.length - 1) out.push({ a: si, b: si + 1, after: flat }); }
+  });
+  return out;
+}
+/* Pre-fill words for a scene's style: the scene's own style field
+   first, then the locked recipe for this piece (or the active
+   recipe draft), then the package category. Best-effort only. */
+function sm1SceneStyle(pkg, si) {
+  try {
+    const sc = ((pkg && pkg.scenes) || [])[si] || {};
+    if (sc.style) return String(sc.style);
+    if (sc.styleWords) return String(sc.styleWords);
+    const rid = hashId(((pkg && pkg.title) || "") + "|" + ((pkg && pkg.logline) || ""));
+    const rec = (typeof rc1Recipes === "function" ? rc1Recipes() : []).find(r => r.pieceRef === rid);
+    if (rec && rec.styleWords) return String(rec.styleWords);
+    const draft = (typeof rc1Draft === "function") ? rc1Draft() : null;
+    if (draft && draft.styleWords) return String(draft.styleWords);
+    if (pkg && pkg.category) return String(pkg.category);
+  } catch { /* pre-fill is best-effort */ }
+  return "";
+}
+function sm1MeltSummary(melt) {
+  if (!melt) return t("sm1_none");
+  const parts = [t("sm1_" + melt.type), String(melt.dur) + "s"];
+  if (melt.from || melt.to) parts.push((melt.from || "—") + " → " + (melt.to || "—"));
+  return parts.join(" · ");
+}
+function sm1TypeName(type) { return t("sm1_" + (SM1_TYPES.includes(type) ? type : "crossfade")); }
+
+/* ================= SM1 — THE MELT EDITOR =================
+   An edit-instruction sheet: descriptors, transition type,
+   duration. Labeled "applied at assembly" — no rendered preview
+   is offered, because none can be honest before the scenes exist. */
+function sm1MeltSheet(job, pkg, a, reopen) {
+  if (!job || !pkg) return;
+  const scenes = pkg.scenes || [];
+  const nameA = (scenes[a] && scenes[a].name) || (t("zw1_shot").replace("{n}", a + 1));
+  const nameB = (scenes[a + 1] && scenes[a + 1].name) || (t("zw1_shot").replace("{n}", a + 2));
+  const cur = sm1GetMelt(job, a);
+  const state = {
+    type: cur && SM1_TYPES.includes(cur.type) ? cur.type : "crossfade",
+    dur: cur && SM1_DURS.includes(Number(cur.dur)) ? Number(cur.dur) : 1,
+  };
+  openSheet(`<h3>${ic("melt")} ${esc(t("sm1_t"))}</h3>
+    <p class="meta">${esc(t("sm1_between").replace("{a}", nameA).replace("{b}", nameB))}</p>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("sm1_from"))}</p>
+    <input type="text" id="sm1-from" value="${esc(cur ? (cur.from || "") : sm1SceneStyle(pkg, a))}" placeholder="${esc(t("sm1_from_ph"))}" style="width:100%">
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("sm1_to"))}</p>
+    <input type="text" id="sm1-to" value="${esc(cur ? (cur.to || "") : sm1SceneStyle(pkg, a + 1))}" placeholder="${esc(t("sm1_to_ph"))}" style="width:100%">
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("sm1_type"))}</p>
+    <div class="row gap wrap" id="sm1-types">${SM1_TYPES.map(x => `<button type="button" class="zw1-chip ${x === state.type ? "sel" : ""}" data-sm1-type="${x}">${esc(t("sm1_" + x))}</button>`).join("")}</div>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("sm1_dur"))}</p>
+    <div class="row gap wrap" id="sm1-durs">${SM1_DURS.map(d => `<button type="button" class="zw1-chip ${d === state.dur ? "sel" : ""}" data-sm1-dur="${d}">${d}s</button>`).join("")}</div>
+    <p class="hint" style="margin-top:10px">${esc(t("sm1_assembly"))}</p>
+    <div class="row gap wrap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="sm1-save">${ic("check")} ${esc(t("sm1_save"))}</button>
+      ${cur ? `<button class="btn btn-ghost" type="button" id="sm1-remove">${esc(t("sm1_remove"))}</button>` : ""}
+      <button class="btn btn-ghost" type="button" data-close>${esc(t("rc1_done"))}</button>
+    </div>`);
+  const body = document.getElementById("sheet-body");
+  if (!body) return;
+  body.querySelectorAll("[data-sm1-type]").forEach(b => b.addEventListener("click", () => {
+    state.type = b.dataset.sm1Type;
+    body.querySelectorAll("[data-sm1-type]").forEach(x => x.classList.toggle("sel", x === b));
+  }));
+  body.querySelectorAll("[data-sm1-dur]").forEach(b => b.addEventListener("click", () => {
+    state.dur = Number(b.dataset.sm1Dur);
+    body.querySelectorAll("[data-sm1-dur]").forEach(x => x.classList.toggle("sel", x === b));
+  }));
+  const save = document.getElementById("sm1-save");
+  if (save) save.addEventListener("click", () => {
+    sm1SaveMelt(job, a, {
+      from: (document.getElementById("sm1-from").value || "").trim(),
+      to: (document.getElementById("sm1-to").value || "").trim(),
+      type: state.type, dur: state.dur, ts: Date.now(),
+    });
+    if (reopen) reopen(); else closeSheet();
+  });
+  const rem = document.getElementById("sm1-remove");
+  if (rem) rem.addEventListener("click", () => {
+    sm1SaveMelt(job, a, null);
+    if (reopen) reopen(); else closeSheet();
+  });
+}
+
+/* ================= BOARD SURFACES =================
+   One wrapper on the Preview Board sheet (zw1BoardSheet, already
+   wrapped by de1_): Easy Blend verdict chips per shot row (only
+   when the mode is ON) + a Style Melt row at every scene
+   boundary. And one wrapper on the Draft Board screen
+   (renderBoard, already wrapped by zw1_): melt strips between
+   the cut cards at the same boundaries. */
+function eb1DecorateBoard(job, pkg, onReady) {
+  const body = document.getElementById("sheet-body");
+  if (!body || !pkg) return;
+  const rows = body.querySelectorAll(".zw1-board-row");
+  rows.forEach((rowEl, idx) => {
+    if (rowEl.querySelector("[data-eb1-chip]")) return;
+    const r = eb1ShotRoute(pkg, idx);
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "eb1-chip " + r.route;
+    chip.dataset.eb1Chip = String(idx);
+    chip.textContent = r.route === "paid" ? t("eb1_paid") : t("eb1_free");
+    chip.addEventListener("click", () => {
+      eb1SetRoute(pkg, idx, r.route === "paid" ? "free" : "paid");
+      zw1BoardSheet(job, pkg, onReady);
+    });
+    rowEl.appendChild(chip);
+    const line = document.createElement("p");
+    line.className = "eb1-reason";
+    line.textContent = eb1ReasonText({ reasons: r.reasons }) + (r.overridden ? " · " + t("eb1_flipped") : "");
+    rowEl.insertAdjacentElement("afterend", line);
+  });
+}
+function sm1MeltRowHTML(job, pkg, b) {
+  const scenes = pkg.scenes || [];
+  const nameA = (scenes[b.a] && scenes[b.a].name) || "";
+  const nameB = (scenes[b.b] && scenes[b.b].name) || "";
+  const melt = sm1GetMelt(job, b.a);
+  return `<span class="sm1-row-tx"><strong>${esc(t("sm1_t"))}</strong> · ${esc(t("sm1_between").replace("{a}", nameA).replace("{b}", nameB))}<small>${esc(sm1MeltSummary(melt))} · ${esc(t("sm1_assembly"))}</small></span>
+    <button type="button" class="btn btn-ghost small" data-sm1-open="${b.a}">${esc(melt ? t("sm1_edit") : t("sm1_set"))}</button>`;
+}
+function sm1DecorateBoard(job, pkg) {
+  const body = document.getElementById("sheet-body");
+  if (!body || !pkg || !job) return;
+  if (body.querySelector(".sm1-row")) return;
+  const rows = body.querySelectorAll(".zw1-board-row");
+  for (const b of sm1Boundaries(pkg)) {
+    const rowEl = rows[b.after];
+    if (!rowEl) continue;
+    let anchor = rowEl;
+    while (anchor.nextElementSibling && !anchor.nextElementSibling.classList.contains("zw1-board-row") && !anchor.nextElementSibling.classList.contains("sm1-row")) anchor = anchor.nextElementSibling;
+    const div = document.createElement("div");
+    div.className = "sm1-row";
+    div.dataset.sm1Pair = b.a + "-" + b.b;
+    div.innerHTML = sm1MeltRowHTML(job, pkg, b);
+    anchor.insertAdjacentElement("afterend", div);
+    const btn = div.querySelector("[data-sm1-open]");
+    if (btn) btn.addEventListener("click", () => sm1MeltSheet(job, pkg, b.a, () => zw1BoardSheet(job, pkg, null)));
+  }
+}
+const _t55Zw1BoardSheet = zw1BoardSheet;
+zw1BoardSheet = function (job, pkg, onReady) {
+  _t55Zw1BoardSheet(job, pkg, onReady);
+  try { if (eb1On() && pkg) eb1DecorateBoard(job, pkg, onReady); } catch { /* the board stands on its own */ }
+  try { sm1DecorateBoard(job, pkg); } catch { /* the board stands on its own */ }
+};
+function sm1DecorateDraftBoard() {
+  const mount = document.getElementById("board-body");
+  if (!mount || typeof currentPackage === "undefined" || !currentPackage) return;
+  if (mount.querySelector(".sm1-strip")) return;
+  const pkg = currentPackage;
+  const cuts = mount.querySelectorAll(".board-cuts .cut-card");
+  if (!cuts.length) return;
+  const job = zw1JobForPackage(pkg);
+  if (!job) return;
+  for (const b of sm1Boundaries(pkg)) {
+    const card = cuts[b.after];
+    if (!card) continue;
+    const div = document.createElement("div");
+    div.className = "sm1-strip";
+    div.dataset.sm1Pair = b.a + "-" + b.b;
+    div.innerHTML = sm1MeltRowHTML(job, pkg, b);
+    card.insertAdjacentElement("afterend", div);
+    const btn = div.querySelector("[data-sm1-open]");
+    if (btn) btn.addEventListener("click", () => sm1MeltSheet(job, pkg, b.a, () => renderBoard()));
+  }
+}
+const _t55RenderBoard = renderBoard;
+renderBoard = function () {
+  _t55RenderBoard();
+  try { sm1DecorateDraftBoard(); } catch { /* the board stands on its own */ }
+};
+
+window.eb1On = eb1On;
+window.eb1SetOn = eb1SetOn;
+window.eb1JudgeShot = eb1JudgeShot;
+window.eb1ShotRoute = eb1ShotRoute;
+window.eb1SetRoute = eb1SetRoute;
+window.eb1BlendMath = eb1BlendMath;
+window.sm1GetMelt = sm1GetMelt;
+window.sm1SaveMelt = sm1SaveMelt;
+window.sm1Boundaries = sm1Boundaries;
+window.sm1SceneStyle = sm1SceneStyle;
+
+/* =====================================================================
+   THEATER56 — milo1_ MILO STORY MODE (Rodrigo's order, 2026-12-16)
+   ---------------------------------------------------------------------
+   A named mode in Create, built from the MILO STORY MODE master
+   prompt: copy the FORMAT and METHOD of the money-story format —
+   never anyone's characters or stories. Our series: Camila and
+   Jessica, original salon stories.
+
+   The chain: Idea → Story Engine (local 6-beat template, on-device,
+   $0, NO network) → Judged Shot Board (the shots ride the standard
+   road — renderPackage → Prep Board, where eb1_ Easy Blend verdicts
+   and the zw1_ board gate already live; this block only READS
+   eb1JudgeShot for its own judged list, it never re-implements it)
+   → Preview → Produce (Easy Blend mix) → Recipe Lock (Section 5 of
+   the spec: after a finished Milo movie, the FULL winning recipe —
+   story output, every shot's prompts exactly as used, anchor,
+   engine + cost per shot, face scores, what failed — is saved via
+   rc1_ and enriched with the milo1 payload; the next episode
+   starts from it).
+
+   HONESTY: the Story Engine is a fixed local template — labeled as
+   such in the mode. Face scores ride the zw1_ take records: with no
+   scorer connected they read "pending", never a fake number. The
+   scoreboard and day counter are on-screen TEXT devices carried in
+   the shots' prompts and shown as board elements — they are not
+   rendered overlays, and nothing here fakes one.
+   All local state (ad_milo1_cards / ad_milo1_from). ZERO network.
+   ===================================================================== */
+Object.assign(ICONS, {
+  milo: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2v9.6M15 9.4c-.6-1-1.7-1.4-3-1.4-1.6 0-2.9.8-2.9 2 0 2.9 5.8 1.5 5.8 4 0 1.2-1.3 2-2.9 2-1.3 0-2.4-.4-3-1.4"/>',
+});
+const I18N_T56 = {
+  en: {
+    milo1_t: "MILO STORY MODE",
+    milo1_sub: "Money stories in 6 beats — hook, mistake, twist, moral. Our characters, our salon, our stories.",
+    milo1_about: "One idea becomes a 6-beat episode: HOOK → MISTAKE → WORSE → WORSE AGAIN → TWIST → MORAL + QUESTION, with a scoreboard and a day counter on screen. Every shot is judged before it burns, and the winning recipe is saved after every finished movie.",
+    milo1_legal: "Format & method only — never his characters or stories. Camila and Jessica are ours.",
+    milo1_engine_note: "The Story Engine runs on this device — a fixed 6-beat template, no network, $0. Same skeleton every episode; only the story changes.",
+    milo1_cards: "LOCKED CARDS — word-for-word on every shot",
+    milo1_hero: "Hero (makes the mistake, learns)",
+    milo1_twin: "Twin (the opposite choice)",
+    milo1_place: "Place card — the salon",
+    milo1_save_cards: "Save cards",
+    milo1_cards_saved: "Cards saved. Every shot prompt will carry them word-for-word.",
+    milo1_idea: "THE IDEA",
+    milo1_idea_ph: "e.g. A stylist, fully booked for 30 days, keeps almost nothing",
+    milo1_build: "Build the story",
+    milo1_need_idea: "Write the idea first.",
+    milo1_story: "THE STORY",
+    milo1_narration: "Narration (one voice, every episode)",
+    milo1_words: "{w} words ≈ {s} seconds of narration",
+    milo1_scoreboard: "SCOREBOARD",
+    milo1_days: "DAY COUNTER",
+    milo1_day: "DAY",
+    milo1_judged: "JUDGED SHOTS — Easy Blend verdicts",
+    milo1_send: "Send to the board",
+    milo1_send_d: "Opens this story on the normal road — board, preview, produce. Nothing burns without your GO.",
+    milo1_recipes: "RECIPE LOCK — WINNING RECIPES",
+    milo1_recipes_d: "After a finished Milo movie, save its complete winning recipe here. The next episode starts from it — same prompts, same engines, same voice. Only the story changes.",
+    milo1_finished: "Finished Milo movies",
+    milo1_save_recipe: "Save winning recipe",
+    milo1_recipe_saved: "Recipe saved",
+    milo1_no_movies: "No finished Milo movie yet. Send a story to the board, produce it, and its recipe can be saved here.",
+    milo1_from_recipe: "New episode from this recipe",
+    milo1_fails: "Fails: {n}",
+    milo1_marked: "MARKED — this recipe failed twice. Replace the failing element: {x}.",
+    milo1_health_ok: "Healthy — this recipe worked.",
+    milo1_score_pending: "face score pending — no scorer connected",
+    milo1_beat_hook: "HOOK", milo1_beat_mistake: "MISTAKE", milo1_beat_worse: "WORSE", milo1_beat_worse2: "WORSE AGAIN", milo1_beat_twist: "TWIST", milo1_beat_moral: "MORAL + QUESTION",
+    milo1_open: "Open Milo Story Mode",
+  },
+  es: {
+    milo1_t: "MILO STORY MODE",
+    milo1_sub: "Historias de dinero en 6 tiempos — gancho, error, giro, moraleja. Nuestros personajes, nuestro salón, nuestras historias.",
+    milo1_about: "Una idea se convierte en un episodio de 6 tiempos: GANCHO → ERROR → PEOR → PEOR AÚN → GIRO → MORALEJA + PREGUNTA, con un marcador y un contador de días en pantalla. Cada toma se juzga antes de quemar, y la receta ganadora se guarda tras cada película terminada.",
+    milo1_legal: "Solo el formato y el método — nunca sus personajes ni sus historias. Camila y Jessica son nuestras.",
+    milo1_engine_note: "El Motor de Historia corre en este dispositivo — una plantilla fija de 6 tiempos, sin red, $0. El mismo esqueleto en cada episodio; solo cambia la historia.",
+    milo1_cards: "TARJETAS BLOQUEADAS — palabra por palabra en cada toma",
+    milo1_hero: "Héroe (comete el error, aprende)",
+    milo1_twin: "Gemela (la elección opuesta)",
+    milo1_place: "Tarjeta del lugar — el salón",
+    milo1_save_cards: "Guardar tarjetas",
+    milo1_cards_saved: "Tarjetas guardadas. Cada prompt de toma las llevará palabra por palabra.",
+    milo1_idea: "LA IDEA",
+    milo1_idea_ph: "ej. Una estilista, agenda llena por 30 días, se queda con casi nada",
+    milo1_build: "Crear la historia",
+    milo1_need_idea: "Escribe la idea primero.",
+    milo1_story: "LA HISTORIA",
+    milo1_narration: "Narración (una sola voz, cada episodio)",
+    milo1_words: "{w} palabras ≈ {s} segundos de narración",
+    milo1_scoreboard: "MARCADOR",
+    milo1_days: "CONTADOR DE DÍAS",
+    milo1_day: "DÍA",
+    milo1_judged: "TOMAS JUZGADAS — veredictos de Easy Blend",
+    milo1_send: "Enviar al tablero",
+    milo1_send_d: "Abre esta historia en el camino normal — tablero, vista previa, producción. Nada se quema sin tu GO.",
+    milo1_recipes: "RECIPE LOCK — RECETAS GANADORAS",
+    milo1_recipes_d: "Tras una película Milo terminada, guarda aquí su receta ganadora completa. El próximo episodio empieza desde ella — mismos prompts, mismos motores, misma voz. Solo cambia la historia.",
+    milo1_finished: "Películas Milo terminadas",
+    milo1_save_recipe: "Guardar receta ganadora",
+    milo1_recipe_saved: "Receta guardada",
+    milo1_no_movies: "Aún no hay película Milo terminada. Envía una historia al tablero, prodúcela, y su receta podrá guardarse aquí.",
+    milo1_from_recipe: "Nuevo episodio desde esta receta",
+    milo1_fails: "Fallas: {n}",
+    milo1_marked: "MARCADA — esta receta falló dos veces. Reemplaza el elemento que falla: {x}.",
+    milo1_health_ok: "Sana — esta receta funcionó.",
+    milo1_score_pending: "puntaje de rostro pendiente — no hay medidor conectado",
+    milo1_beat_hook: "GANCHO", milo1_beat_mistake: "ERROR", milo1_beat_worse: "PEOR", milo1_beat_worse2: "PEOR AÚN", milo1_beat_twist: "GIRO", milo1_beat_moral: "MORALEJA + PREGUNTA",
+    milo1_open: "Abrir Milo Story Mode",
+  },
+  pt: {
+    milo1_t: "MILO STORY MODE",
+    milo1_sub: "Histórias de dinheiro em 6 tempos — gancho, erro, virada, moral. Nossos personagens, nosso salão, nossas histórias.",
+    milo1_about: "Uma ideia vira um episódio de 6 tempos: GANCHO → ERRO → PIOR → PIOR AINDA → VIRADA → MORAL + PERGUNTA, com um placar e um contador de dias na tela. Cada cena é julgada antes de queimar, e a receita vencedora é salva após cada filme pronto.",
+    milo1_legal: "Só o formato e o método — nunca os personagens ou as histórias dele. Camila e Jessica são nossas.",
+    milo1_engine_note: "O Motor de História roda neste aparelho — um modelo fixo de 6 tempos, sem rede, $0. O mesmo esqueleto em cada episódio; só a história muda.",
+    milo1_cards: "CARTÕES TRAVADOS — palavra por palavra em cada cena",
+    milo1_hero: "Herói (comete o erro, aprende)",
+    milo1_twin: "Gêmea (a escolha oposta)",
+    milo1_place: "Cartão do lugar — o salão",
+    milo1_save_cards: "Salvar cartões",
+    milo1_cards_saved: "Cartões salvos. Cada prompt de cena os levará palavra por palavra.",
+    milo1_idea: "A IDEIA",
+    milo1_idea_ph: "ex. Uma cabeleireira, agenda cheia por 30 dias, fica com quase nada",
+    milo1_build: "Criar a história",
+    milo1_need_idea: "Escreva a ideia primeiro.",
+    milo1_story: "A HISTÓRIA",
+    milo1_narration: "Narração (uma só voz, cada episódio)",
+    milo1_words: "{w} palavras ≈ {s} segundos de narração",
+    milo1_scoreboard: "PLACAR",
+    milo1_days: "CONTADOR DE DIAS",
+    milo1_day: "DIA",
+    milo1_judged: "CENAS JULGADAS — vereditos do Easy Blend",
+    milo1_send: "Enviar ao quadro",
+    milo1_send_d: "Abre esta história no caminho normal — quadro, prévia, produção. Nada queima sem o seu GO.",
+    milo1_recipes: "RECIPE LOCK — RECEITAS VENCEDORAS",
+    milo1_recipes_d: "Após um filme Milo pronto, salve aqui a receita vencedora completa. O próximo episódio começa dela — mesmos prompts, mesmos motores, mesma voz. Só a história muda.",
+    milo1_finished: "Filmes Milo prontos",
+    milo1_save_recipe: "Salvar receita vencedora",
+    milo1_recipe_saved: "Receita salva",
+    milo1_no_movies: "Nenhum filme Milo pronto ainda. Envie uma história ao quadro, produza, e a receita poderá ser salva aqui.",
+    milo1_from_recipe: "Novo episódio a partir desta receita",
+    milo1_fails: "Falhas: {n}",
+    milo1_marked: "MARCADA — esta receita falhou duas vezes. Substitua o elemento que falha: {x}.",
+    milo1_health_ok: "Saudável — esta receita funcionou.",
+    milo1_score_pending: "nota do rosto pendente — nenhum medidor conectado",
+    milo1_beat_hook: "GANCHO", milo1_beat_mistake: "ERRO", milo1_beat_worse: "PIOR", milo1_beat_worse2: "PIOR AINDA", milo1_beat_twist: "VIRADA", milo1_beat_moral: "MORAL + PERGUNTA",
+    milo1_open: "Abrir o Milo Story Mode",
+  },
+};
+for (const L of Object.keys(I18N_T56)) { if (I18N[L]) Object.assign(I18N[L], I18N_T56[L]); }
+
+/* ================= MILO1 — THE LOCKED CARDS =================
+   Spec-verbatim defaults (Section 3). Editable in the mode, stored
+   on-device (ad_milo1_cards); whatever is saved is what every shot
+   prompt carries, word-for-word. */
+const MILO1_CARDS_KEY = "ad_milo1_cards";
+const MILO1_FROM_KEY = "ad_milo1_from";
+const MILO1_DEFAULT_CARDS = {
+  hero: "camila",
+  camila: "Camila, Latina salon owner, 32, long wavy dark-brown hair, olive skin, gold hoop earrings, emerald-green blouse, black apron, calm and organized.",
+  jessica: "Jessica, salon owner, 30, auburn hair in a messy bun, freckles, rust-orange top, grey apron, stressed and overwhelmed.",
+  place: "The salon: warm wood, gold-framed mirrors, globe lamps, green plants, checkered floor, front desk on the left, two styling chairs on the right, golden evening light.",
+};
+function milo1Cards() {
+  try {
+    const c = JSON.parse(localStorage.getItem(MILO1_CARDS_KEY) || "null");
+    if (c && c.camila && c.jessica && c.place) return Object.assign({}, MILO1_DEFAULT_CARDS, c);
+  } catch { /* fall through to the defaults */ }
+  return Object.assign({}, MILO1_DEFAULT_CARDS);
+}
+function milo1SaveCards(c) {
+  try { localStorage.setItem(MILO1_CARDS_KEY, JSON.stringify(c)); } catch { /* private mode */ }
+}
+function milo1FromRecipe() { try { return localStorage.getItem(MILO1_FROM_KEY) || null; } catch { return null; } }
+function milo1HeroTwin(cards) {
+  const heroIsCamila = !cards || cards.hero !== "jessica";
+  return heroIsCamila
+    ? { heroName: "Camila", heroCard: cards.camila, twinName: "Jessica", twinCard: cards.jessica }
+    : { heroName: "Jessica", heroCard: cards.jessica, twinName: "Camila", twinCard: cards.camila };
+}
+
+/* ================= MILO1 — THE STORY ENGINE =================
+   Local template logic, no network (the spec's Section-2 prompt is
+   the design; this is its deterministic on-device form). One idea →
+   hook, 6 beats, narration with word count + seconds, scoreboard,
+   day counter, and one shot per narration line, every shot prompt
+   built from the Section-3 templates with the locked cards carried
+   word-for-word. Lines use {H} = hero name, {T} = twin name. */
+const MILO1_FAMILIES = [
+  {
+    id: "noshow",
+    keys: ["no-show", "noshow", "no show", "deposit", "never showed", "didn't show", "didnt show", "faltó", "faltaron", "comparec", "cancel"],
+    hook: () => "She had a full salon for 30 days… and kept $0.",
+    beats: {
+      mistake: [
+        ["{H} never took a deposit.", "{H} writes a new booking in her book, smiling", "hero"],
+        ["A booking felt like money. It was only a promise.", "Close on the appointment book, every page full of names", "hero"],
+      ],
+      worse: [
+        ["Saturday came. Three chairs sat empty.", "{H} stares at three empty styling chairs, phone silent in her hand", "hero"],
+        ["Three no-shows. Zero dollars. Again.", "{H} sweeps the empty salon, shoulders low", "hero"],
+      ],
+      worse2: [
+        ["Rent day arrived. The envelope was light.", "{H} counts a thin stack of bills at the front desk", "hero"],
+        ["Across the street, {T} collected deposits first.", "{T} greets a client who prepaid, calm and sure", "twin"],
+      ],
+      twist: [
+        ["Then {H} asked her business one question.", "{H} asks her salon app for the true number, face tense", "hero"],
+        ["The answer hurt: promises are not payments.", "Close on her face as the true number lands", "hero"],
+        ["One small move: twenty dollars deposit, every booking.", "{H} takes a deposit payment, standing taller", "hero"],
+      ],
+    },
+    moral: "A booking is a promise. A deposit is money.",
+    word: "DEPOSIT",
+    board: ["$0", "$40", "$0", "-$120", "$620"],
+  },
+  {
+    id: "paper",
+    keys: ["paper", "notebook", "appointment book", "pencil", "papel", "agenda de papel", "caderno"],
+    hook: () => "Her whole salon lived in one paper book… and it cost her $900.",
+    beats: {
+      mistake: [
+        ["{H} wrote everything in the paper book.", "{H} writes appointments in a worn paper book", "hero"],
+        ["No backup. No totals. Just hope and handwriting.", "Close on smudged pencil writing, page after page", "hero"],
+      ],
+      worse: [
+        ["Coffee spilled. A whole week disappeared.", "A coffee cup tips over the open book, ink running", "hero"],
+        ["Clients called. {H} could only guess.", "{H} holds the phone, flipping ruined pages", "hero"],
+      ],
+      worse2: [
+        ["Double-booked. Two clients, one chair, one fight.", "Two clients point at the same chair while {H} freezes", "hero"],
+        ["{T}, across town, opened her app and knew everything.", "{T} glances at her phone and smiles, salon calm", "twin"],
+      ],
+      twist: [
+        ["{H} asked her business for the real list.", "{H} asks her salon app for the true bookings", "hero"],
+        ["Every name, every dollar, one tap away.", "Close on her face, relief arriving", "hero"],
+        ["One small move: the book moved into her phone.", "{H} closes the paper book for the last time", "hero"],
+      ],
+    },
+    moral: "Paper forgets. Your business should not.",
+    word: "BOOK",
+    board: ["$0", "$90", "$0", "-$300", "$900"],
+  },
+  {
+    id: "discount",
+    keys: ["discount", "cheap", "price war", "lower price", "undercut", "rebaja", "desconto", "oferta", "barato"],
+    hook: () => "She cut her prices to win… and won herself broke.",
+    beats: {
+      mistake: [
+        ["Every salon nearby dropped prices. {H} dropped hers lower.", "{H} tapes a big discount sign on her window", "hero"],
+        ["Full chairs. Empty register. Same day, every day.", "A full salon behind her, an empty register in front", "hero"],
+      ],
+      worse: [
+        ["She worked twelve hours and kept forty dollars.", "{H} wipes her forehead, exhausted, chairs finally empty", "hero"],
+        ["Her best stylist left for a salon charging more.", "A stylist walks out carrying her tools", "hero"],
+      ],
+      worse2: [
+        ["Rent, products, lights — the bills never got the discount.", "{H} stares at a pile of bills on the desk", "hero"],
+        ["{T} raised her prices… and her chairs stayed full.", "{T} welcomes a client, price list framed in gold", "twin"],
+      ],
+      twist: [
+        ["{H} asked her business what a chair really earns.", "{H} asks her salon app for the true number per chair", "hero"],
+        ["The number said: cheap was the expensive choice.", "Close on her face as it sinks in", "hero"],
+        ["One small move: prices back up, value on show.", "{H} replaces the discount sign with a gold price list", "hero"],
+      ],
+    },
+    moral: "Cheap fills chairs. Numbers fill bank accounts.",
+    word: "PRICE",
+    board: ["$0", "$40", "$40", "-$200", "$700"],
+  },
+  {
+    id: "product",
+    keys: ["product", "steal", "walking out", "inventory", "shampoo", "stock", "produto", "producto", "bottle"],
+    hook: () => "Products kept vanishing… and nobody was stealing on camera.",
+    beats: {
+      mistake: [
+        ["{H} never counted her products.", "{H} waves a delivery through without counting a single bottle", "hero"],
+        ["Bottles walked out in bags, one by one.", "Close on a shelf with one empty space too many", "hero"],
+      ],
+      worse: [
+        ["She ordered double, just in case. Cash became shelves.", "Boxes pile up in the back room while {H} sighs", "hero"],
+        ["A client asked for her color. The shelf was empty.", "{H} opens a cabinet and finds nothing", "hero"],
+      ],
+      worse2: [
+        ["Two hundred dollars of color, gone in one month.", "{H} holds an invoice, hand shaking slightly", "hero"],
+        ["{T} scanned every bottle in and out. Nothing vanished.", "{T} scans a bottle at her tidy shelf, relaxed", "twin"],
+      ],
+      twist: [
+        ["{H} asked her business how many bottles she owned.", "{H} asks her salon app for the true count", "hero"],
+        ["The count took one minute. The truth took her breath.", "Close on her face, stunned", "hero"],
+        ["One small move: count everything, every week.", "{H} counts bottles with a smile, shelf in order", "hero"],
+      ],
+    },
+    moral: "What you don't count, you donate.",
+    word: "COUNT",
+    board: ["$0", "$60", "-$80", "-$200", "$450"],
+  },
+  {
+    id: "numbers",
+    keys: [],
+    hook: (amt) => amt ? `She made $${amt} last month… and kept almost none of it.` : "She had a full salon for 30 days… and kept $0.",
+    beats: {
+      mistake: [
+        ["{H} never looked at her numbers.", "{H} closes a drawer full of unopened statements", "hero"],
+        ["She guessed her prices. She guessed her costs.", "{H} shrugs at the price list, guessing", "hero"],
+      ],
+      worse: [
+        ["Busy every day. Broke every month.", "A packed salon at noon, an empty wallet at night", "hero"],
+        ["The mirror said success. The bank said otherwise.", "{H} looks from the mirror to her banking app", "hero"],
+      ],
+      worse2: [
+        ["A slow Tuesday scared her more than debt.", "{H} watches the door on a quiet afternoon", "hero"],
+        ["{T} checked one number every morning. Just one.", "{T} sips coffee, checking one number on her phone", "twin"],
+      ],
+      twist: [
+        ["{H} asked her business: what did I keep?", "{H} asks her salon app for the true number", "hero"],
+        ["The true number was smaller. And finally real.", "Close on her face, quiet and clear-eyed", "hero"],
+        ["One small move: know one number, every day.", "{H} writes one number on a sticky note, smiling", "hero"],
+      ],
+    },
+    moral: "Busy is not the same as profitable.",
+    word: "NUMBERS",
+    board: ["$0", "$120", "$30", "-$90", "$800"],
+  },
+];
+const MILO1_BEAT_KEYS = ["hook", "mistake", "worse", "worse2", "twist", "moral"];
+const MILO1_BEAT_EXPR = { hook: "worried", mistake: "proud", worse: "stressed", worse2: "defeated", twist: "hopeful", moral: "calm" };
+const MILO1_CAMS = ["slow push-in", "locked-off wide shot", "gentle pan across the salon", "slow dolly-in", "static close shot"];
+const MILO1_IMG_LOCK = "[CHARACTER LOCK: Keep the exact same face, hair, and identity as Image 1. Do not generate a new face. Maintain identical facial geometry, eye spacing, and hairstyle.]";
+const MILO1_IMG_STYLE = "Pixar-style 3D cinematic, warm wood and gold salon, soft golden light, expressive 3D face.";
+const MILO1_IMG_NEG = "[NEGATIVE: different face, changed hairstyle, altered eye color, identity drift, face morphing, reinterpreted features, extra characters, text, watermark.]";
+function milo1FamilyFor(idea) {
+  const low = String(idea || "").toLowerCase();
+  return MILO1_FAMILIES.find(f => f.keys.length && f.keys.some(k => low.includes(k))) || MILO1_FAMILIES[MILO1_FAMILIES.length - 1];
+}
+function milo1Fill(s, ht) { return String(s || "").replaceAll("{H}", ht.heroName).replaceAll("{T}", ht.twinName); }
+function milo1Words(s) { return String(s || "").trim().split(/\s+/).filter(Boolean).length; }
+function milo1BuildStory(idea, cardsIn) {
+  const cards = cardsIn || milo1Cards();
+  const ht = milo1HeroTwin(cards);
+  const clean = String(idea || "").replace(/\s+/g, " ").trim();
+  const fam = milo1FamilyFor(clean);
+  const amtM = clean.replace(/,/g, "").match(/\$?\s?(\d{3,})/);
+  const hook = milo1Fill(fam.hook(amtM ? amtM[1] : null), ht);
+  const dayWord = t("milo1_day");
+  const days = [{ beat: 0, label: dayWord + " 1" }, { beat: 2, label: dayWord + " 7" }, { beat: 4, label: dayWord + " 30" }];
+  const board = fam.board.map((v, i) => ({ beat: i, value: v }));
+  const rawBeats = [
+    { key: "hook", lines: [[hook, "{H} stares at the empty register of her busy salon", "hero"]] },
+    { key: "mistake", lines: fam.beats.mistake },
+    { key: "worse", lines: fam.beats.worse },
+    { key: "worse2", lines: fam.beats.worse2 },
+    { key: "twist", lines: fam.beats.twist },
+    { key: "moral", lines: [
+      [fam.moral, "{H} smiles at a full, calm salon at golden hour", "hero"],
+      [`Are you {H} or {T}? Comment ${fam.word}.`, "{H} and {T} stand side by side in two different salons", "hero"],
+    ] },
+  ];
+  let camIx = 0, wordCount = 0;
+  const scenes = [];
+  const beatsOut = [];
+  rawBeats.forEach((rb, bi) => {
+    const label = t("milo1_beat_" + rb.key);
+    const day = days.find(d => d.beat === bi);
+    const boardVal = (board.find(b => b.beat === bi) || {}).value || null;
+    const shots = rb.lines.map((ln, li) => {
+      const say = milo1Fill(ln[0], ht);
+      const act = milo1Fill(ln[1], ht).replace(/\.$/, "");
+      const who = ln[2] === "twin" ? "twin" : "hero";
+      const card = who === "twin" ? ht.twinCard : ht.heroCard;
+      wordCount += milo1Words(say);
+      let onScreen = "nothing";
+      if (li === 0 && day) onScreen = day.label;
+      else if (boardVal && (li === 0 || (li === 1 && day))) onScreen = "Scoreboard: " + boardVal;
+      else if (li === 0 && boardVal) onScreen = "Scoreboard: " + boardVal;
+      const cam = MILO1_CAMS[camIx++ % MILO1_CAMS.length];
+      const expr = MILO1_BEAT_EXPR[rb.key] || "calm";
+      return {
+        duration: Math.min(8, Math.max(3, Math.round(milo1Words(say) / 2))),
+        action: act + ".",
+        dialogue: say,
+        image_prompt: [MILO1_IMG_LOCK, MILO1_IMG_STYLE, card, cards.place,
+          `Shot action in one sentence: ${act}. Camera: ${cam}. Expression: ${expr}.`,
+          `On screen: ${onScreen}.`, MILO1_IMG_NEG].join("\n"),
+        video_prompt: `Animate Image 1. ${act}. Camera ${cam}. Keep the face, hair, outfit and room identical to the first frame from start to finish. No new characters, no text, no camera cuts.`,
+        negative_prompt: "different face, changed hairstyle, altered eye color, identity drift, face morphing, reinterpreted features, extra characters, text, watermark",
+      };
+    });
+    scenes.push({ name: label, shots });
+    beatsOut.push({ key: rb.key, label, lines: rb.lines.map(ln => milo1Fill(ln[0], ht)) });
+  });
+  const narration = beatsOut.flatMap(b => b.lines).join(" ");
+  const story = {
+    title: hook, beats: beatsOut, narration,
+    wordCount, seconds: Math.round(wordCount / 2),
+    scoreboard: board, days, moral: milo1Fill(fam.moral, ht),
+    question: `Are you ${ht.heroName} or ${ht.twinName}? Comment ${fam.word}.`,
+    hero: ht.heroName, twin: ht.twinName, family: fam.id,
+  };
+  const pkg = {
+    title: hook,
+    logline: `${hook} A 6-beat money story — ${story.moral}`,
+    beats: beatsOut.map(b => `${b.label} — ${b.lines[0]}`),
+    characters: [
+      { name: ht.heroName, desc: ht.heroCard, voice: "Bella" },
+      { name: ht.twinName, desc: ht.twinCard, voice: "Bella" },
+    ],
+    scenes,
+    category: "social",
+    milo1: { v: 1, idea: clean, basedOn: milo1FromRecipe(), story, cards: JSON.parse(JSON.stringify(cards)) },
+  };
+  return { story, pkg };
+}
+
+/* ================= MILO1 — RECIPE LOCK (spec Section 5) =================
+   After a finished Milo movie, save the COMPLETE winning recipe via
+   rc1_ (which stores the generic recipe + moves the anchor frame
+   into the on-device blob store), then enrich the same record with
+   the milo1 payload: the story engine output, every shot's image
+   and video prompts exactly as used, the engine + cost per shot
+   (read from eb1BlendMath — the Easy Blend plan), the face scores
+   (read from the zw1_ job's takes; "pending" while no scorer is
+   connected — never faked), what failed (QC verdict + waste
+   reasons), and the fail counter. A recipe that fails twice is
+   MARKED and names its failing element. */
+function milo1FinishedMovies() {
+  try { return libraryItems().filter(r => r && r.kind === "video" && r.pkg && r.pkg.milo1); } catch { return []; }
+}
+function milo1RecipeFor(pieceId) {
+  try { return rc1Recipes().find(r => r.milo1 && r.milo1.sourcePieceId === pieceId) || null; } catch { return null; }
+}
+function milo1Recipes() {
+  try { return rc1Recipes().filter(r => r.milo1); } catch { return []; }
+}
+async function milo1SaveRecipe(rec) {
+  if (!rec || !rec.pkg || !rec.pkg.milo1) return null;
+  const recipe = await rc1Lock(rec);
+  if (!recipe) return null;
+  const pkg = rec.pkg;
+  let blend = null;
+  try { blend = eb1BlendMath(pkg); } catch { /* the recipe still saves */ }
+  const key = ((pkg.title || "") + "|" + (pkg.logline || "")).slice(0, 120);
+  let job = null;
+  try { job = zw1Jobs().find(j => j.key === key) || null; } catch { /* no job — scores read pending */ }
+  const prev = milo1RecipeFor(rec.id);
+  let fails = prev && prev.milo1 ? (prev.milo1.fails || 0) : 0;
+  const failedItems = prev && prev.milo1 ? [...(prev.milo1.failedItems || [])] : [];
+  try {
+    const v = qc1Verdict(rec);
+    if (v && v.st === "fail") { fails += 1; if (v.item && !failedItems.includes(v.item)) failedItems.push(v.item); }
+  } catch { /* QC state is best-effort at save time */ }
+  const shots = flatShots(pkg).map((sh, i) => {
+    const row = blend && blend.rows ? blend.rows[i] : null;
+    const jsh = job && job.shots ? job.shots[i] : null;
+    const winner = jsh && jsh.winner != null ? (jsh.takes || []).find(tk => tk.n === jsh.winner) : null;
+    const score = winner && winner.score != null ? winner.score : null;
+    return {
+      idx: i, action: sh.action || "", image_prompt: sh.image_prompt || "", video_prompt: sh.video_prompt || "",
+      engine: row ? row.engine : "", route: row ? row.route : "", cost: row ? row.cost : 0,
+      faceScore: score, faceScoreState: score != null ? "scored" : "pending",
+      takes: jsh ? (jsh.takes || []).length : 0,
+      wasteReasons: jsh ? [...new Set((jsh.takes || []).filter(tk => tk.status !== "winner" && tk.reason).map(tk => tk.reason))] : [],
+    };
+  });
+  const payload = {
+    v: 1, sourcePieceId: rec.id, story: pkg.milo1.story || null, cards: pkg.milo1.cards || null,
+    shots, anchorRef: (recipe.characterRefs || [])[0] || null,
+    fails, failedItems, marked: fails >= 2, savedAt: Date.now(),
+  };
+  const list = rc1Recipes();
+  const ix = list.findIndex(r => r.id === recipe.id);
+  if (ix < 0) return recipe;
+  list[ix] = Object.assign({}, list[ix], { milo1: payload });
+  rc1SaveRecipes(list);
+  try { renderLibrary(); } catch { /* the shelf re-renders on its own road */ }
+  return list[ix];
+}
+/* The next episode STARTS from the winning recipe: its cards come
+   back, the rc1 draft locks the same tier/voice/engine (the same
+   machinery rc1MakeAnother rides), and the story engine stamps the
+   new package as based on this recipe. Only the story is new. */
+function milo1StartEpisode(recipe) {
+  if (!recipe) return;
+  if (recipe.milo1 && recipe.milo1.cards) milo1SaveCards(recipe.milo1.cards);
+  try { localStorage.setItem(MILO1_FROM_KEY, recipe.id); } catch { /* private mode */ }
+  rc1SaveDraft({
+    recipeId: recipe.id, name: recipe.name, tier: recipe.qualityTier, tierLocked: true, detached: false,
+    voiceId: recipe.voiceId, voiceName: recipe.voiceName, engine: recipe.engine,
+    characterRefs: [...(recipe.characterRefs || [])], styleWords: recipe.styleWords || "", fixNote: "", ts: Date.now(),
+  });
+  milo1Built = null;
+  milo1OpenSheet();
+}
+
+/* ================= MILO1 — THE MODE SHEET ================= */
+let milo1Built = null;
+function milo1GatherCards(fallback) {
+  const g = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  const cur = fallback || milo1Cards();
+  const heroBtn = document.querySelector("[data-milo1-hero].sel");
+  return {
+    hero: heroBtn ? heroBtn.dataset.milo1Hero : cur.hero,
+    camila: g("milo1-card-camila") || cur.camila,
+    jessica: g("milo1-card-jessica") || cur.jessica,
+    place: g("milo1-card-place") || cur.place,
+  };
+}
+function milo1StoryHTML(built) {
+  const st = built.story;
+  const shots = flatShots(built.pkg);
+  return `<div data-milo1-story>
+    <p class="ba-lbl" style="margin-top:14px">${esc(t("milo1_story"))}</p>
+    <h3 style="font-family:'Syne',sans-serif;font-weight:800;font-size:19px">${esc(st.title)}</h3>
+    ${st.beats.map(b => `<p class="meta"><strong>${esc(b.label)}</strong> — ${esc(b.lines.join(" "))}</p>`).join("")}
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("milo1_narration"))}</p>
+    <p class="meta" style="white-space:pre-wrap">${esc(st.narration)}</p>
+    <p class="meta" data-milo1-words>${esc(t("milo1_words").replace("{w}", String(st.wordCount)).replace("{s}", String(st.seconds)))}</p>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("milo1_scoreboard"))}</p>
+    <div class="milo1-chips" data-milo1-scoreboard>${st.scoreboard.map(b => `<span class="milo1-chip">${esc(b.value)}</span>`).join('<span class="milo1-arrow">→</span>')}</div>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("milo1_days"))}</p>
+    <div class="milo1-chips" data-milo1-days>${st.days.map(d => `<span class="milo1-chip day">${esc(d.label)}</span>`).join("")}</div>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("milo1_judged"))}</p>
+    ${shots.map((sh, i) => {
+      const j = eb1JudgeShot(built.pkg, i);
+      return `<div class="eb1-shot" data-milo1-verdict="${i}">
+        <span class="eb1-shot-name">${esc(t("zw1_shot").replace("{n}", i + 1))} · ${esc(String(zw1ShotSeconds(sh)))}s</span>
+        <span class="eb1-chip ${j.route}">${esc(j.route === "paid" ? t("eb1_paid") : t("eb1_free"))}</span>
+        <span class="eb1-shot-why">${esc(eb1ReasonText(j))}</span>
+      </div>`;
+    }).join("")}
+    <div class="row gap wrap" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" id="milo1-send">${ic("film")} ${esc(t("milo1_send"))}</button>
+    </div>
+    <p class="hint">${esc(t("milo1_send_d"))}</p>
+  </div>`;
+}
+function milo1RecipesHTML() {
+  const movies = milo1FinishedMovies();
+  const recipes = milo1Recipes();
+  const movieRows = movies.map(rec => {
+    const r = milo1RecipeFor(rec.id);
+    if (r) return `<div class="eb1-shot" data-milo1-movie="${esc(rec.id)}">
+      <span class="eb1-shot-name">${esc(rec.title || "")}</span>
+      <span class="badge ok">${esc(t("milo1_recipe_saved"))}</span>
+      <span class="eb1-shot-why">${esc(t("milo1_fails").replace("{n}", String((r.milo1 && r.milo1.fails) || 0)))}${r.milo1 && r.milo1.marked ? " · " + esc(t("milo1_marked").replace("{x}", (r.milo1.failedItems || []).join(", ") || "—")) : " · " + esc(t("milo1_health_ok"))}</span>
+    </div>`;
+    return `<div class="eb1-shot" data-milo1-movie="${esc(rec.id)}">
+      <span class="eb1-shot-name">${esc(rec.title || "")}</span>
+      <button type="button" class="btn btn-gold small" data-milo1-save-recipe="${esc(rec.id)}">${ic("save")} ${esc(t("milo1_save_recipe"))}</button>
+    </div>`;
+  }).join("");
+  const recipeRows = recipes.map(r => `<div class="eb1-shot" data-milo1-recipe="${esc(r.id)}">
+      <span class="eb1-shot-name">${esc(r.name || "")}</span>
+      <button type="button" class="btn btn-ghost small" data-milo1-from="${esc(r.id)}">${ic("spark")} ${esc(t("milo1_from_recipe"))}</button>
+      <span class="eb1-shot-why">${esc(t("milo1_fails").replace("{n}", String((r.milo1 && r.milo1.fails) || 0)))}${r.milo1 && r.milo1.marked ? " · " + esc(t("milo1_marked").replace("{x}", (r.milo1.failedItems || []).join(", ") || "—")) : ""}</span>
+    </div>`).join("");
+  return `<p class="ba-lbl" style="margin-top:16px">${ic("lock")} ${esc(t("milo1_recipes"))}</p>
+    <p class="hint">${esc(t("milo1_recipes_d"))}</p>
+    ${movies.length ? `<p class="ba-lbl" style="margin-top:8px">${esc(t("milo1_finished"))}</p>${movieRows}` : `<p class="hint" data-milo1-no-movies>${esc(t("milo1_no_movies"))}</p>`}
+    ${recipeRows}`;
+}
+function milo1OpenSheet() {
+  const cards = milo1Cards();
+  openSheet(`<h3>${ic("milo")} ${esc(t("milo1_t"))}</h3>
+    <p class="meta">${esc(t("milo1_about"))}</p>
+    <p class="hint" data-milo1-legal>${esc(t("milo1_legal"))}</p>
+    <p class="hint">${esc(t("milo1_engine_note"))}</p>
+    <p class="ba-lbl" style="margin-top:12px">${esc(t("milo1_cards"))}</p>
+    <p class="ba-lbl" style="margin-top:8px">${esc(t("milo1_hero"))} / ${esc(t("milo1_twin"))}</p>
+    <div class="row gap wrap">
+      <button type="button" class="zw1-chip ${cards.hero !== "jessica" ? "sel" : ""}" data-milo1-hero="camila">Camila</button>
+      <button type="button" class="zw1-chip ${cards.hero === "jessica" ? "sel" : ""}" data-milo1-hero="jessica">Jessica</button>
+    </div>
+    <p class="ba-lbl" style="margin-top:10px">Camila</p>
+    <textarea id="milo1-card-camila" rows="3" style="width:100%">${esc(cards.camila)}</textarea>
+    <p class="ba-lbl" style="margin-top:10px">Jessica</p>
+    <textarea id="milo1-card-jessica" rows="3" style="width:100%">${esc(cards.jessica)}</textarea>
+    <p class="ba-lbl" style="margin-top:10px">${esc(t("milo1_place"))}</p>
+    <textarea id="milo1-card-place" rows="3" style="width:100%">${esc(cards.place)}</textarea>
+    <div class="row gap wrap" style="margin-top:10px">
+      <button class="btn btn-ghost small" type="button" id="milo1-save-cards">${ic("save")} ${esc(t("milo1_save_cards"))}</button>
+      <span class="meta" id="milo1-cards-msg"></span>
+    </div>
+    <p class="ba-lbl" style="margin-top:16px">${esc(t("milo1_idea"))}</p>
+    <input type="text" id="milo1-idea" value="${esc(milo1Built ? (milo1Built.pkg.milo1.idea || "") : "")}" placeholder="${esc(t("milo1_idea_ph"))}" style="width:100%">
+    <div class="row gap wrap" style="margin-top:10px">
+      <button class="btn btn-gold" type="button" id="milo1-build">${ic("spark")} ${esc(t("milo1_build"))}</button>
+      <span class="meta" id="milo1-build-msg"></span>
+    </div>
+    <div id="milo1-story-slot">${milo1Built ? milo1StoryHTML(milo1Built) : ""}</div>
+    <div id="milo1-recipes-slot">${milo1RecipesHTML()}</div>
+    <div class="row gap" style="margin-top:14px"><button class="btn btn-ghost small" type="button" data-close>${esc(t("rc1_done"))}</button></div>`);
+  const body = document.getElementById("sheet-body");
+  if (!body) return;
+  body.querySelectorAll("[data-milo1-hero]").forEach(b => b.addEventListener("click", () => {
+    const gathered = milo1GatherCards();
+    gathered.hero = b.dataset.milo1Hero;
+    milo1SaveCards(gathered);
+    milo1OpenSheet();
+  }));
+  const saveCards = document.getElementById("milo1-save-cards");
+  if (saveCards) saveCards.addEventListener("click", () => {
+    milo1SaveCards(milo1GatherCards());
+    const m = document.getElementById("milo1-cards-msg");
+    if (m) m.textContent = t("milo1_cards_saved");
+  });
+  const build = document.getElementById("milo1-build");
+  if (build) build.addEventListener("click", () => {
+    const idea = (document.getElementById("milo1-idea").value || "").trim();
+    const msg = document.getElementById("milo1-build-msg");
+    if (!idea) { if (msg) msg.textContent = t("milo1_need_idea"); return; }
+    const gathered = milo1GatherCards();
+    milo1SaveCards(gathered);
+    milo1Built = milo1BuildStory(idea, gathered);
+    const slot = document.getElementById("milo1-story-slot");
+    if (slot) {
+      slot.innerHTML = milo1StoryHTML(milo1Built);
+      milo1WireStory(slot);
+      slot.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  milo1WireStory(body);
+  milo1WireRecipes(body);
+}
+function milo1WireStory(root) {
+  const send = root.querySelector("#milo1-send");
+  if (send && !send.dataset.milo1Wired) {
+    send.dataset.milo1Wired = "1";
+    send.addEventListener("click", () => {
+      if (!milo1Built) return;
+      const pkg = JSON.parse(JSON.stringify(milo1Built.pkg));
+      closeSheet();
+      renderPackage(pkg);
+    });
+  }
+}
+function milo1WireRecipes(root) {
+  root.querySelectorAll("[data-milo1-save-recipe]").forEach(b => {
+    if (b.dataset.milo1Wired) return;
+    b.dataset.milo1Wired = "1";
+    b.addEventListener("click", async () => {
+      const rec = libraryItems().find(r => r.id === b.dataset.milo1SaveRecipe);
+      if (!rec) return;
+      await milo1SaveRecipe(rec);
+      milo1OpenSheet();
+    });
+  });
+  root.querySelectorAll("[data-milo1-from]").forEach(b => {
+    if (b.dataset.milo1Wired) return;
+    b.dataset.milo1Wired = "1";
+    b.addEventListener("click", () => {
+      const r = rc1Recipes().find(x => x.id === b.dataset.milo1From);
+      if (r) milo1StartEpisode(r);
+    });
+  });
+}
+
+/* ================= MILO1 — CREATE ENTRY + BOARD STRIP =================
+   The mode door rides the Step-0 picker: appended after every
+   renderCategoryPicker (the picker rebuilds its own HTML each
+   time, so the append is idempotent). The scoreboard + day counter
+   ride the result screen as board elements whenever the package
+   on screen is a Milo package. */
+const _milo1RenderCategoryPicker = renderCategoryPicker;
+renderCategoryPicker = function () {
+  _milo1RenderCategoryPicker();
+  try {
+    const wrap = document.getElementById("create-picker");
+    if (!wrap || wrap.querySelector("[data-milo1-open]")) return;
+    const div = document.createElement("div");
+    div.className = "milo1-entry";
+    div.innerHTML = `<button type="button" class="door-card milo1-open" data-milo1-open>${ic("milo")}<span>${esc(t("milo1_t"))}</span><span class="create-sub">${esc(t("milo1_sub"))}</span></button>`;
+    wrap.appendChild(div);
+    div.querySelector("[data-milo1-open]").addEventListener("click", () => milo1OpenSheet());
+  } catch { /* the picker stands on its own */ }
+};
+function milo1DecorateResult(pkg) {
+  if (!pkg || !pkg.milo1 || !pkg.milo1.story) return;
+  const body = document.getElementById("result-body");
+  if (!body || body.querySelector("[data-milo1-board]")) return;
+  const st = pkg.milo1.story;
+  const div = document.createElement("div");
+  div.className = "milo1-board";
+  div.dataset.milo1Board = "1";
+  div.innerHTML = `<p class="ba-lbl">${ic("milo")} ${esc(t("milo1_t"))}</p>
+    <p class="ba-lbl" style="margin-top:6px">${esc(t("milo1_scoreboard"))}</p>
+    <div class="milo1-chips" data-milo1-board-score>${st.scoreboard.map(b => `<span class="milo1-chip">${esc(b.value)}</span>`).join('<span class="milo1-arrow">→</span>')}</div>
+    <p class="ba-lbl" style="margin-top:6px">${esc(t("milo1_days"))}</p>
+    <div class="milo1-chips" data-milo1-board-days>${st.days.map(d => `<span class="milo1-chip day">${esc(d.label)}</span>`).join("")}</div>
+    <p class="hint" style="margin-top:6px">${esc(t("milo1_legal"))}</p>`;
+  body.prepend(div);
+}
+const _milo1RenderPackage = renderPackage;
+renderPackage = function (pkg, opts) {
+  _milo1RenderPackage(pkg, opts);
+  try { milo1DecorateResult(pkg); } catch { /* the result stands on its own */ }
+};
+try { renderCategoryPicker(); } catch { /* the picker renders on its own road */ }
+
+window.milo1BuildStory = milo1BuildStory;
+window.milo1Cards = milo1Cards;
+window.milo1SaveCards = milo1SaveCards;
+window.milo1SaveRecipe = milo1SaveRecipe;
+window.milo1StartEpisode = milo1StartEpisode;
+window.milo1OpenSheet = milo1OpenSheet;
+window.milo1FinishedMovies = milo1FinishedMovies;
+window.milo1RecipeFor = milo1RecipeFor;
