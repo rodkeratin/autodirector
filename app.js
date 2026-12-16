@@ -15964,10 +15964,10 @@ for (const L of Object.keys(I18N_T36)) { if (I18N[L]) Object.assign(I18N[L], I18
 const T36_TYPES = [
   { sheet: "demo/sheets/01-movie-trailer.webp", nameKey: "t36_n_trailer", video: "demo/videos/demo-trailer.mp4" },
   { sheet: "demo/sheets/02-short-film.webp", nameKey: "t36_n_short", video: "demo/videos/demo-shortfilm.mp4" },
-  { sheet: "demo/sheets/03-full-movie-scene.webp", nameKey: "t36_n_scene" },
-  { sheet: "demo/sheets/04-animation-cartoon.webp", nameKey: "t36_n_anim" },
-  { sheet: "demo/sheets/05-social-media.webp", nameKey: "t36_n_social" },
-  { sheet: "demo/sheets/06-marketing-ad.webp", nameKey: "t36_n_ad" },
+  { sheet: "demo/sheets/03-full-movie-scene.webp", nameKey: "t36_n_scene", video: "demo/videos/demo-fullmovie.mp4" },
+  { sheet: "demo/sheets/04-animation-cartoon.webp", nameKey: "t36_n_anim", video: "demo/videos/demo-animation.mp4" },
+  { sheet: "demo/sheets/05-social-media.webp", nameKey: "t36_n_social", video: "demo/videos/demo-social.mp4" },
+  { sheet: "demo/sheets/06-marketing-ad.webp", nameKey: "t36_n_ad", video: "demo/videos/demo-marketing.mp4" },
   { sheet: "demo/sheets/07-music-video.webp", nameKey: "t36_n_music" },
   { sheet: "demo/sheets/08-explainer-tutorial.webp", nameKey: "t36_n_explainer" },
 ];
@@ -15977,7 +15977,7 @@ const T36_STYLES = [
   { sheet: "demo/sheets/style-3d-movie.webp", nameKey: "t36_n_s3d" },
   { sheet: "demo/sheets/style-photo-to-3d.webp", nameKey: "t36_n_sp3d" },
 ];
-const T36_COUNT = T36_TYPES.length + T36_STYLES.length + T36_TYPES.filter(x => x.video).length; /* 14 */
+const T36_COUNT = T36_TYPES.length + T36_STYLES.length + T36_TYPES.filter(x => x.video).length; /* 18 since theater44 wired 6 films */
 
 /* The shelf rides the existing SHELVES list, so the shelf tabs AND
    the theater31 Library module sheet pick it up with no other edits. */
@@ -15989,28 +15989,19 @@ function t36SheetCard(item, kind) {
     <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-zoom="${item.sheet}">${ic("image")} ${t("t36_view")}</button></div>
   </div>`;
 }
+/* theater44: a DEMO FILM card IS the video — an inline player that
+   fills the card's media area, title text UNDER it, never overlaid.
+   The old WATCH-button → sheet-player pattern is gone. */
 function t36VideoCard(item) {
-  return `<div class="card lib-card t36-card">
-    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t("t36_film_badge")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${t("t36_film_meta")}</p></div></div>
-    <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-play="${item.video}" data-t36-pname="${item.nameKey}">${ic("play")} ${t("t36_watch")}</button></div>
+  return `<div class="card lib-card t36-card t36-vcard">
+    <video class="t36-inline-vid" src="${item.video}" poster="${item.sheet}" controls playsinline preload="metadata"></video>
+    <div class="t36-vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t("t36_film_badge")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${t("t36_film_meta")}</p></div>
   </div>`;
 }
 function t36Wire(root) {
   if (!root) return;
   root.querySelectorAll("[data-t36-zoom]").forEach(b => b.addEventListener("click", () => t31OpenZoom(b.dataset.t36Zoom)));
-  root.querySelectorAll("[data-t36-play]").forEach(b => b.addEventListener("click", () => t36PlayVideo(b.dataset.t36Play, t(b.dataset.t36Pname))));
 }
-function t36PlayVideo(src, title) {
-  openSheet(`<h3>${ic("film")} ${esc(title || "")}</h3>
-    <video class="t36-vid" src="${src}" controls playsinline autoplay></video>
-    <div class="row gap"><button class="btn btn-gold small" type="button" data-close>${t("sheet_close")}</button></div>`);
-}
-/* Pause the demo film whenever the sheet closes. */
-const _t36CloseSheet = closeSheet;
-closeSheet = function () {
-  document.querySelectorAll(".t36-vid").forEach(v => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch { /* ignore */ } });
-  _t36CloseSheet();
-};
 /* The shelf tab count: samples are static, so the count is fixed. */
 const _t36RenderShelves = renderShelves;
 renderShelves = function (items) {
@@ -16041,12 +16032,15 @@ function t36RenderDemo() {
   if (!host) return;
   host.innerHTML = `<div class="t36-demo-head"><h2 class="section-title" style="margin:0">DEMO</h2><span class="badge gold">${t("t36_badge")}</span></div>
     <p class="hint">${t("t36_demo_d")}</p>
-    <div class="t36-row">${T36_TYPES.map(it => `<div class="t36-dcard">
+    <div class="t36-row">${T36_TYPES.map(it => it.video
+      ? `<div class="t36-dcard t36-dcard-vid">
+      <video class="t36-row-vid" src="${it.video}" poster="${it.sheet}" controls playsinline preload="metadata"></video>
+      <span class="t36-dname">${esc(t(it.nameKey))}</span>
+    </div>`
+      : `<div class="t36-dcard">
       <img src="${it.sheet}" alt="" data-t36-zoom="${it.sheet}">
       <span class="t36-dname">${esc(t(it.nameKey))}</span>
-      ${it.video
-        ? `<button class="btn btn-gold small" type="button" data-t36-play="${it.video}" data-t36-pname="${it.nameKey}">${ic("play")} ${t("t36_watch")}</button>`
-        : `<span class="t36-coming">${t("t36_coming")}</span>`}
+      <span class="t36-coming">${t("t36_coming")}</span>
     </div>`).join("")}</div>`;
   t36Wire(host);
 }
@@ -18234,3 +18228,225 @@ function t43OpenProfile() {
 
 /* init: seed the profile + build the garble dictionary from it */
 try { t43ProfileLoad(); t43BuildGarble(); } catch { /* the profile is a bonus layer */ }
+
+/* ==================== THEATER44 — DEMO CARDS ARE THE VIDEO + THE AFTER-WINDOW ====================
+   Rodrigo's orders from his phone screen-recording (2026-12-15
+   23:44 EST):
+   1) DEMO CARDS = THE VIDEO ITSELF (built in the theater36 block
+      above): a DEMO FILM card is an inline playable <video> filling
+      the card, title text UNDER it — the WATCH-button → sheet-player
+      pattern is removed. Sheets stay sheets; types without a film
+      keep the honest "Video coming" tag.
+   2) THE AFTER-WINDOW — after building anything, the SAME screen
+      shows the result at every quality level: five windows graded
+      from THE PROJECT'S OWN frame (shot 1) with client-side CSS
+      filter recipes — looking costs $0 and fires NO network/token
+      call. Tap a level → it becomes the big preview with its %,
+      insight and exact cost line. "Enhance to this level": FREE
+      levels apply instantly (route saved via ad_r28_routes +
+      version snapshot, the cmpPick pattern); paid levels route
+      through a priced confirm sheet first (Meter Law — PLAN 3 uses
+      the existing openUpgradeConfirm; PLAN 2 gets its twin below).
+      The strip mounts in two places: the Quick Build Screen's end
+      state and Step 4 Preview (renderPreviewPanel). */
+
+const I18N_T44 = {
+  en: {
+    t44_after_t: "AFTER — see it at every level",
+    t44_after_d: "Your built frame at every quality. Tap a level to see it big — looking costs nothing, no tokens. Enhance only when you say so.",
+    t44_enhance: "Enhance to this level",
+    t44_current: "Your level now",
+    t44_applied: "Applied · {r} · $0 — saved as this shot's route",
+    t44_free_tag: "FREE preview · $0",
+    t44_paid_t: "Enhance Shot {n} to {r}?",
+    t44_paid_d: "You saw it above first. This is the exact price — nothing charges until you tap Enhance.",
+    t44_go: "Enhance · {x}",
+    t44_ver: "After window — level set",
+  },
+  es: {
+    t44_after_t: "DESPUÉS — míralo en cada nivel",
+    t44_after_d: "Tu cuadro construido en cada calidad. Toca un nivel para verlo en grande — mirar no cuesta nada, sin tokens. Mejora solo cuando tú lo digas.",
+    t44_enhance: "Mejorar a este nivel",
+    t44_current: "Tu nivel actual",
+    t44_applied: "Aplicado · {r} · $0 — guardado como la ruta de esta toma",
+    t44_free_tag: "Vista previa GRATIS · $0",
+    t44_paid_t: "¿Mejorar la toma {n} a {r}?",
+    t44_paid_d: "Ya lo viste arriba. Este es el precio exacto — nada se cobra hasta que toques Mejorar.",
+    t44_go: "Mejorar · {x}",
+    t44_ver: "Ventana Después — nivel fijado",
+  },
+  pt: {
+    t44_after_t: "DEPOIS — veja em cada nível",
+    t44_after_d: "Seu quadro construído em cada qualidade. Toque num nível pra ver grande — olhar não custa nada, sem tokens. Melhore só quando você mandar.",
+    t44_enhance: "Melhorar pra este nível",
+    t44_current: "Seu nível agora",
+    t44_applied: "Aplicado · {r} · $0 — salvo como a rota desta tomada",
+    t44_free_tag: "Prévia GRÁTIS · $0",
+    t44_paid_t: "Melhorar a tomada {n} pra {r}?",
+    t44_paid_d: "Você viu acima primeiro. Este é o preço exato — nada cobra até você tocar em Melhorar.",
+    t44_go: "Melhorar · {x}",
+    t44_ver: "Janela Depois — nível definido",
+  },
+};
+for (const L of Object.keys(I18N_T44)) { if (I18N[L]) Object.assign(I18N[L], I18N_T44[L]); }
+
+/* The grade recipes — one line per level, honest looks:
+   test    = heavy blur + washed color + flat contrast (a rough sketch)
+   free    = a touch of blur + muted color (the free engines' honest look)
+   freemax = native frame, a whisper of enrich (the best free stack)
+   plan2   = richer color + crisper contrast (the low paid pass)
+   plan3   = full cinema enrich — saturation + contrast + lift */
+const T44_GRADE = {
+  test: "blur(1.4px) saturate(.5) contrast(.88) brightness(.94)",
+  free: "blur(.45px) saturate(.78) contrast(.96) brightness(.99)",
+  freemax: "saturate(1.04) contrast(1.02)",
+  plan2: "saturate(1.13) contrast(1.07) brightness(1.02)",
+  plan3: "saturate(1.22) contrast(1.13) brightness(1.04)",
+};
+
+/* Apply a level the cmpPick way: shot route persisted, the
+   theater15 ladder kept in step, a version snapshot taken. Sample
+   packages get the route only (their board is app furniture). */
+function t44ApplyRoute(rungId) {
+  r28SetRoute(r28ShotKey(0), rungId);
+  if (currentPackage && currentPackage !== SAMPLE_PACKAGE) {
+    const map = { test: 0, free: 0, freemax: 1, plan2: 1, plan3: 2 };
+    ladderSet(hashId((currentPackage.title || "") + "|" + (currentPackage.logline || "")), 0, map[rungId]);
+    snapshotVersion(t("t44_ver"), true);
+    renderScript();
+  }
+  const feed = document.getElementById("console-feed");
+  if (feed) feedLine(ic("check") + " " + t("t28_route_set").replace("{r}", t("t28_rung_" + rungId)).replace("{p}", r28Rung(rungId).label), "job-done");
+}
+
+function t44Enhance(rungId, box, paint) {
+  if (r28Cost(rungId, "video", 0) > 0) {
+    /* Paid: the strip never charges — a priced confirm sheet does.
+       PLAN 3 uses the app's existing upgrade confirm; PLAN 2 gets
+       its twin (t44PaidConfirm) in the same visual language. */
+    if (rungId === "plan3") { openUpgradeConfirm(0); return; }
+    t44PaidConfirm(rungId);
+    return;
+  }
+  t44ApplyRoute(rungId);
+  paint();
+  const done = box.querySelector("[data-t44-applied]");
+  if (done) { done.hidden = false; done.innerHTML = ic("check") + " " + t("t44_applied").replace("{r}", t("t28_rung_" + rungId)); }
+}
+
+/* The PLAN 2 confirm sheet — openUpgradeConfirm's twin: the shot's
+   own frame AT the plan2 grade, the compare strip, the exact price,
+   and only then the Enhance button. */
+function t44PaidConfirm(rungId) {
+  const r = r28Rung(rungId);
+  const price = r28Cost(rungId, "video", 0);
+  openSheet(`
+    <div class="sheet-head"><strong>${ic("eye")} ${t("t28_see_first")}</strong><button class="sheet-x" data-close type="button" aria-label="${t("sheet_close")}">${ic("x")}</button></div>
+    <p class="meta"><strong>${t("t44_paid_t").replace("{n}", 1).replace("{r}", t("t28_rung_" + rungId))}</strong> · ${money(price)}</p>
+    <img class="r28-sheet-frame" src="${sceneStillURL(0)}" alt="" style="filter:${T44_GRADE[rungId]}">
+    <p class="meta" style="margin-top:10px">${t("t44_paid_d")}</p>
+    <p class="ba-lbl" style="margin-top:10px">${t("t28_cmp_t")}</p>
+    ${r28StripHTML(0)}
+    <button class="btn btn-gold big" id="t44-paid-go" type="button" style="margin-top:10px">${t("t44_go").replace("{x}", money(price))}</button>
+    <div class="row gap" style="margin-top:8px"><button class="btn" data-close type="button">${t("upg_notnow")}</button></div>`);
+  wireR28Strip(document);
+  const go = document.getElementById("t44-paid-go");
+  if (go) go.addEventListener("click", () => {
+    t44ApplyRoute(rungId);
+    closeSheet();
+    renderPreviewPanel();
+  });
+}
+
+/* One strip instance: builds into `box`, keeps its own selection.
+   The frame is the project's own shot-1 still, captured once per
+   mount; every window is that same still under a CSS grade. */
+function t44BuildAfter(box) {
+  if (!box || !currentPackage) return;
+  const shots = flatShots(currentPackage);
+  if (!shots.length) { box.innerHTML = ""; return; }
+  const frame = sceneStillURL(0);
+  if (!frame) { box.innerHTML = ""; return; }
+  let sel = r28ShotRoute(0);
+  if (!RLADDER.some(r => r.id === sel)) sel = "free";
+  box.className = "t44-after";
+  const paint = () => {
+    const r = r28Rung(sel);
+    const isFree = r28Cost(sel, "video", 0) === 0;
+    const cur = r28ShotRoute(0) === sel;
+    box.innerHTML = `
+      <p class="ba-lbl">${ic("eye")} ${t("t44_after_t")}</p>
+      <p class="meta">${t("t44_after_d")}</p>
+      <div class="t44-big">
+        <div class="t44-big-media"><img src="${frame}" alt="" style="filter:${T44_GRADE[sel]}"></div>
+        <p class="t44-big-name">${t("t28_rung_" + sel)} <span class="r28-pct">~${r.label}%</span>${isFree ? ` <span class="badge ok">${t("t44_free_tag")}</span>` : ""}</p>
+        <p class="meta">${t("t28_ins_" + sel)}</p>
+        <p class="t44-cost">${r28CostLabel(sel, "video", 0)}</p>
+        ${cur
+          ? `<p class="save-done" data-t44-current>${ic("check")} ${t("t44_current")}</p>`
+          : `<button class="btn btn-gold" type="button" data-t44-enhance>${ic("wand")} ${t("t44_enhance")} · ${r28CostLabel(sel, "video", 0)}</button>`}
+        <p class="save-done" data-t44-applied hidden></p>
+      </div>
+      <div class="t44-strip">${RLADDER.map(rr => `
+        <button type="button" class="t44-win ${rr.id === sel ? "sel" : ""}" data-t44-win="${rr.id}">
+          <span class="t44-win-media"><img src="${frame}" alt="" style="filter:${T44_GRADE[rr.id]}"></span>
+          <span class="t44-win-name">${t("t28_rung_" + rr.id)}</span>
+          <span class="t44-win-pct">~${rr.label}%</span>
+          <span class="t44-win-cost">${r28CostLabel(rr.id, "video", 0)}</span>
+        </button>`).join("")}
+      </div>`;
+    box.querySelectorAll("[data-t44-win]").forEach(b => b.addEventListener("click", () => { sel = b.dataset.t44Win; paint(); }));
+    const enh = box.querySelector("[data-t44-enhance]");
+    if (enh) enh.addEventListener("click", () => t44Enhance(sel, box, paint));
+  };
+  paint();
+}
+
+/* Mount 1 — Step 4 Preview: rides renderPreviewPanel, inserted
+   right under the ladder + per-shot Compare doors. Same gate as the
+   panel itself (user packages + the featured sample). */
+function t44MountInPanel() {
+  const mount = document.getElementById("preview-panel");
+  if (!mount) return;
+  if (mount.querySelector(".t44-after")) return; /* one strip per panel render */
+  const pkg = currentPackage;
+  if (!pkg || (!hasUserPkg() && !isFeaturedSample(pkg))) return;
+  if (!flatShots(pkg).length) return;
+  const anchor = mount.querySelector(".r28-shotcmps") || mount.querySelector(".r28-ladder");
+  if (!anchor) return;
+  const box = document.createElement("div");
+  anchor.insertAdjacentElement("afterend", box);
+  t44BuildAfter(box);
+}
+const _t44RenderPreviewPanel = renderPreviewPanel;
+renderPreviewPanel = function () {
+  _t44RenderPreviewPanel();
+  try { t44MountInPanel(); } catch { /* the panel stands on its own */ }
+};
+/* go() only toggles screens — the panel's boot render predates this
+   block, so entering the Console mounts the strip onto the panel
+   that is already there (the theater43 go-wrap pattern). */
+const _t44Go = go;
+go = function (screen) {
+  const r = _t44Go(screen);
+  if (screen === "console") { try { t44MountInPanel(); } catch { /* the console stands on its own */ } }
+  return r;
+};
+
+/* Mount 2 — the Quick Build Screen's end state: the strip lands
+   under the Watch button, on the same screen that built the movie. */
+const _t44QkFinishScreen = qkFinishScreen;
+qkFinishScreen = function () {
+  _t44QkFinishScreen();
+  try {
+    const build = document.querySelector("#screen-quick .qk-build");
+    if (!build || !currentPackage || !flatShots(currentPackage).length) return;
+    let box = build.querySelector(".t44-after");
+    if (!box) {
+      box = document.createElement("div");
+      const ws = document.getElementById("qk-watch-slot");
+      if (ws) ws.insertAdjacentElement("afterend", box); else build.appendChild(box);
+    }
+    t44BuildAfter(box);
+  } catch { /* the finished screen stands on its own */ }
+};
