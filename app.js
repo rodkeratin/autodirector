@@ -6796,10 +6796,10 @@ en: {
   pick_lib:"Pick from Library", pick_lib_t:"Pick from your Library", pick_none:"Nothing saved here yet — make one from its door on Home.", pick_done:"Picked: {n}",
   cast_card_t:"Cast file — locked faces & voices",
   social_radar:"RADAR",
-  radar_title:"EZ's Radar — what's new in AI", radar_sub:"Dated finds from your army's world. The cards below are labeled examples; the weekly Radar refreshes this feed.", radar_example:"EXAMPLE", radar_refreshed:"Refreshed by your weekly Radar — Mondays", radar_add:"ADD", radar_watch:"WATCH",
+  radar_title:"EZ's Radar — what's new in AI", radar_sub:"Dated finds from your army's world. The cards below are labeled examples; the weekly Radar refreshes this feed.", radar_example:"EXAMPLE", radar_refreshed:"Refreshed by your weekly Radar — Mondays", radar_add:"ADD", radar_watch:"WATCH", news_live:"LIVE NEWS", news_refresh:"Refresh", news_updated:"Updated", news_open_inside:"Open inside", news_open_source:"Open source", news_open_outside:"Open outside", news_back:"Back", news_viewing:"Opening inside EZBot", news_blocked:"If the page stays blank, this site blocks the inside window — open it outside instead.",
   rf1_t:"Kling VIDEO 3.0 — multi-shot storyboards in one pass", rf1_w:"One prompt now plans several shots — fewer regenerations, steadier characters.",
   rf2_t:"Google Flow — 50 free credits a day", rf2_w:"A real free daily budget for Veo drafts — tests cost $0 while it lasts.",
-  rf3_t:"Luma agents — models bundled into one workflow", rf3_w:"Agents that pick and chain models for you — worth watching for the Prep Room.",
+  rf3_t:"Luma agents — models bundled into one workflow", rf3_w:"Agents that pick and chain models for you — worth watching for the Prep Room.", rf1_b:"Kling's VIDEO 3.0 plans a whole multi-shot storyboard from a single prompt: it breaks your idea into shots, keeps the same character across all of them, and renders the sequence in one pass. For EZBot that means fewer regenerations, steadier faces and cheaper tests — one prompt can carry a whole scene instead of one clip at a time. Verdict: ADD — it earns a free test slot in the Prep Room.", rf2_b:"Google Flow gives every account 50 free credits a day for Veo drafts — a real budget that renews every morning. Short test clips cost $0 while the offer lasts, which makes Flow the cheapest way to try an idea before spending a single cent. Verdict: WATCH — use it for drafts and first takes, and keep an eye on the credit rules.", rf3_b:"Luma is bundling its models into agents: one workflow that picks the model, chains the steps and delivers the finished result, instead of you choosing a tool for every shot. If it matures, the Prep Room could hand a whole job to an agent like this. Verdict: WATCH — no action yet, just keep it on the Radar.",
   pri_breaking:"BREAKING", pri_daily:"DAILY", pri_monday:"MONDAY DIGEST", pri_breaking_d:"Pushes to your phone right away.", pri_daily_d:"Waits for the daily round-up in this feed.", pri_monday_d:"Waits for the Monday digest.",
   alerts_t:"Alerts — free web push", alerts_d:"The same free web push as Coach Pro and FJV: it works from the Home Screen install plus notification permission. Free, forever.",
   alerts_enable:"Turn on notifications", alerts_test:"Send me a test alert", alerts_state_on:"Notifications are ON for this app.", alerts_state_off:"Notifications are not on yet — tap Turn on and allow.", alerts_state_denied:"Notifications are BLOCKED. Fix: Settings → Notifications → EZBot → Allow.", alerts_state_no:"This browser cannot do notifications here — on your iPhone, from the Home Screen icon, it can.", alerts_test_title:"EZBot — test alert", alerts_test_body:"It works. BREAKING Radar alerts will land like this.", alerts_breaking_note:"BREAKING Radar alerts use this push.",
@@ -6832,10 +6832,10 @@ es: {
   pick_lib:"Elegir de la Biblioteca", pick_lib_t:"Elige de tu Biblioteca", pick_none:"Nada guardado aquí todavía — crea uno desde su puerta en Inicio.", pick_done:"Elegido: {n}",
   cast_card_t:"Archivo de reparto — rostros y voces fijos",
   social_radar:"RADAR",
-  radar_title:"El Radar de EZ — novedades en IA", radar_sub:"Hallazgos con fecha del mundo de tu ejército. Las tarjetas son ejemplos etiquetados; el Radar semanal refresca este feed.", radar_example:"EJEMPLO", radar_refreshed:"Refrescado por tu Radar semanal — lunes", radar_add:"AÑADIR", radar_watch:"VIGILAR",
+  radar_title:"El Radar de EZ — novedades en IA", radar_sub:"Hallazgos con fecha del mundo de tu ejército. Las tarjetas son ejemplos etiquetados; el Radar semanal refresca este feed.", radar_example:"EJEMPLO", radar_refreshed:"Refrescado por tu Radar semanal — lunes", radar_add:"AÑADIR", radar_watch:"VIGILAR", news_live:"NOTICIAS EN VIVO", news_refresh:"Actualizar", news_updated:"Actualizado", news_open_inside:"Abrir dentro", news_open_source:"Abrir la fuente", news_open_outside:"Abrir fuera", news_back:"Atrás", news_viewing:"Abriendo dentro de EZBot", news_blocked:"Si la página queda en blanco, este sitio bloquea la ventana interna — ábrelo fuera.",
   rf1_t:"Kling VIDEO 3.0 — storyboards multi-toma de una pasada", rf1_w:"Un prompt ahora planifica varias tomas — menos regeneraciones, personajes más estables.",
   rf2_t:"Google Flow — 50 créditos gratis al día", rf2_w:"Un presupuesto diario gratis real para borradores Veo — las pruebas cuestan $0 mientras dure.",
-  rf3_t:"Agentes de Luma — modelos unidos en un flujo", rf3_w:"Agentes que eligen y encadenan modelos por ti — vale la pena vigilarlos para el Prep Room.",
+  rf3_t:"Agentes de Luma — modelos unidos en un flujo", rf3_w:"Agentes que eligen y encadenan modelos por ti — vale la pena vigilarlos para el Prep Room.", rf1_b:"El VIDEO 3.0 de Kling planifica un storyboard completo de varias tomas desde un solo prompt: divide tu idea en tomas, mantiene el mismo personaje en todas y renderiza la secuencia de una pasada. Para EZBot eso significa menos regeneraciones, rostros más estables y pruebas más baratas — un prompt puede cargar una escena entera en vez de un clip a la vez. Veredicto: AÑADIR — gana un espacio de prueba gratis en el Prep Room.", rf2_b:"Google Flow da a cada cuenta 50 créditos gratis al día para borradores Veo — un presupuesto real que se renueva cada mañana. Los clips cortos de prueba cuestan $0 mientras dure la oferta, así que Flow es la forma más barata de probar una idea antes de gastar un centavo. Veredicto: VIGILAR — úsalo para borradores y primeras tomas, y vigila las reglas de crédito.", rf3_b:"Luma está uniendo sus modelos en agentes: un flujo que elige el modelo, encadena los pasos y entrega el resultado terminado, en vez de que tú elijas una herramienta para cada toma. Si madura, el Prep Room podría entregar un trabajo entero a un agente así. Veredicto: VIGILAR — sin acción por ahora, solo mantenerlo en el Radar.",
   pri_breaking:"URGENTE", pri_daily:"DIARIO", pri_monday:"RESUMEN DEL LUNES", pri_breaking_d:"Llega a tu teléfono enseguida.", pri_daily_d:"Espera el resumen diario en este feed.", pri_monday_d:"Espera el resumen del lunes.",
   alerts_t:"Alertas — web push gratis", alerts_d:"El mismo web push gratis de Coach Pro y FJV: funciona desde el ícono en Pantalla de inicio más el permiso de notificaciones. Gratis, siempre.",
   alerts_enable:"Activar notificaciones", alerts_test:"Enviarme una alerta de prueba", alerts_state_on:"Las notificaciones están ACTIVAS para esta app.", alerts_state_off:"Aún no están activas — toca Activar y permite.", alerts_state_denied:"Las notificaciones están BLOQUEADAS. Arreglo: Ajustes → Notificaciones → EZBot → Permitir.", alerts_state_no:"Este navegador no puede notificar aquí — en tu iPhone, desde el ícono de inicio, sí puede.", alerts_test_title:"EZBot — alerta de prueba", alerts_test_body:"Funciona. Las alertas URGENTES del Radar llegarán así.", alerts_breaking_note:"Las alertas URGENTES del Radar usan este push.",
@@ -6868,10 +6868,10 @@ pt: {
   pick_lib:"Escolher da Biblioteca", pick_lib_t:"Escolha da sua Biblioteca", pick_none:"Nada salvo aqui ainda — crie um na porta certa no Início.", pick_done:"Escolhido: {n}",
   cast_card_t:"Arquivo de elenco — rostos e vozes travados",
   social_radar:"RADAR",
-  radar_title:"O Radar do EZ — novidades em IA", radar_sub:"Achados datados do mundo do seu exército. Os cartões são exemplos etiquetados; o Radar semanal atualiza este feed.", radar_example:"EXEMPLO", radar_refreshed:"Atualizado pelo seu Radar semanal — segundas", radar_add:"ADICIONAR", radar_watch:"VIGIAR",
+  radar_title:"O Radar do EZ — novidades em IA", radar_sub:"Achados datados do mundo do seu exército. Os cartões são exemplos etiquetados; o Radar semanal atualiza este feed.", radar_example:"EXEMPLO", radar_refreshed:"Atualizado pelo seu Radar semanal — segundas", radar_add:"ADICIONAR", radar_watch:"VIGIAR", news_live:"NOTÍCIAS AO VIVO", news_refresh:"Atualizar", news_updated:"Atualizado", news_open_inside:"Abrir dentro", news_open_source:"Abrir a fonte", news_open_outside:"Abrir fora", news_back:"Voltar", news_viewing:"Abrindo dentro do EZBot", news_blocked:"Se a página ficar em branco, este site bloqueia a janela interna — abra fora.",
   rf1_t:"Kling VIDEO 3.0 — storyboards multi-cena de uma vez", rf1_w:"Um prompt agora planeja várias cenas — menos regenerações, personagens mais estáveis.",
   rf2_t:"Google Flow — 50 créditos grátis por dia", rf2_w:"Um orçamento diário grátis real para rascunhos Veo — testes custam $0 enquanto durar.",
-  rf3_t:"Agentes Luma — modelos unidos num fluxo", rf3_w:"Agentes que escolhem e encadeiam modelos por você — vale vigiar para o Prep Room.",
+  rf3_t:"Agentes Luma — modelos unidos num fluxo", rf3_w:"Agentes que escolhem e encadeiam modelos por você — vale vigiar para o Prep Room.", rf1_b:"O VIDEO 3.0 da Kling planeja um storyboard completo de várias cenas a partir de um único prompt: divide sua ideia em cenas, mantém o mesmo personagem em todas e renderiza a sequência de uma vez. Para o EZBot isso significa menos regenerações, rostos mais estáveis e testes mais baratos — um prompt carrega uma cena inteira em vez de um clipe por vez. Veredito: ADICIONAR — ganha um espaço de teste grátis no Prep Room.", rf2_b:"O Google Flow dá a cada conta 50 créditos grátis por dia para rascunhos Veo — um orçamento real que renova toda manhã. Clipes curtos de teste custam $0 enquanto a oferta durar, o que faz do Flow o jeito mais barato de testar uma ideia antes de gastar um centavo. Veredito: VIGIAR — use para rascunhos e primeiras tomadas, e fique de olho nas regras de crédito.", rf3_b:"A Luma está unindo seus modelos em agentes: um fluxo que escolhe o modelo, encadeia os passos e entrega o resultado pronto, em vez de você escolher uma ferramenta para cada cena. Se amadurecer, o Prep Room pode entregar um trabalho inteiro a um agente assim. Veredito: VIGIAR — sem ação por enquanto, só manter no Radar.",
   pri_breaking:"URGENTE", pri_daily:"DIÁRIO", pri_monday:"RESUMO DE SEGUNDA", pri_breaking_d:"Chega no seu telefone na hora.", pri_daily_d:"Espera o resumo diário neste feed.", pri_monday_d:"Espera o resumo de segunda.",
   alerts_t:"Alertas — web push grátis", alerts_d:"O mesmo web push grátis do Coach Pro e do FJV: funciona pelo ícone na Tela de Início mais a permissão de notificações. Grátis, sempre.",
   alerts_enable:"Ativar notificações", alerts_test:"Me envie um alerta de teste", alerts_state_on:"As notificações estão ATIVAS para este app.", alerts_state_off:"Ainda não estão ativas — toque em Ativar e permita.", alerts_state_denied:"As notificações estão BLOQUEADAS. Correção: Ajustes → Notificações → EZBot → Permitir.", alerts_state_no:"Este navegador não notifica aqui — no seu iPhone, pelo ícone da tela inicial, ele pode.", alerts_test_title:"EZBot — alerta de teste", alerts_test_body:"Funciona. Os alertas URGENTES do Radar chegarão assim.", alerts_breaking_note:"Os alertas URGENTES do Radar usam este push.",
@@ -7250,10 +7250,14 @@ function renderSocialBar() {
   }).join("")}</div>`;
   document.getElementById("social-radar").addEventListener("click", () => { renderRadar(); go("radar"); });
 }
-const RADAR_FEED = [
-  { co: "Kling", date: "2026-12-14", tag: "radar_add", pri: "breaking", tk: "rf1_t", wk: "rf1_w", url: "https://kling.ai/" },
-  { co: "Google Flow", date: "2026-12-14", tag: "radar_watch", pri: "daily", tk: "rf2_t", wk: "rf2_w", url: "https://labs.google/flow" },
-  { co: "Luma", date: "2026-12-14", tag: "radar_watch", pri: "monday", tk: "rf3_t", wk: "rf3_w", url: "https://lumalabs.ai/" },
+/* theater45 (Rodrigo's order 2026-12-16): the feed lives in
+   radar-feed.js (loaded before app.js) so Refresh can genuinely
+   re-load it, cache-busted — on the web AND from a local file.
+   This embedded copy is only the last-resort fallback — same items. */
+let RADAR_FEED = (Array.isArray(window.RADAR_FEED_DATA) && window.RADAR_FEED_DATA.length) ? window.RADAR_FEED_DATA : [
+  { co: "Kling", date: "2026-12-14", tag: "radar_add", pri: "breaking", tk: "rf1_t", wk: "rf1_w", bk: "rf1_b", url: "https://kling.ai/" },
+  { co: "Google Flow", date: "2026-12-14", tag: "radar_watch", pri: "daily", tk: "rf2_t", wk: "rf2_w", bk: "rf2_b", url: "https://labs.google/flow" },
+  { co: "Luma", date: "2026-12-14", tag: "radar_watch", pri: "monday", tk: "rf3_t", wk: "rf3_w", bk: "rf3_b", url: "https://lumalabs.ai/" },
 ];
 const RADAR_PRESS = ["TechCrunch AI", "The Verge AI", "Product Hunt"];
 const RADAR_NEWS = ["The Rundown AI", "Ben's Bites", "TLDR AI"];
@@ -7284,11 +7288,15 @@ function renderRadar() {
       <p><span class="badge pri-d">${t("pri_daily")}</span> ${t("pri_daily_d")}</p>
       <p><span class="badge pri-m">${t("pri_monday")}</span> ${t("pri_monday_d")}</p>
     </div>
-    ${accHTML("radar-feed", t("acc_radar_feed"), t("acc_radar_feed_d"), RADAR_FEED.map(f => `<a class="card radar-card" href="${f.url}" target="_blank" rel="noopener">
+    <div class="row gap radar-refresh-row">
+      <button class="btn btn-gold small" type="button" id="radar-refresh">${ic("refresh")} ${t("news_refresh")}</button>
+      <span class="meta" id="radar-stamp">${radarStampText()}</span>
+    </div>
+    ${accHTML("radar-feed", t("acc_radar_feed"), t("acc_radar_feed_d"), RADAR_FEED.map((f, i) => `<button type="button" class="card radar-card" data-rfeed="${i}">
       <p class="meta">${esc(f.co)} · ${esc(f.date)} · <span class="badge gold">${t("radar_example")}</span> <span class="badge ${f.pri === "breaking" ? "pri-b" : f.pri === "daily" ? "pri-d" : "pri-m"}">${t("pri_" + f.pri)}</span></p>
       <h3>${t(f.tk)}</h3><p class="meta">${t(f.wk)}</p>
       <p style="margin:6px 0 0"><span class="ft-badge ${f.tag === "radar_add" ? "" : "alt"}">${t(f.tag)}</span></p>
-    </a>`).join(""), true)}
+    </button>`).join(""), true)}
     <p class="hint">${t("radar_refreshed")}</p>
     ${accHTML("radar-src", t("acc_radar_src"), t("acc_radar_src_d"), `<div class="card src-card">
       <h3>${ic("globe")} ${t("src_t")}</h3>
@@ -7301,6 +7309,9 @@ function renderRadar() {
       <p class="ba-lbl">${t("topics_t")}</p>
       ${RADAR_TOPICS.map(([id, k]) => `<div class="src-row"><span class="src-name">${t(k)}</span>${tog(`topic_${id}`, radarPref(`ad_topic_${id}`, true))}</div>`).join("")}
     </div>`, false)}`;
+  const rfr = document.getElementById("radar-refresh");
+  if (rfr) rfr.addEventListener("click", () => refreshRadarFeed());
+  el.querySelectorAll("[data-rfeed]").forEach(b => b.addEventListener("click", () => openRadarReader(+b.dataset.rfeed)));
   el.querySelectorAll("[data-rtog]").forEach(b => b.addEventListener("click", () => {
     const key = b.dataset.rtog;
     const storeKey = key.startsWith("src_") ? "ad_" + key : key.startsWith("press_") ? "ad_" + key : key.startsWith("news_") ? "ad_" + key : "ad_" + key;
@@ -7323,6 +7334,127 @@ function renderRadar() {
     renderRadar();
   });
 }
+
+/* ----- theater45: RADAR READER + HOME LIVE NEWS (Rodrigo 2026-12-16) -----
+   Refresh re-loads radar-feed.js (cache-busted) — the stamp shows the
+   real time of the last load that genuinely re-read the file; if the
+   load fails or comes from cache, the stamp does not move. Tapping a card opens a reader
+   INSIDE the app; "Open inside" shows the page in an in-app viewer sheet;
+   social links only leave the app from the reader's explicit buttons. */
+let radarStamp = null;
+function radarStampText() {
+  if (!radarStamp) return "";
+  return t("news_updated") + " " + radarStamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+function refreshRadarFeed() {
+  /* Re-load radar-feed.js with a cache-buster. The stamp only moves if
+     the file genuinely re-evaluated (RADAR_FEED_LOADS increments inside
+     it) — a cached or failed load never fakes an update. */
+  const before = window.RADAR_FEED_LOADS || 0;
+  const s = document.createElement("script");
+  s.src = "radar-feed.js?ts=" + Date.now();
+  s.onload = s.onerror = () => {
+    if ((window.RADAR_FEED_LOADS || 0) > before && Array.isArray(window.RADAR_FEED_DATA) && window.RADAR_FEED_DATA.length) {
+      RADAR_FEED = window.RADAR_FEED_DATA;
+      radarStamp = new Date();
+    }
+    s.remove();
+    renderRadar();
+    renderHomeNews();
+  };
+  document.head.appendChild(s);
+}
+function radarCardInner(f) {
+  return `<p class="meta">${esc(f.co)} · ${esc(f.date)} · <span class="badge gold">${t("radar_example")}</span> <span class="badge ${f.pri === "breaking" ? "pri-b" : f.pri === "daily" ? "pri-d" : "pri-m"}">${t("pri_" + f.pri)}</span></p>
+      <h3>${t(f.tk)}</h3><p class="meta">${t(f.wk)}</p>
+      <p style="margin:6px 0 0"><span class="ft-badge ${f.tag === "radar_add" ? "" : "alt"}">${t(f.tag)}</span></p>`;
+}
+function renderHomeNews() {
+  const el = document.getElementById("home-news");
+  if (!el) return;
+  el.innerHTML = `<div class="hn-head"><h2 class="hn-title"><span class="hn-dot" aria-hidden="true"></span>${t("news_live")}</h2>
+      <button class="btn btn-gold small" type="button" id="hn-refresh">${ic("refresh")} ${t("news_refresh")}</button></div>
+    <p class="meta hn-stamp">${radarStampText()}</p>
+    ${RADAR_FEED.map((f, i) => `<button type="button" class="card radar-card hn-card" data-rfeed="${i}">${radarCardInner(f)}</button>`).join("")}`;
+  const rfr = document.getElementById("hn-refresh");
+  if (rfr) rfr.addEventListener("click", () => refreshRadarFeed());
+  el.querySelectorAll("[data-rfeed]").forEach(b => b.addEventListener("click", () => openRadarReader(+b.dataset.rfeed)));
+}
+function ensureRadarSheets() {
+  if (document.getElementById("rr-overlay")) return;
+  document.body.insertAdjacentHTML("beforeend", `
+  <div id="rr-overlay" class="rr-overlay" hidden>
+    <div class="rr-sheet" role="dialog" aria-modal="true">
+      <div class="rr-head"><strong id="rr-src"></strong><button class="sheet-x" type="button" id="rr-close" aria-label="Close">✕</button></div>
+      <div class="rr-body" id="rr-body"></div>
+    </div>
+  </div>
+  <div id="rv-overlay" class="rr-overlay rv" hidden>
+    <div class="rr-sheet" role="dialog" aria-modal="true">
+      <div class="rr-head"><button class="btn btn-ghost small" type="button" id="rv-back">← ${t("news_back")}</button><strong id="rv-title"></strong><button class="sheet-x" type="button" id="rv-close" aria-label="Close">✕</button></div>
+      <iframe id="rv-frame" title="EZBot viewer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+      <div class="rv-bar"><span class="meta">${t("news_blocked")}</span><a class="btn btn-gold small" id="rv-outside" href="#" target="_blank" rel="noopener">${t("news_open_outside")}</a></div>
+      <div class="rv-fallback" id="rv-fallback" hidden><p class="meta">${t("news_blocked")}</p></div>
+    </div>
+  </div>`);
+  document.getElementById("rr-close").addEventListener("click", closeRadarReader);
+  document.getElementById("rr-overlay").addEventListener("click", e => { if (e.target.id === "rr-overlay") closeRadarReader(); });
+  document.getElementById("rv-back").addEventListener("click", closeRadarViewer);
+  document.getElementById("rv-close").addEventListener("click", () => { closeRadarViewer(); closeRadarReader(); });
+}
+let rvTimer = null;
+function openRadarReader(i) {
+  const f = RADAR_FEED[i];
+  if (!f) return;
+  ensureRadarSheets();
+  document.getElementById("rr-src").textContent = f.co;
+  document.getElementById("rr-body").innerHTML = `
+    <p class="meta">${esc(f.co)} · ${esc(f.date)} · <span class="badge gold">${t("radar_example")}</span> <span class="badge ${f.pri === "breaking" ? "pri-b" : f.pri === "daily" ? "pri-d" : "pri-m"}">${t("pri_" + f.pri)}</span></p>
+    <h2 class="rr-title">${t(f.tk)}</h2>
+    ${f.img ? `<img class="rr-photo" src="${esc(f.img)}" alt="">` : ""}
+    <p class="rr-lead">${t(f.wk)}</p>
+    ${f.bk ? `<p class="rr-text">${t(f.bk)}</p>` : ""}
+    <p style="margin:10px 0 0"><span class="ft-badge ${f.tag === "radar_add" ? "" : "alt"}">${t(f.tag)}</span></p>
+    <div class="rr-actions">
+      <button class="btn btn-gold" type="button" id="rr-inside">${t("news_open_inside")}</button>
+      <a class="btn btn-ghost" href="${esc(f.url)}" target="_blank" rel="noopener">${t("news_open_source")}</a>
+    </div>`;
+  document.getElementById("rr-inside").addEventListener("click", () => openRadarViewer(f));
+  const ov = document.getElementById("rr-overlay");
+  ov.hidden = false;
+  document.getElementById("rr-body").scrollTop = 0;
+  document.body.classList.add("rr-open");
+}
+function closeRadarReader() {
+  const ov = document.getElementById("rr-overlay");
+  if (ov) ov.hidden = true;
+  closeRadarViewer();
+  document.body.classList.remove("rr-open");
+}
+function openRadarViewer(f) {
+  ensureRadarSheets();
+  const ov = document.getElementById("rv-overlay");
+  const frame = document.getElementById("rv-frame");
+  const fb = document.getElementById("rv-fallback");
+  document.getElementById("rv-title").textContent = t("news_viewing");
+  document.getElementById("rv-outside").href = f.url;
+  fb.hidden = true;
+  ov.hidden = false;
+  clearTimeout(rvTimer);
+  /* best-effort block detection: if no load event lands in 6s, show the
+     plain fallback note (the bar under the frame carries it too). */
+  rvTimer = setTimeout(() => { fb.hidden = false; }, 6000);
+  frame.onload = () => { clearTimeout(rvTimer); };
+  frame.src = f.url;
+}
+function closeRadarViewer() {
+  const ov = document.getElementById("rv-overlay");
+  if (ov) ov.hidden = true;
+  const frame = document.getElementById("rv-frame");
+  if (frame) frame.src = "about:blank";
+  clearTimeout(rvTimer);
+}
+refreshRadarFeed();
 
 /* ----- THE ORDER card: best / tests / backup, in easy words ----- */
 const ORDER = {
@@ -8701,7 +8833,7 @@ en: {
   acc_rules_d: "Your standing orders — EZ and the studio obey them.",
   acc_style_d: "Your colors and the picks EZ learned from you.",
   acc_radar_alerts: "Alerts", acc_radar_alerts_d: "Push alerts for the tools you follow.",
-  acc_radar_feed: "Latest signals", acc_radar_feed_d: "What changed out there — tap a card to open the source.",
+  acc_radar_feed: "Latest signals", acc_radar_feed_d: "What changed out there — tap a card to read it right here, inside the app.",
   acc_radar_src: "Sources", acc_radar_src_d: "The blogs, press and newsletters the Radar watches.",
   acc_cut_d: "Trim, captions and export for this cut.",
   acc_lib_d: "{n} saved here.",
@@ -8740,7 +8872,7 @@ es: {
   acc_rules_d: "Tus órdenes permanentes — EZ y el estudio las obedecen.",
   acc_style_d: "Tus colores y lo que EZ aprendió de tus elecciones.",
   acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push de las herramientas que sigues.",
-  acc_radar_feed: "Señales recientes", acc_radar_feed_d: "Lo que cambió allá afuera — toca una tarjeta para abrir la fuente.",
+  acc_radar_feed: "Señales recientes", acc_radar_feed_d: "Lo que cambió allá afuera — toca una tarjeta para leerla aquí, dentro de la app.",
   acc_radar_src: "Fuentes", acc_radar_src_d: "Los blogs, prensa y newsletters que el Radar vigila.",
   acc_cut_d: "Recorte, subtítulos y exportar de este corte.",
   acc_lib_d: "{n} guardados aquí.",
@@ -8779,7 +8911,7 @@ pt: {
   acc_rules_d: "Suas ordens permanentes — o EZ e o estúdio obedecem.",
   acc_style_d: "Suas cores e o que o EZ aprendeu das suas escolhas.",
   acc_radar_alerts: "Alertas", acc_radar_alerts_d: "Alertas push das ferramentas que você segue.",
-  acc_radar_feed: "Sinais recentes", acc_radar_feed_d: "O que mudou lá fora — toque em um card para abrir a fonte.",
+  acc_radar_feed: "Sinais recentes", acc_radar_feed_d: "O que mudou lá fora — toque em um card para ler aqui, dentro do app.",
   acc_radar_src: "Fontes", acc_radar_src_d: "Os blogs, imprensa e newsletters que o Radar vigia.",
   acc_cut_d: "Corte, legendas e exportação deste corte.",
   acc_lib_d: "{n} salvos aqui.",

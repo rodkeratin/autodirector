@@ -1513,10 +1513,10 @@ html,body{overflow-x:clip}
    A  The BIG DOCK: taller than theater30's, bigger icons + labels,
       still pinned to the bottom with safe-area padding. The Back
       slot is narrower (icon-led). */
-.tabbar{padding:9px 8px calc(9px + env(safe-area-inset-bottom)); left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom))}
-.tabbar .tab{min-height:68px; padding:8px 1px 7px; gap:3px}
-.tabbar .tab .ic{width:27px; height:27px}
-.tabbar .tab span{font-size:9.5px; font-weight:700; letter-spacing:.01em; white-space:nowrap}
+.tabbar{padding:11px 9px calc(11px + env(safe-area-inset-bottom)); left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom))}
+.tabbar .tab{min-height:78px; padding:9px 1px 8px; gap:3px}
+.tabbar .tab .ic{width:32px; height:32px}
+.tabbar .tab span{font-size:10.5px; font-weight:700; letter-spacing:.01em; white-space:nowrap}
 .tabbar .tab-back{flex:.62}
 /* D  Mobile fit: the top stack clears the Dynamic Island / notch
       (viewport-fit=cover + black-translucent status bar put the app
@@ -1884,3 +1884,44 @@ body.t35-lock{overflow:hidden}
 #ez-stage { will-change: transform; }
 #ez-stage canvas.ez-act-key-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .t43-profile-pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.55; max-height: 52vh; overflow: auto; background: rgba(20, 26, 46, .92); border: 1px solid rgba(120, 140, 200, .35); border-radius: 12px; padding: 12px; margin: 0 0 12px; color: #eef2ff; }
+
+/* ---------- theater45: bigger social logos + RADAR READER + HOME LIVE NEWS ----------
+   Rodrigo 2026-12-16: social logos and dock a little bigger; LIVE NEWS on
+   top of Home; news reads INSIDE the app (reader + in-app viewer). */
+/* social top bar ~+18% */
+.social-chip{padding:7px 11px; gap:8px}
+.social-chip .social-name{font-size:.84rem}
+.social-chip a .ic{width:18px; height:18px}
+.social-row .radar-btn{padding:9px 15px; font-size:.95rem}
+/* news cards are <button>s now — strip the button look, keep the card look */
+.radar-card{display:block; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer}
+.radar-refresh-row{margin:12px 0 2px; align-items:center}
+/* HOME LIVE NEWS */
+#home-news{margin:16px 0 4px}
+.hn-head{display:flex; justify-content:space-between; align-items:center; gap:10px}
+.hn-title{font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin:0; display:flex; align-items:center; gap:9px; color:var(--text)}
+.hn-dot{width:10px; height:10px; flex:none; border-radius:50%; background:#e5534b; box-shadow:0 0 0 0 rgba(229,83,75,.45); animation:hnPulse 1.6s ease-out infinite}
+@keyframes hnPulse{70%{box-shadow:0 0 0 9px rgba(229,83,75,0)} 100%{box-shadow:0 0 0 0 rgba(229,83,75,0)}}
+@media (prefers-reduced-motion: reduce){.hn-dot{animation:none}}
+.hn-stamp{margin:3px 0 9px}
+.hn-card{margin:0 0 10px}
+/* READER + VIEWER — full-screen sheets above everything incl. EZ (z 60) */
+body.rr-open #ez-fab{display:none}
+.rr-overlay{position:fixed; inset:0; z-index:160; background:rgba(4,6,10,.62)}
+.rr-overlay[hidden]{display:none}
+.rr-overlay.rv{z-index:170}
+.rr-sheet{position:absolute; inset:0; background:var(--surface); color:var(--text); display:flex; flex-direction:column}
+.rr-head{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px calc(10px); border-bottom:1px solid var(--border); padding-top:calc(12px + env(safe-area-inset-top))}
+.rr-head strong{font-family:'Syne',sans-serif; font-size:16px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rr-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.rr-title{font-family:'Syne',sans-serif; font-size:22px; font-weight:800; line-height:1.25; margin:8px 0 10px}
+.rr-photo{display:block; width:100%; border-radius:14px; margin:6px 0 12px}
+.rr-lead{font-size:16px; font-weight:600; line-height:1.55; margin:8px 0}
+.rr-text{font-size:15px; line-height:1.65; color:var(--text); margin:8px 0}
+.rr-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+.rr-actions .btn{flex:1; min-width:140px; text-align:center}
+.rr-actions a.btn, .rv-bar a.btn{text-decoration:none}
+#rv-frame{flex:1; width:100%; border:none; background:#fff}
+.rv-bar{display:flex; gap:10px; align-items:center; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:var(--surface)}
+.rv-bar .meta{flex:1; margin:0}
+.rv-fallback{padding:10px 14px; background:var(--surface2); border-top:1px solid var(--border)}
