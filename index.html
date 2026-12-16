@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=arsenal1">
+<link rel="stylesheet" href="styles.css?v=home1">
 </head>
 <body>
 
@@ -132,6 +132,15 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 
   <!-- ============ SCREEN: HOME ============ -->
   <section class="screen active" id="screen-home">
+    <!-- hm1 (THEATER49, Rodrigo 2026-12-16): THE FOTO-3 HOME.
+         #hm1-header (real EZBot logo + search + bell) is built by
+         hm1RenderHeader(); #hm1-quick (the Quick Create tiles) by
+         hm1RenderQuick(). The FOTO-3 order — header → big preview
+         player → Your Projects → Quick Create — is set by the hm1
+         flex order in styles.css; every older Home mount below is
+         untouched and stays reachable. -->
+    <div id="hm1-header"></div>
+    <div id="hm1-quick"></div>
     <!-- theater15: SOCIAL TOP BAR — the army's companies on
          Instagram + TikTok, one tap away, plus the RADAR door.
          Built by renderSocialBar(). -->
@@ -896,25 +905,28 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <span class="ez-ring" aria-hidden="true"></span>
     <span class="ez-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
 </button>
-<!-- theater31: THE BIG DOCK — taller, bigger icons + labels, fixed
-     at the bottom with safe-area padding. Tabs with more than one
-     screen (Create / Library / Settings) carry data-t31mod and open
-     the MODULE SHEET (EasyBeautyAI-style); single-screen tabs keep
-     data-nav and go straight there. The first slot is the standing
-     BACK button (screen-history stack, theater31). -->
-<nav class="tabbar">
-  <button id="t31-back" class="tab tab-back" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12H5"/><path d="m10.8 6.2L5 12l5.8 5.8"/></svg><span data-i18n="t31_back">Back</span></button>
+<!-- hm1 (THEATER49): THE FOTO-3 BOTTOM BAR — Home · Create ·
+     Library · More around ONE big center mic button. The button
+     is STATIC by Rodrigo's order (2026-12-16 08:56 EST): no bob,
+     no pulse, no ring — it never moves; only the FACE inside it
+     will move, when the Friday (Dec 18) expression clips plug
+     into hm1SetFace(). The face is ONE swappable still
+     (hm1-mic-face.png, an <img id="hm1-mic-face"> — replace that
+     one file to change the face). A tap on the button opens the
+     MODULES sheet (hm1OpenModules — the same sheet the More tab
+     opens). Back rides the standing swipe-back (theater31);
+     Console / Radar / +18 / Settings live in the modules sheet.
+     (Was the theater31 BIG DOCK: Back + 7 tabs.) -->
+<nav class="tabbar hm1-bar">
   <button data-nav="home" class="tab active" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.3V20h11.6V9.3"/><path d="M10 20v-4.8h4V20"/></svg><span data-i18n="nav_home">Home</span></button>
   <button data-t31mod="create" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="t31_create">Create</span></button>
+  <button id="hm1-mic" class="hm1-mic" type="button" aria-label="EZ — modules"><img id="hm1-mic-face" src="hm1-mic-face.png" alt="" draggable="false"></button>
   <button data-t31mod="library" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.2" rx="1"/><path d="M5 8.2V18a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 18V8.2"/><path d="M10 12.6h4"/></svg><span data-i18n="nav_library">Library</span></button>
-  <button data-nav="console" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><circle cx="15.5" cy="7" r="2.1"/><path d="M18 7h2"/><path d="M4 12h2.5"/><circle cx="7.5" cy="12" r="2.1"/><path d="M10.5 12H20"/><path d="M4 17h10.4"/><circle cx="17" cy="17" r="2.1"/></svg><span data-i18n="nav_console_short">Console</span></button>
-  <button data-nav="radar" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.2a9 9 0 1 1 14.8 0"/><path d="m12 15.2 4.2-5.4"/><circle cx="12" cy="15.2" r="1.3"/><path d="M5.8 15.4h1.8M16.4 15.4h1.8M12 7.2v1.8"/></svg><span data-i18n="social_radar">Radar</span></button>
-  <button data-nav="adult" class="tab tab-adult" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.3" y="10.4" width="13.4" height="9.8" rx="2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><path d="M12 14.6v1.9"/></svg><span>+18</span></button>
-  <button data-t31mod="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
+  <button id="hm1-more" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span data-i18n="hm1_more">More</span></button>
 </nav>
 
-<script src="radar-feed.js?v=arsenal1"></script>
-<script src="app.js?v=arsenal1"></script>
+<script src="radar-feed.js?v=home1"></script>
+<script src="app.js?v=home1"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

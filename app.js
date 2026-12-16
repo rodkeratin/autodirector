@@ -22130,3 +22130,184 @@ setTimeout(() => {
     wow1RenderDoor();
   } catch { /* the demo door is decorative until first open */ }
 }, 700);
+
+/* =====================================================================
+   THEATER49 — THE FOTO-3 HOME (hm1_) · Rodrigo approved 2026-12-16
+   ---------------------------------------------------------------------
+   The approved Home architecture (FOTO-3): header (real EZBot logo +
+   search + bell) → big preview player → Your Projects row → Quick
+   Create tiles → bottom bar (Home · Create · Library · More + ONE
+   big center mic button). The visual order is the hm1 flex order in
+   styles.css — no DOM was moved and no Home door was deleted: the
+   ALERT / WOW / Trial Vault / Remote / Dormant Arsenal doors, the
+   social bar, Live News and the whole creation road keep their
+   mounts below the tiles, and Console / Radar / +18 / Settings live
+   in the modules sheet (hm1OpenModules — the More tab's sheet).
+
+   LOCKED CONDITIONS:
+   A. EZ himself is UNCHANGED — same ez3 body, actions, wake/park
+      handlers. This block never restyles the bot.
+   B. The mic button is JUST A FACE and the BUTTON NEVER MOVES
+      (spec change 2026-12-16 08:56 EST): no bob, no pulse, no ring.
+      The face is ONE swappable still — <img id="hm1-mic-face">
+      pointing at hm1-mic-face.png (a face crop of the current EZ);
+      Rodrigo's chosen face replaces that ONE file. A tap on the
+      button opens the MODULES sheet. Only the FACE will move, and
+      only when Friday's (Dec 18) expression clips plug into
+      hm1SetFace() below — today every expression keeps the still.
+   C. THE GHOST PARK: parked EZ turns ~25% transparent with only a
+      small pull-tab handle solid at the edge (CSS in styles.css);
+      the standing tap/drag restore handlers are untouched.
+   ===================================================================== */
+Object.assign(ICONS, {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.8 4.8"/>',
+  bell: '<path d="M6.2 16.3v-5.8a5.8 5.8 0 0 1 11.6 0v5.8l1.5 2.9H4.7L6.2 16.3Z"/><path d="M10 21.2a2.2 2.2 0 0 0 4 0"/>',
+});
+const I18N_HM1 = {
+en: { hm1_more: "More", hm1_modules_t: "Modules", hm1_search: "Search — ask EZ anything", hm1_alerts: "Alerts — news, best ones, credits",
+  hm1_quick_t: "Quick Create", hm1_quick_d: "Start something new",
+  hm1_tile_create_d: "The full road — idea, script, board, film",
+  hm1_mic_label: "EZ — open the modules" },
+es: { hm1_more: "Más", hm1_modules_t: "Módulos", hm1_search: "Buscar — pregúntale lo que sea a EZ", hm1_alerts: "Alertas — noticias, los mejores, créditos",
+  hm1_quick_t: "Creación rápida", hm1_quick_d: "Empieza algo nuevo",
+  hm1_tile_create_d: "El camino completo — idea, guion, tablero, película",
+  hm1_mic_label: "EZ — abrir los módulos" },
+pt: { hm1_more: "Mais", hm1_modules_t: "Módulos", hm1_search: "Buscar — pergunte qualquer coisa ao EZ", hm1_alerts: "Alertas — notícias, os melhores, créditos",
+  hm1_quick_t: "Criação rápida", hm1_quick_d: "Comece algo novo",
+  hm1_tile_create_d: "O caminho completo — ideia, roteiro, quadro, filme",
+  hm1_mic_label: "EZ — abrir os módulos" },
+};
+for (const L of Object.keys(I18N_HM1)) { if (I18N[L]) Object.assign(I18N[L], I18N_HM1[L]); }
+
+/* ----- B: THE FACE HOOK ---------------------------------------------
+   The single door Friday's expression clips plug into. Expression
+   names are locked now so the clips swap in without restructuring:
+   idle · happy · thinking · surprised · wink · tongue · sleep ·
+   wake. TODAY: every expression keeps the still face (the hook only
+   records the state on the <img>); no clips exist yet and nothing
+   generative is wired to it. Voice-command triggers are Friday's
+   job too. */
+const HM1_FACE_EXPRESSIONS = ["idle", "happy", "thinking", "surprised", "wink", "tongue", "sleep", "wake"];
+let hm1FaceNow = "idle";
+function hm1SetFace(expr) {
+  hm1FaceNow = HM1_FACE_EXPRESSIONS.indexOf(expr) >= 0 ? expr : "idle";
+  const img = document.getElementById("hm1-mic-face");
+  if (img) img.dataset.expr = hm1FaceNow;
+  return hm1FaceNow;
+}
+window.hm1SetFace = hm1SetFace;
+window.HM1_FACE_EXPRESSIONS = HM1_FACE_EXPRESSIONS;
+
+/* ----- 1 · HEADER: real logo + search + bell ------------------------
+   Search opens the Command panel (the app's real ask-anything
+   surface — never a dead icon). Bell opens the ALERT tab, exactly
+   like the ALERT door below it. */
+function hm1RenderHeader() {
+  const h = document.getElementById("hm1-header");
+  if (!h) return;
+  h.innerHTML = `<div class="hm1-head">
+    <div class="hm1-brand"><span class="brand-logo" role="img" aria-label="EZBot logo"></span><span class="brand-name">EZ<em>BOT</em></span></div>
+    <div class="hm1-head-btns">
+      <button type="button" class="hm1-icon-btn" id="hm1-search" aria-label="${esc(t("hm1_search"))}">${ic("search")}</button>
+      <button type="button" class="hm1-icon-btn" id="hm1-bell" aria-label="${esc(t("hm1_alerts"))}">${ic("bell")}</button>
+    </div></div>`;
+  const s = document.getElementById("hm1-search");
+  if (s) s.addEventListener("click", () => cmdOpenPanel());
+  const b = document.getElementById("hm1-bell");
+  if (b) b.addEventListener("click", () => { al1Render(); go("alert"); });
+}
+
+/* ----- 4 · QUICK CREATE TILES ---------------------------------------
+   The four standing quick entries, one tap each onto their REAL
+   surfaces: Quick Pick (theater33), Video from a Photo (theater29),
+   Command EZ (theater46) and the Create module sheet (theater31). */
+function hm1RenderQuick() {
+  const q = document.getElementById("hm1-quick");
+  if (!q) return;
+  q.innerHTML = `<h2 class="hm1-sec-title">${esc(t("hm1_quick_t"))}</h2>
+    <p class="hm1-sec-sub">${esc(t("hm1_quick_d"))}</p>
+    <div class="hm1-tiles">
+      <button type="button" class="hm1-tile" data-hm1-tile="quick">${ic("spark")}<strong>${esc(t("cmd_n_quick"))}</strong><span>${esc(t("t33q_card_d"))}</span></button>
+      <button type="button" class="hm1-tile" data-hm1-tile="photovid">${ic("image")}<strong>${esc(t("t29_title"))}</strong><span>${esc(t("t29_door_d"))}</span></button>
+      <button type="button" class="hm1-tile" data-hm1-tile="command">${ic("mic")}<strong>${esc(t("cmd_card_t"))}</strong><span>${esc(t("cmd_card_d"))}</span></button>
+      <button type="button" class="hm1-tile" data-hm1-tile="create">${ic("clapper")}<strong>${esc(t("t31_create"))}</strong><span>${esc(t("hm1_tile_create_d"))}</span></button>
+    </div>`;
+  q.querySelectorAll("[data-hm1-tile]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.hm1Tile;
+    if (k === "quick") { qkRender(); go("quick"); }
+    else if (k === "photovid") { renderPhotoVid(); go("photovid"); }
+    else if (k === "command") cmdOpenPanel();
+    else if (k === "create") t31OpenModules("create");
+  }));
+}
+
+/* ----- THE MODULES SHEET --------------------------------------------
+   One panel behind BOTH the More tab and the center mic button:
+   every module of the machine, each row onto its real surface.
+   Create / Library / Settings open their standing module sheets;
+   the rest go straight to their screens. */
+function hm1OpenModules() {
+  const rows = [
+    { icon: "clapper", label: t("t31_create"), sub: t("hm1_tile_create_d"), fn: () => t31OpenModules("create") },
+    { icon: "archive", label: t("nav_library"), fn: () => t31OpenModules("library") },
+    { icon: "mic", label: t("cmd_card_t"), sub: t("cmd_card_d"), fn: () => { closeSheet(); cmdOpenPanel(); } },
+    { icon: "bell", label: t("al1_title"), fn: () => { closeSheet(); al1Render(); go("alert"); } },
+    { icon: "lock", label: t("tv1_title"), fn: () => { closeSheet(); tv1Render(); go("tv1"); } },
+    { icon: "archive", label: t("da1_title"), fn: () => { closeSheet(); da1Render(); go("da1"); } },
+    { icon: "globe", label: t("rm1_title"), fn: () => { closeSheet(); rm1Render(); go("remote"); } },
+    { icon: "gauge", label: t("social_radar"), fn: () => { closeSheet(); go("radar"); } },
+    { icon: "sliders", label: t("nav_console_short"), fn: () => { closeSheet(); go("console"); } },
+    { icon: "lock", label: "+18", fn: () => { closeSheet(); go("adult"); } },
+    { icon: "gear", label: t("nav_settings"), fn: () => t31OpenModules("settings") },
+  ];
+  openSheet(`
+    <div class="sheet-head"><strong>${esc(t("hm1_modules_t"))}</strong><button class="sheet-x" data-close type="button" aria-label="${esc(t("sheet_close"))}">${ic("x")}</button></div>
+    <div class="t31-modlist">${rows.map((r, i) => `
+      <button type="button" class="t31-mod" data-hm1-mod="${i}">
+        <span class="t31-mod-ic">${ic(r.icon)}</span>
+        <span class="t31-mod-tx"><strong>${esc(r.label)}</strong>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>
+        ${ic("chevR")}
+      </button>`).join("")}</div>`);
+  document.querySelectorAll("[data-hm1-mod]").forEach(b => b.addEventListener("click", () => {
+    const r = rows[Number(b.dataset.hm1Mod)];
+    if (r) r.fn();
+  }));
+}
+window.hm1OpenModules = hm1OpenModules;
+
+/* ----- boot: header, tiles, mic + More wiring, the park pull-tab --- */
+function hm1Boot() {
+  hm1RenderHeader();
+  hm1RenderQuick();
+  const mic = document.getElementById("hm1-mic");
+  if (mic) {
+    mic.setAttribute("aria-label", t("hm1_mic_label"));
+    mic.addEventListener("click", () => hm1OpenModules());
+  }
+  const more = document.getElementById("hm1-more");
+  if (more) more.addEventListener("click", () => hm1OpenModules());
+  /* C: the pull-tab lives INSIDE #ez-fab (it is part of the button,
+     so the standing tap/drag restore handlers answer it); CSS shows
+     it only while parked, chevron pointing back into the screen. */
+  const fab = document.getElementById("ez-fab");
+  if (fab && !document.getElementById("hm1-tip")) {
+    const s = document.createElement("span");
+    s.id = "hm1-tip"; s.className = "hm1-tip"; s.setAttribute("aria-hidden", "true");
+    s.innerHTML = `<span class="hm1-tip-l">‹</span><span class="hm1-tip-r">›</span>`;
+    fab.appendChild(s);
+  }
+  hm1SetFace("idle");
+}
+hm1Boot();
+/* The boot-time applyLang() ran before the hm1 keys existed (this
+   block loads last, like every theater block). Do NOT re-apply the
+   full chain here: the dv1 wrapper renders the Settings voice panel
+   on every applyLang, which would plant a .ut1-strip in #dv1-mount
+   at boot and starve the tl1 switch sheet (its ut1 guard is
+   document-wide — theater47 behavior, not ours to change). Set the
+   one static hm1 label directly; language switches run the full
+   chain (with the hm1 keys merged) as usual. */
+{ const ms = document.querySelector('#hm1-more [data-i18n="hm1_more"]');
+  if (ms) ms.textContent = t("hm1_more"); }
+const _hm1ApplyLang = applyLang;
+applyLang = function () { _hm1ApplyLang(); try { hm1RenderHeader(); hm1RenderQuick(); } catch { /* the header is decorative */ } };
