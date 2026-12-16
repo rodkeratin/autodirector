@@ -77,7 +77,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=theater38">
+<link rel="stylesheet" href="styles.css?v=theater40">
 </head>
 <body>
 
@@ -258,7 +258,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
     <div class="row gap">
       <!-- Pass 2: wire real SpeechRecognition dictation with the red-word review gate. -->
       <button id="mic-btn" class="btn btn-ghost" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4V21"/><path d="M8.8 21h6.4"/></svg> <span data-i18n="dictate">Dictate</span></button>
-      <span class="hint" id="mic-hint" data-i18n="mic_soon">Voice dictation arrives in the next pass.</span>
+      <span class="hint" id="mic-hint" data-i18n="mic_hint_idle">Tap Dictate and speak — your words land in the box.</span>
     </div>
 
     <div class="row gap" id="fmt-row">
@@ -719,6 +719,10 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
       <p class="hint" data-i18n="ez_wake_note">On some browsers EZ wakes by tap, not by voice — yet.</p>
       <p class="hint" id="ez-voice-line"></p>
     </div>
+    <!-- theater40: ElevenLabs Saved Voices — EZ's studio-voice shelf
+         (Justin Case active for EN/ES/PT; Sean + Kairo saved for
+         later). Rendered by renderElVoices() in app.js. -->
+    <div id="el-voices-mount"></div>
     <!-- Round B: EZ's full brain (Supabase sign-in + ez-chat). Rendered by renderBrainCard() in app.js. -->
     <div class="card" id="ez-brain-card"></div>
     <div id="free-gauge-board"></div>
@@ -821,7 +825,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem("ad_theme")||"da
   <button data-t31mod="settings" class="tab" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19.5 7.5v9L12 20.8 4.5 16.5v-9L12 3.2Z"/><circle cx="12" cy="12" r="3.1"/></svg><span data-i18n="nav_settings">Settings</span></button>
 </nav>
 
-<script src="app.js?v=theater38"></script>
+<script src="app.js?v=theater40"></script>
 <div id="ez-menu" class="hidden" role="menu">
   <button type="button" id="ez-menu-help" data-i18n="ez_menu_help">How to move EZ</button>
   <button type="button" id="ez-menu-type" data-i18n="ez_menu_type">Type instead</button>

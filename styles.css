@@ -1451,6 +1451,11 @@ html,body{overflow-x:clip}
   background:rgba(8,10,14,.78); color:#fff; font-family:inherit;
 }
 .pv-x .ic{width:13px; height:13px}
+/* theater39 fix: the tap-to-zoom button (z-index 3, top-right) landed exactly
+   on the album remove × — the × now sits above it, and inside album cells
+   the zoom button moves to the free top-left corner so both stay tappable. */
+.pv-x{z-index:4}
+.pv-cell .t31-zoom-btn{top:6px; left:6px; right:auto}
 .pv-role{
   position:absolute; left:0; right:0; bottom:0; width:100%;
   padding:5px 4px 6px; border:0; cursor:pointer; text-align:center;
@@ -1836,3 +1841,15 @@ body.t35-lock{overflow:hidden}
 @keyframes t38Pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .cmd-typerow.t38-hero{outline:2px solid rgba(53,196,255,.85);outline-offset:3px;border-radius:14px}
 #ez-fab.t38-pressed{filter:brightness(1.25)}
+
+/* theater39 A2: a Dictate button that is LIVE — cyan pulse while the ear is open */
+#mic-btn.t39-listening, #brief-dictate.t39-listening { border-color: var(--cyan, #35c4ff); color: var(--cyan, #35c4ff); animation: ezPulse 0.7s ease-in-out infinite; }
+
+/* ==================== theater40 — ElevenLabs Saved Voices shelf ====================
+   Settings card listing EZ's saved ElevenLabs voices; the ACTIVE row
+   (EZ's current voice — Justin Case by Rodrigo's pick) is outlined. */
+.t40-el-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.t40-el-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.03)}
+.t40-el-row.is-active{border-color:var(--cyan,#35c4ff);outline:1px solid rgba(53,196,255,.5)}
+.t40-el-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t40-el-main strong{font-size:15px;color:var(--text)}

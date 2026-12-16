@@ -3363,9 +3363,56 @@ function runUpgrade(target, tag) {
   }, 120);
 }
 
-/* Mic button — placeholder in Pass 1 (real dictation + red-word gate in Pass 2). */
+/* ==================== theater39 A2 — DICTATE IS REAL ====================
+   The Home idea Dictate button (and the Director's Brief one) get the
+   REAL ear — the same recognition pattern as the Research / Board /
+   Photo-Video mics (theater38 rules): live interim letters land IN
+   the box while he speaks, the final text commits, and a blocked ear
+   SAYS so in plain words (t38_ear_type) — never the old "voice
+   dictation arrives in the next pass" placeholder again. Creation
+   still flows through the normal gates afterwards; this only fills
+   the box, exactly like typing. */
+const t39Dict = { recog: null };
+function t39Dictate(btn, input, hint, onUpdate) {
+  if (!input) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { if (hint) hint.textContent = t("t38_ear_type"); try { input.focus(); } catch { /* noop */ } return; }
+  if (t39Dict.recog) { try { t39Dict.recog.stop(); } catch { /* already over */ } return; }
+  let base = (input.value || "").replace(/\s*$/, "");
+  if (base) base += " ";
+  try {
+    const r = new SR();
+    t39Dict.recog = r;
+    r.lang = (typeof ezEarLang === "function") ? ezEarLang() : (LANG === "es" ? "es-US" : LANG === "pt" ? "pt-BR" : "en-US");
+    r.interimResults = true; /* theater38 law: live letters while he speaks */
+    if (btn) btn.classList.add("t39-listening");
+    if (hint) hint.textContent = t("t39_listening");
+    r.onresult = (e) => {
+      let fin = "", inter = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i], tr = (res[0] && res[0].transcript) || "";
+        if (res.isFinal) fin += tr; else inter += tr;
+      }
+      input.value = base + fin + inter; /* interim letters visible IN the box, live */
+      if (onUpdate) onUpdate();
+    };
+    r.onerror = (ev) => {
+      if (t39Dict.recog === r) t39Dict.recog = null;
+      if (btn) btn.classList.remove("t39-listening");
+      /* theater38: a refused ear SAYS so in plain words */
+      if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) { if (hint) hint.textContent = t("t38_ear_type"); }
+    };
+    r.onend = () => {
+      if (t39Dict.recog === r) t39Dict.recog = null;
+      if (btn) btn.classList.remove("t39-listening");
+      if (hint && hint.textContent === t("t39_listening")) hint.textContent = t("mic_hint_idle");
+      if (onUpdate) onUpdate();
+    };
+    r.start();
+  } catch { t39Dict.recog = null; if (btn) btn.classList.remove("t39-listening"); if (hint) hint.textContent = t("t38_ear_type"); }
+}
 document.getElementById("mic-btn").addEventListener("click", () => {
-  document.getElementById("mic-hint").textContent = t("mic_soon");
+  t39Dictate(document.getElementById("mic-btn"), document.getElementById("idea-input"), document.getElementById("mic-hint"));
 });
 
 /* ==================== PROJECTS ==================== */
@@ -6675,7 +6722,9 @@ function renderBrief() {
   const be = document.getElementById("brief-enhance");
   if (be) be.addEventListener("click", () => { syncBriefToIdea(b); homeEnhance(); const ec = document.getElementById("enhance-card"); if (ec) ec.scrollIntoView({ behavior: "smooth", block: "center" }); });
   const dic = document.getElementById("brief-dictate");
-  if (dic) dic.addEventListener("click", () => { const h = document.getElementById("brief-mic-hint"); if (h) h.textContent = t("mic_soon"); if (story) story.focus(); });
+  if (dic) dic.addEventListener("click", () => { /* theater39 A2: the Brief's Dictate gets the same real ear as Home */
+    t39Dictate(dic, story, document.getElementById("brief-mic-hint"), () => { if (story) story.dispatchEvent(new Event("input", { bubbles: true })); });
+  });
   const bv = document.getElementById("brief-variants");
   if (bv) bv.addEventListener("click", () => { syncBriefToIdea(b); openVariants(); });
   const bur = document.getElementById("brief-url-read");
@@ -16841,3 +16890,314 @@ try {
       fabEl.addEventListener(evName, () => setTimeout(() => fabEl.classList.remove("t38-pressed"), 130), true));
   }
 } catch { /* feedback is a bonus */ }
+
+/* ==================== theater39 — THE TWO ADJUSTMENTS (2026-12-15) ====================
+   A2 strings (the Dictate wiring itself lives at the #mic-btn site):
+   the idle line under the Home idea box and the listening line. */
+try {
+  Object.assign(I18N.en, {
+    mic_hint_idle: "Tap Dictate and speak — your words land in the box.",
+    t39_listening: "Listening… speak now."
+  });
+  Object.assign(I18N.es, {
+    mic_hint_idle: "Toca Dictar y habla — tus palabras caen en la caja.",
+    t39_listening: "Escuchando… habla ahora."
+  });
+  Object.assign(I18N.pt, {
+    mic_hint_idle: "Toque em Ditar e fale — suas palavras caem na caixa.",
+    t39_listening: "Ouvindo… fale agora."
+  });
+  applyLang(); /* the merges land after the boot applyLang — re-apply so #mic-hint picks up its new key */
+} catch { /* i18n merge is additive only */ }
+
+/* ==================== theater39 A1 — EZ'S TAP TARGET = HIS VISIBLE FIGURE ====================
+   Rodrigo's theater38 repro: EZ's 115×230 box is mostly TRANSPARENT
+   PNG (the figure covers only ~30–44% of it), yet the whole box ate
+   taps — buttons under his empty corners never got the tap. Now a
+   pointerdown on the fab is alpha-tested against the CURRENT state
+   portrait: on his painted body, EZ's own handlers run untouched
+   (wake, drag, long-press menu, parked peek). On a transparent
+   pixel, the tap is handed to the element underneath — a full
+   pointerdown → pointerup → click sequence at the same point.
+   The parked peek needs no help: its clip-path already shapes the
+   hit area to the visible ~20px strip, so parked taps pass through
+   this block untouched. If a portrait's pixels can't be read
+   (cross-origin, decode race), the tap is treated as figure — the
+   old behavior — never a dead robot. */
+(function t39FigureTaps() {
+  const fab = document.getElementById("ez-fab");
+  const img = document.getElementById("ez-orb-fab");
+  if (!fab || !img) return;
+  const cache = new Map(); /* src -> {data,w,h} | false */
+  function alphaMap() {
+    const src = img.currentSrc || img.src;
+    if (cache.has(src)) return cache.get(src);
+    let entry = false;
+    try {
+      if (img.naturalWidth > 0 && img.complete) {
+        const cv = document.createElement("canvas");
+        cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(img, 0, 0);
+        entry = { data: cx.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height };
+      }
+    } catch { entry = false; }
+    cache.set(src, entry);
+    return entry;
+  }
+  function onFigure(x, y) {
+    const m = alphaMap();
+    if (!m) return true; /* unreadable → old behavior, never a dead robot */
+    const r = img.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return true; /* ring / waves zone — EZ's own trim */
+    const nx = Math.min(m.w - 1, Math.max(0, Math.floor((x - r.left) / r.width * m.w)));
+    const ny = Math.min(m.h - 1, Math.max(0, Math.floor((y - r.top) / r.height * m.h)));
+    return m.data[(ny * m.w + nx) * 4 + 3] >= 40;
+  }
+  let pending = null;
+  document.addEventListener("pointerdown", (e) => {
+    try {
+      if (ezPos.parked) return;                    /* clip-path already shapes the peek's hit area */
+      if (fab.classList.contains("acting")) return; /* the action stage owns the screen */
+      if (!fab.contains(e.target)) return;          /* not a tap on EZ at all */
+      if (onFigure(e.clientX, e.clientY)) return;   /* on his body — EZ's handlers run */
+      const prevPE = fab.style.pointerEvents;
+      fab.style.pointerEvents = "none";
+      const below = document.elementFromPoint(e.clientX, e.clientY);
+      fab.style.pointerEvents = prevPE;
+      if (!below || below === fab || fab.contains(below)) return;
+      e.stopPropagation(); e.preventDefault();
+      const opts = { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, button: 0, buttons: 1 };
+      below.dispatchEvent(new PointerEvent("pointerdown", opts));
+      pending = { el: below, x: e.clientX, y: e.clientY, id: e.pointerId };
+    } catch { pending = null; /* pass-through is a bonus; EZ's own tap still works */ }
+  }, true);
+  document.addEventListener("pointerup", (e) => {
+    if (!pending || e.pointerId !== pending.id) return;
+    const p = pending; pending = null;
+    try {
+      const opts = { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, button: 0, buttons: 0 };
+      p.el.dispatchEvent(new PointerEvent("pointerup", opts));
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12) {
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(p.el.tagName)) { try { p.el.focus(); } catch { /* noop */ } }
+        p.el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+      }
+    } catch { /* the underlying control keeps its own native path on real taps */ }
+  }, true);
+  document.addEventListener("pointercancel", () => { pending = null; }, true);
+})();
+
+/* =====================================================================
+   THEATER40 — EZ'S ELEVENLABS VOICE: JUSTIN CASE, ALL LANGUAGES
+   ---------------------------------------------------------------------
+   Rodrigo's order (2026-12-15 21:00 EST, after hearing the samples
+   EBai generated for him): "Pick Justin for all the languages and
+   the rest save on EZBot as a saving languages … put in a category
+   of 11 Labs save voices in the name so I can reuse them later."
+
+   WHAT THIS BUILD DOES:
+   1) EZ_TTS CONFIG — EZ's configured speaking voice is now the
+      ElevenLabs voice "Justin Case" (voice_id
+      DtQLDxHbTiQTpVVanTy1) on the multilingual model
+      (eleven_multilingual_v2), for EN, ES and PT alike.
+      ezSpeakConfig(lang) resolves that config and is what the
+      speak path reads — one place, all languages.
+   2) SAVED-VOICES REGISTRY — the three voices Rodrigo heard and
+      approved saving live in localStorage ("ad_el_voices", seeded
+      from EL_VOICES_DEFAULT below) with names + ElevenLabs ids:
+      Justin Case (ACTIVE), Sean, Kairo. The active pick persists
+      in "ad_el_active". Emilio is NOT saved — his sample
+      generation failed on ElevenLabs' side (Rodrigo's order).
+   3) SETTINGS SHELF — a card titled "ElevenLabs Saved Voices"
+      (EN/ES/PT) renders in Settings under the EZ card, listing the
+      registry with the ACTIVE badge on EZ's current voice and a
+      "Use for EZ" button on the others. Switching there re-points
+      ezSpeakConfig immediately and persists across reloads.
+   4) SPEAK PATH — ezSpeak is wrapped (same additive pattern as
+      theater32A): EZ's replies FIRST try ElevenLabs through the
+      backend edge function "ez-tts" (callFn), which is where the
+      server-side ElevenLabs key in his vault belongs — the browser
+      never holds that key (his standing keys rule). The reply text
+      is sent with the ACTIVE voice_id + multilingual model; the
+      returned audio plays through one persistent Audio element.
+
+   HONEST LIMITS (read before claiming EZ "talks ElevenLabs"):
+   - The "ez-tts" edge function does NOT exist yet — it is Rodada B
+     server work (same family as ez-chat / keys-status). Until it
+     is deployed with his vault key, every reply takes the FALLBACK
+     below. The config, registry and Settings shelf are fully live
+     today; the live ElevenLabs audio is not.
+   - FALLBACK (labeled, deliberate): when ElevenLabs is unreachable
+     — signed out, no server key/function, network error, or a
+     60-second backoff after a failure — EZ speaks through the
+     previous chain (device speechSynthesis with the theater23 MALE
+     voice picker). The device voice is a fallback only, never the
+     primary voice anymore.
+   - The greeting chain is untouched: Rodrigo's own cloned-voice
+     greeting files (ez-greet-*.mp3) still greet him first, exactly
+     as theater31 built it. Justin Case is for EZ's REPLIES.
+   ===================================================================== */
+
+const I18N_T40 = {
+en: {
+  el_voices_t: "ElevenLabs Saved Voices",
+  el_voices_d: "EZ speaks with the ACTIVE voice — in English, Spanish and Portuguese. Tap another saved voice to switch EZ to it anytime; your pick is saved on this phone.",
+  el_active: "ACTIVE — EZ's voice",
+  el_use: "Use for EZ",
+  el_saved: "Saved",
+  el_model_note: "ElevenLabs · multilingual model · all languages (EN · ES · PT)",
+  ez_voice_note: "EZ's voice: Justin Case (ElevenLabs) — English, Spanish and Portuguese. If the studio voice can't be reached, a male device voice speaks instead — never a woman's voice.",
+},
+es: {
+  el_voices_t: "Voces guardadas de ElevenLabs",
+  el_voices_d: "EZ habla con la voz ACTIVA — en inglés, español y portugués. Toca otra voz guardada para cambiar la voz de EZ cuando quieras; tu elección se guarda en este teléfono.",
+  el_active: "ACTIVA — la voz de EZ",
+  el_use: "Usar para EZ",
+  el_saved: "Guardada",
+  el_model_note: "ElevenLabs · modelo multilingüe · todos los idiomas (EN · ES · PT)",
+  ez_voice_note: "La voz de EZ: Justin Case (ElevenLabs) — inglés, español y portugués. Si la voz de estudio no responde, habla una voz masculina del teléfono — nunca una voz de mujer.",
+},
+pt: {
+  el_voices_t: "Vozes salvas da ElevenLabs",
+  el_voices_d: "O EZ fala com a voz ATIVA — em inglês, espanhol e português. Toque em outra voz salva para trocar a voz do EZ quando quiser; sua escolha fica salva neste telefone.",
+  el_active: "ATIVA — a voz do EZ",
+  el_use: "Usar no EZ",
+  el_saved: "Salva",
+  el_model_note: "ElevenLabs · modelo multilíngue · todos os idiomas (EN · ES · PT)",
+  ez_voice_note: "A voz do EZ: Justin Case (ElevenLabs) — inglês, espanhol e português. Se a voz de estúdio não responder, fala uma voz masculina do telefone — nunca uma voz de mulher.",
+},
+};
+for (const L of Object.keys(I18N_T40)) { if (I18N[L]) Object.assign(I18N[L], I18N_T40[L]); }
+
+/* ----- the registry (seeded once, then his stored copy rules) ----- */
+const EL_VOICES_DEFAULT = [
+  { key: "justin", name: "Justin Case", voiceId: "DtQLDxHbTiQTpVVanTy1", desc: "Friendly product voiceover · American · middle-aged" },
+  { key: "sean", name: "Sean", voiceId: "OjbpSzYRxIC0qMQF7c0E", desc: "Warm & friendly · American · young" },
+  { key: "kairo", name: "Kairo", voiceId: "Llj31LhvujJWa0BFsZL2", desc: "Young narrator · American" },
+];
+const EL_DEFAULT_ACTIVE = "DtQLDxHbTiQTpVVanTy1"; /* Justin Case */
+const EL_TTS_MODEL = "eleven_multilingual_v2";
+const EL_TTS_FN = "ez-tts"; /* Rodada B edge function — see header */
+
+function elVoices() {
+  try {
+    const raw = localStorage.getItem("ad_el_voices");
+    const list = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(list) && list.length && list.every(v => v && v.name && v.voiceId)) return list;
+  } catch { /* fall through to the seed */ }
+  try { localStorage.setItem("ad_el_voices", JSON.stringify(EL_VOICES_DEFAULT)); } catch { /* private mode */ }
+  return [...EL_VOICES_DEFAULT];
+}
+function elActiveId() {
+  const list = elVoices();
+  try {
+    const saved = localStorage.getItem("ad_el_active");
+    if (saved && list.some(v => v.voiceId === saved)) return saved;
+  } catch { /* private mode */ }
+  return list.some(v => v.voiceId === EL_DEFAULT_ACTIVE) ? EL_DEFAULT_ACTIVE : (list[0] || {}).voiceId;
+}
+function elSetActive(voiceId) {
+  try { localStorage.setItem("ad_el_active", voiceId); } catch { /* private mode */ }
+  renderElVoices();
+}
+/* THE config EZ's speak path resolves — Justin Case, every language,
+   until Rodrigo switches the active saved voice in Settings. */
+function ezSpeakConfig(lang) {
+  const l = (lang || LANG || "en").toLowerCase().slice(0, 2);
+  return {
+    provider: "elevenlabs",
+    voiceId: elActiveId(),
+    model: EL_TTS_MODEL,
+    lang: ["es", "pt"].includes(l) ? l : "en",
+    langCode: l === "es" ? "es-US" : l === "pt" ? "pt-BR" : "en-US",
+  };
+}
+
+/* ----- the speak path: ElevenLabs first, device voice FALLBACK ----
+   Wraps ezSpeak additively (theater32A's wrapper stays in the
+   chain underneath). ElevenLabs is attempted only when the backend
+   is configured AND Rodrigo is signed in (his key lives server-side
+   in the vault; ez-chat set that precedent). Any failure marks a
+   60s backoff so later lines don't each wait on a dead lane. */
+const _ezSpeakT40Prev = ezSpeak;
+let ezElAudioEl = null;
+let elTtsDownUntil = 0;
+function ezElAudio() {
+  if (!ezElAudioEl) { try { ezElAudioEl = new Audio(); ezElAudioEl.preload = "auto"; } catch { ezElAudioEl = null; } }
+  return ezElAudioEl;
+}
+ezSpeak = function (text, after) {
+  const line = String(text || "");
+  const cfg = ezSpeakConfig(LANG);
+  let canTry = false;
+  try {
+    canTry = !!line.trim()
+      && typeof callFn === "function" && backendReady()
+      && !!session() && Date.now() > elTtsDownUntil;
+  } catch { canTry = false; }
+  if (!canTry) { _ezSpeakT40Prev(text, after); return; } /* FALLBACK: device voice chain */
+  ezOrb("speaking");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch { /* no device speech here */ }
+  let settled = false;
+  const viaFallback = () => {
+    /* FALLBACK (labeled): ElevenLabs unreachable / no key / error —
+       the previous device-voice chain speaks instead. */
+    if (settled) return; settled = true;
+    elTtsDownUntil = Date.now() + 60000;
+    _ezSpeakT40Prev(text, after);
+  };
+  const safety = setTimeout(viaFallback, 12000 + line.length * 60);
+  callFn(EL_TTS_FN, { text: line, voice_id: cfg.voiceId, model_id: cfg.model, lang: cfg.lang })
+    .then(data => {
+      const b64 = data && (data.audio_base64 || data.audio);
+      const url = data && (data.audio_url || data.url);
+      if (!b64 && !url) { clearTimeout(safety); viaFallback(); return; }
+      const au = ezElAudio();
+      if (!au) { clearTimeout(safety); viaFallback(); return; }
+      au.onended = () => { if (settled) return; settled = true; clearTimeout(safety); ezOrb("idle"); if (after) after(); };
+      au.onerror = () => { clearTimeout(safety); viaFallback(); };
+      au.src = url || ("data:audio/mpeg;base64," + b64);
+      const pr = au.play();
+      if (pr && pr.catch) pr.catch(() => { clearTimeout(safety); viaFallback(); });
+      else clearTimeout(safety);
+    })
+    .catch(() => { clearTimeout(safety); viaFallback(); });
+};
+
+/* ----- the Settings shelf: ElevenLabs Saved Voices ----- */
+function elVoicesHTML() {
+  const list = elVoices(), active = elActiveId();
+  const rows = list.map(v => {
+    const isActive = v.voiceId === active;
+    return `<div class="t40-el-row ${isActive ? "is-active" : ""}" data-elrow="${esc(v.voiceId)}">
+      <div class="t40-el-main">
+        <strong>${esc(v.name)}</strong>
+        <span class="meta">${esc(v.desc || "")}</span>
+        ${isActive ? `<span class="badge ok">${t("el_active")}</span>` : `<span class="meta">${t("el_saved")}</span>`}
+      </div>
+      ${isActive ? "" : `<button class="btn btn-ghost small" type="button" data-eluse="${esc(v.voiceId)}">${t("el_use")}</button>`}
+    </div>`;
+  }).join("");
+  return `<div class="card t40-el">
+    <h3>${ic("mic")} ${t("el_voices_t")}</h3>
+    <p class="meta">${t("el_voices_d")}</p>
+    <div class="t40-el-list">${rows}</div>
+    <p class="hint">${t("el_model_note")}</p>
+  </div>`;
+}
+function renderElVoices() {
+  const m = document.getElementById("el-voices-mount");
+  if (!m) return;
+  m.innerHTML = elVoicesHTML();
+  m.querySelectorAll("[data-eluse]").forEach(b => b.addEventListener("click", () => elSetActive(b.dataset.eluse)));
+}
+/* Re-render the shelf when Settings opens or the language changes
+   (same additive wrap pattern as theater31's go / renderLibrary). */
+const _t40Go = go;
+go = function (screen) {
+  _t40Go(screen);
+  if (screen === "settings") setTimeout(renderElVoices, 60);
+};
+const _t40ApplyLang = applyLang;
+applyLang = function () { _t40ApplyLang(); renderElVoices(); };
+setTimeout(renderElVoices, 350);
