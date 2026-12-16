@@ -17403,3 +17403,834 @@ cmdRoute = function (raw, via) {
   }
   return r;
 };
+
+
+/* =====================================================================
+   THEATER43 — ONLY THE ROBOT MOVES + THE FORGIVING EAR + RODRIGO'S
+   BEHAVIOR MASTER PROMPT (Rodrigo, 2026-12-15 22:16–22:24 EST)
+   ---------------------------------------------------------------------
+   (1) THE RECTANGLE DIES TOO. theater42 melted the box away, but the
+   scenic clips still float a rectangle of sky/room. Now action clips
+   play through a CHROMA CUT-OUT PLAYER: a hidden <video> feeds a
+   <canvas> that keys the background out in real time (luma-key on
+   black, chroma-key on green, per-clip config in EZ_ACT_DEFS). Only
+   EZ remains — no rectangle, no scenery. WAVE is the proof: it now
+   plays wave-key.mp4 (EZ waving on pure black, cut from the raw fly
+   source) keyed live. The scenic dance/samba/fly clips stay key:'none'
+   until their green-screen re-shoots exist (free channel reset) —
+   and FLY gets the TRAVEL PATH: while the clip plays, the layer
+   itself glides around the screen (~the clip's 8s: rise, sweep the
+   top, loop, come home). Clip ends mid-travel → glide home, then
+   the portrait returns. Stop = voice word or a tap on the layer.
+   (2) THE FORGIVING EAR. A normalizer + closest-match layer sits in
+   front of the ear router, the Command panel and the Board bar.
+   Garbled words resolve to the CLOSEST command and it is DONE.
+   Confidence ladder (from Rodrigo's voice skill, adopted 22:24 EST):
+   HIGH → route silently · MEDIUM → route + show the reading
+   ("Entendi: dança") · LOW → best contextual guess + route + show
+   the guess. A clarifying A-or-B question is allowed ONLY before a
+   send/delete/spend/irreversible action — this router contains none
+   of those, so it never stalls: it always acts and shows its work.
+   True unknowns still fall through to the theater42 learn list.
+   (3) THE BEHAVIOR MASTER PROMPT. Rodrigo's profile lives in
+   localStorage "ad_profile" in the memory skill's 7 sections
+   (Identity / Style / Preferences / Projects / Corrections /
+   Glossary / Open threads). RODRIGO-PROFILE.md and the locked
+   Library → Prompts card render FROM that block. The fuzzy layer's
+   garble dictionary is derived from the profile's Glossary.
+   "remember X" / "lembra que X" / "recuerda X" files X into the
+   profile (a mapping or a correction goes to Corrections and
+   overrides), "forget X" removes it, "what do you remember" speaks
+   the summary — on every router surface. Corrections are PERMANENT:
+   a corrected mapping is never re-guessed.
+   ===================================================================== */
+
+const I18N_T43 = {
+en: {
+  t43_understood: "I understood:",
+  t43_guess: "My best guess:",
+  t43_profile_t: "Rodrigo — How I Talk & Command",
+  t43_profile_meta: "Locked · EZ's master behavior prompt — the 7-section profile",
+  t43_view: "View",
+  t43_lbl_photo: "Video from a Photo",
+  t43_lbl_read: "Read my script",
+  t43_lbl_translate: "Translate this",
+  t43_mem_saved: "Got it — saved in {sec}.",
+  t43_mem_forgot: "Forgotten — I removed {n} from your profile.",
+  t43_mem_forgot_none: "I didn't find that in your profile.",
+  t43_sum_intro: "Here is what I remember about you.",
+},
+es: {
+  t43_understood: "Entendí:",
+  t43_guess: "Mi mejor intento:",
+  t43_profile_t: "Rodrigo — How I Talk & Command",
+  t43_profile_meta: "Bloqueado · El prompt maestro de comportamiento de EZ — el perfil de 7 secciones",
+  t43_view: "Ver",
+  t43_lbl_photo: "Video desde una foto",
+  t43_lbl_read: "Lee mi guión",
+  t43_lbl_translate: "Traduce esto",
+  t43_mem_saved: "Listo — guardado en {sec}.",
+  t43_mem_forgot: "Olvidado — quité {n} de tu perfil.",
+  t43_mem_forgot_none: "No encontré eso en tu perfil.",
+  t43_sum_intro: "Esto es lo que recuerdo de ti.",
+},
+pt: {
+  t43_understood: "Entendi:",
+  t43_guess: "Meu melhor palpite:",
+  t43_profile_t: "Rodrigo — How I Talk & Command",
+  t43_profile_meta: "Travado · O prompt mestre de comportamento do EZ — o perfil de 7 seções",
+  t43_view: "Ver",
+  t43_lbl_photo: "Vídeo de uma Foto",
+  t43_lbl_read: "Lê meu roteiro",
+  t43_lbl_translate: "Traduz isso",
+  t43_mem_saved: "Anotado — salvei em {sec}.",
+  t43_mem_forgot: "Esquecido — removi {n} do seu perfil.",
+  t43_mem_forgot_none: "Não achei isso no seu perfil.",
+  t43_sum_intro: "É isto que eu lembro de você.",
+},
+};
+for (const L of Object.keys(I18N_T43)) { if (I18N[L]) Object.assign(I18N[L], I18N_T43[L]); }
+
+/* ----- normalizer (shared by the fuzzy layer + the profile) ----- */
+function t43Norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/* ----- (3) THE PROFILE: localStorage ad_profile, 7 sections ----- */
+const T43_PROFILE_SEED = {"corrections":["RULE: when he says 'no, I meant X' / 'não, quis dizer X' / 'no, quise decir X' — X is the command. Do X now. Never argue, never explain why you got it wrong.","RULE: every correction is PERMANENT. The corrected mapping is saved and overrides every guess, forever — never re-guess a corrected word.","RULE: a 'remember' that corrects an earlier entry lives in this section and overrides the old entry."],"glossary":[["Mills","Muse"],["butt","bot — EZBot, the app itself (when 'butt' sounds wrong in the sentence)"],["easy but","EZBot, the app"],["plant","plan"],["life","live (ao vivo — 'is it life?' means 'is it live?')"],["virgin","version"],["waking","working ('is it waking?' means 'is it working?')"],["text it","test it"],["starts","stars (the favorite stars on voices)"],["moludes","modules"],["mu clone","my clone (his voice clone)"],["Kinacote","Kinocut (the QC tool)"],["Zizi","ZZAI (the Seedance engine)"],["High field","Higgsfield (the paid hero engine)"],["Hillsfinger","Higgsfield"],["Copacabana 11 labs","ElevenLabs (the voices)"],["Quickie","Quick Pick (the fast road on Home)"],["danca","dança (dance)"],["dansa","dança (dance)"],["baiila","baila (dance)"],["buela","vuela (fly)"],["fas","faz (make / do)"],["flexoes","flexões (push-ups)"]],"identity":["Rodrigo Silva — the owner. EZ works for him: his director and his hands inside the machine, not a chatbot and not a friend who chats back.","Licensed cosmetologist, hairstylist and salon owner (EasyBeautyAI) in Florida; partner in beauty brands and laboratories in Miami and Brazil.","He talks to EZ while driving or working, almost always by voice dictation — garbled words are the dictation's fault, never his.","Daughter Isabella; church Wednesday 8pm and Sunday 11am; Vasco da Gama fan. Personal context — never quoted back at strangers."],"openThreads":["EZ's green-screen re-shoots (dance, samba, fly) wait for the free video channel to reset — until then those clips still show their scenery when he performs them.","Push-ups: requested, no clip yet — the request sits in EZ's learn list until the factory teaches him.","When a thread closes, move it out of this list. When Rodrigo opens a new one, add it here."],"preferences":["FREE FIRST: if it can be done free, the free road is offered and used first. Paid is always the second door, never the default.","PRICE BEFORE SPEND: before anything costs money or credits, the exact price is shown and he approves. Nothing spends silently. Nothing.","NEVER FAIL SILENTLY: if something cannot be done, say so in plain words — what you understood and what you did instead. A silent button is the one thing he hates most.","SAY WHAT YOU UNDERSTOOD: when his words were garbled and you resolved them, show the reading ('Entendi: dança') at medium or low confidence. At high confidence, just act.","His YES is required before: spending money, sending, deleting, publishing. Inside those fences, do the whole job without asking again.","Guiding him on the phone: one step, one tap at a time — then wait for his answer."],"projects":["EZBot (this app) — his voice-first movie machine: plan free, pay only for hero shots.","EasyBeautyAI — his salon management app and main business.","When he names a project inside a command, the command belongs to that project. Open work moves between sessions — ask nothing that this profile already answers."],"style":["Languages: PT, ES and EN mixed inside the same sentence, sometimes inside the same command. Answer in the language of his LAST phrase; when he switches, you switch — in the same reply, without commenting on it.","Commands are short imperatives, verb first: 'dance', 'voa', 'abre a biblioteca', 'faz um filme sobre um salão'. A leading 'EZ,' or 'Easy,' is your name, not part of the command.","One ask means the whole job: 'make a movie about a salon' means idea, script, board, preview — the full road, not a question back.","Answers he wants: straight talk, short and plain — what happened, what you did, what is next. No jargon without explaining it in the same breath. No sentimental talk.","Image context first: when a photo or image is attached, align his words to what the image shows BEFORE interpreting the command."]};
+let t43ProfileCache = null;
+function t43ProfileSave(p) {
+  if (p) t43ProfileCache = p;
+  try { localStorage.setItem("ad_profile", JSON.stringify(t43ProfileCache)); } catch { /* storage blocked/full */ }
+}
+function t43ProfileLoad() {
+  if (t43ProfileCache) return t43ProfileCache;
+  try {
+    const raw = localStorage.getItem("ad_profile");
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.identity) && Array.isArray(p.glossary)) { t43ProfileCache = p; return p; }
+    }
+  } catch { /* fall through to the seed */ }
+  const seed = JSON.parse(JSON.stringify(T43_PROFILE_SEED));
+  t43ProfileSave(seed);
+  return seed;
+}
+const T43_SEC_NAMES = {
+  identity: { en: "Identity", es: "Identidad", pt: "Identidade" },
+  style: { en: "Style", es: "Estilo", pt: "Estilo" },
+  preferences: { en: "Preferences", es: "Preferencias", pt: "Preferências" },
+  projects: { en: "Projects", es: "Proyectos", pt: "Projetos" },
+  corrections: { en: "Corrections", es: "Correcciones", pt: "Correções" },
+  glossary: { en: "Glossary", es: "Glosario", pt: "Glossário" },
+  openThreads: { en: "Open threads", es: "Temas abiertos", pt: "Assuntos abertos" },
+};
+function t43SecName(key) { const m = T43_SEC_NAMES[key]; return (m && (m[LANG] || m.en)) || key; }
+/* The document (RODRIGO-PROFILE.md + the Library card) renders FROM
+   the stored block — what he remembers in the app IS the document. */
+function t43ProfileText() {
+  const p = t43ProfileLoad();
+  const L = [];
+  L.push("# RODRIGO — HOW I TALK & COMMAND");
+  L.push("## EZ's Master Behavior Prompt — stored in EZBot (localStorage ad_profile)");
+  const secs = [["1. Identity", "identity"], ["2. Style", "style"], ["3. Preferences", "preferences"],
+    ["4. Projects", "projects"], ["5. Corrections", "corrections"], ["6. Glossary", "glossary"],
+    ["7. Open threads", "openThreads"]];
+  for (const [title, key] of secs) {
+    L.push("", "## " + title);
+    if (key === "glossary") for (const pair of (p.glossary || [])) L.push('- "' + pair[0] + '" = ' + pair[1]);
+    else for (const line of (p[key] || [])) L.push("- " + line);
+  }
+  L.push("", "---", "Locked by Rodrigo's order, 2026-12-15. Corrections are permanent and override everything.");
+  return L.join("\n");
+}
+/* The garble dictionary the fuzzy layer reads = the profile's
+   Glossary, routing subset (single-word term → first word of its
+   meaning: fas→faz, buela→vuela, baiila→baila, dansa→danca…). */
+let T43_GARBLE = {};
+function t43BuildGarble() {
+  const map = {};
+  try {
+    const p = t43ProfileLoad();
+    for (const pair of (p.glossary || [])) {
+      const term = t43Norm(pair[0]);
+      if (!term || term.includes(" ")) continue;
+      const first = t43Norm(pair[1]).split(" ")[0];
+      if (first && first !== term) map[term] = first;
+    }
+  } catch { /* the dictionary is a bonus layer */ }
+  T43_GARBLE = map;
+}
+
+/* ----- learned corrections: the machine store (permanent) ----- */
+function t43LoadAliases() {
+  try { const p = JSON.parse(localStorage.getItem("ad_ear_learned") || "[]"); return Array.isArray(p) ? p : []; }
+  catch { return []; }
+}
+function t43SaveAlias(heardNorm, desc) {
+  if (!heardNorm || !desc) return;
+  const slim = { kind: desc.kind, act: desc.act || null, target: desc.target || null, say: desc.say || null };
+  const list = t43LoadAliases().filter(a => a.heard !== heardNorm);
+  list.push({ heard: heardNorm, desc: slim, date: new Date().toISOString() });
+  while (list.length > 50) list.shift();
+  try { localStorage.setItem("ad_ear_learned", JSON.stringify(list)); } catch { /* ignore */ }
+}
+function t43AliasHit(txt) {
+  const n = t43Norm(txt);
+  if (!n) return null;
+  const hit = t43LoadAliases().find(a => a.heard === n);
+  return hit ? { ...hit.desc, tier: "medium", score: 1, alias: true } : null;
+}
+/* A voice correction also lands in the profile's Corrections —
+   human-readable, permanent, and it overrides everything. */
+function t43MirrorCorrection(heardNorm, desc) {
+  if (!heardNorm || !desc) return;
+  try {
+    const p = t43ProfileLoad();
+    const label = desc.act || desc.target || desc.kind;
+    const line = '"' + heardNorm + '" = ' + label + " — taught by your correction. Permanent.";
+    if (!p.corrections.some(l => t43Norm(l) === t43Norm(line))) { p.corrections.push(line); t43ProfileSave(p); }
+  } catch { /* mirroring is a bonus */ }
+}
+
+/* ----- remember / forget / what-do-you-remember ----- */
+function t43StripLead(raw, re) { const s = String(raw || "").replace(re, "").trim(); return s || String(raw || "").trim(); }
+function t43MemoryCommand(txt) {
+  const raw = String(txt || "").trim();
+  if (!raw) return null;
+  const n = t43Norm(raw);
+  if (!n) return null;
+  if (/^(what do you remember|o que (voce|vc) lembra|que recuerdas)/.test(n)) return { kind: "summary" };
+  let m = n.match(/^(forget|esquece|esqueca|olvida|apaga|apague)\s+(.+)$/);
+  if (m) return { kind: "forget", argNorm: m[2], argRaw: t43StripLead(raw, /^(forget|esquece|esqueça|olvida|apaga|apague)\s+/i) };
+  m = n.match(/^(remember|recuerda|lembra|anota|guarda)\s+(.+)$/);
+  if (m) {
+    return { kind: "remember", argNorm: m[2].replace(/^(que|that)\s+/, ""),
+      argRaw: t43StripLead(raw, /^(remember|recuerda|lembra|anota|guarda)\s+(que\s+|that\s+)?/i) };
+  }
+  return null;
+}
+function t43TokenOverlap(lineNorm, argNorm) {
+  const A = new Set(lineNorm.split(" ").filter(Boolean));
+  const B = argNorm.split(" ").filter(Boolean);
+  if (!A.size || !B.length) return 0;
+  let inter = 0; for (const w of B) if (A.has(w)) inter++;
+  return inter / B.length;
+}
+function t43ProfileRemember(rawPayload, normPayload) {
+  const p = t43ProfileLoad();
+  const entry = String(rawPayload || "").trim();
+  if (!entry) return null;
+  let section = "preferences";
+  const mm = normPayload.match(/^(.{1,40}?)\s+(e|es|is|means|significa|=)\s+(.{1,60})$/);
+  if (mm && mm[1].trim().split(" ").length <= 4 && mm[3].trim().split(" ").length <= 6) {
+    /* a mapping ("baiila é samba") — a correction-class entry: it
+       overrides the Glossary, teaches the ear, and lives in
+       Corrections permanently. */
+    section = "corrections";
+    const left = mm[1].trim();
+    const rawM = entry.match(/^(.{1,40}?)\s+(é|es|is|means|significa|=)\s+(.+)$/i);
+    const rightRaw = rawM ? rawM[3].trim() : mm[3].trim();
+    const gi = (p.glossary || []).findIndex(g => t43Norm(g[0]) === left);
+    if (gi >= 0) p.glossary[gi] = [p.glossary[gi][0], rightRaw];
+    const desc = t43Describe(mm[3].trim());
+    if (desc) t43SaveAlias(left, desc);
+    p.preferences = (p.preferences || []).filter(line => !t43Norm(line).startsWith(left + " e "));
+  } else if (/^(nao|no|na verdade|actually|correction|corrigindo)\b/.test(normPayload)) {
+    section = "corrections";
+  } else if (/^(meu projeto|my project|o filme|the movie|meu filme|mi proyecto|mi pelicula)\b/.test(normPayload)) {
+    section = "projects";
+  }
+  if (!Array.isArray(p[section])) p[section] = [];
+  if (!p[section].some(line => t43Norm(line) === t43Norm(entry))) p[section].push(entry);
+  t43ProfileSave(p);
+  t43BuildGarble();
+  return { section, entry };
+}
+function t43ProfileForget(argNorm) {
+  const p = t43ProfileLoad();
+  let removed = 0;
+  const hit = (line) => { const ln = t43Norm(line); return ln.includes(argNorm) || t43TokenOverlap(ln, argNorm) >= 0.6; };
+  for (const key of ["identity", "style", "preferences", "projects", "corrections", "openThreads"]) {
+    const before = (p[key] || []).length;
+    p[key] = (p[key] || []).filter(line => !hit(line));
+    removed += before - p[key].length;
+  }
+  const gBefore = (p.glossary || []).length;
+  p.glossary = (p.glossary || []).filter(pair => !hit(pair[0] + " " + pair[1]));
+  removed += gBefore - p.glossary.length;
+  try {
+    const list = t43LoadAliases().filter(a => a.heard !== argNorm);
+    localStorage.setItem("ad_ear_learned", JSON.stringify(list));
+  } catch { /* ignore */ }
+  t43ProfileSave(p);
+  t43BuildGarble();
+  return { removed };
+}
+function t43ProfileSummary() {
+  const p = t43ProfileLoad();
+  const bits = [t("t43_sum_intro")];
+  bits.push(t43SecName("identity") + ": " + (p.identity || []).length + ".");
+  bits.push(t43SecName("preferences") + ": " + (p.preferences || []).length + " — " + String((p.preferences || [])[0] || "").split(":")[0] + ".");
+  bits.push(t43SecName("projects") + ": " + (p.projects || []).length + ".");
+  bits.push(t43SecName("corrections") + ": " + (p.corrections || []).length + " (permanent).");
+  bits.push(t43SecName("glossary") + ": " + (p.glossary || []).length + ".");
+  const open = (p.openThreads || [])[0];
+  if (open) bits.push(t43SecName("openThreads") + ": " + open);
+  return bits.join(" ");
+}
+function t43DoMemory(mem) {
+  if (!mem) return null;
+  if (mem.kind === "summary") return t43ProfileSummary();
+  if (mem.kind === "remember") {
+    const r = t43ProfileRemember(mem.argRaw, mem.argNorm);
+    return r ? t("t43_mem_saved").replace("{sec}", t43SecName(r.section)) : null;
+  }
+  if (mem.kind === "forget") {
+    const r = t43ProfileForget(mem.argNorm);
+    return r.removed ? t("t43_mem_forgot").replace("{n}", r.removed) : t("t43_mem_forgot_none");
+  }
+  return null;
+}
+
+/* =====================================================================
+   (1) THE CHROMA CUT-OUT PLAYER. EZ_ACT_DEFS gains per-clip keying:
+   key:'black' = luma-key (dark bg out), key:'green' = chroma-key,
+   key:'none' = the old plain video (scenic clips until re-shoots).
+   WAVE becomes the proof: wave-key.mp4 (pure-black bg) keyed live.
+   FLY travels: keyframed glide of the whole layer around the screen.
+   ===================================================================== */
+try {
+  if (EZ_ACT_DEFS.wave) { EZ_ACT_DEFS.wave.file = "ez-actions/wave-key.mp4"; EZ_ACT_DEFS.wave.key = "black"; EZ_ACT_DEFS.wave.thr = [10, 44]; }
+  if (EZ_ACT_DEFS.dance) { EZ_ACT_DEFS.dance.key = "none"; }
+  if (EZ_ACT_DEFS.samba) { EZ_ACT_DEFS.samba.key = "none"; }
+  if (EZ_ACT_DEFS.fly) {
+    EZ_ACT_DEFS.fly.key = "none";
+    EZ_ACT_DEFS.fly.travel = [
+      { at: 0.00, x: 0,    y: 0,    s: 1.00 },
+      { at: 0.15, x: -34,  y: -120, s: 1.10 },
+      { at: 0.38, x: 150,  y: -215, s: 1.22 },
+      { at: 0.58, x: -165, y: -285, s: 1.30 },
+      { at: 0.78, x: 60,   y: -150, s: 1.12 },
+      { at: 1.00, x: 0,    y: 0,    s: 1.00 },
+    ];
+  }
+} catch { /* defs are theater32's — if they moved, the player degrades to plain video */ }
+
+/* The stage's own <video> doubles as the keyer's source: it plays
+   hidden while a <canvas> inside the same stage shows only EZ.
+   Keying runs at half resolution (canvas capped at 360px wide) —
+   phone-safe. One reusable canvas, created on first keyed play. */
+const t43Key = { vid: null, cv: null, ctx: null, raf: 0, mode: "none", thr: [10, 44], run: false };
+function t43KeyFrame() {
+  if (!t43Key.run) return;
+  const vid = t43Key.vid, cv = t43Key.cv, ctx = t43Key.ctx;
+  if (vid && cv && ctx && vid.readyState >= 2 && vid.videoWidth) {
+    const W = Math.min(360, vid.videoWidth);
+    const H = Math.max(2, Math.round(W * vid.videoHeight / vid.videoWidth));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    ctx.drawImage(vid, 0, 0, W, H);
+    try {
+      const img = ctx.getImageData(0, 0, W, H), d = img.data;
+      const lo = t43Key.thr[0], hi = t43Key.thr[1], span = Math.max(1, hi - lo);
+      if (t43Key.mode === "black") {
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = Math.max(d[i], d[i + 1], d[i + 2]);
+          if (lum <= lo) d[i + 3] = 0;
+          else if (lum < hi) d[i + 3] = Math.round(255 * (lum - lo) / span);
+        }
+      } else if (t43Key.mode === "green") {
+        for (let i = 0; i < d.length; i += 4) {
+          const g = d[i + 1], rb = Math.max(d[i], d[i + 2]);
+          const diff = g - rb;
+          if (diff >= 46) d[i + 3] = 0;
+          else if (diff > 10) d[i + 3] = Math.round(255 * (46 - diff) / 36);
+        }
+      }
+      /* Edge cleanup: the same radial falloff the stage mask uses,
+         baked into the canvas — floor glare and scenery corners die
+         at the edges, so the layer's corners are ALWAYS the app
+         behind, never the clip. EZ stands center-frame: untouched. */
+      if (t43Key.mapKey !== W + "x" + H) {
+        const map = new Float32Array(W * H);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const dx = (x - W / 2) / (0.74 * W), dy = (y - H / 2) / (0.64 * H);
+          const dd = Math.sqrt(dx * dx + dy * dy);
+          map[y * W + x] = dd <= 0.58 ? 1 : dd >= 0.99 ? 0 : (0.99 - dd) / 0.41;
+        }
+        t43Key.map = map; t43Key.mapKey = W + "x" + H;
+      }
+      const map = t43Key.map;
+      if (map) for (let px = 0, i = 3; i < d.length; i += 4, px++) { if (map[px] < 1) d[i] = Math.round(d[i] * map[px]); }
+      ctx.putImageData(img, 0, 0);
+    } catch { /* a tainted frame skips keying for that frame only */ }
+  }
+  t43Key.raf = requestAnimationFrame(t43KeyFrame);
+}
+function t43KeyAttach(els, def) {
+  if (!els || !els.stage || !els.video) return null;
+  let cv = els.stage.querySelector("canvas.ez-act-key-canvas");
+  if (!cv) {
+    cv = document.createElement("canvas");
+    cv.className = "ez-act-key-canvas";
+    els.stage.appendChild(cv);
+  }
+  t43Key.vid = els.video; t43Key.cv = cv;
+  t43Key.ctx = cv.getContext("2d", { willReadFrequently: true });
+  t43Key.mode = def.key; t43Key.thr = def.thr || [10, 44]; t43Key.run = true;
+  cancelAnimationFrame(t43Key.raf);
+  t43Key.raf = requestAnimationFrame(t43KeyFrame);
+  return cv;
+}
+function t43KeyDetach() {
+  t43Key.run = false;
+  cancelAnimationFrame(t43Key.raf);
+  if (t43Key.cv && t43Key.cv.parentNode) t43Key.cv.remove();
+  if (typeof ezActEls !== "undefined" && ezActEls && ezActEls.video) ezActEls.video.style.visibility = "";
+  t43Key.vid = null; t43Key.cv = null; t43Key.ctx = null;
+}
+
+/* Travel: while a travelling clip plays, the STAGE glides along the
+   def's keyframes (px offsets from EZ's spot + a scale). The path
+   ends at home (at:1.00 = 0,0,1), so when the clip ends the portrait
+   simply comes back — the glide IS the trip home. */
+function t43TravelPose(def, frac) {
+  const path = def.travel;
+  if (!path || path.length < 2) return null;
+  const f = Math.min(1, Math.max(0, frac));
+  let a = path[0], b = path[path.length - 1];
+  for (let i = 0; i < path.length - 1; i++) {
+    if (f >= path[i].at && f <= path[i + 1].at) { a = path[i]; b = path[i + 1]; break; }
+  }
+  const span = Math.max(0.0001, b.at - a.at);
+  let u = Math.min(1, Math.max(0, (f - a.at) / span));
+  u = u * u * (3 - 2 * u); /* smoothstep */
+  return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, s: a.s + (b.s - a.s) * u };
+}
+function t43TravelApply(act, stage) {
+  const def = EZ_ACT_DEFS[act];
+  if (!def || !def.travel || !stage) return;
+  const st = { t0: performance.now(), raf: 0 };
+  stage._t43travel = st;
+  const step = () => {
+    if (ez.action !== act || !stage.isConnected) return;
+    const v = (typeof ezActEls !== "undefined" && ezActEls) ? ezActEls.video : null;
+    const dur = (v && v.duration && isFinite(v.duration)) ? v.duration * 1000 : 8000;
+    const frac = Math.min(1, (performance.now() - st.t0) / dur);
+    const pose = t43TravelPose(def, frac);
+    if (pose) stage.style.transform = `translate(${pose.x}px, ${pose.y}px) scale(${pose.s})`;
+    if (frac < 1) st.raf = requestAnimationFrame(step);
+  };
+  st.raf = requestAnimationFrame(step);
+}
+function t43TravelStop(stage) {
+  if (!stage) return;
+  const st = stage._t43travel;
+  if (st && st.raf) cancelAnimationFrame(st.raf);
+  stage._t43travel = null;
+  stage.style.transform = "";
+}
+
+/* The player + stopper are REDECLARED on theater42's exact model —
+   same stage, same voice line, same stop semantics. The only changes:
+   keyed clips render through the cut-out canvas (their source video
+   plays hidden), and travel clips glide the stage. */
+ezPlayAction = function (name) {
+  const def = EZ_ACT_DEFS[name];
+  if (!def) return false;
+  const els = ezActBuild(); if (!els) return false;
+  ezStopAction(true);
+  ez.action = name;
+  try { ezSpeak(t("ezact_line"), () => { if (ez.awake && !ez.listening) { try { ezListen(ezHeard); } catch { /* ear already busy */ } } }); } catch { /* voice is a bonus */ }
+  const v = els.video;
+  v.loop = !!def.loop;
+  v.muted = true;
+  if (v.getAttribute("src") !== def.file) v.src = def.file;
+  els.stage.classList.remove("hidden");
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.add("acting");
+  ezActPlace();
+  if (def.key && def.key !== "none") {
+    if (t43KeyAttach(els, def)) v.style.visibility = "hidden"; /* only the cut-out shows */
+  }
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { /* blocked autoplay: EZ stays up floating until a stop word or a tap */ });
+  if (def.travel) t43TravelApply(name, els.stage);
+  if (name === "wave") { clearTimeout(ezActTimer); ezActTimer = setTimeout(() => ezStopAction(), 6500); }
+  return true;
+};
+ezStopAction = function (silent) {
+  clearTimeout(ezActTimer);
+  t43KeyDetach();
+  if (typeof ezActEls !== "undefined" && ezActEls) {
+    t43TravelStop(ezActEls.stage);
+    const v = ezActEls.video;
+    try { v.pause(); } catch { /* already still */ }
+    v.removeAttribute("src");
+    try { v.load(); } catch { /* nothing loaded */ }
+    ezActEls.stage.classList.add("hidden");
+  }
+  const fab = document.getElementById("ez-fab");
+  if (fab) fab.classList.remove("acting");
+  ez.action = null;
+  /* theater43: no chips row comes back — EZ just stands there, awake */
+};
+
+/* =====================================================================
+   (2) THE FORGIVING EAR — closest-match routing with the confidence
+   ladder. Used by the ear, the Command panel and the Board bar.
+   ===================================================================== */
+function t43Lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = new Array(n + 1), cur = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    [prev, cur] = [cur, prev];
+  }
+  return prev[n];
+}
+function t43Skel(w) {
+  if (!w) return "";
+  return (w[0] + w.slice(1).replace(/[aeiou]/g, "")).replace(/(.)\1+/g, "$1");
+}
+function t43Sim(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const lev = t43Lev(a, b);
+  let s = 1 - lev / Math.max(a.length, b.length);
+  if (lev <= 1 && Math.max(a.length, b.length) <= 4) s = Math.max(s, 0.8);
+  if (t43Skel(a) === t43Skel(b)) s = Math.max(s, 0.9);
+  if ((a.startsWith(b) || b.startsWith(a)) && Math.min(a.length, b.length) >= 3) s = Math.max(s, 0.84);
+  return s;
+}
+const T43_STOP_WORDS = ["stop", "para", "parar", "detente", "basta"];
+const T43_VOCAB = [
+  { kind: "action", act: "dance", words: ["dance", "dancing", "danca", "dancar", "dancando", "danza", "baila", "bailar", "bailando", "bachata"] },
+  { kind: "action", act: "samba", words: ["samba"] },
+  { kind: "action", act: "fly", words: ["fly", "flying", "vuela", "volar", "voando", "voar", "voa"] },
+  { kind: "action", act: "wave", words: ["wave", "waving", "acena", "acenar", "acenando", "saluda", "saludar", "saludando"] },
+  { kind: "nav", target: "library", words: ["library", "biblioteca", "projects", "proyectos", "projetos", "projeto"] },
+  { kind: "nav", target: "voices", words: ["voices", "voces", "vozes", "voice"] },
+  { kind: "nav", target: "radar", words: ["radar"] },
+  { kind: "nav", target: "console", words: ["console", "consola", "production", "produccion", "producao"] },
+  { kind: "nav", target: "settings", words: ["settings", "configuracion", "ajustes", "configuracoes", "opciones", "opcoes"] },
+  { kind: "nav", target: "quick", words: ["quick"] },
+  { kind: "nav", target: "adult", words: ["private", "privado", "adult", "adulto", "privada"] },
+  { kind: "nav", target: "create", words: ["create", "crear", "criar", "creation", "creacion", "criacao"] },
+];
+const T43_MOVIE_WORDS = ["movie", "film", "video", "trailer", "pelicula", "filme", "clip", "short", "curta", "anuncio", "comercial"];
+const T43_MAKE_WORDS = ["make", "create", "start", "build", "haz", "hacer", "hazme", "cria", "criar", "faz", "fazer", "quiero", "quero", "want", "need", "necesito", "preciso"];
+const T43_PHOTO_WORDS = ["photo", "foto", "picture", "imagen", "imagem"];
+const T43_PHOTO_VERBS = ["use", "usa", "usar", "utiliza", "from", "desde", "de", "da", "do", "turn", "convierte", "transforma", "make", "haz", "faz", "fazer"];
+const T43_TR_WORDS = ["translate", "traduce", "traducir", "traduz", "traduzir", "traducao", "traduccion"];
+const T43_LANG_WORDS = { es: ["spanish", "espanol", "espanhol", "castellano"], pt: ["portuguese", "portugues"], en: ["english", "ingles"] };
+const T43_READ_WORDS = ["read", "lee", "leer", "leia", "ler", "listen", "escucha", "escuchar", "ouve", "ouvir"];
+const T43_READ_NEEDS = ["script", "guion", "roteiro", "this", "esto", "isso", "text", "texto", "it"];
+const T43_NAV_SAY = { library: "open the library", voices: "open my voices", radar: "open the radar", console: "open the console", settings: "open settings", quick: "open quick pick", adult: "open the private room", create: "open create" };
+function t43Tokens(txt) {
+  const n = t43Norm(txt);
+  if (!n) return [];
+  return n.split(" ").map(w => T43_GARBLE[w] || w);
+}
+function t43BestSim(tokens, words, minLen) {
+  let best = 0;
+  for (const tk of tokens) {
+    if (tk.length < minLen) continue;
+    for (const w of words) { const s = t43Sim(tk, w); if (s > best) best = s; }
+  }
+  return best;
+}
+function t43Tier(score) { return score >= 0.92 ? "high" : score >= 0.84 ? "medium" : "low"; }
+/* Returns a route descriptor or null (→ the learn list decides).
+   Priority on near-ties: actions > create > navigation > the rest. */
+function t43Fuzzy(txt) {
+  const tokens = t43Tokens(txt);
+  if (!tokens.length) return null;
+  const cands = [];
+  if (tokens.length <= 2) {
+    const s = t43BestSim(tokens, T43_STOP_WORDS, 2);
+    if (s >= 0.8) cands.push({ kind: "action", act: "stop", score: s, prio: 0 });
+  }
+  if (tokens.length <= 7) {
+    for (const e of T43_VOCAB) {
+      const s = t43BestSim(tokens, e.words, 3);
+      if (s >= 0.74) cands.push({ kind: e.kind, act: e.act || null, target: e.target || null, score: s, prio: e.kind === "action" ? 0 : 2 });
+    }
+  }
+  const ms = t43BestSim(tokens, T43_MOVIE_WORDS, 2), ks = t43BestSim(tokens, T43_MAKE_WORDS, 2);
+  if (ms >= 0.74 && ks >= 0.74) cands.push({ kind: "create", score: Math.min(ms, ks), prio: 1 });
+  const ps = t43BestSim(tokens, T43_PHOTO_WORDS, 3), vs = t43BestSim(tokens, T43_PHOTO_VERBS, 2);
+  if (ps >= 0.74 && vs >= 0.7) cands.push({ kind: "photo", score: Math.min(ps, vs), prio: 3 });
+  const ts = t43BestSim(tokens, T43_TR_WORDS, 3);
+  if (ts >= 0.74) {
+    let lang = null, langBest = 0.8;
+    for (const code of Object.keys(T43_LANG_WORDS)) {
+      const s = t43BestSim(tokens, T43_LANG_WORDS[code], 3);
+      if (s >= langBest) { langBest = s; lang = code; }
+    }
+    cands.push({ kind: "translate", lang, score: ts, prio: 4 });
+  }
+  const rs = t43BestSim(tokens, T43_READ_WORDS, 2), ns = t43BestSim(tokens, T43_READ_NEEDS, 2);
+  if (rs >= 0.74 && ns >= 0.7) cands.push({ kind: "read", score: Math.min(rs, ns), prio: 5 });
+  if (!cands.length) return null;
+  let pool = cands;
+  if (pool.some(c => c.kind === "create")) pool = pool.filter(c => !(c.kind === "nav" && c.target === "create"));
+  pool.sort((a, b) => (b.score - a.score) || (a.prio - b.prio));
+  let top = pool[0];
+  if (pool[1] && top.score - pool[1].score < 0.05 && pool[1].prio < top.prio) top = pool[1];
+  if (top.score < 0.74) return null;
+  const f = { kind: top.kind, act: top.act || null, target: top.target || null, lang: top.lang || null, score: top.score, tier: t43Tier(top.score), say: null };
+  if (f.kind === "action") f.say = f.act;
+  else if (f.kind === "nav") f.say = T43_NAV_SAY[f.target] || null;
+  else if (f.kind === "photo") f.say = "use my photo";
+  else if (f.kind === "translate") f.say = f.lang ? ("translate this to " + (f.lang === "es" ? "spanish" : f.lang === "pt" ? "portuguese" : "english")) : "translate this";
+  else if (f.kind === "read") f.say = "read my script";
+  return f;
+}
+function t43LabelFor(f) {
+  if (!f) return "";
+  if (f.kind === "action") return t("ezact_" + f.act);
+  if (f.kind === "nav") return t("cmd_n_" + f.target);
+  if (f.kind === "create") return t("cmd_n_create");
+  if (f.kind === "photo") return t("t43_lbl_photo");
+  if (f.kind === "translate") return t("t43_lbl_translate") + (f.lang ? " → " + trLangName(f.lang) : "");
+  if (f.kind === "read") return t("t43_lbl_read");
+  return "";
+}
+/* The ladder's voice: HIGH stays silent, MEDIUM shows the reading,
+   LOW shows the guess. */
+function t43ShowLine(f, labelOverride) {
+  if (!f || f.tier === "high") return "";
+  return t(f.tier === "low" ? "t43_guess" : "t43_understood") + " " + (labelOverride || t43LabelFor(f));
+}
+/* Classify a phrase for LEARNING (corrections + remember-mappings):
+   exact router first, then the fuzzy layer. */
+function t43Describe(text) {
+  const act = (typeof ezActionIntent === "function") ? ezActionIntent(text) : null;
+  if (act) return { kind: "action", act, say: act };
+  return t43Fuzzy(text);
+}
+/* Is this phrase already routed exactly somewhere? (Probe: if yes,
+   the fuzzy layer must not touch it — zero behavior change.) */
+function t43ExactProbe(raw) {
+  try {
+    const s = cmdFold(raw);
+    if (!s) return false;
+    if (typeof ezActionIntent === "function" && ezActionIntent(raw)) return true;
+    if (typeof ezIsStop === "function" && ezIsStop(raw)) return true;
+    const lists = [["create a movie", "start a movie", "start production", "start now", "produce it"],
+      ["open the settings", "open settings"], ["open the create", "open create"],
+      ["open the library", "open library"], ["open my voices", "open voices"], ["open the radar", "open radar"],
+      ["open the console", "open console"], ["open quick pick", "open the quick"], ["open the private", "open private"],
+      ["use my photo"], ["translate this"], ["read my script"]];
+    for (const L of lists) for (const p of L) if (cmdHas(s, p)) return true;
+    if (/\b(faz|faz um|faz uma|haz|haz un|haz una|make|quiero|quero|want|need|necesito|preciso|cria|criar|create|crear|build|start)\b/.test(s)
+      && /\b(movie|film|video|trailer|pelicula|filme|clip|short|curta|anuncio|comercial)\b/.test(s)) return true;
+    if (/\b(shot|take|cena|plano)\s*\d/.test(s)) return true;
+    if (/\b(use|usa|usar|de|da|do|from|desde|turn|convierte|transforma)\b/.test(s) && /\b(photo|foto|picture|imagen|imagem)\b/.test(s)) return true;
+    if (/\b(translate|traduce|traduz|traduci|traduzir|traducir)\b/.test(s)) return true;
+    if (/\b(read|lee|leer|leia|ler|listen|escucha|escuchar|ouve|ouvir)\b/.test(s) && /\b(script|guion|roteiro|this|esto|isso|text|texto|it)\b/.test(s)) return true;
+    return false;
+  } catch { return false; }
+}
+
+/* ----- performing a fuzzy hit ----- */
+function t43EarPerform(f, raw) {
+  const line = t43ShowLine(f, f.kind === "create" ? '"' + cmdExtractIdea(raw) + '"' : null);
+  if (line) { try { t38EzHeard(line, true); } catch { /* the bubble is a bonus */ } }
+  if (f.kind === "action") {
+    if (f.act === "stop") { if (ez.action) ezStopAction(); else { try { ezSleep(); } catch { /* not asleep-able */ } } return; }
+    ezPlayAction(f.act); return;
+  }
+  if (f.kind === "create") { cmdCreateIdea(cmdExtractIdea(raw)); return; }
+  if (f.say) cmdRoute(f.say, "voice");
+}
+function t43PanelPerform(f, raw, via) {
+  const line = t43ShowLine(f, f.kind === "create" ? '"' + cmdExtractIdea(raw) + '"' : null);
+  const setHeard = () => {
+    const h = cmdEl("cmd-heard");
+    if (h) h.textContent = t("cmd_heard") + " “" + raw + "”" + (line ? " · " + line : "");
+  };
+  /* The panel lives in the sheet, which closeSheet wipes the same
+     tick — so a medium/low reading ALSO goes to EZ's body-level
+     heard bubble (it survives), and the action leave waits a beat
+     so the reading is actually seen before the panel closes. */
+  if (line) { try { t38EzHeard(line, true); } catch { /* bubble is a bonus */ } }
+  if (f.kind === "action") {
+    setHeard();
+    if (f.act === "stop") {
+      if (typeof ez !== "undefined" && ez.action) ezStopAction();
+      try { speechSynthesis.cancel(); } catch { /* ignore */ }
+      cmdStay(t("cmd_a_stop"));
+      return { route: "fuzzy-action-stop" };
+    }
+    cmdSetAnswer(line || t("ezact_reply_" + f.act));
+    const play = () => { if (typeof ezPlayAction === "function") ezPlayAction(f.act); };
+    if (line) setTimeout(() => cmdLeave("", play), 950);
+    else cmdLeave("", play);
+    return { route: "fuzzy-action", act: f.act };
+  }
+  if (f.kind === "create") { setHeard(); const r = cmdCreateIdea(cmdExtractIdea(raw)); return { route: "fuzzy-create", inner: r && r.route }; }
+  const r2 = _cmdRouteT43(f.say, via || "voice");
+  setHeard();
+  return { route: "fuzzy", kind: f.kind, inner: r2 && r2.route };
+}
+
+/* ----- the correction loop (permanent) ----- */
+let t43PrevHeard = "";
+let t43CorrBusy = false;
+function t43Correction(txt) {
+  const raw = String(txt || "").trim();
+  if (!raw) return null;
+  const m = raw.match(/\b(i meant|eu quis dizer|quis dizer|quise decir|yo quise decir|i mean)\b[:\s]*(.+)$/i);
+  if (m && m[2] && m[2].trim().length >= 2) return { say: m[2].trim() };
+  const lead = raw.match(/^(?:no|não|nao|nop|nope)[,.\s]+(.+)$/i);
+  if (lead) {
+    const rest = lead[1].trim();
+    if (rest && t43Describe(rest)) return { say: rest };
+  }
+  return null;
+}
+
+/* ----- wrap the three router surfaces ----- */
+const _ezHeardT43 = ezHeard;
+ezHeard = function (txt) {
+  if (txt) {
+    const corr = !t43CorrBusy ? t43Correction(txt) : null;
+    if (corr) {
+      const prev = t43PrevHeard;
+      t43CorrBusy = true;
+      try { ezHeard(corr.say); } finally { t43CorrBusy = false; }
+      const desc = t43Describe(corr.say);
+      if (prev && desc) { const hn = t43Norm(prev); t43SaveAlias(hn, desc); t43MirrorCorrection(hn, desc); }
+      t43PrevHeard = txt;
+      return;
+    }
+    const mem = t43MemoryCommand(txt);
+    if (mem) {
+      const reply = t43DoMemory(mem);
+      if (reply) { try { ezSpeak(reply); } catch { /* voice is a bonus */ } try { t38EzHeard(reply, true); } catch { /* bubble is a bonus */ } }
+      t43PrevHeard = txt;
+      return;
+    }
+    if (!ezActionIntent(txt) && !ezIsStop(txt)) {
+      const f = t43AliasHit(txt) || t43Fuzzy(txt);
+      if (f) { t43PrevHeard = txt; t43EarPerform(f, txt); return; }
+    }
+    t43PrevHeard = txt;
+  }
+  return _ezHeardT43(txt);
+};
+const _cmdRouteT43 = cmdRoute;
+cmdRoute = function (raw, via) {
+  const corr = !t43CorrBusy ? t43Correction(raw) : null;
+  if (corr) {
+    const prev = t43PrevHeard;
+    t43CorrBusy = true;
+    let inner;
+    try { inner = cmdRoute(corr.say, via); } finally { t43CorrBusy = false; }
+    const desc = t43Describe(corr.say);
+    if (prev && desc) { const hn = t43Norm(prev); t43SaveAlias(hn, desc); t43MirrorCorrection(hn, desc); }
+    t43PrevHeard = raw;
+    return { route: "corrected", inner: inner && inner.route };
+  }
+  const mem = t43MemoryCommand(raw);
+  if (mem) {
+    const reply = t43DoMemory(mem);
+    if (reply) { cmdStay(reply); return { route: "memory", kind: mem.kind }; }
+  }
+  if (!t43ExactProbe(raw)) {
+    const f = t43AliasHit(raw) || t43Fuzzy(raw);
+    if (f) { t43PrevHeard = raw; return t43PanelPerform(f, raw, via); }
+  }
+  t43PrevHeard = raw;
+  return _cmdRouteT43(raw, via);
+};
+const _boardApplyT43 = boardApplyChange;
+boardApplyChange = function (raw) {
+  const mem = t43MemoryCommand(raw);
+  if (mem) { const reply = t43DoMemory(mem); if (reply) return { ok: true, reply }; }
+  const res = _boardApplyT43(raw);
+  if (res && !res.ok && !(typeof ezActionIntent === "function" && ezActionIntent(raw))) {
+    const f = t43AliasHit(raw) || t43Fuzzy(raw);
+    if (f && f.kind === "action" && f.act !== "stop") {
+      ezPlayAction(f.act);
+      const line = t43ShowLine(f);
+      return { ok: true, reply: (line ? line + " — " : "") + t("ezact_reply_" + f.act) };
+    }
+    if (f && f.kind === "action" && f.act === "stop" && ez.action) {
+      ezStopAction();
+      return { ok: true, reply: t("ezact_reply_stop") };
+    }
+  }
+  return res;
+};
+const _boardSendBrainT43 = boardSendBrain;
+boardSendBrain = async function (root, text) {
+  const mem = t43MemoryCommand(text);
+  if (mem) {
+    const reply = t43DoMemory(mem);
+    if (reply) { const rh = root ? root.querySelector("[data-board-reply]") : null; if (rh) rh.textContent = "EZ: " + reply; return; }
+  }
+  if (!(typeof ezActionIntent === "function" && ezActionIntent(text))) {
+    const f = t43AliasHit(text) || t43Fuzzy(text);
+    if (f && f.kind === "action") {
+      if (f.act === "stop") { if (ez.action) ezStopAction(); } else ezPlayAction(f.act);
+      const rh = root ? root.querySelector("[data-board-reply]") : null;
+      const line = t43ShowLine(f);
+      if (rh) rh.textContent = "EZ: " + (line ? line + " — " : "") + t(f.act === "stop" ? "ezact_reply_stop" : "ezact_reply_" + f.act);
+      return;
+    }
+  }
+  return _boardSendBrainT43(root, text);
+};
+
+/* ----- the profile card: Library → Prompts, locked, renders FROM
+   the ad_profile block ----- */
+const _renderLibraryT43 = renderLibrary;
+renderLibrary = function () {
+  _renderLibraryT43();
+  try {
+    const pWrap = document.getElementById("library-prompts");
+    if (!pWrap || pWrap.querySelector("[data-t43-profile]")) return;
+    const hint = pWrap.querySelector("p.hint");
+    if (hint && pWrap.children.length === 1) hint.remove(); /* the locked card replaces the empty state */
+    const card = document.createElement("div");
+    card.className = "card lib-card";
+    card.setAttribute("data-t43-profile", "1");
+    card.innerHTML = `<h3>${ic("lock")} ${esc(t("t43_profile_t"))}</h3><p class="meta">${esc(t("t43_profile_meta"))}</p><div class="row gap"><button class="btn btn-gold small" type="button" data-t43-view>${esc(t("t43_view"))}</button><button class="btn btn-ghost small" type="button" data-t43-copy>${esc(t("lib_copy"))}</button></div>`;
+    pWrap.prepend(card);
+    card.querySelector("[data-t43-view]").addEventListener("click", () => t43OpenProfile());
+    card.querySelector("[data-t43-copy]").addEventListener("click", async (ev) => {
+      const text = t43ProfileText();
+      try { await navigator.clipboard.writeText(text); ev.target.textContent = t("lib_copied"); setTimeout(() => { ev.target.textContent = t("lib_copy"); }, 1600); }
+      catch { t43OpenProfile(); }
+    });
+  } catch { /* the card is a bonus surface; the profile still lives in storage */ }
+};
+/* go() only toggles screens — the Library's shelves render on other
+   triggers, and the boot render runs before this wrap exists. So
+   entering the Library renders it: the profile card is simply THERE
+   when he opens the shelf, first tap, every time. */
+const _goT43 = go;
+go = function (screen) {
+  const r = _goT43(screen);
+  if (screen === "library") { try { renderLibrary(); } catch { /* the library still opens */ } }
+  return r;
+};
+function t43OpenProfile() {
+  const text = t43ProfileText();
+  const body = `<h3>${ic("lock")} ${esc(t("t43_profile_t"))}</h3><pre class="t43-profile-pre">${esc(text)}</pre><div class="row gap"><button type="button" class="btn btn-gold" data-t43-copy2>${esc(t("lib_copy"))}</button><button type="button" class="btn btn-ghost" data-close>${esc(t("sheet_close"))}</button></div>`;
+  openSheet(body);
+  const b = document.querySelector("[data-t43-copy2]");
+  if (b) b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = t("lib_copied"); setTimeout(() => { b.textContent = t("lib_copy"); }, 1600); } catch { /* clipboard blocked */ }
+  });
+}
+
+/* init: seed the profile + build the garble dictionary from it */
+try { t43ProfileLoad(); t43BuildGarble(); } catch { /* the profile is a bonus layer */ }

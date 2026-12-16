@@ -1858,3 +1858,8 @@ body.t35-lock{overflow:hidden}
 .t40-el-row.is-active{border-color:var(--cyan,#35c4ff);outline:1px solid rgba(53,196,255,.5)}
 .t40-el-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .t40-el-main strong{font-size:15px;color:var(--text)}
+
+/* ===== theater43: chroma canvas + travelling layer + profile ===== */
+#ez-stage { will-change: transform; }
+#ez-stage canvas.ez-act-key-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.t43-profile-pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.55; max-height: 52vh; overflow: auto; background: rgba(20, 26, 46, .92); border: 1px solid rgba(120, 140, 200, .35); border-radius: 12px; padding: 12px; margin: 0 0 12px; color: #eef2ff; }
