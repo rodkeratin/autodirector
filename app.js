@@ -3242,6 +3242,7 @@ function closeSheet() {
   if (!s || s.classList.contains("hidden")) return;
   s.classList.add("hidden");
   $("sheet-body").innerHTML = "";
+  $("sheet-body").classList.remove("mg1-dark"); /* theater52: the dark-treatment scope ends with the sheet */
   if ($("theater-full").classList.contains("hidden")) document.body.style.overflow = "";
 }
 $("ad-sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeSheet(); });
@@ -22284,6 +22285,12 @@ function hm1OpenModules() {
         <span class="t31-mod-tx"><strong>${esc(r.label)}</strong>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>
         ${ic("chevR")}
       </button>`).join("")}</div>`);
+  /* THEATER52: the Modules sheet wears the DARK treatment in BOTH
+     themes (Rodrigo's light-mode order) — the class re-scopes the
+     palette variables to #sheet-body's subtree only; closeSheet
+     removes it, so no other sheet inherits the treatment. */
+  const _mg1Sb = document.getElementById("sheet-body");
+  if (_mg1Sb) _mg1Sb.classList.add("mg1-dark");
   document.querySelectorAll("[data-hm1-mod]").forEach(b => b.addEventListener("click", () => {
     const r = rows[Number(b.dataset.hm1Mod)];
     if (r) r.fn();
@@ -22488,6 +22495,12 @@ function mg1OpenModules() {
         <span class="mg1-tile-ic">${ic(r.icon)}</span>
         <span class="mg1-tile-lb">${esc(r.label)}</span>
       </button>`).join("")}</div>`);
+  /* THEATER52: the Modules sheet wears the DARK treatment in BOTH
+     themes (Rodrigo's light-mode order) — the class re-scopes the
+     palette variables to #sheet-body's subtree only; closeSheet
+     removes it, so no other sheet inherits the treatment. */
+  const _mg1Sb2 = document.getElementById("sheet-body");
+  if (_mg1Sb2) _mg1Sb2.classList.add("mg1-dark");
   document.querySelectorAll("[data-hm1-mod]").forEach(b => b.addEventListener("click", () => {
     const r = rows[Number(b.dataset.hm1Mod)];
     if (r) r.fn();
@@ -23005,3 +23018,233 @@ refreshRadarFeed = function () {
     try { if (typeof currentScreen !== "undefined" && currentScreen === "radar") renderRadar(); } catch { /* decorative */ }
   }, 900);
 };
+
+/* =====================================================================
+   a18qb_ — +18 QUICK BUILD (Rodrigo, 2026-12-16, THEATER52)
+   ---------------------------------------------------------------------
+   Rodrigo stood in the room and ordered it: "I don't see a build in
+   here — easy quick build: put the prompt, everything, generate."
+   The room had the private-brain Ask bar and the demo shelf but NO
+   creation door. This is that door, at the TOP of the room, directly
+   under the Higgsfield warning banner, above the Private brain card:
+   one prompt field, PHOTO / VIDEO chips, an optional reference-photo
+   ATTACH (on-device only, the room's own IndexedDB blob store —
+   ZERO network, same as the demo shelf), and one GENERATE button.
+
+   HONESTY + LAWS:
+   - a18qbLaneOn() is the ONE lane check. The SaladCloud private lane
+     is NOT installed today, so it returns false. The day the lane
+     wires in, this function flips and the same card generates for
+     real (with the cents estimate first — Meter Law). Today NOTHING
+     is generated, queued on any server, or faked.
+   - GENERATE with a prompt shows ONE inline plan card (SEND LAW —
+     a single confirmation, no wizard): the engine line and, while
+     the lane is OFF, the honest cost line "Lane is OFF — $0 charged".
+     Its GO button saves the prompt into the room's OWN private queue
+     (localStorage "ad_a18qb_queue" — this device only, inside the
+     PIN room's isolation, never sent, never logged anywhere else).
+     CANCEL backs out with nothing saved.
+   - The saved items list under the card ("Ready to build"); each
+     DELETE is undoable via the standing ud1_ UNDO button. A deleted
+     item's reference blob is kept in the on-device store so an undo
+     restores the item whole.
+   - The +18 isolation law stands: prompts live ONLY in this room's
+     storage; the card never appears outside the unlocked room.
+   ===================================================================== */
+const I18N_A18QB = {
+  en: { a18qb_t: "Quick Build", a18qb_ph: "Describe the photo or video…",
+    a18qb_photo: "Photo", a18qb_video: "Video",
+    a18qb_attach: "Attach reference photo", a18qb_attached: "Reference attached — lives on this device only",
+    a18qb_gen: "Generate", a18qb_need: "Write the prompt first",
+    a18qb_engine: "Private lane — SaladCloud · Wan 2.2 / 10Eros class",
+    a18qb_cost_off: "Lane is OFF — $0 charged",
+    a18qb_go_off: "Save prompt — ready when the lane turns ON",
+    a18qb_cancel: "Cancel", a18qb_ready_t: "Ready to build",
+    a18qb_saved: "Saved — waiting for the lane", a18qb_delete: "Delete",
+    a18qb_del_label: "Quick Build prompt" },
+  es: { a18qb_t: "Creación rápida", a18qb_ph: "Describe la foto o el video…",
+    a18qb_photo: "Foto", a18qb_video: "Video",
+    a18qb_attach: "Adjuntar foto de referencia", a18qb_attached: "Referencia adjunta — vive solo en este aparato",
+    a18qb_gen: "Generar", a18qb_need: "Escribe el prompt primero",
+    a18qb_engine: "Vía privada — SaladCloud · clase Wan 2.2 / 10Eros",
+    a18qb_cost_off: "La vía está APAGADA — $0 cobrado",
+    a18qb_go_off: "Guardar prompt — listo cuando la vía se ENCIENDA",
+    a18qb_cancel: "Cancelar", a18qb_ready_t: "Listo para crear",
+    a18qb_saved: "Guardado — esperando la vía", a18qb_delete: "Borrar",
+    a18qb_del_label: "Prompt de Creación rápida" },
+  pt: { a18qb_t: "Criação rápida", a18qb_ph: "Descreva a foto ou o vídeo…",
+    a18qb_photo: "Foto", a18qb_video: "Vídeo",
+    a18qb_attach: "Anexar foto de referência", a18qb_attached: "Referência anexada — mora só neste aparelho",
+    a18qb_gen: "Gerar", a18qb_need: "Escreva o prompt primeiro",
+    a18qb_engine: "Via privada — SaladCloud · classe Wan 2.2 / 10Eros",
+    a18qb_cost_off: "A via está DESLIGADA — $0 cobrado",
+    a18qb_go_off: "Salvar prompt — pronto quando a via LIGAR",
+    a18qb_cancel: "Cancelar", a18qb_ready_t: "Pronto para criar",
+    a18qb_saved: "Salvo — esperando a via", a18qb_delete: "Excluir",
+    a18qb_del_label: "Prompt de Criação rápida" },
+};
+for (const L of Object.keys(I18N_A18QB)) { if (I18N[L]) Object.assign(I18N[L], I18N_A18QB[L]); }
+
+const A18QB_KEY = "ad_a18qb_queue";
+let a18qbType = "photo";        /* chip selection — in-memory UI state */
+let a18qbDraft = "";            /* prompt draft, kept across room re-renders */
+let a18qbMsg = "";              /* inline note line (in-memory only) */
+let a18qbPlan = null;           /* {prompt, type, blobId} while the plan card shows */
+let a18qbPendBlob = null;       /* pending reference blob id (room IDB store) */
+
+/* THE lane check — one honest function. The SaladCloud private lane
+   is not installed yet, so the lane is OFF. When the install lands,
+   this flips to read the real lane state and the same card turns
+   into real generation with the cents estimate shown first. */
+function a18qbLaneOn() { return false; }
+
+function a18qbQueue() { try { return JSON.parse(localStorage.getItem(A18QB_KEY) || "[]"); } catch { return []; } }
+function a18qbSaveQueue(list) { try { localStorage.setItem(A18QB_KEY, JSON.stringify(list.slice(0, 40))); } catch { /* quota */ } }
+
+function a18qbListHTML() {
+  const q = a18qbQueue();
+  if (!q.length) return "";
+  return `<div class="a18qb-ready"><h4>${esc(t("a18qb_ready_t"))}</h4>${q.map(it => `
+    <div class="a18qb-item" data-a18qb-item="${esc(it.id)}">
+      <p class="a18qb-item-prompt">${esc(it.prompt)}</p>
+      <p class="meta">${it.type === "video" ? esc(t("a18qb_video")) : esc(t("a18qb_photo"))} &middot; ${new Date(it.ts || Date.now()).toLocaleDateString()}${it.blobId ? " &middot; " + esc(t("a18qb_attached")) : ""}</p>
+      <div class="row gap"><button class="btn btn-ghost small" type="button" data-a18qb-del="${esc(it.id)}">${esc(t("a18qb_delete"))}</button></div>
+    </div>`).join("")}</div>`;
+}
+
+function a18qbCardHTML() {
+  return `<div class="card a18qb-card">
+    <h3>${ic("spark")} ${esc(t("a18qb_t"))}</h3>
+    <textarea id="a18qb-prompt" placeholder="${esc(t("a18qb_ph"))}" autocomplete="off">${esc(a18qbDraft)}</textarea>
+    <div class="a18qb-chips">
+      <button class="a18qb-chip${a18qbType === "photo" ? " on" : ""}" type="button" data-a18qb-type="photo">${esc(t("a18qb_photo"))}</button>
+      <button class="a18qb-chip${a18qbType === "video" ? " on" : ""}" type="button" data-a18qb-type="video">${esc(t("a18qb_video"))}</button>
+    </div>
+    <div class="row gap" style="margin-top:10px">
+      <label class="btn btn-ghost small mg1-attach-btn">${ic("image")} ${esc(t("a18qb_attach"))}<input type="file" hidden accept="image/*" id="a18qb-file"></label>
+    </div>
+    <p class="meta" id="a18qb-attach-state">${a18qbPendBlob ? esc(t("a18qb_attached")) : ""}</p>
+    <button class="btn btn-gold a18qb-gen" type="button" id="a18qb-gen">${esc(t("a18qb_gen"))}</button>
+    <p class="meta a18qb-msg" id="a18qb-msg">${esc(a18qbMsg)}</p>
+    <div id="a18qb-plan"></div>
+    <div id="a18qb-list">${a18qbListHTML()}</div>
+  </div>`;
+}
+
+function a18qbRenderList() {
+  const slot = document.getElementById("a18qb-list");
+  if (!slot) return;
+  slot.innerHTML = a18qbListHTML();
+  a18qbWireList(slot);
+}
+function a18qbWireList(scope) {
+  (scope || document).querySelectorAll("[data-a18qb-del]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.a18qbDel;
+    const list = a18qbQueue();
+    const idx = list.findIndex(it => it.id === id);
+    if (idx < 0) return;
+    const [removed] = list.splice(idx, 1);
+    a18qbSaveQueue(list);
+    /* UNDO law: the delete rides the standing ud1_ button. The
+       reference blob stays in the on-device store so the undo
+       restores the item whole. */
+    try { ud1Push("a18qb_del_label", () => {
+      const cur = a18qbQueue();
+      cur.splice(Math.min(idx, cur.length), 0, removed);
+      a18qbSaveQueue(cur);
+      a18qbRenderList();
+    }); } catch { /* undo surface moved on */ }
+    a18qbRenderList();
+  }));
+}
+
+function a18qbShowPlan() {
+  const slot = document.getElementById("a18qb-plan");
+  if (!slot || !a18qbPlan) return;
+  const on = a18qbLaneOn();
+  slot.innerHTML = `<div class="a18qb-plan">
+    <p class="meta">${esc(t("a18qb_engine"))}</p>
+    <p class="a18qb-prompt-echo">${esc(a18qbPlan.prompt)}</p>
+    <p class="meta">${on ? "" : esc(t("a18qb_cost_off"))}</p>
+    <div class="row gap">
+      <button class="btn btn-gold" type="button" id="a18qb-go">${esc(on ? t("a18qb_gen") : t("a18qb_go_off"))}</button>
+      <button class="btn btn-ghost" type="button" id="a18qb-cancel">${esc(t("a18qb_cancel"))}</button>
+    </div>
+  </div>`;
+  document.getElementById("a18qb-cancel").addEventListener("click", () => {
+    a18qbPlan = null;
+    slot.innerHTML = "";
+  });
+  document.getElementById("a18qb-go").addEventListener("click", () => {
+    if (a18qbLaneOn()) return; /* future: real generation lands here, estimate first */
+    const item = { id: "a18qb_" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+      prompt: a18qbPlan.prompt, type: a18qbPlan.type, blobId: a18qbPlan.blobId || null, ts: Date.now() };
+    const q = a18qbQueue();
+    q.unshift(item);
+    a18qbSaveQueue(q);
+    a18qbPlan = null;
+    a18qbPendBlob = null; /* the blob's ownership moved to the saved item */
+    a18qbDraft = "";
+    a18qbMsg = t("a18qb_saved");
+    renderAdult();
+  });
+}
+
+function a18qbWire(card) {
+  const ta = card.querySelector("#a18qb-prompt");
+  if (ta) ta.addEventListener("input", () => { a18qbDraft = ta.value; });
+  card.querySelectorAll("[data-a18qb-type]").forEach(ch => ch.addEventListener("click", () => {
+    a18qbType = ch.dataset.a18qbType === "video" ? "video" : "photo";
+    card.querySelectorAll("[data-a18qb-type]").forEach(c2 => c2.classList.toggle("on", c2.dataset.a18qbType === a18qbType));
+  }));
+  const file = card.querySelector("#a18qb-file");
+  if (file) file.addEventListener("change", async () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    const id = "a18qb_ref_" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    const okPut = await mg1MediaPut(id, f);
+    if (okPut) {
+      if (a18qbPendBlob && a18qbPendBlob !== id) mg1MediaDel(a18qbPendBlob);
+      a18qbPendBlob = id;
+      const st = card.querySelector("#a18qb-attach-state");
+      if (st) st.textContent = t("a18qb_attached");
+    }
+  });
+  const gen = card.querySelector("#a18qb-gen");
+  if (gen) gen.addEventListener("click", () => {
+    const prompt = ((ta && ta.value) || "").trim();
+    const msg = card.querySelector("#a18qb-msg");
+    if (!prompt) {
+      a18qbMsg = t("a18qb_need");
+      if (msg) msg.textContent = a18qbMsg;
+      a18qbPlan = null;
+      const slot = document.getElementById("a18qb-plan");
+      if (slot) slot.innerHTML = "";
+      return;
+    }
+    a18qbMsg = "";
+    if (msg) msg.textContent = "";
+    a18qbPlan = { prompt, type: a18qbType, blobId: a18qbPendBlob };
+    a18qbShowPlan();
+  });
+  if (a18qbPlan) a18qbShowPlan();
+  a18qbWireList(card);
+}
+
+const _a18qbRenderAdult = renderAdult;
+renderAdult = function () {
+  _a18qbRenderAdult();
+  try {
+    const root = document.getElementById("adult-root");
+    if (!root || !a18Unlocked) return;
+    if (a18StageNow() === "change1" || a18StageNow() === "change2") return;
+    if (root.querySelector(".a18qb-card")) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = a18qbCardHTML();
+    const card = tmp.firstElementChild;
+    const note = root.querySelector(".a18-note");
+    if (note) note.insertAdjacentElement("afterend", card); else root.insertBefore(card, root.firstChild);
+    a18qbWire(card);
+  } catch { /* the room stands on its own */ }
+};
+window.a18qbLaneOn = a18qbLaneOn;

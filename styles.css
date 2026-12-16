@@ -2087,7 +2087,12 @@ body.rr-open #ez-fab{display:none}
    Only the FACE inside it will move, later, via hm1SetFace(). */
 .hm1-bar{align-items:center}
 .hm1-bar .tab{min-height:64px}
-.hm1-mic{position:relative;flex:none;width:78px;height:78px;margin:-34px 2px 0;padding:0;border-radius:50%;border:2px solid rgba(53,196,255,.65);background:#05080d;overflow:hidden;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 18px var(--accent-glow);animation:none!important;transform:none!important;transition:none!important}
+/* THEATER52 (Rodrigo, 2026-12-16): the rings are GONE — no border
+   ring, no glow ring, no shadow ring. The button is JUST the face:
+   the new hm1-mic-face.png art is the head cropped tight, filling
+   the whole circle (border-radius 50% + overflow hidden + the img's
+   object-fit cover). Still STATIC — the !important locks stay. */
+.hm1-mic{position:relative;flex:none;width:78px;height:78px;margin:-34px 2px 0;padding:0;border-radius:50%;border:none;background:#05080d;overflow:hidden;cursor:pointer;box-shadow:none;animation:none!important;transform:none!important;transition:none!important}
 .hm1-mic img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;animation:none!important;transform:none!important}
 
 /* --- C · THE GHOST PARK (replaces the theater27 20px peek above) ---
@@ -2147,3 +2152,49 @@ body.rr-open #ez-fab{display:none}
 .ri1-line { margin: 4px 0; font-size: 13px; line-height: 1.45; color: var(--text, #eaf4ff); }
 .ri1-line strong { color: #ffd76a; }
 .rr-body .ri1-impact { margin: 12px 0 4px; }
+
+/* ================= THEATER52 — MODULES SHEET: THE DARK TREATMENT IN BOTH THEMES (mg1_) =================
+   Rodrigo, from his light-mode screenshot (2026-12-16): "It looks
+   horrible — make it look clean, sharp, elegant. Look at the one in
+   dark mode — it needs to look like that, but in light mode."
+   Diagnosis: in the day theme the sheet wore the pale --surface,
+   and the tile icons' color:var(--cyan) pointed at a variable that
+   is defined NOWHERE — so the icons fell back to the inherited
+   --text, which is near-black in day mode: dark silhouettes on
+   washed tiles. The fix is scoped to the sheet: while the Modules
+   sheet is open, #sheet-body carries .mg1-dark and re-declares the
+   DARK palette for its own subtree (deep dark backdrop, glossy
+   near-black tiles, bright cyan icons, white labels). The global
+   theme is untouched; in dark mode these values are the same ones
+   the theme already uses, so dark mode changes nothing. --mg1-s
+   stays 0.672 and labels stay #EAF6FF (theater51). */
+#sheet-body.mg1-dark{
+  --text:#f4f7fb; --muted:#98a2b1;
+  --border:rgba(196,208,224,.22);
+  --surface:linear-gradient(165deg,#22262d 0%,#12151a 52%,#1a1e24 100%);
+  --surface2:linear-gradient(165deg,#2b3038 0%,#171b21 55%,#20242b 100%);
+  --accent:#35c4ff; --accent-hi:#8fe3ff; --accent-deep:#35c4ff; --accent-text:#5fd3ff; --accent-glow:rgba(53,196,255,.45);
+  --cyan:#35c4ff;
+  --card-shadow:0 12px 26px rgba(0,0,0,.5), inset 0 1px 3px rgba(255,255,255,.09), inset 0 -6px 12px rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#12161d 0%,#05070a 100%);
+  color:#f4f7fb;
+  box-shadow:0 -18px 40px rgba(0,0,0,.55);
+}
+
+/* ================= THEATER52 — +18 QUICK BUILD (a18qb_) =================
+   The creation door inside the PIN room: prompt, PHOTO/VIDEO chips,
+   an on-device reference attach, one GENERATE. While the private
+   lane is OFF the plan card saves the prompt to the room's own
+   private queue — nothing is generated, sent or logged. */
+.a18qb-card textarea{width:100%;min-height:64px;resize:vertical;margin-top:8px}
+.a18qb-chips{display:flex;gap:8px;margin-top:10px}
+.a18qb-chip{flex:1;padding:12px 10px;border-radius:14px;border:1px solid rgba(53,196,255,.35);background:rgba(10,16,24,.6);color:var(--text);font-weight:700;font-size:15px;cursor:pointer}
+.a18qb-chip.on{border-color:rgba(53,196,255,.85);background:rgba(53,196,255,.16);color:#9be3ff;box-shadow:0 0 14px rgba(53,196,255,.25)}
+.a18qb-gen{width:100%;margin-top:12px;padding:14px;font-size:16px}
+.a18qb-plan{margin-top:12px;padding:12px;border:1px solid rgba(155,227,255,.45);border-radius:12px;background:rgba(20,40,60,.35)}
+.a18qb-plan .a18qb-prompt-echo{font-size:14px;line-height:1.45;margin:6px 0}
+.a18qb-ready{margin-top:14px}
+.a18qb-ready h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.a18qb-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px;background:rgba(10,16,24,.35)}
+.a18qb-item .meta{margin:2px 0}
+.a18qb-item .a18qb-item-prompt{font-size:14px;line-height:1.4}
