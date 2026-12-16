@@ -26424,3 +26424,587 @@ window.milo1StartEpisode = milo1StartEpisode;
 window.milo1OpenSheet = milo1OpenSheet;
 window.milo1FinishedMovies = milo1FinishedMovies;
 window.milo1RecipeFor = milo1RecipeFor;
+
+/* =====================================================================
+   THEATER57 — ez1_ EASY MODE BLEND (Rodrigo's order, 2026-12-16 16:26 EST)
+   ---------------------------------------------------------------------
+   "Blend all of them together and make one app that a 10 years old
+   can use and a 65 years old can use — same look and feel and style
+   of EZBot today."
+
+   THE BLEND (Option A + Option C, approved as a clickable mockup
+   first): A's big-picture face + C's voice guidance, as ONE face
+   over the existing app, built natively with the app's own design
+   system and components — nothing imported from the mockup.
+
+   - MODE SWITCH: Easy is a FACE, not a fork. ad_ez1_easy persists
+     the last choice; first run (no key) defaults to Easy ON. While
+     Easy is ON, #screen-home carries .ez1-on and CSS hides every
+     other Home child — the Builder app underneath is untouched,
+     unremoved, un-rerouted. The More tab's Modules sheet carries
+     the switch (an ez1 row under the grid, the eb1_ precedent):
+     "Builder Mode" restores the full app in one tap; "Easy Mode"
+     brings the simple face back in one tap.
+   - EASY HOME: EZ SAYS bubble (the chrome-orb face + one line) ·
+     4 giant tiles (Movie · Cartoon · Photo · Milo Story — Milo
+     routes into the existing milo1_ mode sheet) · ONE simple Fuel
+     bar whose % is the average of the existing ffState() cap tanks
+     (the ut1_/ff data — plenty / some / low wording, no numbers
+     dump) · a WATCH door when a piece exists · 🔊 LISTEN.
+   - EASY ROAD (one question per screen, Back always visible, max
+     3 choices): tile → SAY YOUR IDEA (giant mic riding the EXISTING
+     ear — ezWake + ezListen; 3 tappable idea cards; typed fallback
+     that always works) → HEARD-IT-BACK (EZ repeats the idea; YES /
+     SAY IT AGAIN) → YOUR STORY (the draft's scenes as a comic
+     strip of picture cards, from the existing local template
+     builder simulatePackage / a 1-shot photo package — NO new
+     generation) → PRICE FIRST (FREE $0 and BETTER $X cards from
+     the EXISTING eb1BlendMath for the draft; paid part $0 or no
+     plan → FREE is the only card and the screen says so plainly;
+     EZ SAYS states the price in words; the pick is applied through
+     the existing eb1SetRoute / de1SaveTarget, never a side door)
+     → MAKE IT hands off to renderPackage — the EXISTING produce
+     road with its SEND law, zw1_ gate and plan card. No new
+     generation path, no bypass.
+   - WATCH: the sample piece (the app's own demo film, labeled
+     SAMPLE) plays in a <video> decorated by the EXISTING vp1Attach
+     (the Video Player Law bar) with SAVE IT / FIX ONE PICTURE; an
+     own finished piece (a Library video record) shows its poster +
+     title, FIX routes to its existing board via renderPackage, and
+     SAVE IT tells the truth (it already lives in the Library). A
+     sample is never fake-saved and never fake-fixed — the buttons
+     say so in EZ's bubble.
+   - LISTEN on every Easy screen speaks through the EXISTING speak
+     chain (ezSpeak — tt1_/Bella with its fallbacks). Never a
+     second TTS path.
+   All local state (ad_ez1_easy). ZERO new network.
+   ===================================================================== */
+const I18N_T57 = {
+  en: {
+    ez1_builder: "Builder Mode",
+    ez1_builder_sub: "The full app — every module, exactly as today.",
+    ez1_easy: "Easy Mode",
+    ez1_easy_sub: "The simple face — big buttons, EZ talks you through.",
+    ez1_switch: "SWITCH",
+    ez1_says_home: "Hi! I'm EZ. Tap a big picture to start — or tap LISTEN and I'll read this screen out loud. What do we make today?",
+    ez1_tile_movie: "MOVIE",
+    ez1_tile_cartoon: "CARTOON",
+    ez1_tile_photo: "PHOTO",
+    ez1_tile_milo: "MILO STORY",
+    ez1_fuel: "Fuel",
+    ez1_fuel_plenty: "Plenty of free fuel today",
+    ez1_fuel_some: "Some free fuel left today",
+    ez1_fuel_low: "Free fuel is low today",
+    ez1_listen: "LISTEN",
+    ez1_back: "BACK",
+    ez1_next: "NEXT",
+    ez1_watch: "WATCH IT",
+    ez1_watch_sample: "Watch a sample film",
+    ez1_says_idea: "Tell me your idea. Tap my face and talk — or tap an idea card — or type it below.",
+    ez1_or_tap: "or tap an idea:",
+    ez1_idea_ph: "Type your idea here…",
+    ez1_nohear: "I didn't hear that — this browser's ear may be off. Tap an idea card, or type it below. Typing always works.",
+    ez1_need_idea: "First give me an idea — talk, tap a card, or type it below.",
+    ez1_idea_movie_1: "A tiny robot opens a coffee stand and makes the whole street smile",
+    ez1_idea_movie_2: "A grandmother finds a treasure map inside her old photo album",
+    ez1_idea_movie_3: "A lost dog crosses the whole city to find his way home",
+    ez1_idea_cartoon_1: "A brave little cat learns to swim to save her best friend",
+    ez1_idea_cartoon_2: "A dancing banana throws a birthday party for the moon",
+    ez1_idea_cartoon_3: "Two robot friends build a rocket out of kitchen things",
+    ez1_idea_photo_1: "A golden sunrise over a quiet beach, nobody around",
+    ez1_idea_photo_2: "A smiling barista holding the perfect cup of coffee",
+    ez1_idea_photo_3: "A red vintage car parked under palm trees at sunset",
+    ez1_says_confirm: "Did I hear you right? Your idea is: “{idea}”",
+    ez1_yes: "YES",
+    ez1_again: "SAY IT AGAIN",
+    ez1_says_story: "Here is your story — picture by picture. Like it? Tap NEXT. Want a different one? Tap BACK.",
+    ez1_says_price_free: "Good news — this one is FREE. Zero dollars. When you're ready, tap MAKE IT.",
+    ez1_says_price_mix: "Here is the price, before anything runs. The free part costs $0. The better part costs {x}. You pick — nothing runs without your tap.",
+    ez1_price_free_t: "FREE",
+    ez1_price_free_d: "The whole thing on the free road. $0, always.",
+    ez1_price_better_t: "BETTER",
+    ez1_price_better_d: "{free} seconds free + {paid} seconds of better picture = {x}",
+    ez1_price_only_free: "Everything in this one is free — there is no paid part to pick.",
+    ez1_price_plan_note: "Plan price — the same number shows again on the plan card before anything is sent.",
+    ez1_makeit: "MAKE IT",
+    ez1_says_watch: "Here is your film. Tap play. Love it? SAVE IT. One picture wrong? FIX ONE PICTURE.",
+    ez1_says_watch_sample: "This is a sample film, so you can see how watching works. Your own films will play here too.",
+    ez1_saveit: "SAVE IT",
+    ez1_fixone: "FIX ONE PICTURE",
+    ez1_saved: "Saved — it lives in your Library.",
+    ez1_sample: "SAMPLE",
+    ez1_sample_note: "This is a built-in sample — it already lives in Library, under Samples & Demo.",
+    ez1_fix_sample: "Samples can't be fixed — make your own film, and you can fix any picture in it.",
+    ez1_watch_own_note: "Your finished film — it plays in the Library player.",
+    ez1_open_library: "OPEN IN LIBRARY",
+  },
+  es: {
+    ez1_builder: "Modo Constructor",
+    ez1_builder_sub: "La app completa — cada módulo, exactamente como hoy.",
+    ez1_easy: "Modo Fácil",
+    ez1_easy_sub: "La cara simple — botones grandes, EZ te guía hablando.",
+    ez1_switch: "CAMBIAR",
+    ez1_says_home: "¡Hola! Soy EZ. Toca una imagen grande para empezar — o toca ESCUCHAR y te leo esta pantalla. ¿Qué hacemos hoy?",
+    ez1_tile_movie: "PELÍCULA",
+    ez1_tile_cartoon: "DIBUJOS",
+    ez1_tile_photo: "FOTO",
+    ez1_tile_milo: "HISTORIA MILO",
+    ez1_fuel: "Combustible",
+    ez1_fuel_plenty: "Mucho combustible gratis hoy",
+    ez1_fuel_some: "Queda algo de combustible gratis hoy",
+    ez1_fuel_low: "El combustible gratis está bajo hoy",
+    ez1_listen: "ESCUCHAR",
+    ez1_back: "ATRÁS",
+    ez1_next: "SIGUIENTE",
+    ez1_watch: "VERLA",
+    ez1_watch_sample: "Ver una película de muestra",
+    ez1_says_idea: "Cuéntame tu idea. Toca mi cara y habla — o toca una tarjeta de idea — o escríbela abajo.",
+    ez1_or_tap: "o toca una idea:",
+    ez1_idea_ph: "Escribe tu idea aquí…",
+    ez1_nohear: "No te escuché — el oído de este navegador puede estar apagado. Toca una tarjeta de idea, o escríbela abajo. Escribir siempre funciona.",
+    ez1_need_idea: "Primero dame una idea — habla, toca una tarjeta, o escríbela abajo.",
+    ez1_idea_movie_1: "Un robot pequeño abre un puesto de café y hace sonreír a toda la calle",
+    ez1_idea_movie_2: "Una abuela encuentra un mapa del tesoro dentro de su álbum de fotos viejo",
+    ez1_idea_movie_3: "Un perro perdido cruza toda la ciudad para volver a casa",
+    ez1_idea_cartoon_1: "Una gatita valiente aprende a nadar para salvar a su mejor amiga",
+    ez1_idea_cartoon_2: "Una banana bailarina le hace una fiesta de cumpleaños a la luna",
+    ez1_idea_cartoon_3: "Dos robots amigos construyen un cohete con cosas de la cocina",
+    ez1_idea_photo_1: "Un amanecer dorado sobre una playa tranquila, sin nadie",
+    ez1_idea_photo_2: "Una barista sonriendo con la taza de café perfecta",
+    ez1_idea_photo_3: "Un carro clásico rojo bajo palmeras al atardecer",
+    ez1_says_confirm: "¿Escuché bien? Tu idea es: “{idea}”",
+    ez1_yes: "SÍ",
+    ez1_again: "DECIRLO OTRA VEZ",
+    ez1_says_story: "Aquí está tu historia — imagen por imagen. ¿Te gusta? Toca SIGUIENTE. ¿Quieres otra? Toca ATRÁS.",
+    ez1_says_price_free: "Buenas noticias — esta es GRATIS. Cero dólares. Cuando quieras, toca HACERLA.",
+    ez1_says_price_mix: "Aquí está el precio, antes de que corra nada. La parte gratis cuesta $0. La parte mejor cuesta {x}. Tú eliges — nada corre sin tu toque.",
+    ez1_price_free_t: "GRATIS",
+    ez1_price_free_d: "Todo por el camino gratis. $0, siempre.",
+    ez1_price_better_t: "MEJOR",
+    ez1_price_better_d: "{free} segundos gratis + {paid} segundos de mejor imagen = {x}",
+    ez1_price_only_free: "Todo en esta es gratis — no hay parte pagada para elegir.",
+    ez1_price_plan_note: "Precio del plan — el mismo número aparece otra vez en la tarjeta del plan antes de enviar nada.",
+    ez1_makeit: "HACERLA",
+    ez1_says_watch: "Aquí está tu película. Toca reproducir. ¿Te encanta? GUARDARLA. ¿Una imagen está mal? ARREGLAR UNA IMAGEN.",
+    ez1_says_watch_sample: "Esta es una película de muestra, para que veas cómo funciona ver. Tus propias películas se verán aquí también.",
+    ez1_saveit: "GUARDARLA",
+    ez1_fixone: "ARREGLAR UNA IMAGEN",
+    ez1_saved: "Guardada — vive en tu Biblioteca.",
+    ez1_sample: "MUESTRA",
+    ez1_sample_note: "Esta es una muestra integrada — ya vive en la Biblioteca, en Muestras y demo.",
+    ez1_fix_sample: "Las muestras no se arreglan — haz tu propia película, y podrás arreglar cualquier imagen de ella.",
+    ez1_watch_own_note: "Tu película terminada — se reproduce en el reproductor de la Biblioteca.",
+    ez1_open_library: "ABRIR EN BIBLIOTECA",
+  },
+  pt: {
+    ez1_builder: "Modo Construtor",
+    ez1_builder_sub: "O app completo — cada módulo, exatamente como hoje.",
+    ez1_easy: "Modo Fácil",
+    ez1_easy_sub: "A cara simples — botões grandes, o EZ te guia falando.",
+    ez1_switch: "TROCAR",
+    ez1_says_home: "Oi! Eu sou o EZ. Toque numa imagem grande para começar — ou toque OUVIR e eu leio esta tela em voz alta. O que vamos fazer hoje?",
+    ez1_tile_movie: "FILME",
+    ez1_tile_cartoon: "DESENHO",
+    ez1_tile_photo: "FOTO",
+    ez1_tile_milo: "HISTÓRIA MILO",
+    ez1_fuel: "Combustível",
+    ez1_fuel_plenty: "Muito combustível grátis hoje",
+    ez1_fuel_some: "Ainda tem algum combustível grátis hoje",
+    ez1_fuel_low: "O combustível grátis está baixo hoje",
+    ez1_listen: "OUVIR",
+    ez1_back: "VOLTAR",
+    ez1_next: "PRÓXIMO",
+    ez1_watch: "ASSISTIR",
+    ez1_watch_sample: "Ver um filme de amostra",
+    ez1_says_idea: "Me conta sua ideia. Toque no meu rosto e fale — ou toque num cartão de ideia — ou digite aqui embaixo.",
+    ez1_or_tap: "ou toque numa ideia:",
+    ez1_idea_ph: "Digite sua ideia aqui…",
+    ez1_nohear: "Não te ouvi — o ouvido deste navegador pode estar desligado. Toque num cartão de ideia, ou digite aqui embaixo. Digitar sempre funciona.",
+    ez1_need_idea: "Primeiro me dá uma ideia — fale, toque num cartão, ou digite aqui embaixo.",
+    ez1_idea_movie_1: "Um robozinho abre uma barraca de café e faz a rua inteira sorrir",
+    ez1_idea_movie_2: "Uma avó encontra um mapa do tesouro dentro do álbum de fotos antigo",
+    ez1_idea_movie_3: "Um cachorro perdido atravessa a cidade inteira para voltar para casa",
+    ez1_idea_cartoon_1: "Uma gatinha corajosa aprende a nadar para salvar a melhor amiga",
+    ez1_idea_cartoon_2: "Uma banana dançante faz uma festa de aniversário para a lua",
+    ez1_idea_cartoon_3: "Dois robôs amigos constroem um foguete com coisas da cozinha",
+    ez1_idea_photo_1: "Um nascer do sol dourado sobre uma praia quieta, sem ninguém",
+    ez1_idea_photo_2: "Uma barista sorrindo segurando a xícara de café perfeita",
+    ez1_idea_photo_3: "Um carro antigo vermelho sob palmeiras no pôr do sol",
+    ez1_says_confirm: "Ouvi direito? Sua ideia é: “{idea}”",
+    ez1_yes: "SIM",
+    ez1_again: "FALAR DE NOVO",
+    ez1_says_story: "Aqui está sua história — imagem por imagem. Gostou? Toque PRÓXIMO. Quer outra? Toque VOLTAR.",
+    ez1_says_price_free: "Boa notícia — este é GRÁTIS. Zero dólares. Quando quiser, toque FAZER.",
+    ez1_says_price_mix: "Aqui está o preço, antes de qualquer coisa rodar. A parte grátis custa $0. A parte melhor custa {x}. Você escolhe — nada roda sem o seu toque.",
+    ez1_price_free_t: "GRÁTIS",
+    ez1_price_free_d: "Tudo pelo caminho grátis. $0, sempre.",
+    ez1_price_better_t: "MELHOR",
+    ez1_price_better_d: "{free} segundos grátis + {paid} segundos de imagem melhor = {x}",
+    ez1_price_only_free: "Tudo neste é grátis — não há parte paga para escolher.",
+    ez1_price_plan_note: "Preço do plano — o mesmo número aparece de novo no cartão do plano antes de enviar qualquer coisa.",
+    ez1_makeit: "FAZER",
+    ez1_says_watch: "Aqui está seu filme. Toque para tocar. Amou? SALVAR. Uma imagem errada? CONSERTAR UMA IMAGEM.",
+    ez1_says_watch_sample: "Este é um filme de amostra, para você ver como assistir funciona. Seus próprios filmes vão tocar aqui também.",
+    ez1_saveit: "SALVAR",
+    ez1_fixone: "CONSERTAR UMA IMAGEM",
+    ez1_saved: "Salvo — ele mora na sua Biblioteca.",
+    ez1_sample: "AMOSTRA",
+    ez1_sample_note: "Esta é uma amostra integrada — ela já mora na Biblioteca, em Amostras e demo.",
+    ez1_fix_sample: "Amostras não se consertam — faça seu próprio filme, e você conserta qualquer imagem dele.",
+    ez1_watch_own_note: "Seu filme pronto — ele toca no reprodutor da Biblioteca.",
+    ez1_open_library: "ABRIR NA BIBLIOTECA",
+  },
+};
+for (const L of Object.keys(I18N_T57)) { if (I18N[L]) Object.assign(I18N[L], I18N_T57[L]); }
+
+const EZ1_KEY = "ad_ez1_easy";
+function ez1Easy() { try { return localStorage.getItem(EZ1_KEY) !== "0"; } catch { return true; } }
+function ez1SetEasy(v) {
+  try { localStorage.setItem(EZ1_KEY, v ? "1" : "0"); } catch { /* private mode */ }
+  ez1State.step = "home";
+  ez1Apply();
+}
+const ez1State = { step: "home", tile: null, idea: "", pkg: null, choice: "free", hear: "", speakText: "" };
+
+function ez1Money(x) { return "$" + Number(x || 0).toFixed(2); }
+function ez1Speak(text) {
+  try { if (typeof ezSpeak === "function") ezSpeak(String(text || "")); } catch { /* voice is a bonus */ }
+}
+/* The one simple Fuel bar: the average % left across the existing
+   cap-mode free tanks (ffState — the same data the ut1_ thermometers
+   read). Tier/no-cap tanks don't vote; no cap data at all reads as
+   plenty, because a tier tank never runs dry by count. */
+function ez1Fuel() {
+  let pcts = [];
+  try {
+    for (const id of FREE_FUEL_ORDER) {
+      const st = ffState(id);
+      if (st && st.mode === "cap") pcts.push(st.pct);
+    }
+  } catch { /* fuel is a bonus */ }
+  if (!pcts.length) return { pct: 100, word: t("ez1_fuel_plenty") };
+  const avg = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+  return { pct: avg, word: t(avg >= 50 ? "ez1_fuel_plenty" : avg >= 20 ? "ez1_fuel_some" : "ez1_fuel_low") };
+}
+/* The watchable piece: an own finished film (a Library video record
+   carrying its package) wins; otherwise the app's own sample film,
+   labeled SAMPLE wherever it shows. */
+function ez1WatchTarget() {
+  try {
+    const own = libraryItems().find(r => r && r.kind === "video" && r.pkg);
+    if (own) return { sample: false, rec: own };
+  } catch { /* the sample stands on its own */ }
+  return { sample: true, src: "demo/videos/demo-fullmovie.mp4", poster: "demo/sheets/03-full-movie-scene.webp" };
+}
+
+/* ================= THE PACKAGE BUILDER (existing engines only) ====
+   Movie/Cartoon ride simulatePackage — the app's local template
+   builder — with journey.category swapped for the build and restored
+   after, so Builder state is never moved. Photo is one shot of the
+   same package shape. Nothing here calls a network or a brain. */
+function ez1BuildPackage() {
+  const idea = String(ez1State.idea || "").trim();
+  if (!idea) return null;
+  if (ez1State.tile === "photo") {
+    let title = idea.slice(0, 60);
+    try { title = deriveTitle(idea).title || title; } catch { /* the idea is the title */ }
+    const pkg = {
+      title, logline: idea, category: "photo", aspect: "9:16",
+      characters: [], beats: [idea],
+      scenes: [{ name: title, shots: [{ duration: 5, action: idea, dialogue: "",
+        image_prompt: idea + ", beautiful light, sharp detail, one clear subject",
+        video_prompt: "", negative_prompt: "blurry, extra people, text, watermark" }] }],
+    };
+    pkg.ez1 = { tile: "photo", idea };
+    return pkg;
+  }
+  const prev = journey.category;
+  journey.category = ez1State.tile === "cartoon" ? "animation" : "short";
+  let pkg = null;
+  try { pkg = simulatePackage(idea); } catch { pkg = null; }
+  journey.category = prev;
+  if (pkg) pkg.ez1 = { tile: ez1State.tile || "movie", idea };
+  return pkg;
+}
+function ez1Plan() {
+  try { return ez1State.pkg ? eb1BlendMath(ez1State.pkg) : null; }
+  catch { return null; }
+}
+
+/* ================= SHARED CHROME ================================= */
+function ez1SaysHTML(line) {
+  return `<div class="ez1-says"><img class="ez1-orb" src="hm1-mic-face.png" alt="EZ"><p class="ez1-says-tx">${esc(line)}</p></div>`;
+}
+function ez1ListenHTML() {
+  return `<button type="button" class="btn ez1-listen" data-ez1-act="listen">${ic("speaker")} ${esc(t("ez1_listen"))}</button>`;
+}
+function ez1BackHTML(to) {
+  return `<button type="button" class="btn btn-ghost ez1-back" data-ez1-act="back" data-to="${to}">${ic("back")} ${esc(t("ez1_back"))}</button>`;
+}
+function ez1RowHTML(to) {
+  return `<div class="ez1-row">${ez1BackHTML(to)}${ez1ListenHTML()}</div>`;
+}
+
+/* ================= THE STEPS ===================================== */
+function ez1RenderHome(m) {
+  const fuel = ez1Fuel();
+  const w = ez1WatchTarget();
+  ez1State.speakText = t("ez1_says_home");
+  m.innerHTML = `
+    ${ez1SaysHTML(t("ez1_says_home"))}
+    <div class="ez1-tiles">
+      <button type="button" class="ez1-tile" data-ez1-act="tile" data-tile="movie">${ic("film")}<span>${esc(t("ez1_tile_movie"))}</span></button>
+      <button type="button" class="ez1-tile" data-ez1-act="tile" data-tile="cartoon">${ic("spark")}<span>${esc(t("ez1_tile_cartoon"))}</span></button>
+      <button type="button" class="ez1-tile" data-ez1-act="tile" data-tile="photo">${ic("camera")}<span>${esc(t("ez1_tile_photo"))}</span></button>
+      <button type="button" class="ez1-tile" data-ez1-act="tile" data-tile="milo">${ic("milo")}<span>${esc(t("ez1_tile_milo"))}</span></button>
+    </div>
+    <button type="button" class="btn btn-gold ez1-big" data-ez1-act="watch">${ic("play")} ${esc(t(w.sample ? "ez1_watch_sample" : "ez1_watch"))}</button>
+    <div class="ez1-fuel"><span class="ez1-fuel-lbl">${ic("gauge")} ${esc(t("ez1_fuel"))}</span><span class="ez1-fuel-track"><i style="width:${fuel.pct}%"></i></span><span class="ez1-fuel-word">${esc(fuel.word)}</span></div>
+    ${ez1ListenHTML()}`;
+}
+function ez1RenderIdea(m) {
+  const tile = ez1State.tile || "movie";
+  const line = ez1State.hear === "nohear" ? t("ez1_nohear") : ez1State.hear === "need" ? t("ez1_need_idea") : t("ez1_says_idea");
+  ez1State.speakText = line;
+  m.innerHTML = `
+    ${ez1SaysHTML(line)}
+    <button type="button" class="ez1-mic" data-ez1-act="mic" aria-label="EZ"><img src="hm1-mic-face.png" alt="EZ"></button>
+    <p class="ez1-or">${esc(t("ez1_or_tap"))}</p>
+    <div class="ez1-cards">
+      ${[1, 2, 3].map(n => `<button type="button" class="ez1-card" data-ez1-act="card" data-n="${n}">${esc(t("ez1_idea_" + tile + "_" + n))}</button>`).join("")}
+    </div>
+    <textarea id="ez1-idea-text" class="ez1-text" rows="2" placeholder="${esc(t("ez1_idea_ph"))}">${esc(ez1State.idea)}</textarea>
+    <button type="button" class="btn btn-gold ez1-next" data-ez1-act="typed">${esc(t("ez1_next"))}</button>
+    ${ez1RowHTML("home")}`;
+}
+function ez1RenderConfirm(m) {
+  const line = t("ez1_says_confirm").replace("{idea}", ez1State.idea);
+  ez1State.speakText = line;
+  m.innerHTML = `
+    ${ez1SaysHTML(line)}
+    <button type="button" class="btn btn-gold ez1-big" data-ez1-act="yes">${ic("check")} ${esc(t("ez1_yes"))}</button>
+    <button type="button" class="btn ez1-big" data-ez1-act="again">${ic("refresh")} ${esc(t("ez1_again"))}</button>
+    ${ez1RowHTML("idea")}`;
+}
+function ez1RenderStory(m) {
+  const pkg = ez1State.pkg;
+  const shots = pkg ? flatShots(pkg) : [];
+  ez1State.speakText = t("ez1_says_story");
+  let lastScene = null, panels = "";
+  shots.forEach((sh, i) => {
+    if (sh.scene && sh.scene !== lastScene) {
+      lastScene = sh.scene;
+      panels += `<div class="ez1-scene-lbl">${esc(sh.scene)}</div>`;
+    }
+    panels += `<div class="ez1-panel"><span class="ez1-panel-n">${i + 1}</span><div><p>${esc(String(sh.action || sh.image_prompt || "").slice(0, 130))}</p>${sh.dialogue ? `<p class="ez1-panel-d">“${esc(String(sh.dialogue).slice(0, 80))}”</p>` : ""}</div></div>`;
+  });
+  m.innerHTML = `
+    ${ez1SaysHTML(t("ez1_says_story"))}
+    <h3 class="ez1-title">${esc(pkg ? (pkg.title || "") : "")}</h3>
+    <div class="ez1-strip">${panels}</div>
+    <button type="button" class="btn btn-gold ez1-big" data-ez1-act="toprice">${esc(t("ez1_next"))}</button>
+    ${ez1RowHTML("confirm")}`;
+}
+function ez1RenderPrice(m) {
+  const plan = ez1Plan();
+  const paid = plan && plan.paidCost > 0 ? plan : null;
+  const line = paid ? t("ez1_says_price_mix").replace("{x}", ez1Money(paid.paidCost)) : t("ez1_says_price_free");
+  ez1State.speakText = line;
+  m.innerHTML = `
+    ${ez1SaysHTML(line)}
+    <div class="ez1-prices">
+      <button type="button" class="ez1-price ${ez1State.choice !== "better" ? "sel" : ""}" data-ez1-act="price" data-choice="free">
+        <strong>${esc(t("ez1_price_free_t"))}</strong><span class="ez1-price-amt">$0</span><small>${esc(t("ez1_price_free_d"))}</small></button>
+      ${paid ? `<button type="button" class="ez1-price better ${ez1State.choice === "better" ? "sel" : ""}" data-ez1-act="price" data-choice="better">
+        <strong>${esc(t("ez1_price_better_t"))}</strong><span class="ez1-price-amt">${ez1Money(paid.paidCost)}</span><small>${esc(t("ez1_price_better_d").replace("{free}", String(paid.freeSec)).replace("{paid}", String(paid.paidSec)).replace("{x}", ez1Money(paid.paidCost)))}</small></button>` : ""}
+    </div>
+    ${paid ? "" : `<p class="hint">${esc(t("ez1_price_only_free"))}</p>`}
+    <p class="hint">${esc(t("ez1_price_plan_note"))}</p>
+    <button type="button" class="btn btn-gold ez1-big" data-ez1-act="make">${ic("film")} ${esc(t("ez1_makeit"))}</button>
+    ${ez1RowHTML("story")}`;
+}
+function ez1RenderWatch(m) {
+  const w = ez1WatchTarget();
+  const line = w.sample ? t("ez1_says_watch_sample") : t("ez1_says_watch");
+  ez1State.speakText = line;
+  let media = "";
+  if (w.sample) {
+    media = `<span class="badge ez1-sample">${esc(t("ez1_sample"))}</span>
+      <video class="ez1-video" controls playsinline preload="none" src="${esc(w.src)}" poster="${esc(w.poster)}"></video>`;
+  } else {
+    media = `${w.rec.thumb ? `<img class="ez1-video" src="${esc(w.rec.thumb)}" alt="">` : ""}
+      <h3 class="ez1-title">${esc(w.rec.title || "")}</h3>
+      <p class="hint">${esc(t("ez1_watch_own_note"))}</p>`;
+  }
+  m.innerHTML = `
+    ${ez1SaysHTML(line)}
+    ${media}
+    <button type="button" class="btn btn-gold ez1-big" data-ez1-act="save">${ic("save")} ${esc(t("ez1_saveit"))}</button>
+    <button type="button" class="btn ez1-big" data-ez1-act="fix">${ic("edit")} ${esc(t("ez1_fixone"))}</button>
+    ${w.sample ? "" : `<button type="button" class="btn ez1-big" data-ez1-act="openlib">${esc(t("ez1_open_library"))}</button>`}
+    <p class="hint" data-ez1-note></p>
+    ${ez1RowHTML("home")}`;
+  const v = m.querySelector("video");
+  if (v && typeof vp1Attach === "function") { try { vp1Attach(v); } catch { /* the player stands on its own */ } }
+}
+function ez1Render() {
+  const m = document.getElementById("ez1-mount");
+  if (!m || !ez1Easy()) return;
+  const fn = { home: ez1RenderHome, idea: ez1RenderIdea, confirm: ez1RenderConfirm,
+    story: ez1RenderStory, price: ez1RenderPrice, watch: ez1RenderWatch }[ez1State.step] || ez1RenderHome;
+  fn(m);
+  try { window.scrollTo({ top: 0 }); } catch { /* no-op */ }
+}
+
+/* ================= ACTIONS ======================================= */
+function ez1Note(txt) {
+  const n = document.querySelector("#ez1-mount [data-ez1-note]");
+  if (n) n.textContent = txt;
+  ez1State.speakText = txt;
+}
+function ez1Mic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { ez1State.hear = "nohear"; ez1Render(); return; }
+  try { if (typeof ez !== "undefined" && ez && !ez.awake && typeof ezWake === "function") ezWake(); } catch { /* the ear reports its own state */ }
+  if (typeof ezListen !== "function") { ez1State.hear = "nohear"; ez1Render(); return; }
+  ezListen(txt => {
+    if (txt && String(txt).trim()) {
+      ez1State.idea = String(txt).trim();
+      ez1State.hear = "";
+      ez1State.step = "confirm";
+    } else {
+      ez1State.hear = "nohear";
+    }
+    ez1Render();
+  });
+}
+/* MAKE IT — the pick is applied through the existing plan machinery
+   (eb1 shot-route overrides + the de1 target), then the package
+   hands off to renderPackage: the existing produce road, with its
+   SEND law, zw1_ board gate and plan card. No new generation path. */
+function ez1MakeIt() {
+  const pkg = ez1State.pkg;
+  if (!pkg) return;
+  const plan = ez1Plan();
+  try {
+    if (plan) {
+      if (ez1State.choice === "better") {
+        de1SaveTarget(pkg, { minutes: plan.target.minutes, lane: "plan3" });
+      } else {
+        plan.rows.forEach(r => { if (r.route !== "free") eb1SetRoute(pkg, r.idx, "free"); });
+        de1SaveTarget(pkg, { minutes: plan.target.minutes, lane: "free" });
+      }
+    }
+  } catch { /* the plan card on the road still carries the numbers */ }
+  try { lastIdeaText = ez1State.idea; } catch { /* cosmetic */ }
+  renderPackage(JSON.parse(JSON.stringify(pkg)));
+}
+function ez1OnClick(e) {
+  const el = e.target && e.target.closest ? e.target.closest("[data-ez1-act]") : null;
+  if (!el) return;
+  const act = el.dataset.ez1Act;
+  if (act === "listen") { ez1Speak(ez1State.speakText); return; }
+  if (act === "back") { ez1State.step = el.dataset.to || "home"; ez1Render(); return; }
+  if (act === "tile") {
+    const tile = el.dataset.tile;
+    if (tile === "milo") {
+      if (typeof window.milo1OpenSheet === "function") window.milo1OpenSheet();
+      return;
+    }
+    ez1State.tile = tile; ez1State.hear = ""; ez1State.step = "idea"; ez1Render(); return;
+  }
+  if (act === "mic") { ez1Mic(); return; }
+  if (act === "card") {
+    ez1State.idea = t("ez1_idea_" + (ez1State.tile || "movie") + "_" + el.dataset.n);
+    ez1State.hear = ""; ez1State.step = "confirm"; ez1Render(); return;
+  }
+  if (act === "typed") {
+    const ta = document.getElementById("ez1-idea-text");
+    const v = ta ? ta.value.trim() : "";
+    if (!v) { ez1State.hear = "need"; ez1Render(); return; }
+    ez1State.idea = v; ez1State.hear = ""; ez1State.step = "confirm"; ez1Render(); return;
+  }
+  if (act === "yes") {
+    ez1State.pkg = ez1BuildPackage();
+    ez1State.choice = "free";
+    ez1State.step = ez1State.pkg ? "story" : "idea";
+    ez1Render(); return;
+  }
+  if (act === "again") { ez1State.step = "idea"; ez1Render(); return; }
+  if (act === "toprice") { ez1State.step = "price"; ez1Render(); return; }
+  if (act === "price") { ez1State.choice = el.dataset.choice === "better" ? "better" : "free"; ez1Render(); return; }
+  if (act === "make") { ez1MakeIt(); return; }
+  if (act === "watch") { ez1State.step = "watch"; ez1Render(); return; }
+  if (act === "save") {
+    const w = ez1WatchTarget();
+    ez1Note(w.sample ? t("ez1_sample_note") : t("ez1_saved"));
+    return;
+  }
+  if (act === "fix") {
+    const w = ez1WatchTarget();
+    if (w.sample) { ez1Note(t("ez1_fix_sample")); return; }
+    if (w.rec && w.rec.pkg) renderPackage(JSON.parse(JSON.stringify(w.rec.pkg)));
+    return;
+  }
+  if (act === "openlib") { go("projects"); return; }
+}
+
+/* ================= THE FACE SWITCH =============================== */
+function ez1Apply() {
+  const home = document.getElementById("screen-home");
+  if (!home) return;
+  let mount = document.getElementById("ez1-mount");
+  if (!mount) {
+    mount = document.createElement("div");
+    mount.id = "ez1-mount";
+    home.insertBefore(mount, home.firstChild);
+    mount.addEventListener("click", ez1OnClick);
+  }
+  home.classList.toggle("ez1-on", ez1Easy());
+  if (ez1Easy()) ez1Render();
+  else mount.innerHTML = "";
+}
+const _ez1ApplyLang = applyLang;
+applyLang = function () {
+  _ez1ApplyLang();
+  try { ez1Apply(); } catch { /* the face is a bonus */ }
+};
+/* The More tab's Modules sheet carries the switch — a full-width row
+   under the tile grid, the eb1_ precedent (NOT a 12th tile: the grid
+   count is a locked surface). One tap each way; the tap lands the
+   user on Home, looking at the face they picked. */
+const _ez1Hm1OpenModules = hm1OpenModules;
+hm1OpenModules = function () {
+  _ez1Hm1OpenModules();
+  try {
+    const body = document.getElementById("sheet-body");
+    const grid = body ? body.querySelector(".mg1-grid") : null;
+    if (!body || !grid || body.querySelector("[data-ez1-mod]")) return;
+    const easy = ez1Easy();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "eb1-mod-row ez1-mod-row";
+    btn.dataset.ez1Mod = "1";
+    btn.innerHTML = `<span class="t31-mod-ic">${ic("spark")}</span>
+      <span class="eb1-bar-tx"><strong>${esc(t(easy ? "ez1_builder" : "ez1_easy"))}</strong><small>${esc(t(easy ? "ez1_builder_sub" : "ez1_easy_sub"))}</small></span>
+      <span class="badge">${esc(t("ez1_switch"))}</span>`;
+    btn.addEventListener("click", () => {
+      ez1SetEasy(!ez1Easy());
+      try { closeSheet(); } catch { /* the sheet stands on its own */ }
+      go("home");
+    });
+    grid.insertAdjacentElement("afterend", btn);
+  } catch { /* the sheet stands on its own */ }
+};
+window.hm1OpenModules = hm1OpenModules;
+
+ez1Apply();
+
+window.ez1Easy = ez1Easy;
+window.ez1SetEasy = ez1SetEasy;
+window.ez1State = ez1State;
+window.ez1Fuel = ez1Fuel;
+window.ez1BuildPackage = ez1BuildPackage;
+window.ez1Plan = ez1Plan;
+window.ez1Render = ez1Render;
+window.ez1WatchTarget = ez1WatchTarget;

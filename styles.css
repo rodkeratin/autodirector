@@ -2279,3 +2279,51 @@ body.rr-open #ez-fab{display:none}
 .milo1-chip{border:1px solid var(--gold,#d4af37);color:var(--gold,#d4af37);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
 .milo1-chip.day{border-color:var(--cyan,#35c4ff);color:#9be3ff}
 .milo1-arrow{opacity:.6;font-weight:800}
+
+/* ===== THEATER57 — ez1_ EASY MODE BLEND =====
+   The simple face over Home: while .ez1-on is on #screen-home, every
+   other Home child hides — the Builder app underneath is untouched
+   and returns in one tap (the Modules sheet's ez1 row). All styling
+   rides the app's own variables and button classes. */
+#ez1-mount{display:none}
+#screen-home.ez1-on #ez1-mount{display:block}
+#screen-home.ez1-on>*:not(#ez1-mount){display:none!important}
+.ez1-says{display:flex;gap:12px;align-items:center;border:1px solid var(--cyan,#35c4ff);border-radius:16px;padding:12px 14px;margin:14px 0;background:rgba(10,16,24,.35)}
+.ez1-orb{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.ez1-says-tx{font-size:19px;line-height:1.35;margin:0;font-weight:600}
+.ez1-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.ez1-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 10px;border-radius:18px;border:2px solid var(--cyan,#35c4ff);background:rgba(16,28,44,.6);color:#fff;font-size:22px;font-weight:800;cursor:pointer}
+.ez1-tile .ic{width:44px;height:44px}
+.ez1-fuel{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:16px}
+.ez1-fuel-lbl{font-weight:700;white-space:nowrap}
+.ez1-fuel-track{flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.ez1-fuel-track i{display:block;height:100%;background:#37d67a;border-radius:999px}
+.ez1-fuel-word{white-space:nowrap;opacity:.9}
+.ez1-listen{flex:1;font-size:19px;padding:14px;margin:10px 0}
+.ez1-row{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+.ez1-row .ez1-listen{margin:0}
+.ez1-back{font-size:17px;padding:14px 18px}
+.ez1-mic{display:block;margin:12px auto;width:150px;height:150px;border-radius:50%;border:3px solid var(--cyan,#35c4ff);background:rgba(16,28,44,.6);cursor:pointer;padding:0;overflow:hidden}
+.ez1-mic img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ez1-or{text-align:center;opacity:.8;font-size:16px;margin:6px 0}
+.ez1-cards{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.ez1-card{text-align:left;font-size:18px;line-height:1.35;padding:16px;border-radius:14px;border:1px solid var(--cyan,#35c4ff);background:rgba(16,28,44,.5);color:#fff;cursor:pointer}
+.ez1-text{width:100%;font-size:18px;padding:12px;border-radius:12px;box-sizing:border-box;margin-top:4px}
+.ez1-next{width:100%;font-size:20px;padding:16px;margin-top:10px}
+.ez1-big{width:100%;font-size:22px;padding:18px;margin:8px 0;border-radius:16px}
+.ez1-title{font-size:24px;margin:10px 0 4px}
+.ez1-strip{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.ez1-scene-lbl{font-weight:800;color:var(--cyan,#35c4ff);margin-top:8px;font-size:17px}
+.ez1-panel{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px;background:rgba(16,28,44,.45)}
+.ez1-panel-n{font-size:22px;font-weight:900;color:var(--cyan,#35c4ff);line-height:1}
+.ez1-panel p{margin:0;font-size:16px;line-height:1.4}
+.ez1-panel-d{opacity:.85;font-style:italic}
+.ez1-prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.ez1-price{display:flex;flex-direction:column;gap:6px;align-items:center;padding:22px 10px;border-radius:18px;border:2px solid rgba(255,255,255,.25);background:rgba(16,28,44,.5);color:#fff;cursor:pointer}
+.ez1-price.sel{border-color:#37d67a;background:rgba(20,50,32,.55)}
+.ez1-price.better.sel{border-color:var(--gold,#d4af37);background:rgba(50,42,16,.5)}
+.ez1-price-amt{font-size:34px;font-weight:900;line-height:1}
+.ez1-price small{font-size:14px;opacity:.85;line-height:1.35}
+.ez1-video{width:100%;border-radius:14px;margin:10px 0;background:#000;display:block}
+.ez1-sample{margin-top:10px}
+.ez1-mod-row{border-color:var(--cyan,#35c4ff)}
