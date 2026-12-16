@@ -16117,7 +16117,7 @@ if (!SHELVES.includes("samples")) SHELVES.push("samples");
 
 function t36SheetCard(item, kind) {
   return `<div class="card lib-card t36-card">
-    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t(kind === "style" ? "t36_style" : "t36_type")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${esc(t(item.nameKey))} · Precision Sheet</p></div></div>
+    <div class="vault-item"><img class="thumb sm t36-thumb" src="${item.sheet}" alt="" loading="lazy" decoding="async" data-t36-zoom="${item.sheet}"><div class="vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t(kind === "style" ? "t36_style" : "t36_type")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${esc(t(item.nameKey))} · Precision Sheet</p></div></div>
     <div class="row gap"><button class="btn btn-gold small" type="button" data-t36-zoom="${item.sheet}">${ic("image")} ${t("t36_view")}</button></div>
   </div>`;
 }
@@ -16126,7 +16126,7 @@ function t36SheetCard(item, kind) {
    The old WATCH-button → sheet-player pattern is gone. */
 function t36VideoCard(item) {
   return `<div class="card lib-card t36-card t36-vcard">
-    <video class="t36-inline-vid" src="${item.video}" poster="${item.sheet}" controls playsinline preload="metadata"></video>
+    <video class="t36-inline-vid" src="${item.video}" poster="${item.sheet}" controls playsinline preload="none"></video>
     <div class="t36-vmeta"><strong>${esc(t(item.nameKey))}</strong> <span class="badge ai">${t("t36_film_badge")}</span> <span class="badge gold">${t("t36_badge")}</span><p class="meta">${t("t36_film_meta")}</p></div>
   </div>`;
 }
@@ -16166,7 +16166,7 @@ function t36RenderDemo() {
     <p class="hint">${t("t36_demo_d")}</p>
     <div class="t36-row">${T36_TYPES.map(it => it.video
       ? `<div class="t36-dcard t36-dcard-vid">
-      <video class="t36-row-vid" src="${it.video}" poster="${it.sheet}" controls playsinline preload="metadata"></video>
+      <video class="t36-row-vid" src="${it.video}" poster="${it.sheet}" controls playsinline preload="none"></video>
       <span class="t36-dname">${esc(t(it.nameKey))}</span>
     </div>`
       : `<div class="t36-dcard">

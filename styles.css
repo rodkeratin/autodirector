@@ -1785,6 +1785,16 @@ html[data-theme="day"] .cmd-answer { color:#0b6ea8; }
 .t36-coming{display:inline-block;font-size:11px;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:3px 9px}
 .t36-thumb{cursor:pointer}
 .t36-shelf-note{margin:2px 0 10px}
+/* LIBRARY SCROLL-GHOST FIX (2026-12-16): the Samples list is the
+   heaviest scroll surface in the app (18 gradient cards + 12 large
+   sheet images + 6 video layers). During fast scrolls the browser
+   could not repaint it in time — frames came out blank in Chromium
+   and smeared/doubled on iOS. Paint containment lets the browser
+   clip and skip each card's repaint independently; together with
+   preload="none" on the film cards (app.js t36VideoCard) and lazy
+   image decoding, the list now repaints card-by-card instead of
+   stalling as one giant layer. */
+#t36-samples .t36-card{contain:layout paint}
 /* ===== THEATER44 — DEMO CARDS ARE THE VIDEO + THE AFTER-WINDOW =====
    A DEMO FILM card IS its video: the player fills the card's media
    area, the title lives UNDER it (never overlaid). The AFTER strip:
