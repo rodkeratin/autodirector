@@ -27008,3 +27008,116 @@ window.ez1BuildPackage = ez1BuildPackage;
 window.ez1Plan = ez1Plan;
 window.ez1Render = ez1Render;
 window.ez1WatchTarget = ez1WatchTarget;
+/* =====================================================================
+   sl1_ — SALAD LANE READINESS (Rodrigo, 2026-12-16, THEATER58)
+   ---------------------------------------------------------------------
+   The SaladCloud private lane now has a prepared package on disk
+   (~/workspace/salad-lane/: Dockerfile on Salad's official ComfyUI
+   recipe + Wan 2.2, container-group payload, deploy script). This
+   block lets the +18 Quick Build plan card READ the package state
+   from a local flag — and nothing more.
+
+   THE FLAG: localStorage "ad_sl1_lane" (JSON). It is set later by
+   the supervised deploy session (deploy.sh prints the exact snippet
+   after the group exists): { state:"ready", group, endpoint,
+   scorerReady, ts }. Absent or malformed = NOT INSTALLED, which is
+   today's truth.
+
+   HONESTY + LAWS:
+   - a18qbLaneOn() is UNTOUCHED and still returns false. READY TO
+     BURN means the package exists — the lane itself stays OFF until
+     the supervised start, and this block never starts, calls, or
+     bills anything. ZERO new network from this block (the scorer
+     stub below only fetches if a future take is scored while a
+     scorer is registered — impossible today, see next point).
+   - FACE SCORER (ghost-salad): the registration stub for zw1_'s
+     ZW1_SCORERS registry. It registers ONLY when the flag says
+     scorerReady:true with an endpoint — the deploy session sets
+     that only after the Ghost sidecar truly answers. Today nothing
+     registers, ZW1_SCORERS stays empty, and every take keeps
+     reading "Score pending — no scorer connected". The stub fails
+     soft to null (= pending) on ANY problem: lane down, take with
+     no scoreInput, bad answer. A score is never faked.
+   ===================================================================== */
+const I18N_SL1 = {
+  en: { sl1_pkg_missing: "Lane package: NOT INSTALLED",
+    sl1_pkg_ready: "Lane package: READY TO BURN — lane still OFF until the supervised start" },
+  es: { sl1_pkg_missing: "Paquete de la vía: NO INSTALADO",
+    sl1_pkg_ready: "Paquete de la vía: LISTO PARA QUEMAR — la vía sigue APAGADA hasta el inicio supervisado" },
+  pt: { sl1_pkg_missing: "Pacote da via: NÃO INSTALADO",
+    sl1_pkg_ready: "Pacote da via: PRONTO PARA QUEIMAR — a via continua DESLIGADA até o início supervisionado" },
+};
+for (const L of Object.keys(I18N_SL1)) { if (I18N[L]) Object.assign(I18N[L], I18N_SL1[L]); }
+
+const SL1_FLAG_KEY = "ad_sl1_lane";
+function sl1LaneState() {
+  const missing = { state: "missing", group: null, endpoint: null, scorerReady: false, ts: 0 };
+  try {
+    const raw = localStorage.getItem(SL1_FLAG_KEY);
+    if (!raw) return missing;
+    const f = JSON.parse(raw);
+    if (!f || typeof f !== "object") return missing;
+    return { state: f.state === "ready" ? "ready" : "missing",
+      group: f.group || null, endpoint: f.endpoint || null,
+      scorerReady: !!f.scorerReady, ts: f.ts || 0 };
+  } catch { return missing; }
+}
+function sl1PlanLineHTML() {
+  const st = sl1LaneState();
+  return `<p class="meta sl1-lane-line" data-sl1-state="${st.state}">${esc(t(st.state === "ready" ? "sl1_pkg_ready" : "sl1_pkg_missing"))}</p>`;
+}
+/* The plan card gains the package-state line. a18qbShowPlan itself
+   is untouched — this wrapper only appends one line after it
+   renders, and only inside the plan card. */
+const _sl1A18qbShowPlan = a18qbShowPlan;
+a18qbShowPlan = function () {
+  _sl1A18qbShowPlan();
+  try {
+    const plan = document.querySelector(".a18qb-plan");
+    if (plan && !plan.querySelector(".sl1-lane-line")) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = sl1PlanLineHTML();
+      if (tmp.firstElementChild) plan.appendChild(tmp.firstElementChild);
+    }
+  } catch { /* the plan card stands on its own */ }
+};
+
+/* ghost-salad — the scorer stub (see the header: DISABLED until the
+   flag says a scorer truly answers). Matches the ZW1_SCORERS
+   contract: { id, score(take, job) -> Promise<number|null> }. */
+const SL1_GHOST_SCORER = {
+  id: "ghost-salad",
+  score: async function (take, job) {
+    const st = sl1LaneState();
+    if (st.state !== "ready" || !st.scorerReady || !st.endpoint) return null;
+    const input = take && take.scoreInput;
+    if (!input || !input.ref || !input.frame) return null;
+    try {
+      const res = await fetch(String(st.endpoint).replace(/\/+$/, "") + "/score", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref_image_b64: input.ref, frame_image_b64: input.frame }),
+      });
+      if (!res || !res.ok) return null;
+      const data = await res.json();
+      const s = Number(data && data.score);
+      return (s >= 0 && s <= 1) ? s : null;
+    } catch { return null; }
+  },
+};
+function sl1RegisterGhostScorer() {
+  try {
+    if (typeof ZW1_SCORERS === "undefined") return false;
+    if (ZW1_SCORERS.some(s => s && s.id === "ghost-salad")) return true;
+    const st = sl1LaneState();
+    if (st.state !== "ready" || !st.scorerReady || !st.endpoint) return false;
+    ZW1_SCORERS.push(SL1_GHOST_SCORER);
+    return true;
+  } catch { return false; }
+}
+try { sl1RegisterGhostScorer(); } catch { /* stays unregistered — scores stay pending */ }
+
+window.sl1LaneState = sl1LaneState;
+window.sl1PlanLineHTML = sl1PlanLineHTML;
+window.sl1RegisterGhostScorer = sl1RegisterGhostScorer;
+window.SL1_GHOST_SCORER = SL1_GHOST_SCORER;

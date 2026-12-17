@@ -2327,3 +2327,7 @@ body.rr-open #ez-fab{display:none}
 .ez1-video{width:100%;border-radius:14px;margin:10px 0;background:#000;display:block}
 .ez1-sample{margin-top:10px}
 .ez1-mod-row{border-color:var(--cyan,#35c4ff)}
+
+/* ===== THEATER58 — sl1_ Salad Lane readiness ===== */
+.sl1-lane-line{margin-top:8px;font-weight:600}
+.sl1-lane-line[data-sl1-state="ready"]{color:#9be3ff}
