@@ -104,7 +104,7 @@ const PROVIDERS = [
   { id: "magnific",   name: "Magnific",   role: "Images / posters",                  wired: false },
   { id: "minimax",    name: "MiniMax",    role: "Voices — near-free / final alt",    wired: false },
   { id: "fal",        name: "fal.ai",     role: "Fast media lane — turbo images + video endpoints, pay per generation", wired: false },
-  { id: "groq",       name: "Groq",       role: "EZ's ears — Whisper dictation (free key)", wired: false },
+  { id: "groq",       name: "Groq — Llama", role: "EZ's ears (Whisper) + the Llama brain — Meta's free brain, $0 (same free key)", wired: true },
   { id: "cloudflare", name: "Cloudflare", role: "Free images lane — ~50 images/day", wired: false },
   { id: "higgsfield", name: "Higgsfield", role: "Premium video engine",              wired: false },
   { id: "salad",      name: "SaladCloud", role: "Private lane — the +18 machine (API key)", wired: false },
@@ -191,7 +191,7 @@ const FUEL_SPECS = [
   { id: "zzai",       name: "ZZAI (Seedance)", fuel: "fuel_yen",           perMovie: 0.75, perMovieLabel: "≈ ¥4.50 ≈ $0.75", note: "¥110 ≈ $15" },
   { id: "magnific",   name: "Magnific",        fuel: "fuel_credits",       perMovie: 520,  perMovieLabel: "≈ 520" },
 ];
-const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, heygen: 0, zzai: 15, magnific: 0 };
+const FUEL_DEFAULTS = { deepseek: 5, anthropic: 10, xai: 10, elevenlabs: 100000, minimax: 0, heygen: 0, zzai: 15, magnific: 0, groq: 0 };
 
 /* theater22 (Rodrigo, 2026-12-15): everything he does in the app is
    FREE by default. FREE MODE starts ON; only an explicit switch-off
@@ -1803,7 +1803,21 @@ function buildSignIn() {
 let currentPackage = null;
 
 async function runBrain(provider, task, input) {
-  return callFn("brain", { provider, task, input });
+  /* lr1_ — LLAMA BRAIN (Rodrigo's GO 2026-12-17, real app): the brain
+     backend accepts provider "groq" = Meta's Llama 3.3 70B on Groq's
+     free tier ($0), riding the groq key already saved in the vault.
+     DeepSeek carries the draft/research steps; if a DeepSeek call
+     fails (e.g. empty balance), the SAME task falls back to Llama
+     free instead of dying — the result is stamped with the fallback
+     so spend and provider labels stay honest. Claude keeps final say:
+     only the deepseek steps fall back, never the anthropic judge. */
+  try {
+    return await callFn("brain", { provider, task, input });
+  } catch (e) {
+    if (provider !== "deepseek") throw e;
+    const res = await callFn("brain", { provider: "groq", task, input });
+    return { ...res, cost_usd: 0, fallback_from: "deepseek", provider_used: "groq", model: res.model || "llama-3.3-70b-versatile" };
+  }
 }
 
 function renderPackage(pkg, opts = {}) {
